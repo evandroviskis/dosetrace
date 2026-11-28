@@ -16,6 +16,9 @@ CARD="$HOME/Desktop/Second Brain/$SBP/00-cartao-de-regras.md"
 # Founder 2026-11-26: also the app's goal and the questions every decision must pass, and the latest decisions.
 BUSSOLA="$HOME/Desktop/Second Brain/$SBP/00-bussola.md"
 [ -f "$BUSSOLA" ] && cat "$BUSSOLA"
+# Founder 2026-11-28 ("não posso depender de imaginar uma solução"): every way around an obstacle, before waiting or asking him.
+CAMINHOS="$HOME/Desktop/Second Brain/$SBP/00-caminhos.md"
+[ -f "$CAMINHOS" ] && cat "$CAMINHOS"
 DEC="$HOME/Desktop/Second Brain/$SBP/02-decisoes.md"
 if [ -f "$DEC" ]; then echo "ÚLTIMAS DECISÕES (02-decisoes.md, mais nova por último):"; grep -E "^- \[" "$DEC" | tail -n 8 | cut -c1-280; fi
 

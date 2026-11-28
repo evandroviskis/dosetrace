@@ -15,6 +15,13 @@ final="$(printf '%s' "$input" | jq -r '.last_assistant_message // empty' 2>/dev/
 [ -z "$final" ] && final="$(read_final)"
 if ! printf '%s' "$final" | grep -Eqi "precisa decidir|nada a decidir"; then sleep 2; final="$(read_final)"; fi
 [ -z "$final" ] && exit 0 # no text after the last message: nothing to check
+# Founder 2026-11-28 ("não posso depender de imaginar uma solução"): a reply that waits, postpones or says it cannot
+# be done must show, in one line "Caminhos considerados:", the ways around it that were weighed (dosetrace/00-caminhos.md).
+WAIT='amanh[ãa]|esperar|aguard|fica(m)? para|n[ãa]o d[áa] para|n[ãa]o [ée] poss[íi]vel|imposs[íi]vel|janela|quando (ele|o senhor|a ads|a sess[ãa]o) (avisar|mandar|pedir)'
+if printf '%s' "$final" | grep -Eqi "$WAIT" && ! printf '%s' "$final" | grep -qi "caminhos considerados"; then
+  printf '%s\n' '{"decision":"block","reason":"CAMINHOS (regra do Evandro 2026-11-28): a resposta fala em esperar, adiar ou não dá, sem a linha \"Caminhos considerados:\". Liste todos os caminhos pelas alavancas de dosetrace/00-caminhos.md (aparelho, servidor, código, Mac e sessões), execute o mais rápido e seguro (ou chame o agente desbloqueador) e reescreva a resposta com a linha \"Caminhos considerados:\"."}'
+  exit 0
+fi
 if printf '%s' "$final" | grep -Eqi "precisa decidir|nada a decidir"; then exit 0; fi
 printf '%s\n' '{"decision":"block","reason":"CARTÃO DE REGRAS 9: a resposta ao Evandro não terminou com a lista \"O que o senhor precisa decidir\" (completa e acumulada, ver dosetrace/91-decisoes-pendentes.md) nem com \"Nada a decidir agora.\". Reescreva o fim da resposta. Confira também o cartão inteiro: dosetrace/00-cartao-de-regras.md."}'
 exit 0

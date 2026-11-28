@@ -84,6 +84,10 @@ and ~97% of his messages are dictated by voice. So nothing for him to type, copy
 answerable by voice in a few words (numbered, short, with your pick); replies short enough for a phone;
 read dictation generously (transcription slips are not questions).
 
+## Standing rule: find every way around an obstacle yourself (founder, 2026-11-28)
+
+"Esse é o tipo de situação onde a inteligência artificial deveria sugerir para mim todas as maneiras possíveis e imagináveis de se resolver um problema." The founder is not a programmer and must never have to invent the technical way out. We control the app code, the server, the Mac, the phones and the other sessions; nothing waits as if another company had to answer. Before telling him to wait, postponing, or saying something cannot be done: list every path (device clock/language/data by adb or simctl, SQL on test accounts, a script, a wake-up, doing it directly), pick the fastest safe one and execute it; call the **desbloqueador** agent when one look does not solve it. The UserPromptSubmit hook prints ~/Desktop/Second Brain/dosetrace/00-caminhos.md at every prompt, and the Stop hook blocks a reply that talks of waiting without a line "Caminhos considerados:". (Exists because the S25 female take of video 7 waited ~72 hours for the 11:00 window when moving the phone clock back did it in minutes.)
+
 ## Standing rule: check the record before proposing (founder, 2026-10-23)
 
 Before any proposal, fix, recommendation or decision question to the founder, run
