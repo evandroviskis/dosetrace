@@ -17,7 +17,9 @@ if ! printf '%s' "$final" | grep -Eqi "precisa decidir|nada a decidir"; then sle
 [ -z "$final" ] && exit 0 # no text after the last message: nothing to check
 # Founder 2026-11-28 ("não posso depender de imaginar uma solução"): a reply that waits, postpones or says it cannot
 # be done must show, in one line "Caminhos considerados:", the ways around it that were weighed (dosetrace/00-caminhos.md).
-WAIT='amanh[ãa]|esperar|aguard|fica(m)? para|n[ãa]o d[áa] para|n[ãa]o [ée] poss[íi]vel|imposs[íi]vel|janela|quando (ele|o senhor|a ads|a sess[ãa]o) (avisar|mandar|pedir)'
+# Deferral phrases only: a bare "amanhã" or "janela" in a report ("o despertador de amanhã foi cancelado") is not a wait
+# (two false blocks 2026-11-28).
+WAIT='(fica|ficam|deixo|deixamos|deixar|adio|adiar|adiamos|gravamos|gravar|fazemos|faço|retomo|retomamos)( isso| as tomadas| o resto)? (para |s[óo] )?amanh[ãa]|s[óo] amanh[ãa]|amanh[ãa] (cedo|de manh[ãa]|a partir)|esperar (at[ée]|pel[ao]|a |o |que)|aguard(ar|ando|amos|o) |n[ãa]o d[áa] para|n[ãa]o [ée] poss[íi]vel|imposs[íi]vel|quando (ele|o senhor|a ads|a sess[ãa]o) (avisar|mandar|pedir)'
 # The rule's own name ("antes de esperar", "sem esperar") is not a wait (2026-11-28 false block).
 if printf '%s' "$final" | sed -E 's/(antes de|sem) esperar//Ig' | grep -Eqi "$WAIT" &&! printf '%s' "$final" | grep -qi "caminhos considerados"; then
   printf '%s\n' '{"decision":"block","reason":"CAMINHOS (regra do Evandro 2026-11-28): a resposta fala em esperar, adiar ou não dá, sem a linha \"Caminhos considerados:\". Liste todos os caminhos pelas alavancas de dosetrace/00-caminhos.md (aparelho, servidor, código, Mac e sessões), execute o mais rápido e seguro (ou chame o agente desbloqueador) e reescreva a resposta com a linha \"Caminhos considerados:\"."}'
