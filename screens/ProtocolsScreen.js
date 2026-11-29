@@ -114,7 +114,7 @@ import AppSearchScreen from './AppSearchScreen';
 // The tab root's title row starts 14 pt below the top safe area (protocolsGraduated header
 // paddingTop); the search corner is lifted to the shared 8 pt (B2).
 const PROTOCOLS_HEADER_TOP = 14;
-import { defaultSelection, paneWidths } from '../lib/bookLayout';
+import { defaultSelection, pageWidth as pageWidthOf } from '../lib/bookLayout';
 import { getSelection, clearSelection } from '../lib/bookSelection';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue, noteDraftOutdated } from '../lib/draftStore';
 import { PALETTE, DEFAULT_PROTOCOL_COLOR, displayColor, sameColor, colorNameKey } from '../lib/protocolColors';
@@ -1086,9 +1086,10 @@ export default function ProtocolsScreen() {
   // the corner at full width — it may wrap at a word, never be cut or shrunk (lib/searchCorner).
   const { width: titleWinW } = useWindowSize();
   const titleBook = useBook();
+  const titleInsets = useSafeAreaInsets();
   const [titleWordW, setTitleWordW] = useState(null);
   const [titleSlotW, setTitleSlotW] = useState(null);
-  const titlePage = titleBook ? paneWidths(titleWinW).left : titleWinW;
+  const titlePage = pageWidthOf({ width: titleWinW, insets: titleInsets, book: titleBook });
   const titleStacked = !titleFits({ pageWidth: titlePage, wordWidth: titleWordW, slotWidth: titleSlotW });
   const s = useMemo(() => {
     const b = makeStyles(colors);

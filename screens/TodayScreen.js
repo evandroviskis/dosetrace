@@ -90,12 +90,11 @@ import { observationLine, takenToastText } from '../lib/doseObservation';
 import FoldChevron from '../components/FoldChevron';
 import { MONO } from '../lib/fonts';
 import FoodLogHero from './components/FoodLogHero';
-import BookPanes, { useBook, useBookSelection, useFoldPush } from '../components/BookPanes';
+import BookPanes, { useBook, useBookSelection, useFoldPush, usePaneWidths } from '../components/BookPanes';
 import SearchCorner, { SEARCH_PAGE, useTitleFit } from '../components/SearchCorner';
 import { HEADER_ROW, HEADER_STACKED, TITLE_STACKED } from '../lib/searchCorner';
 import { setTodayFlags } from '../lib/appSearchStore';
 import AppSearchScreen from './AppSearchScreen';
-import { paneWidths } from '../lib/bookLayout';
 import { ProtocolDetail, noteDraftKey } from './ProtocolsScreen';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { getDraft, setDraft, clearDraft } from '../lib/draftStore';
@@ -262,6 +261,7 @@ export default function TodayScreen() {
   const { sel: bookSel, params: bookParams, select: bookSelect } = useBookSelection('Today', 'log');
   useFoldPush('Today'); // BK-10: an opened Dose log becomes the pushed Log screen on fold
   const { width: winW } = useWindowSize();
+  const panes = usePaneWidths(); // BK-9: the pages around the hinge
   const [protocols, setProtocols] = useState([]);
   const [vials, setVials] = useState({}); // keyed by protocol_id
   const [takenCounts, setTakenCounts] = useState({}); // { protocol_id: count } — outcome 'Taken' only
@@ -2633,7 +2633,7 @@ export default function TodayScreen() {
 
   // FT-4 (replaces BK-9's left page): in the book layout the toasts sit on the right page, where the
   // dose buttons are, never across the fold. One column: exactly the old styles (toast === s).
-  const toastOnRightPage = book ? { left: paneWidths(winW).left + paneWidths(winW).gutter + 12 } : null;
+  const toastOnRightPage = book ? { left: panes.left + panes.gutter + 12 } : null;
   const toast = book
     ? { undoBar: [s.undoBar, toastOnRightPage], takeNoticeBar: [s.takeNoticeBar, toastOnRightPage] }
     : s;

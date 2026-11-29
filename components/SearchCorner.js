@@ -8,7 +8,8 @@ import { clearSelection } from '../lib/bookSelection';
 import { View, Text, TouchableOpacity, StyleSheet, AccessibilityInfo, findNodeHandle, PixelRatio } from 'react-native';
 import { useWindowSize } from '../lib/windowSize';
 import { fontFamilyFor } from '../lib/fonts';
-import { paneWidths } from '../lib/bookLayout';
+import { pageWidth as pageWidthOf } from '../lib/bookLayout';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import FeatureIcon from './FeatureIcon';
 import { useTheme } from '../lib/theme';
@@ -48,7 +49,10 @@ export function useTitleFit(title) {
   const book = useBook();
   const [wordW, setWordW] = useState(null);
   const [slotW, setSlotW] = useState(null);
-  const pageWidth = book ? paneWidths(width).left : width;
+  // The page the title really has: the left page in the book, the safe area on one column (the closed
+  // Duo's status column is not page: "Meus protocolos" broke inside the word there).
+  const insets = useSafeAreaInsets();
+  const pageWidth = pageWidthOf({ width, insets, book });
   const stacked = !titleFits({ pageWidth, wordWidth: wordW, slotWidth: slotW });
   const onWords = (e) => {
     const w = Math.max(0, ...((e.nativeEvent && e.nativeEvent.lines) || []).map((l) => l.width || 0));

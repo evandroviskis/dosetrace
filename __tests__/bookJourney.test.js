@@ -181,14 +181,15 @@ test('BK-5: embedded Progress has no back row and no top safe-area edge', () => 
   assert.match(src, /edges=\{embedded \? \['left', 'right'\] : \['top', 'left', 'right'\]\}/);
   assert.match(src, /<View style=\{s\.nav\}>\s*\{embedded \? null : \(\s*<TouchableOpacity onPress=\{\(\) => navigation\.goBack\(\)\}/);
   assert.match(src, /nav: embedded \? \{ height: 8 \} :/, 'no 44 pt back row on the page');
-  assert.match(src, /paneWidth=\{embedded \? paneWidths\(width\)\.right : null\}/, 'the chart fits the page');
+  assert.match(src, /paneWidth=\{embedded \? panes\.right : null\}/, 'the chart fits the page');
+  assert.match(src, /const panes = usePaneWidths\(\);/, 'the right page as it really is (gutter on the hinge)');
 });
 
 test('BK-5: embedded Curve has no back row, no top edge, and is sized to the page', () => {
   const src = read('screens/SerumCurveScreen.js');
   assert.match(src, /edges=\{embedded \? \['left', 'right'\] : TAB_SCREEN_EDGES\}/); // A-136 (1): no bottom on a page
   assert.match(src, /\{embedded \? <View style=\{s\.navEmbedded\} \/> : \(\s*<View style=\{s\.nav\}>/);
-  assert.match(src, /const windowWidth = embedded \? paneWidths\(rawWindowWidth\)\.right : rawWindowWidth;/);
+  assert.match(src, /const windowWidth = embedded \? panes\.right : pageWidth\(\{ width: rawWindowWidth, insets, book: false \}\);/);
   assert.match(src, /if \(embedded\) navigation\.navigate\('Paywall'[^\n]*\n\s*else navigation\.replace\('Paywall'/, 'a tab page has no replace(); the stack screen keeps its guard');
 });
 

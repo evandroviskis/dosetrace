@@ -11,7 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { useWindowSize } from '../lib/windowSize';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import { useFocusEffect } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -54,7 +54,7 @@ import VaccinePage from './components/VaccinePage';
 import { DTSheet, DTActionSheet, DTPickerSheet, DTWheel } from './components/ProtocolParts';
 import { BottomSheet, SheetBar, CloseBar } from './components/BodySheets';
 import CheckMark, { CrossMark } from '../components/CheckMark';
-import BookPanes, { useBook, useBookSelection } from '../components/BookPanes';
+import BookPanes, { useBook, useBookSelection, usePaneWidths } from '../components/BookPanes';
 import SearchCorner, { SEARCH_PAGE, useTitleFit } from '../components/SearchCorner';
 import { HEADER_ROW, HEADER_STACKED, TITLE_STACKED } from '../lib/searchCorner';
 import AppSearchScreen from './AppSearchScreen';
@@ -63,7 +63,7 @@ import { requestVaccine } from '../lib/appSearchStore';
 // The book's left page title row starts 12 pt below the top safe area (scrollPad paddingTop 4 +
 // bookHero paddingTop 8); the search corner is lifted to the shared 8 pt (B2).
 const BODY_BOOK_HEADER_TOP = 12;
-import { defaultSelection, paneWidths } from '../lib/bookLayout';
+import { defaultSelection, pageWidth } from '../lib/bookLayout';
 import { setSelection } from '../lib/bookSelection';
 import DashTile, { dashTileStyles } from './components/DashTile';
 import { reportCards, buildReport, orderCards, labTileSummary, markerCount } from '../lib/labReports';
@@ -206,10 +206,13 @@ export default function BodyScreen({ navigation, route }) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const { width: windowWidth, fontScale } = useWindowSize();
-  // Chart width: screen minus the scroll gutter (16×2) and the card padding (18×2).
-  const CHART_WIDTH = Math.min(windowWidth, CONTENT_MAX_WIDTH) - 32 - 36;
-  // Book layout: the marker chart sized on the right page (BK-9: two equal pages).
-  const bookChartWidth = Math.min(paneWidths(windowWidth).right, CONTENT_MAX_WIDTH) - 32 - 36;
+  // Chart width: the page (the safe area: the closed Duo's status column is not page) minus the scroll
+  // gutter (16×2) and the card padding (18×2).
+  const insets = useSafeAreaInsets();
+  const CHART_WIDTH = Math.min(pageWidth({ width: windowWidth, insets, book: false }), CONTENT_MAX_WIDTH) - 32 - 36;
+  // Book layout: the marker chart sized on the right page as it really is (BK-9: gutter on the hinge).
+  const panes = usePaneWidths();
+  const bookChartWidth = Math.min(panes.right, CONTENT_MAX_WIDTH) - 32 - 36;
   // AS-22: the title goes under the corner when a word cannot fit beside it (components/SearchCorner).
   const titleFit = useTitleFit(t('tab_body'));
   const s = useMemo(() => {

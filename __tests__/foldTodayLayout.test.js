@@ -100,12 +100,12 @@ test('FT-3: a tapped dose opens its protocol page on the left with a way back to
   assert.match(fn, /onPress=\{\(\) => bookSelect\('log'\)\}[\s\S]*‹ \{t\('log_title'\)\}/);
   // BookPanes: the side whose key changed takes the screen reader.
   assert.match(PANES, /export default function BookPanes\(\{ left, right, rightKey, leftKey \}\)/);
-  assert.match(PANES, /<View style=\{s\.pane\} key=\{leftKey\} ref=\{leftRef\}/);
+  assert.match(PANES, /<View style=\{\[s\.pane, \{ flex: 0, width: panes\.left \}\]\} key=\{leftKey\} ref=\{leftRef\}/);
   assert.match(PANES, /if \(leftKey !== keys\.current\.left\) focus\(leftRef\);/);
 });
 
 test('FT-4: the Undo bar and the take notice sit on the right page', () => {
-  assert.match(TODAY, /const toastOnRightPage = book \? \{ left: paneWidths\(winW\)\.left \+ paneWidths\(winW\)\.gutter \+ 12 \} : null;/);
+  assert.match(TODAY, /const toastOnRightPage = book \? \{ left: panes\.left \+ panes\.gutter \+ 12 \} : null;/);
   assert.match(TODAY, /undoBar: \[s\.undoBar, toastOnRightPage\], takeNoticeBar: \[s\.takeNoticeBar, toastOnRightPage\]/);
   assert.equal(/toastOnLeftPage/.test(TODAY), false);
 });

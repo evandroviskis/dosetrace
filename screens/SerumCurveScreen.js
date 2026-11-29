@@ -56,8 +56,9 @@ import { hasPremium } from '../lib/entitlement';
 import { displayColor } from '../lib/protocolColors';
 import CheckMark from '../components/CheckMark';
 import SegmentedBar from '../components/SegmentedBar';
-import { useUnfoldToPage } from '../components/BookPanes';
-import { paneWidths } from '../lib/bookLayout';
+import { useUnfoldToPage, usePaneWidths } from '../components/BookPanes';
+import { pageWidth } from '../lib/bookLayout';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { restoreCurveView, FUTURE_PRESETS } from '../lib/curveView';
 import { useHoursWindow, curveTimeWindow, hoursSplit, HOUR_PRESETS, DEFAULT_HOURS } from '../lib/curveWindow';
 import { loadCurveView, saveCurveView } from '../lib/curveViewStore';
@@ -329,7 +330,10 @@ export default function SerumCurveScreen({ embedded = false }) {
   const [axisNowW, setAxisNowW] = useState(0);
   const [axisLeftW, setAxisLeftW] = useState(0);
   const [axisRightW, setAxisRightW] = useState(0);
-  const windowWidth = embedded ? paneWidths(rawWindowWidth).right : rawWindowWidth;
+  // The chart's page: the right page in the book (gutter on the hinge), the safe area on one column.
+  const panes = usePaneWidths();
+  const insets = useSafeAreaInsets();
+  const windowWidth = embedded ? panes.right : pageWidth({ width: rawWindowWidth, insets, book: false });
   useUnfoldToPage('SerumCurve', { embedded, params: embedded ? null : (route && route.params) || null });
   const s = useMemo(() => makeStyles(colors), [colors]);
 

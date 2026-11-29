@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWindowSize } from '../lib/windowSize';
 import { View, StyleSheet, AccessibilityInfo, findNodeHandle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../lib/theme';
-import { isBook, GUTTER, foldPlan, unfoldPlan } from '../lib/bookLayout';
+import { isBook, GUTTER, foldPlan, unfoldPlan, paneWidths } from '../lib/bookLayout';
 import { getSelection, setSelection, onSelectionChange } from '../lib/bookSelection';
 
 // BK-1: true when the window is wide and tall enough for two pages.
@@ -13,6 +14,14 @@ export function useBook() {
   const { width, height } = useWindowSize(); // the measured window (lib/windowSize): folding updates it
   // The measured window (lib/windowSize) follows every fold, rotation and resize (A-161: any orientation).
   return isBook(width, height);
+}
+
+// BK-9: the two page widths with the gutter on the hinge (the window centre), each page minus its own
+// side's safe-area inset. Every screen that sizes something to a page reads it here.
+export function usePaneWidths() {
+  const { width } = useWindowSize();
+  const insets = useSafeAreaInsets();
+  return paneWidths(width, insets);
 }
 
 // The open item of a tab's right page (BK-8). `fallback` is the default when the user has
@@ -82,11 +91,13 @@ export function useUnfoldToPage(routeName, { embedded, params, beforeLeave } = {
   }, [book, embedded, routeName]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-// The two pages (BK-3…BK-9; leftKey: FT-3): equal halves around a centred gutter with a hairline, each page
+// The two pages (BK-3…BK-9; leftKey: FT-3): the left page ends where the gutter starts, on the hinge
+// (usePaneWidths), the right page takes the rest (equal halves without side insets); a hairline, each page
 // scrolls on its own (the page content brings its own ScrollView). The tab bar stays outside,
 // so it spans the full width (BK-8).
 export default function BookPanes({ left, right, rightKey, leftKey }) {
   const { colors } = useTheme();
+  const panes = usePaneWidths();
   // BK-21: when the user opens another item, the screen reader moves to the page that changed —
   // the right page by default; Today on the Fold opens a tapped dose on the left (FT-3, leftKey).
   const rightRef = useRef(null);
@@ -103,7 +114,7 @@ export default function BookPanes({ left, right, rightKey, leftKey }) {
   }, [leftKey, rightKey]);
   return (
     <View style={s.row}>
-      <View style={s.pane} key={leftKey} ref={leftRef} accessible={false}>{left}</View>
+      <View style={[s.pane, { flex: 0, width: panes.left }]} key={leftKey} ref={leftRef} accessible={false}>{left}</View>
       <View style={s.gutter} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <View style={[s.hair, { backgroundColor: colors.line }]} />
       </View>

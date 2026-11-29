@@ -9,7 +9,6 @@
  */
 import { useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useWindowSize } from '../lib/windowSize';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -17,8 +16,7 @@ import { useTheme } from '../lib/theme';
 import CalculatorSection from './components/CalculatorSection';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import RowChevron from '../components/RowChevron';
-import { useUnfoldToPage, useBookSelection } from '../components/BookPanes';
-import { paneWidths } from '../lib/bookLayout';
+import { useUnfoldToPage, useBookSelection, usePaneWidths } from '../components/BookPanes';
 import FeatureExplainerGate from '../components/FeatureExplainerGate';
 import { getCalcInputsRow, getCalcSnapshots } from '../lib/database';
 import { backTabKey } from '../lib/navBack';
@@ -36,7 +34,7 @@ export default function ProgressScreen({ embedded = false }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const { width } = useWindowSize();
+  const panes = usePaneWidths(); // the right page as it really is (BK-9, gutter on the hinge)
   const s = makeStyles(colors, embedded);
   const flushRef = useRef(null);
   // App search (AS-8, AS-18, AS-27): the landing params — a pushed Progress reads its route params
@@ -65,7 +63,7 @@ export default function ProgressScreen({ embedded = false }) {
       </View>
       <CalculatorSection
         flushRef={flushRef}
-        paneWidth={embedded ? paneWidths(width).right : null}
+        paneWidth={embedded ? panes.right : null}
         focus={embedded ? null : (route && route.params && route.params.focus) || null}
         focusKey={embedded || !route || !route.params ? null : route.params.nonce || null}
         bookFocus={embedded && lp ? lp.focus || null : null}

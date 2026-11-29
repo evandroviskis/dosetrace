@@ -26,6 +26,50 @@ test('BK-9: two equal pages around a centred gutter (the fold lands in the gutte
   assert.ok(hingeX > p.left && hingeX < p.left + p.gutter, 'the hinge is inside the gutter');
 });
 
+// BK-9 on any horizontally opening phone (founder 2026-11-28 23:27: every Fold rule applies to every
+// phone that opens like a book): the gutter sits on the physical hinge, the window centre, never
+// shifted by a safe-area inset. The open iPhone Duo has a status column on its right edge (~84 pt
+// inset): with two flex halves of the safe area the gutter sat ~42 pt left of the hinge.
+const { pageWidth } = require('../lib/bookLayout');
+test('BK-9: with side insets the gutter stays on the window centre; each page loses its own inset', () => {
+  for (const [w, l, r] of [[951, 0, 84], [951, 84, 0], [951, 30, 60], [830, 0, 0]]) {
+    const p = paneWidths(w, { left: l, right: r });
+    const gutterStart = l + p.left;
+    assert.ok(gutterStart <= w / 2 && w / 2 <= gutterStart + p.gutter, `hinge in the gutter (${w}, ${l}, ${r})`);
+    assert.ok(Math.abs(gutterStart + p.gutter / 2 - w / 2) <= 1, 'gutter centred on the hinge');
+    assert.ok(l + p.left + p.gutter + p.right + r <= w && w - (l + p.left + p.gutter + p.right + r) <= 2, 'the pages fill the window');
+  }
+  const duo = paneWidths(951, { left: 0, right: 84 });
+  assert.equal(duo.left, 464);
+  assert.equal(duo.right, 380);
+});
+
+test('BK-9: no side insets (Galaxy Z Fold) gives exactly the old equal halves', () => {
+  for (const w of [830, 884, 904, 951, 1000]) {
+    assert.deepEqual(paneWidths(w, { left: 0, right: 0 }), paneWidths(w));
+    assert.deepEqual(paneWidths(w, undefined), { left: Math.floor((w - GUTTER) / 2), right: Math.floor((w - GUTTER) / 2), gutter: GUTTER });
+  }
+});
+
+test('the width a page really has: the left page in the book, the safe area on one column', () => {
+  assert.equal(pageWidth({ width: 466, insets: { left: 0, right: 100 }, book: false }), 366, 'closed Duo: the status column is not page');
+  assert.equal(pageWidth({ width: 440, insets: { left: 0, right: 0 }, book: false }), 440, 'iPhone portrait unchanged');
+  assert.equal(pageWidth({ width: 951, insets: { left: 0, right: 84 }, book: true }), 464);
+  assert.equal(pageWidth({ width: 830, book: true }), paneWidths(830).left, 'Fold unchanged');
+});
+
+test('BK-9 wiring: BookPanes sizes the left page from the window and the safe-area insets', () => {
+  const src = readSrc('components/BookPanes.js');
+  assert.match(src, /import \{ useSafeAreaInsets \} from 'react-native-safe-area-context';/);
+  assert.match(src, /export function usePaneWidths\(\) \{\s*const \{ width \} = useWindowSize\(\);\s*const insets = useSafeAreaInsets\(\);\s*return paneWidths\(width, insets\);\s*\}/);
+  assert.match(src, /const panes = usePaneWidths\(\);/);
+  assert.match(src, /<View style=\{\[s\.pane, \{ flex: 0, width: panes\.left \}\]\} key=\{leftKey\}/);
+  // Every page width the screens use comes from the same rule (charts and titles fit the real page).
+  for (const f of ['screens/ProgressScreen.js', 'screens/SerumCurveScreen.js', 'screens/BodyScreen.js', 'screens/TodayScreen.js', 'screens/ProtocolsScreen.js', 'components/SearchCorner.js']) {
+    assert.doesNotMatch(readSrc(f), /paneWidths\((?:width|rawWindowWidth|windowWidth|winW|titleWinW)\)/, `${f}: no inset-blind page width`);
+  }
+});
+
 test('BK-3…BK-7: the default right page per tab', () => {
   assert.equal(defaultSelection('Today'), 'log');
   assert.equal(defaultSelection('Protocols', { protocolIds: ['a', 'b'] }), 'a');
