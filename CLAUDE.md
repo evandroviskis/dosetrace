@@ -88,6 +88,17 @@ read dictation generously (transcription slips are not questions).
 
 "Esse é o tipo de situação onde a inteligência artificial deveria sugerir para mim todas as maneiras possíveis e imagináveis de se resolver um problema." The founder is not a programmer and must never have to invent the technical way out. We control the app code, the server, the Mac, the phones and the other sessions; nothing waits as if another company had to answer. Before telling him to wait, postponing, or saying something cannot be done: list every path (device clock/language/data by adb or simctl, SQL on test accounts, a script, a wake-up, doing it directly), pick the fastest safe one and execute it; call the **desbloqueador** agent when one look does not solve it. The UserPromptSubmit hook prints ~/Desktop/Second Brain/dosetrace/00-caminhos.md at every prompt, and the Stop hook blocks a reply that talks of waiting without a line "Caminhos considerados:". (Exists because the S25 female take of video 7 waited ~72 hours for the 11:00 window when moving the phone clock back did it in minutes.)
 
+## Standing rule: simulators first, all four, in parallel (founder, 2026-11-29)
+
+"A partir de hoje, poderia colocar o Fold no simulador como padrão para fazer testes… obrigatoriamente fazendo
+nos 4… crie múltiplos agentes que façam os testes simultaneamente." Every test, visual check and how-to recording
+runs on the Mac's four virtual devices: iPhone (simulator 8F0CF1C2-1FA6-42A0-8B71-374222A7AD72), iPhone Duo
+(5CBE62A3-BDCE-47FF-9585-96DC411BBC57), Fold (Android emulator fold7 open 1968x2184 / fold7c closed 1080x2520,
+density 420) and a regular Android phone (emulator dt1). Run them in parallel with several agents. A physical
+phone is used only for what a simulator cannot reproduce (say which in one line); never wait for a phone to be
+plugged in. Applies to the app, Ads and Painel sessions. (Exists because the Fold-open how-to videos waited days
+for the physical Fold when a virtual Fold was always possible and was never suggested.)
+
 ## Standing rule: check the record before proposing (founder, 2026-10-23)
 
 Before any proposal, fix, recommendation or decision question to the founder, run
