@@ -107,7 +107,7 @@ BEGIN
       jsonb_build_object('qty',1,'unit',u1,'food',f1,'kcal',100,'protein_g',6,'carb_g',8,'fat_g',5,'fiber_g',0,'category','breakfast','days_ago',null,'confidence','med'),
       jsonb_build_object('qty',1,'unit',null,'food',f2,'kcal',105,'protein_g',1.3,'carb_g',27,'fat_g',0.4,'fiber_g',3.1,'category','breakfast','days_ago',null,'confidence','med')),
     205, 7, 35, 5, 'ai', 'done', ((d0 - 2) + time '08:00') AT TIME ZONE tz, now())
-  ON CONFLICT (id) DO UPDATE SET entry_date = EXCLUDED.entry_date, raw_text = EXCLUDED.raw_text, parsed_items = EXCLUDED.parsed_items, updated_at = now();
+  ON CONFLICT (id) DO UPDATE SET entry_date = EXCLUDED.entry_date, raw_text = EXCLUDED.raw_text, parsed_items = EXCLUDED.parsed_items, kcal = EXCLUDED.kcal, protein_g = EXCLUDED.protein_g, carb_g = EXCLUDED.carb_g, fat_g = EXCLUDED.fat_g, created_at = EXCLUDED.created_at, updated_at = now();
 END $$;
 
 -- Check (run after): what the phone should show.
