@@ -152,7 +152,7 @@ test('config: packages pinned; Android never links the native bottom tabs; no pl
   // The iOS pod (SwiftUIIntrospect, Swift) builds with the static frameworks already in use, iOS 16 ≥ its 14.
   const bp = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-build-properties')[1];
   assert.equal(bp.ios.useFrameworks, 'static');
-  assert.ok(parseFloat(bp.ios.deploymentTarget) >= 14);
+  assert.ok(parseFloat(bp.ios.deploymentTarget) >= 16.4, "Expo SDK 56+ supports iOS 16.4 and later");
 });
 
 // Senior review 2026-11-01 (B1): a notification tap navigates to MainTabs while a screen is open over

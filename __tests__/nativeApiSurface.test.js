@@ -95,7 +95,7 @@ function usages() {
         for (const m of src.matchAll(/getNotifications\(\)\.(\w+)/g)) add(m[1], 'getter');
       }
       // A default-import of a class (e.g. Purchases) is read like a namespace.
-      for (const m of src.matchAll(new RegExp(`import\\s+(\\w+)(?:\\s*,\\s*\\{[^}]*\\})?\\s+from\\s+${q}`, 'g'))) if (pkg === 'react-native-purchases') ns.add(m[1]);
+      for (const m of src.matchAll(new RegExp(`import\\s+(\\w+)(?:\\s*,\\s*\\{[^}]*\\})?\\s+from\\s+${q}`, 'g'))) if (pkg === 'react-native-purchases' || pkg === '@react-native-community/netinfo') ns.add(m[1]);
       for (const b of ns) {
         for (const m of src.matchAll(new RegExp(`(?<![\\w.])${esc(b)}\\.(\\w+)`, 'g'))) add(m[1], `${b}.`);
       }
