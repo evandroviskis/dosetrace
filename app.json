@@ -15,7 +15,6 @@
       "de": "./locales/de.json",
       "it": "./locales/it.json"
     },
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -57,7 +56,6 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0C2340"
       },
-      "edgeToEdgeEnabled": true,
       "package": "io.outcom.dosetrace",
       "permissions": [
         "SCHEDULE_EXACT_ALARM"

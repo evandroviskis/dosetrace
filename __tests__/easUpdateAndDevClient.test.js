@@ -16,8 +16,10 @@ const pkg = JSON.parse(read('package.json'));
 const app = JSON.parse(read('app.json')).expo;
 const eas = JSON.parse(read('eas.json'));
 
-test('EAS Update: expo-updates is installed for SDK 54', () => {
-  assert.match(pkg.dependencies['expo-updates'] || '', /^~29\./);
+test('EAS Update: expo-updates is installed for the app\'s Expo SDK (since SDK 55 every package shares the SDK major)', () => {
+  const sdk = /^~(\d+)\./.exec(pkg.dependencies.expo || '');
+  assert.ok(sdk, 'expo pinned with ~');
+  assert.match(pkg.dependencies['expo-updates'] || '', new RegExp(`^~${sdk[1]}\\.`));
 });
 
 test('EAS Update: the app asks this project for updates, and only for its own native build', () => {

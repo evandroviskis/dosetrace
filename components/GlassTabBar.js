@@ -5,13 +5,13 @@
 // slides to the next one with a spring and a short stretch, as Apple's bubble does. Active = ink,
 // never blue. It takes its own room in the layout (lib/tabBarStyle glassBarRoom), so no screen ends
 // behind it. Colours: theme tokens glass* only (lib/theme).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../lib/theme';
 import { glassBarRoom } from '../lib/tabBarStyle';
-import { loadBlurView } from '../lib/nativeViews';
+import { loadBlurView, loadBlurTargetView } from '../lib/nativeViews';
 
 const PAD = 4;
 
@@ -20,6 +20,9 @@ const PAD = 4;
 // screen's ground under the capsule — accepted. Without the native view (a binary built before it, e.g.
 // today's dev client) BlurView is null and the capsule paints glassFill itself, exactly as before.
 const BlurView = loadBlurView();
+// SDK 55: the Android blur shows only what its BlurTargetView holds (without one it falls back to no
+// blur): the target is the bar's ground, a sibling under the capsule, as the decor view was before.
+const BlurTargetView = loadBlurTargetView();
 // Blur strength per theme (expo-blur 1–100; its tint overlay grows with it): light glass stays bright,
 // dark glass a little deeper.
 const BLUR = { light: 24, dark: 32 };
@@ -49,6 +52,7 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
   const tabW = w > 0 ? (w - PAD * 2) / n : 0;
   const x = useSharedValue(0);
   const sx = useSharedValue(1);
+  const blurTarget = useRef(null);
 
   useEffect(() => {
     if (!tabW) return;
@@ -63,6 +67,9 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
   // which keeps Android's elevation shadow; the glass tint (glassFill) sits on the blur.
   return (
     <View style={{ height: room.total, paddingTop: room.topGap, paddingBottom: room.bottomGap + room.inset, backgroundColor: c.ground }}>
+      {BlurView && BlurTargetView ? (
+        <BlurTargetView ref={blurTarget} pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.ground }]} />
+      ) : null}
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
         style={[s.bar, { height: room.barHeight, borderRadius: room.barHeight / 2, backgroundColor: BlurView ? c.ground : c.glassFill, borderColor: c.glassEdge, shadowColor: c.glassShade }]}
@@ -70,7 +77,8 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
         {BlurView ? (
           <BlurView
             pointerEvents="none"
-            experimentalBlurMethod="dimezisBlurView"
+            blurMethod="dimezisBlurView"
+            blurTarget={blurTarget}
             intensity={isDark ? BLUR.dark : BLUR.light}
             tint={isDark ? 'dark' : 'light'}
             style={[StyleSheet.absoluteFill, { borderRadius: room.barHeight / 2, overflow: 'hidden' }]}

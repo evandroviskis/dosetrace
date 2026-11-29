@@ -100,9 +100,10 @@ test('GB-4: the opening skeleton (BootTabs) draws the same glass bar with the sa
   assert.match(bar, /<GlassTabBar state=\{bar\} descriptors=\{descriptors\} navigation=\{barNav\} insets=\{insets\} \/>/);
 });
 
-test('fallback: Android blurs only when expo-blur\'s native view (ExpoBlurView) is in the binary; any error means no', () => {
+test('fallback: Android blurs only when expo-blur\'s native module (ExpoBlur since SDK 55) is in the binary; any error means no', () => {
   const N = nativeViews();
-  assert.equal(N.hasNativeBlur({ os: 'android', hasModule: (n) => n === 'ExpoBlurView' }), true);
+  assert.equal(N.hasNativeBlur({ os: 'android', hasModule: (n) => n === 'ExpoBlur' }), true);
+  assert.equal(N.hasNativeBlur({ os: 'android', hasModule: (n) => n === 'ExpoBlurView' }), false, 'the SDK 54 name is gone');
   assert.equal(N.hasNativeBlur({ os: 'android', hasModule: () => false }), false, 'today\'s dev client: no native module');
   assert.equal(N.hasNativeBlur({ os: 'android', hasModule: () => { throw new Error('boom'); } }), false, 'never a crash');
   assert.equal(N.hasNativeBlur({ os: 'ios', hasModule: () => true }), false, 'the iPhone paints the glass fill, like Android\'s look');
@@ -115,7 +116,14 @@ test('fallback: Android blurs only when expo-blur\'s native view (ExpoBlurView) 
 test('Android blur (option A): a BlurView behind the capsule with the glass tint on top; without the native view, today\'s bar exactly', () => {
   const bar = read('components/GlassTabBar.js');
   assert.match(bar, /const BlurView = loadBlurView\(\);/);
-  assert.match(bar, /experimentalBlurMethod="dimezisBlurView"/);
+  // SDK 55: experimentalBlurMethod became blurMethod, and Android blurs only a BlurTargetView it is
+  // given (without one it falls back to no blur). The target is the bar's own ground, a sibling under
+  // the capsule (the target may not contain the BlurView that blurs it).
+  assert.match(bar, /const BlurTargetView = loadBlurTargetView\(\);/);
+  assert.match(bar, /blurMethod="dimezisBlurView"/);
+  assert.doesNotMatch(bar, /experimentalBlurMethod/);
+  assert.match(bar, /blurTarget=\{blurTarget\}/);
+  assert.match(bar, /<BlurTargetView ref=\{blurTarget\} pointerEvents="none" style=\{\[StyleSheet\.absoluteFill, \{ backgroundColor: c\.ground \}\]\} \/>/);
   assert.match(bar, /intensity=\{isDark \? BLUR\.dark : BLUR\.light\}/);
   assert.match(bar, /tint=\{isDark \? 'dark' : 'light'\}/);
   // The glass* tokens stay the tint layer over the blur.
@@ -132,7 +140,7 @@ test('config: packages pinned; Android never links the native bottom tabs; no pl
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.dependencies['react-native-bottom-tabs'], '1.4.0');
   assert.equal(pkg.dependencies['@bottom-tabs/react-navigation'], '1.4.0');
-  assert.match(pkg.dependencies['expo-blur'], /^~15\.0\./, 'the SDK 54 version');
+  assert.match(pkg.dependencies['expo-blur'], /^~5[5-8]\.0\./, 'the SDK version');
   // Android keeps the JS glass bar: the native tab view is not linked there, so its config plugin
   // (it only switches Android's AppTheme to Material 3) is not added.
   const rnc = require(path.join(ROOT, 'react-native.config.js'));

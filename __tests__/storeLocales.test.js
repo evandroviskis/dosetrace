@@ -27,7 +27,10 @@ async function introspect(platform) {
 async function finalInfoPlist() {
   return (await introspect('ios')).ios.infoPlist;
 }
-const userFacingKeys = (plist) => Object.keys(plist).filter((k) => /UsageDescription$/.test(k)).sort();
+// SDK 55+: expo-dev-client adds its own NSLocalNetworkUsageDescription ("Expo Dev Launcher uses the local
+// network...") and a build phase that deletes it from every non-Debug build, so no store user sees it.
+const devOnly = (plist, k) => k === 'NSLocalNetworkUsageDescription' && /^Expo Dev Launcher/.test(String(plist[k]));
+const userFacingKeys = (plist) => Object.keys(plist).filter((k) => /UsageDescription$/.test(k) && !devOnly(plist, k)).sort();
 const readLocale = (lang) => JSON.parse(fs.readFileSync(path.join(ROOT, app.locales[lang]), 'utf8'));
 
 test('A-130: app.json declares expo.locales for exactly the 6 app languages, matching CFBundleLocalizations', () => {
