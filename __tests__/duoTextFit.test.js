@@ -37,6 +37,21 @@ test('the ring card side labels stay on one line and shrink to fit, never cut', 
   }
 });
 
+// 4. Closed Duo, "Meus protocolos": the title's words are measured one per line in a hidden box. The box
+//    was 1 pt tall with overflow hidden; React Native 0.88 reports onTextLayout lines only inside the
+//    box's height, so only "Meus" (87 pt) came back, never "protocolos" (~172 pt), and the title never
+//    went under the corner (read from the Duo simulator log: titleWordW 87.5, page 382, slot 169).
+//    The box keeps its height to its content (still off screen, invisible, out of the flow).
+test('the title-word measure box does not clip its lines (every word is measured)', () => {
+  const src = read('components/SearchCorner.js');
+  const box = /box: \{([^}]*)\}/.exec(src);
+  assert.ok(box, 'm.box');
+  assert.doesNotMatch(box[1], /height:|overflow: 'hidden'/, box[1]);
+  assert.match(box[1], /position: 'absolute'/);
+  assert.match(box[1], /opacity: 0/);
+  assert.match(box[1], /left: -3000/);
+});
+
 // The trackerFit rules on the closed Duo's page (366 pt: slab 334, interior 294), every language: the
 // text column it leaves holds the longest label and count at the smallest size the text may take.
 function loadFit() {

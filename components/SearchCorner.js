@@ -79,7 +79,7 @@ export function WordsMeasure({ title, style, onWords }) {
 }
 
 const m = StyleSheet.create({
-  box: { position: 'absolute', left: -3000, top: 0, width: 1000, height: 1, overflow: 'hidden', opacity: 0 },
+  box: { position: 'absolute', left: -3000, top: 0, width: 1000, opacity: 0 }, // no height: RN 0.88 reports only the lines inside it
   text: { flex: 0, flexShrink: 0, minWidth: 0, alignSelf: 'flex-start' },
 });
 
