@@ -28,10 +28,11 @@ const BlurTargetView = loadBlurTargetView();
 const BLUR = { light: 24, dark: 32 };
 
 // The glass highlight: the sheen colour fading out over the upper half (Apple's glass catches the
-// light along its top edge).
-function Sheen({ id, color, strength, radius }) {
+// light along its top edge). Drawn at the measured size (width, height): sized by style alone, the
+// native SVG kept its first size when the window grew (Duo opened, 2026-11-29).
+function Sheen({ id, color, strength, radius, width, height }) {
   return (
-    <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <Svg pointerEvents="none" width={width} height={height} style={StyleSheet.absoluteFill}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={color} stopOpacity={strength} />
@@ -39,7 +40,7 @@ function Sheen({ id, color, strength, radius }) {
           <Stop offset="1" stopColor={color} stopOpacity={strength * 0.25} />
         </LinearGradient>
       </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" rx={radius} ry={radius} fill={`url(#${id})`} />
+      <Rect x="0" y="0" width={width} height={height} rx={radius} ry={radius} fill={`url(#${id})`} />
     </Svg>
   );
 }
@@ -86,10 +87,10 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
             <View style={[StyleSheet.absoluteFill, { backgroundColor: c.glassFill }]} />
           </BlurView>
         ) : null}
-        <Sheen id="glassBarSheen" color={c.glassSheen} strength={isDark ? 0.14 : 0.85} radius={room.barHeight / 2} />
+        <Sheen id="glassBarSheen" color={c.glassSheen} strength={isDark ? 0.14 : 0.85} radius={room.barHeight / 2} width={w} height={room.barHeight} />
         {tabW > 0 && (
           <Animated.View pointerEvents="none" style={[s.lens, { width: tabW, height: lensH, borderRadius: lensH / 2, backgroundColor: c.glassLens, borderColor: c.glassEdge }, lens]}>
-            <Sheen id="glassLensSheen" color={c.glassSheen} strength={isDark ? 0.22 : 1} radius={lensH / 2} />
+            <Sheen id="glassLensSheen" color={c.glassSheen} strength={isDark ? 0.22 : 1} radius={lensH / 2} width={tabW} height={lensH} />
           </Animated.View>
         )}
         {state.routes.map((route, i) => {
