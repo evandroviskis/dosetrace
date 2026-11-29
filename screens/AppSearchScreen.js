@@ -234,7 +234,7 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
   const shownTexts = showAll ? texts : texts.slice(0, TEXT_LIMIT);
 
   return (
-    <SafeAreaView style={s.container} edges={embedded ? ['left', 'right'] : TAB_SCREEN_EDGES}>
+    <SafeAreaView style={s.container} edges={embedded ? [] : TAB_SCREEN_EDGES}>
       <View style={[s.centered, s.top]}>
         <View style={[s.field, focused && s.fieldOn]}>
           <View style={s.fieldIcon}><FeatureIcon name="search" size={20} color={colors.ink3} /></View>

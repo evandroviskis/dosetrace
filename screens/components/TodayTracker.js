@@ -109,8 +109,8 @@ export default function TodayTracker({ rings, weekDots = [], streak = 0, streakD
       <View style={s.sideRow}>
         <Gauge size={44} pct={p} inv={inv} />
         <View style={s.sideText} onLayout={(e) => measureCol(i, e.nativeEvent.layout.width)}>
-          <Text style={[s.sideLabel, { fontSize: labelSize }]} numberOfLines={1}>{label}</Text>
-          <Text style={[s.sideSub, { fontSize: subSize }]} numberOfLines={1}>{sub}</Text>
+          <Text style={[s.sideLabel, { fontSize: labelSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{label}</Text>
+          <Text style={[s.sideSub, { fontSize: subSize }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{sub}</Text>
         </View>
         <Text style={[s.sidePct, fit.pctMax != null && { maxWidth: fit.pctMax }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>{p == null ? '—' : p}<Text style={s.sidePctSign}>{p == null ? '' : '%'}</Text></Text>
       </View>

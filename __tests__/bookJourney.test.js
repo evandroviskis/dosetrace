@@ -178,7 +178,7 @@ for (const { file, route } of EMBEDDED) {
 
 test('BK-5: embedded Progress has no back row and no top safe-area edge', () => {
   const src = read('screens/ProgressScreen.js');
-  assert.match(src, /edges=\{embedded \? \['left', 'right'\] : \['top', 'left', 'right'\]\}/);
+  assert.match(src, /edges=\{embedded \? \[\] : \['top', 'left', 'right'\]\}/);
   assert.match(src, /<View style=\{s\.nav\}>\s*\{embedded \? null : \(\s*<TouchableOpacity onPress=\{\(\) => navigation\.goBack\(\)\}/);
   assert.match(src, /nav: embedded \? \{ height: 8 \} :/, 'no 44 pt back row on the page');
   assert.match(src, /paneWidth=\{embedded \? panes\.right : null\}/, 'the chart fits the page');
@@ -187,7 +187,7 @@ test('BK-5: embedded Progress has no back row and no top safe-area edge', () => 
 
 test('BK-5: embedded Curve has no back row, no top edge, and is sized to the page', () => {
   const src = read('screens/SerumCurveScreen.js');
-  assert.match(src, /edges=\{embedded \? \['left', 'right'\] : TAB_SCREEN_EDGES\}/); // A-136 (1): no bottom on a page
+  assert.match(src, /edges=\{embedded \? \[\] : TAB_SCREEN_EDGES\}/); // A-136 (1): no bottom on a page
   assert.match(src, /\{embedded \? <View style=\{s\.navEmbedded\} \/> : \(\s*<View style=\{s\.nav\}>/);
   assert.match(src, /const windowWidth = embedded \? panes\.right : pageWidth\(\{ width: rawWindowWidth, insets, book: false \}\);/);
   assert.match(src, /if \(embedded\) navigation\.navigate\('Paywall'[^\n]*\n\s*else navigation\.replace\('Paywall'/, 'a tab page has no replace(); the stack screen keeps its guard');
@@ -195,7 +195,7 @@ test('BK-5: embedded Curve has no back row, no top edge, and is sized to the pag
 
 test('BK-5: embedded food chat has no Done, no top edge, no auto-close, params from the prop', () => {
   const src = read('screens/FoodChatScreen.js');
-  assert.match(src, /const edges = embedded \? \['left', 'right'\] :/);
+  assert.match(src, /const edges = embedded \? \[\] :/);
   assert.match(src, /\{embedded \? null : \(\s*<TouchableOpacity onPress=\{\(\) => navigation\.goBack\(\)\}/);
   assert.match(src, /const routeParams = embedded \? \(paramsProp \|\| null\) : \(\(route && route\.params\) \|\| null\);/);
   assert.match(src, /const eveningParam = routeParams\?\.eveningDay;/);

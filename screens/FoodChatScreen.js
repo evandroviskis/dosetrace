@@ -872,7 +872,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
   // Journey redesign part 21 (founder 2026-10-02): the chat opens full screen on both
   // platforms (it used to be an iOS sheet that started below the status bar, A-68), so it
   // holds the top edge itself. On a book page the Journey tab screen already holds it.
-  const edges = embedded ? ['left', 'right'] : TAB_SCREEN_EDGES; // above the glass bar, which clears the system bar
+  const edges = embedded ? [] : TAB_SCREEN_EDGES; // above the glass bar, which clears the system bar
   return (
     <SafeAreaView style={s.container} edges={edges}>
       <View style={s.header} {...headerSwipe.panHandlers}>

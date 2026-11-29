@@ -47,7 +47,7 @@ export default function ProgressScreen({ embedded = false }) {
     beforeLeave: () => { if (flushRef.current) flushRef.current(); },
   });
   return (
-    <SafeAreaView style={s.container} edges={embedded ? ['left', 'right'] : ['top', 'left', 'right']}>
+    <SafeAreaView style={s.container} edges={embedded ? [] : ['top', 'left', 'right']}>
       <View style={s.column}>
       <View style={s.nav}>
         {embedded ? null : (

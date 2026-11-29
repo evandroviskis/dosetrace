@@ -64,6 +64,6 @@ test('A-136 (3): the tracker uses the fit and keeps each line on one line', () =
   assert.match(src, /<View style=\{\[s\.gauges, \{ gap: fit\.gap \}\]\}>/);
   // A-135 council (5): both rows share one label size and one count size (sideTextSize, floor 0.75).
   for (const st of ['sideLabel', 'sideSub']) {
-    assert.match(src, new RegExp(`style=\\{\\[s\\.${st}, \\{ fontSize: (label|sub)Size \\}\\]\\} numberOfLines=\\{1\\}>`), st);
+    assert.match(src, new RegExp(`style=\\{\\[s\\.${st}, \\{ fontSize: (label|sub)Size \\}\\]\\} numberOfLines=\\{1\\} adjustsFontSizeToFit minimumFontScale=\\{0\\.75\\}>`), st);
   }
 });

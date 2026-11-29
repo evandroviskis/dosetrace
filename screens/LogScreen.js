@@ -853,7 +853,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   );
 
   return (
-    <SafeAreaView style={s.container} edges={embedded ? ['left', 'right'] : TAB_SCREEN_EDGES}>
+    <SafeAreaView style={s.container} edges={embedded ? [] : TAB_SCREEN_EDGES}>
       {!lead && (
       <View style={[s.nav, embedded && s.navEmbedded]}>
         {!embedded && (

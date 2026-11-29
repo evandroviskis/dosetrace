@@ -972,7 +972,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   const openLearnMore = () => { setCardsOpen(false); const r = learnMoreRoute(); setTimeout(() => navigation.navigate(r.route, r.params), 300); };
 
   return (
-    <SafeAreaView style={s.container} edges={embedded ? ['left', 'right'] : TAB_SCREEN_EDGES}>
+    <SafeAreaView style={s.container} edges={embedded ? [] : TAB_SCREEN_EDGES}>
       {embedded ? <View style={s.navEmbedded} /> : (
         <View style={s.nav}>
           <TouchableOpacity
