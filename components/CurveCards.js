@@ -87,7 +87,7 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
 
 const makeStyles = (c) => StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: c.overlay },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: c.overlay },
   sheet: { maxHeight: '92%', backgroundColor: c.raised, borderRadius: 24, overflow: 'hidden' },
   body: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 18 },
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.line, marginBottom: 14 },

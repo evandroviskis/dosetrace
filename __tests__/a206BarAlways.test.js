@@ -136,15 +136,17 @@ test('Android blur (option A): a BlurView behind the capsule with the glass tint
   assert.doesNotMatch(bar, /#[0-9a-fA-F]{3,8}\b|'white'|'black'|rgba\(/);
 });
 
-test('config: packages pinned; Android never links the native bottom tabs; no plugin needed for either', () => {
+// Expo SDK 58 upgrade (2026-11-28): the native tab packages had stayed in the binary only "until the
+// next native build" (c488bdf7, 2026-11-01); the iPhone uses the glass bar since. react-native-bottom-tabs
+// 1.4.0 no longer compiles with React Native 0.88 (RCTConversions.h), and the SDK upgrade is a native
+// build anyway, so they go (rebuild = replace), with the react-native.config.js entry that kept them
+// off Android.
+test('config: no native tab package left; no plugin needed for the blur', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.dependencies['react-native-bottom-tabs'], '1.4.0');
-  assert.equal(pkg.dependencies['@bottom-tabs/react-navigation'], '1.4.0');
+  assert.equal(pkg.dependencies['react-native-bottom-tabs'], undefined);
+  assert.equal(pkg.dependencies['@bottom-tabs/react-navigation'], undefined);
+  assert.ok(!exists('react-native.config.js'), 'nothing left to keep off Android');
   assert.match(pkg.dependencies['expo-blur'], /^~5[5-8]\.0\./, 'the SDK version');
-  // Android keeps the JS glass bar: the native tab view is not linked there, so its config plugin
-  // (it only switches Android's AppTheme to Material 3) is not added.
-  const rnc = require(path.join(ROOT, 'react-native.config.js'));
-  assert.equal(rnc.dependencies['react-native-bottom-tabs'].platforms.android, null);
   const app = JSON.parse(read('app.json'));
   const plugins = app.expo.plugins.map((p) => (Array.isArray(p) ? p[0] : p));
   assert.ok(!plugins.includes('react-native-bottom-tabs'), 'Android AppTheme stays as it is');

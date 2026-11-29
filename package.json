@@ -10,7 +10,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@bottom-tabs/react-navigation": "1.4.0",
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/geist-mono": "^0.4.3",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
@@ -55,7 +54,6 @@
     "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-bottom-tabs": "1.4.0",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-purchases": "^11.1.0",
     "react-native-reanimated": "4.7.1",

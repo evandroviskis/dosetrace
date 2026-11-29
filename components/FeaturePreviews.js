@@ -488,7 +488,7 @@ export function FeaturePreviewSheet({ featureKey, onClose, onUnlock }) {
 
 const makeStyles = (c) => StyleSheet.create({
   wrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: c.overlay },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: c.overlay },
   sheet: { maxHeight: '92%', backgroundColor: c.raised, borderRadius: 26, overflow: 'hidden' },
   sheetBody: { padding: 20, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },

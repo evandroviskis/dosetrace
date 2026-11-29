@@ -171,7 +171,7 @@ const makeStyles = (c, slab) => StyleSheet.create({
   slab: { backgroundColor: slab, borderRadius: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, gap: 18, marginHorizontal: 16, marginBottom: 26 },
   gauges: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   big: { width: 132, height: 132 },
-  bigIn: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 1, paddingHorizontal: 22 },
+  bigIn: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 1, paddingHorizontal: 22 },
   bigNum: { fontSize: 32, fontWeight: '500', color: c.ink, letterSpacing: -1.28, fontVariant: ['tabular-nums'] },
   bigNumSign: { fontSize: 16, color: c.ink2 },
   bigNothing: { fontSize: 15, fontWeight: '600', color: c.ink, textAlign: 'center' },

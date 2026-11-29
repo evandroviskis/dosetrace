@@ -301,7 +301,7 @@ const makeStyles = (c) => StyleSheet.create({
   slab: { backgroundColor: c.slab, borderRadius: 28, marginHorizontal: 16, marginBottom: 26, overflow: 'hidden' },
   slabIn: { flex: 1, paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16, gap: 18 },
   gauges: { flexDirection: 'row', alignItems: 'center', gap: 18 },
-  bigIn: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  bigIn: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 1 },
   side: { flex: 1, gap: 14, minWidth: 0 },
   sideRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   sideText: { flex: 1, minWidth: 0, gap: 2 },

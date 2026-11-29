@@ -42,6 +42,39 @@ test('the installed React Native no longer exports InteractionManager (the reaso
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'node_modules/react-native/index.js'), 'utf8'), /get InteractionManager\(\)\s*\{\s*return require/);
 });
 
+// React Native 0.88 also dropped StyleSheet.absoluteFillObject. `...StyleSheet.absoluteFillObject` then
+// spreads undefined: no error, the overlay just stops being absolute. The Today ring's "0% / 0 de 2
+// hoje" fell out of the ring onto the weekday row (Duo simulator, 2026-11-29), and the same pattern sat
+// in the curve cards, the feature previews and explainers and the Today skeleton.
+const appFiles = () => ['App.js', 'index.js', ...['lib', 'components', 'screens'].flatMap((d) => walk(path.join(ROOT, d)))].map((f) => (path.isAbsolute(f) ? f : path.join(ROOT, f)));
+
+test('every StyleSheet member the app uses exists in the installed React Native', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'node_modules/react-native/Libraries/StyleSheet/StyleSheetExports.js'), 'utf8');
+  const obj = src.slice(src.indexOf('export default {') >= 0 ? src.indexOf('export default {') : src.indexOf('hairlineWidth'));
+  const members = new Set([...obj.matchAll(/^\s{2}(?:get\s+)?(\w+)\s*(?:[,:(<]|$)/gm)].map((m) => m[1]));
+  assert.ok(members.has('create') && members.has('absoluteFill') && members.has('hairlineWidth'), `sanity: ${[...members].join(', ')}`);
+  const bad = [];
+  for (const f of appFiles()) {
+    for (const m of fs.readFileSync(f, 'utf8').matchAll(/\bStyleSheet\.(\w+)/g)) if (!members.has(m[1])) bad.push(`${path.relative(ROOT, f)}: StyleSheet.${m[1]}`);
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+
+test('every name the app imports from react-native is still exported by the installed version', () => {
+  const idx = fs.readFileSync(path.join(ROOT, 'node_modules/react-native/index.js'), 'utf8');
+  const exported = new Set([...idx.matchAll(/^\s{2}get (\w+)\(\)/gm)].map((m) => m[1]));
+  for (const m of idx.matchAll(/defineProperty\(module\.exports, '(\w+)'/g)) if (!REMOVED.includes(m[1])) exported.add(m[1]);
+  assert.ok(exported.has('View') && exported.has('StyleSheet'), 'sanity');
+  const bad = [];
+  for (const f of appFiles()) {
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/import\s*(?:\w+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]react-native['"]/g)) {
+      for (const n of m[1].split(',').map((x) => x.trim().split(/\s+as\s+/)[0]).filter(Boolean)) if (!exported.has(n)) bad.push(`${path.relative(ROOT, f)}: ${n}`);
+    }
+  }
+  assert.deepEqual([...new Set(bad)], []);
+});
+
 test('neither the app nor the navigation packages read a removed React Native export', () => {
   const dirs = ['App.js', 'index.js', 'lib', 'components', 'screens'].map((d) => path.join(ROOT, d));
   for (const p of ['stack', 'native', 'bottom-tabs', 'elements', 'core']) dirs.push(path.join(ROOT, 'node_modules/@react-navigation', p, 'lib/module'));
