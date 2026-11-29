@@ -18,7 +18,9 @@ const app = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).exp
 // defaults, e.g. expo-secure-store's Face ID text). Introspection only:
 // it reads the config and writes nothing.
 async function introspect(platform) {
-  const cliPkg = require.resolve('expo/node_modules/@expo/cli/package.json', { paths: [ROOT] });
+  // The CLI's own copy of the config tools (SDK 58's expo package "exports" no longer lets a
+  // require.resolve reach into expo/node_modules, so the folder is found by path).
+  const cliPkg = [path.join(ROOT, 'node_modules/expo/node_modules/@expo/cli/package.json'), path.join(ROOT, 'node_modules/@expo/cli/package.json')].find((p) => fs.existsSync(p));
   const { getPrebuildConfigAsync } = require(require.resolve('@expo/prebuild-config', { paths: [cliPkg] }));
   const { compileModsAsync } = require(require.resolve('@expo/config-plugins', { paths: [ROOT] }));
   const { exp } = await getPrebuildConfigAsync(ROOT, { platforms: [platform] });

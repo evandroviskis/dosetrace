@@ -144,6 +144,21 @@ test('the SQLite database methods the app calls exist on the installed expo-sqli
   for (const n of used) assert.ok(members.has(n), `SQLiteDatabase.${n}`);
 });
 
+// Xcode 27 / iOS 27 SDK: RevenueCat iOS 5.67.1 (react-native-purchases 9.15.2) no longer compiles
+// (PaywallColor.swift: invalid redeclaration of the synthesized init(stringRepresentation:)). The
+// iOS SDK comes through PurchasesHybridCommon pinned in the package's podspec. Version 12 of the
+// package is Swift Package Manager only (a preview in Expo 58), so the app stays on a CocoaPods line.
+test('react-native-purchases pulls a RevenueCat iOS SDK that builds with Xcode 27, through CocoaPods', () => {
+  const dir = path.join(ROOT, 'node_modules/react-native-purchases');
+  const v = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version;
+  const major = Number(v.split('.')[0]);
+  assert.ok(major >= 11 && major < 12, `react-native-purchases ${v}: 11.x (12 is SPM only)`);
+  const pod = fs.readFileSync(path.join(dir, 'RNPurchases.podspec'), 'utf8');
+  const hc = /dependency\s+"PurchasesHybridCommon",\s*'(\d+)\.(\d+)\.(\d+)'/.exec(pod);
+  assert.ok(hc, 'PurchasesHybridCommon pinned in the podspec');
+  assert.ok(Number(hc[1]) > 20 || (Number(hc[1]) === 20 && Number(hc[2]) >= 15), `PurchasesHybridCommon ${hc.slice(1).join('.')} (20.15.0 = RevenueCat 5.103.2)`);
+});
+
 test('the GoogleSignin methods the app calls exist on the installed google-signin', () => {
   const members = declaredMembers('@react-native-google-signin/google-signin/lib/typescript/src/signIn/GoogleSignin.d.ts', 'export declare const GoogleSignin');
   const used = new Set();
