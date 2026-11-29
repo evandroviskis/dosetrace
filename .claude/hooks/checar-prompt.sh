@@ -4,7 +4,10 @@
 # and prints the result, which Claude Code adds to the context. Never blocks the prompt: any failure
 # prints nothing and exits 0.
 ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
-prompt="$(jq -r '.prompt // empty' 2>/dev/null)" || exit 0
+input="$(cat)"
+# Claude Code keeps a hook output over 10 KB out of the context (only a 2 KB preview): cap it (2026-11-28, the card was being cut).
+if [ -z "$CHECAR_INNER" ]; then printf '%s' "$input" | CHECAR_INNER=1 "$0" | head -c 9800; exit 0; fi
+prompt="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)" || exit 0
 [ -z "$prompt" ] && exit 0
 
 # Founder 2026-10-23: the Second Brain is the memory and is consulted at EVERY answer, not only memory.
@@ -16,9 +19,6 @@ CARD="$HOME/Desktop/Second Brain/$SBP/00-cartao-de-regras.md"
 # Founder 2026-11-26: also the app's goal and the questions every decision must pass, and the latest decisions.
 BUSSOLA="$HOME/Desktop/Second Brain/$SBP/00-bussola.md"
 [ -f "$BUSSOLA" ] && cat "$BUSSOLA"
-# Founder 2026-11-28 ("não posso depender de imaginar uma solução"): every way around an obstacle, before waiting or asking him.
-CAMINHOS="$HOME/Desktop/Second Brain/$SBP/00-caminhos.md"
-[ -f "$CAMINHOS" ] && cat "$CAMINHOS"
 DEC="$HOME/Desktop/Second Brain/$SBP/02-decisoes.md"
 if [ -f "$DEC" ]; then echo "ÚLTIMAS DECISÕES (02-decisoes.md, mais nova por último):"; grep -E "^- \[" "$DEC" | tail -n 8 | cut -c1-280; fi
 

@@ -11,6 +11,11 @@
           },
           {
             "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/caminhos-prompt.sh\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
             "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff-lembrete.sh\"",
             "timeout": 5,
             "statusMessage": "Handoff: build ou etapa fechada?"
