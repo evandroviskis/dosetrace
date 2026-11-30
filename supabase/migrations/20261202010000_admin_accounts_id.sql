@@ -4,7 +4,7 @@
 -- which step. The ids stay on the server: api/adm.js deletes the admin_accounts rows before answering and sends
 -- only the counts and, on each Contas row, the steps it is stuck at. No new field, no other change.
 -- Design approved "101 A" (2026-11-30, docs/specs/desenhos/redesenho-f2.html).
--- STATUS: NOT APPLIED. Apply only with the founder's go ("pode"). Until then the panel shows the stuck people of
+-- STATUS: APPLIED 2026-11-30 (schema_migrations 20261130162120 admin_accounts_id) with the founder's go ("102 pode").
 -- the two steps the Contas rows already answer (confirmed, onboarding) and "not measured" for protocol and dose.
 -- Same grants as before: service_role only. Nothing in the auth schema changes.
 -- Rollback: re-run the previous body (supabase_admin_rpcs.sql in git history, without the 'id' key).

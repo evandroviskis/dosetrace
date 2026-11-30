@@ -1,6 +1,6 @@
 -- Admin panel redesign, part 2 (F2): the daily copy of each real account's plan (decision 89, "Sim"), spec
 -- docs/specs/redesenho-f2.md section 2 (rows F2-2, F2-3, F2-4), design approved "101 A" (2026-11-30).
--- STATUS: NOT APPLIED. Apply only with the founder's go ("pode").
+-- STATUS: APPLIED 2026-11-30 (schema_migrations 20261130162053 admin_plan_days) with the founder's go ("102 pode").
 --
 -- What it does (two tables, no function, no policy):
 --   1. public.admin_plan_days: one row per UTC day and real account: the plan (pago, trial, cortesia, vitalicio,

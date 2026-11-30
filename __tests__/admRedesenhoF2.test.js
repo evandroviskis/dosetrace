@@ -212,7 +212,7 @@ test('F2-3: planOf: a paid subscription wins over a trial and a grant; adm-premi
 // ------------------------------------------------------------------ F2-4 the migration text
 test('F2-4: the migration: NOT APPLIED, the two tables as specified, no e-mail or health column, cascade with the account, RLS on, 0 policies, service_role only, 400-day note, rollback', () => {
   assert.ok(MIG, 'migration exists');
-  assert.match(MIG, /STATUS: NOT APPLIED/);
+  assert.match(MIG, /STATUS: APPLIED 2026-11-30 \(schema_migrations 20261130162053/); assert.ok(!/NOT APPLIED/.test(MIG));
   assert.match(MIG, /^begin;$/m); assert.match(MIG, /^commit;$/m);
   const plan = MIG.match(/create table if not exists public\.admin_plan_days \(([\s\S]*?)\n\);/)[1];
   assert.match(plan, /day date not null/);
@@ -237,7 +237,7 @@ test('F2-4: the migration: NOT APPLIED, the two tables as specified, no e-mail o
 
 test('F2-4/F2-9: admin_accounts gains only the account id (new migration, NOT APPLIED, mirror identical) and the summary never sends those rows', () => {
   const { latestFn, sqlFnIn } = require('./helpers/sqlLatest.js');
-  assert.match(MIG_ID, /STATUS: NOT APPLIED/);
+  assert.match(MIG_ID, /STATUS: APPLIED 2026-11-30 \(schema_migrations 20261130162120/); assert.ok(!/NOT APPLIED/.test(MIG_ID));
   const fn = latestFn('admin_accounts');
   assert.equal(fn, sqlFnIn(SQL, 'admin_accounts'), 'the versioned SQL carries the newest body');
   assert.match(fn, /jsonb_build_object\(\n\s+'id', u\.id,\n\s+'c',/);
