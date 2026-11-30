@@ -4,7 +4,7 @@ Escrita em 2026-11-30 pela sessão do painel. RASCUNHO: os desenhos vêm antes d
 
 **Origem:** decisão do Evandro de 2026-11-30, na sessão Ads, registrada em `Second Brain/dosetrace/02-decisoes.md` com as palavras dele:
 - "a página de criadores ... gostei, tá aprovado. Passa para o painel aqui ADM ... do painel eu cadastro um criador, eu coloco o nome de um criador e envio para o criador essa página. Aí ele clica ali em quero ser criador ... Talvez até enviar de dentro do painel um e-mail para o criador fazendo convite ... Essa mesma página também tem que ir para o site, mas não precisa ficar no menu principal ... no rodapé".
-- O nome muda: "divulgadores" (en: "Partner program").
+- O nome muda: "divulgadores". Em inglês, "Affiliate program" (Evandro: "Eu prefiro o affiliate program"), com o botão "Become a DoseTrace affiliate"; es/fr/de/it usam a palavra mais comum para afiliado (afiliados, affiliés, Affiliates/Partnerprogramm, affiliati).
 
 **Base que já existe** (`creators.md`, construída em 2026-11-20):
 - "Novo criador" grava o criador, os códigos, os links e o convite de 14 dias;
@@ -17,7 +17,7 @@ Esta spec reaproveita tudo isso; nada é feito em paralelo.
 
 ## 1. O que muda
 1. **Nome:** "Criadores" passa a "Divulgadores" em todo texto que se vê (painel, páginas, e-mail; 6 idiomas). Os nomes internos (tabelas, arquivos) não mudam.
-2. **Página pública `dosetrace.io/divulgadores`** (en `/partners`), feita da página aprovada `reels-videos/criadores/programa-criadores.tpl.html`, no layout do site.
+2. **Página pública `dosetrace.io/divulgadores`** (en `/affiliates`), feita da página aprovada `reels-videos/criadores/programa-criadores.tpl.html`, no layout do site.
    - O link fica no rodapé de todas as páginas do site, perto de Perguntas e Contato. Nada no menu do topo.
    - Sem convite, ela mostra o e-mail hello@dosetrace.io com o botão Copiar.
 3. **Convite pessoal:** `dosetrace.io/divulgadores#i=<token>`.
@@ -49,7 +49,7 @@ Recomendação: A agora; B se o volume crescer.
 | # | Critério | Prova |
 |---|---|---|
 | DV1 | Desenhos aprovados: página pública, página do convite, cadastro e cartão no painel; computador e 390 px; dois temas | "aprovo" do Evandro |
-| DV2 | /divulgadores e /partners abrem no layout do site; link só no rodapé, nunca no menu do topo | teste + fotos nos aparelhos virtuais |
+| DV2 | /divulgadores e /affiliates abrem no layout do site; link só no rodapé, nunca no menu do topo | teste + fotos nos aparelhos virtuais |
 | DV3 | `#i=<token>` válido mostra "Olá, <nome>"; token vencido ou errado mostra a página pública, sem dizer por quê | teste |
 | DV4 | "Quero ser divulgador DoseTrace" grava `accepted_at` uma vez só, mostra os próximos passos e cria a linha no "Precisa de você" | teste + prova com divulgador de teste |
 | DV5 | O token nunca vai na URL de servidor, no log nem no referer | teste |
