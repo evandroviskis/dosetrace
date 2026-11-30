@@ -6,7 +6,8 @@ Escrita em 2026-11-29 pela sessão do painel.
   1. a origem dos cliques em baixar;
   2. o tráfego do site por origem (ex.: 90% TikTok).
 - **Perda aceita por ele:** só quem digita "DoseTrace" direto na loja.
-- **Estado:** RASCUNHO, versão 4 do desenho (`docs/specs/desenhos/pagina-download.html`, fotos em `docs/evidence/download/`). Precisa do OK dele (aba nº 90) antes de completar o código e do "pode" antes da migração e da publicação.
+- **Estado:** APROVADO pelo Evandro em 2026-11-30 ("90 Aprovado", aba nº 90); desenho versão 5 (`docs/specs/desenhos/pagina-download.html`, fotos em `docs/evidence/download/`). Código em construção. A migração e a publicação ainda precisam do "pode" dele.
+- **Revisão com as skills taste e emil-design-eng (2026-11-30, pedido dele):** página ocupa a tela, três avisos com visto em vez de uma linha com dois pontos, botões afundam ao toque (0,97 em 160 ms) e o hover só em mouse, entrada suave de 420 ms que desliga com "menos movimento", título e descrição sem travessão, botão repetido do menu removido, ícone e texto alinhados nos dois botões. **Acréscimo para o OK dele:** no computador, um código QR (`web/assets/qr/download.svg`) que abre `dosetrace.io/download?src=qr` no celular; a origem desses toques aparece como "qr".
 - **Pedidos dele de 29/11 sobre a página** (aplicados na versão 4): seguir o layout do site com o logotipo; mais objetiva e direta; logotipo da Apple para iPhone e do Google para Android; botão para a página inicial; fácil voltar à página de download (o botão "Baixar o app" do menu do site abre /download; a página inicial mantém os botões das lojas no topo); página exclusiva para baixar; usar logotipos que todos reconhecem (os das lojas: Apple e Google Play) e não escrever modelos de celular.
 
 **Registro consultado antes de propor:**
@@ -71,7 +72,7 @@ Escrita em 2026-11-29 pela sessão do painel.
   - Responde 204 sempre, para não dar pista a robôs.
 - `vercel.json`: `/download` → `/download.html`; `/go/:creator` → `/download?c=:creator`.
 - `web/index.html`: o botão "Baixar o app" do menu abre `/download`.
-- `web/main.js` (site): o aviso de visita e de toque nos botões de loja das páginas início e privacidade.
+- `web/track.js` (site; em vez de `web/main.js`, para ter um arquivo só e testável): o aviso de visita e de toque nos botões de loja das páginas início, download e privacidade, e a origem nos links das lojas. Testes: `__tests__/siteTrack.test.js`.
 - `web/adm.html`: as duas tabelas, a marca "não contar" e "Não contar este navegador" em Mais.
 - Política de privacidade: uma frase nos idiomas em que ela existe, dizendo que o site conta visitas e toques por dia, sem dados pessoais e sem cookies.
 
