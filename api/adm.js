@@ -660,6 +660,104 @@ async function withRcMatch(rc, nowMs) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Site visits and store-button taps by origin (docs/specs/download-page.md §1 item 8, §3).
+// GET /api/adm?part=site → { generated_at, site }. A separate read so the summary keeps its calls and speed.
+// site = { since, windows: { 7|30|90|today: { window, visits_total, clicks_total, visits: [...], clicks: [...] } } }
+// or { missing: true } while the site_hits migration is not applied. Creators show their display name and their
+// clicks add the old /go/<creator>/<platform> links (creator_clicks: iPhone → ios, Android → android, computer → other).
+// Counts only: no person, no address, no time of day.
+// ---------------------------------------------------------------------------
+const SITE_LABELS = { tiktok: 'TikTok', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', x: 'X', reddit: 'Reddit', threads: 'Threads', email: 'E-mail', site: 'dosetrace.io', google: 'Google', bing: 'Bing', outro_site: 'Other site', direto: 'Direct', qr: 'QR code', outro: 'Other', criador: 'Creator' };
+const pct1 = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : null);
+
+// rows: site_hits rows; clicks: creator_clicks rows; creators: { id → { code, name, is_test } }; w: { start, end } (end exclusive).
+function buildSiteWindow(rows, clicks, creators, w) {
+  const keyOf = (origin, cid) => (origin === 'criador' && cid ? 'criador:' + cid : origin);
+  const base = (origin, cid) => {
+    const cr = cid ? creators[cid] : null;
+    const o = { origin, label: cr ? cr.name : (SITE_LABELS[origin] || origin) };
+    if (origin === 'criador') { o.creator = cr ? cr.code : null; if (cr && cr.is_test) o.is_test = true; }
+    return o;
+  };
+  const visits = {}, taps = {};
+  const tap = (origin, cid) => { const k = keyOf(origin, cid); if (!taps[k]) taps[k] = Object.assign(base(origin, cid), { ios: 0, android: 0, other: 0 }); return taps[k]; };
+  for (const r of rows) {
+    const day = String(r.day).slice(0, 10);
+    if (!inWindow(day, w)) continue;
+    const n = Number(r.n) || 0;
+    if (r.event === 'visit') { const k = keyOf(r.origin, r.creator_id); if (!visits[k]) visits[k] = Object.assign(base(r.origin, r.creator_id), { n: 0 }); visits[k].n += n; }
+    else if (r.event === 'click_ios') tap(r.origin, r.creator_id).ios += n;
+    else if (r.event === 'click_android') tap(r.origin, r.creator_id).android += n;
+  }
+  for (const k of clicks) {
+    if (!inWindow(String(k.day).slice(0, 10), w)) continue;
+    const t = tap('criador', k.creator_id), n = Number(k.n) || 0;
+    if (k.device === 'ios') t.ios += n; else if (k.device === 'android') t.android += n; else t.other += n;
+  }
+  const visitList = Object.values(visits).filter((v) => v.n > 0);
+  const visits_total = visitList.reduce((a, v) => a + v.n, 0);
+  for (const v of visitList) v.pct = pct1(v.n, visits_total);
+  visitList.sort((a, b) => b.n - a.n || String(a.label).localeCompare(String(b.label)));
+  const clickList = [];
+  for (const [k, t] of Object.entries(taps)) {
+    t.total = t.ios + t.android + t.other;
+    if (!t.total) continue;
+    t.visits = visits[k] ? visits[k].n : 0;
+    t.pct_of_visits = pct1(t.total, t.visits);
+    clickList.push(t);
+  }
+  clickList.sort((a, b) => b.total - a.total || String(a.label).localeCompare(String(b.label)));
+  return { window: w, visits_total, clicks_total: clickList.reduce((a, t) => a + t.total, 0), visits: visitList, clicks: clickList };
+}
+
+function buildSite(rows, clicks, creators, since, nowMs) {
+  const windows = {};
+  for (const days of MV_WINDOWS) windows[days] = buildSiteWindow(rows, clicks, creators, fullDayWindow(nowMs, days));
+  const today = utcDay(nowMs);
+  windows.today = buildSiteWindow(rows, clicks, creators, { start: today, end: addDaysStr(today, 1) });
+  return { since: since || null, windows };
+}
+
+async function siteRows(base, H, path) {
+  const out = [];
+  for (let from = 0; from < 50000; from += 1000) {
+    const r = await fetch(base + '/rest/v1/' + path, { headers: Object.assign({ Range: from + '-' + (from + 999), 'Range-Unit': 'items' }, H) });
+    if (!r.ok) { const e = new Error('site ' + r.status); e.status = r.status; throw e; }
+    const rows = await r.json();
+    if (!Array.isArray(rows)) break;
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+async function fetchSite(nowMs) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { error: 'not_configured' };
+  const base = url.replace(/\/$/, '');
+  const H = { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' };
+  const start = fullDayWindow(nowMs, 90).start;
+  let rows, first;
+  try {
+    [rows, first] = await Promise.all([
+      siteRows(base, H, 'site_hits?select=day,origin,creator_id,event,n&day=gte.' + start),
+      siteRows(base, H, 'site_hits?select=day&order=day.asc&limit=1'),
+    ]);
+  } catch (e) {
+    if (e && e.status === 404) return { missing: true };
+    return { error: 'load_failed' };
+  }
+  // The old /go links and the creators' names; a failure here only loses names and old clicks, never the visits.
+  let clicks = [], creators = {};
+  try { clicks = await siteRows(base, H, 'creator_clicks?select=creator_id,day,device,n&day=gte.' + start); } catch (e) { clicks = []; }
+  const ids = new Set(rows.filter((r) => r.creator_id).map((r) => r.creator_id).concat(clicks.map((k) => k.creator_id)));
+  if (ids.size) {
+    try { for (const c of await siteRows(base, H, 'creators?select=id,code,display_name,is_test')) if (ids.has(c.id)) creators[c.id] = { code: c.code, name: c.display_name, is_test: !!c.is_test }; } catch (e) { creators = {}; }
+  }
+  return buildSite(rows, clicks, creators, first[0] ? String(first[0].day).slice(0, 10) : null, nowMs);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -676,6 +774,13 @@ module.exports = async (req, res) => {
     const act = req.body && req.body.action;
     const [code, out] = (act === 'annotation_add' || act === 'annotation_delete') ? await annotationWrite(req.body) : await markTests(req.body, auth.user.id);
     res.status(code).json(out);
+    return;
+  }
+
+  // Site visits by origin: its own read (?part=site), admin session like the rest.
+  if (new URL(req.url || '/', 'http://x').searchParams.get('part') === 'site') {
+    const site = await withDeadline('site', fetchSite(Date.now()), null);
+    res.status(200).json({ generated_at: new Date().toISOString(), site: site && site.status === 'error' ? { error: 'timeout' } : site });
     return;
   }
 
@@ -710,4 +815,5 @@ Object.assign(module.exports, {
   fullDayWindow, platformOf, splitPlatforms, headlineCards, funnel, reconciliation, activationRate, matchesTestRule, parseMarkBody,
   isAnonymousRcId, dailyNew, weeklyCohorts, weeklyNew, fetchAnnotations, annotationWrite, buildManagement, fetchRevenueCatCustomers, withRcMatch,
   storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH,
+  fetchSite, buildSite, buildSiteWindow, SITE_LABELS,
 });

@@ -121,10 +121,20 @@
     "api/go.js": {
       "maxDuration": 10
     },
+    "api/hit.js": {
+      "maxDuration": 5
+    },
     "api/rc-webhook.js": {
       "maxDuration": 15
     }
   },
+  "redirects": [
+    {
+      "source": "/go/:creator",
+      "destination": "/download?c=:creator",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/go/:creator/:platform",

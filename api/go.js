@@ -1,6 +1,7 @@
 'use strict';
 /**
  * Creator links: GET /go/<creator>/<platform> (rewritten to /api/go?c=&p=) and /c/<CODE> (?k=, no count).
+ * Info mode for the download page: GET /api/go?info=<slug or code> → 200 { code, name } for a live creator only.
  * Spec docs/specs/creators.md §3 (founder 2026-11-20):
  *   - Android → 302 to Google Play with referrer utm_content=<CODE-SUF>: the app reads it (Install Referrer).
  *   - iPhone/iPad → a short page with the code, "Copy code" and "Open the App Store" (the App Store does not
@@ -84,6 +85,19 @@ function page(o) {
 async function handler(req, res) {
   if (String(req.method || 'GET').toUpperCase() !== 'GET' && String(req.method).toUpperCase() !== 'HEAD') return send(res, 405, { Allow: 'GET' }, '');
   const q = query(req);
+
+  // /api/go?info=<slug or code>: the download page asks which code to show (spec download-page.md §4). Only a live
+  // creator answers 200 { code, name }; paused, ended, unknown or a bad shape → 404. Never counted (platform '-').
+  if (q.has('info')) {
+    const json = (status, obj, cache) => send(res, status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache }, obj ? JSON.stringify(obj) : '');
+    const pc = C.parseCode(q.get('info'));
+    if (!pc) return json(404, { error: 'not_found' }, 'public, max-age=60');
+    const r = await goRpc(C.slugOf(pc.base), '-', 'bot');
+    if (!r) return json(503, { error: 'unavailable' }, 'no-store');
+    if (!r.found || !r.live || typeof r.code !== 'string') return json(404, { error: 'not_found' }, 'public, max-age=60');
+    return json(200, { code: pc.platform ? pc.code : r.code, name: String(r.name == null ? '' : r.name) }, 'public, max-age=60');
+  }
+
   const device = C.deviceOf(header(req, 'user-agent'));
   const lang = langOf(header(req, 'accept-language'));
   const genericApple = C.appleUrl(null, null, null), genericPlay = C.playUrl(null, null);
