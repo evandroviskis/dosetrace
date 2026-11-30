@@ -277,9 +277,50 @@ async function fetchApple() {
 
 // The panel never carries health data (founder 2026-11-02): per-dose adherence and biomarker names leave the answer
 // here, even though the SQL still computes them (they return aggregated in a Partners view later).
-function stripHealth(src) {
+// Decision 87 (founder 2026-11-30, "Seguir recomendação"): the Público block leaves the server as summed totals
+// only. admin_metrics still returns one row per person (users_dim); those rows never leave this function. Per window
+// (7/30/90 full UTC days by signup day, and all time): country, activity, gender and age RANGE, each group as a total,
+// any group of 1-4 people as { lt5: true } (shown "<5"), in name order so their order says nothing about their size.
+// The goal ("objetivo") is not counted at all.
+const AUD_MIN = 5;
+function ageRange(a) {
+  if (a == null || !Number.isFinite(Number(a))) return 'unset';
+  const n = Number(a);
+  return n < 18 ? 'under_18' : n < 25 ? '18-24' : n < 35 ? '25-34' : n < 45 ? '35-44' : n < 55 ? '45-54' : '55+';
+}
+function audKey(v) { const s = v == null ? '' : String(v).trim(); return !s || s === '(unset)' ? 'unset' : s; }
+function audCount(n) { return n > 0 && n < AUD_MIN ? { lt5: true } : { n }; }
+function audGroups(list, keyFn) {
+  const m = new Map();
+  for (const u of list) { const k = keyFn(u); m.set(k, (m.get(k) || 0) + 1); }
+  const big = [], small = [];
+  for (const [k, n] of m) (n >= AUD_MIN ? big : small).push({ k, n });
+  big.sort((a, b) => b.n - a.n || a.k.localeCompare(b.k));
+  small.sort((a, b) => a.k.localeCompare(b.k));
+  return big.map((x) => ({ k: x.k, n: x.n })).concat(small.map((x) => ({ k: x.k, lt5: true })));
+}
+function audienceTotals(udim, nowMs) {
+  const rows = Array.isArray(udim) ? udim.filter((u) => u && typeof u === 'object') : [];
+  const one = (list) => ({
+    total: audCount(list.length),
+    country: audGroups(list, (u) => audKey(u.country)),
+    activity: audGroups(list, (u) => audKey(u.activity)),
+    gender: audGroups(list, (u) => audKey(u.gender)),
+    age: audGroups(list, (u) => ageRange(u.age)),
+  });
+  const windows = { all: one(rows) };
+  for (const days of MV_WINDOWS) {
+    const w = fullDayWindow(nowMs, days);
+    windows[days] = one(rows.filter((u) => inWindow(String(u.signup_date || '').slice(0, 10), w)));
+    windows[days].window = w;
+  }
+  return { min: AUD_MIN, windows };
+}
+
+function stripHealth(src, nowMs) {
   if (!src || !src.data) return src;
   const d = Object.assign({}, src.data); delete d.adherence; delete d.top_biomarkers;
+  d.audience = audienceTotals(d.users_dim, nowMs == null ? Date.now() : nowMs); delete d.users_dim;
   return Object.assign({}, src, { data: d });
 }
 
@@ -814,6 +855,6 @@ module.exports = async (req, res) => {
 Object.assign(module.exports, {
   fullDayWindow, platformOf, splitPlatforms, headlineCards, funnel, reconciliation, activationRate, matchesTestRule, parseMarkBody,
   isAnonymousRcId, dailyNew, weeklyCohorts, weeklyNew, fetchAnnotations, annotationWrite, buildManagement, fetchRevenueCatCustomers, withRcMatch,
-  storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH,
+  storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH, audienceTotals, ageRange,
   fetchSite, buildSite, buildSiteWindow, SITE_LABELS,
 });

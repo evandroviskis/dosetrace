@@ -252,11 +252,11 @@ test('Open-with-last-numbers: the page keeps the last answer in the session stor
   assert.ok(!/localStorage\.setItem\(ADM_LAST_KEY/.test(html) && !/localStorage\.setItem\('dt_adm_last'/.test(html), 'never written to localStorage directly');
   assert.match(html, /if\(last&&applyPayload\(last\)\)\{FROM_CACHE=true;render\(\);\}/, 'cached numbers render before any request');
   assert.match(html, /FROM_CACHE\?'<span class="stale">'\+esc\(t\('upd_stale'\)\)/, 'header shows the updating chip on cached numbers');
-  assert.match(html, /toast\(t\('upd_fresh'/); assert.match(html, /toast\(t\('upd_fail'/);
+  // Decision 88 (founder 2026-11-30): no automatic "numbers updated" notice any more; a failed refresh still says so.
+  assert.ok(!/toast\(t\('upd_fresh'/.test(html)); assert.match(html, /toast\(t\('upd_fail'/);
   assert.match(html, /#adm-toast\{[^}]*background:var\(--surface2\)[^}]*border:1px solid var\(--line\)/, 'toast uses tokens only');
   assert.match(html, /\.stale\{[^}]*color:var\(--warn\)/);
   const T = (0, eval)('(' + html.match(/<script>\n([\s\S]*?)<\/script>/)[1].match(/var T=(\{[\s\S]*?\n  \});/)[1] + ')');
-  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of ['upd_stale', 'upd_fresh', 'upd_fail']) assert.ok(T[l][k], l + ' ' + k);
-  assert.equal(T.pt.upd_fresh, 'Números atualizados às {d}');
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of ['upd_stale', 'upd_fail']) assert.ok(T[l][k], l + ' ' + k);
   assert.equal(T.pt.upd_fail, 'Não foi possível atualizar; estes são os números das {d}');
 });

@@ -57,13 +57,16 @@ test('Mobile static: render() branches to renderMobile() below 700 px; bottom ba
   assert.match(SCRIPT, /function isMobile\(\)\{[^}]*MOB_MAX_W/);
   assert.match(SCRIPT, /function render\(\)\{\s*if\(isMobile\(\)\)\{renderMobile\(\);return;\}/);
   for (const fn of ['renderMobile', 'mobHeader', 'mobResumo', 'mobSection', 'mobFunnelList', 'mobReconList', 'mobStoresList', 'mobMais', 'mobTabbar', 'mobMenu']) assert.match(SCRIPT, new RegExp('function ' + fn + '\\('), fn);
-  assert.match(SCRIPT, /var MOB=\{tab:'resumo',open:\{chegam:true\}/, 'every section starts collapsed except the weekly chart (picture approved 2026-11-02)');
+  // Redesign F1 (decision 85, 2026-11-29): one open state for desktop and phone; Precisa de você open, every other block closed.
+  assert.match(SCRIPT, /var MOB=\{tab:'resumo',more:null,menu:false\};/);
+  assert.match(SCRIPT, /function readOpen\(store\)\{var o=\{precisa:true\};/, 'every block starts collapsed except Precisa de você (picture approved 2026-11-30)');
   assert.match(SCRIPT, /window\.setMobTab=/); assert.match(SCRIPT, /window\.mobToggle=/);
   assert.match(HTML, /@media\(max-width:699px\)\{[\s\S]*?\.mobbar\{position:fixed;left:0;right:0;bottom:0/, 'fixed bottom bar');
   assert.match(HTML, /\.mobbar[^}]*background:var\(--surface\)/);
   // DA12: inside the Android app the WebView is drawn under the status and gesture bars; the app sets
   // --sat/--sab (px) and the header and bottom bar grow by them. Browser: both default to 0.
-  assert.match(HTML, /\.mobtop\{[^}]*padding:calc\(2px \+ var\(--sat,0px\)\) 0 6px/, 'header pads by the status bar inset');
+  assert.match(HTML, /\.mobtop\{[^}]*padding:calc\(10px \+ var\(--sat,0px\)\) 0 10px/, 'header pads by the status bar inset');
+  assert.match(HTML, /\.mobtop::before\{[^}]*top:var\(--sat,0px\)/, 'the navy bar starts below the status bar, so the clock keeps the page colour behind it');
   assert.match(HTML, /\.mobbar\{[^}]*padding:6px 0 calc\(max\(10px,env\(safe-area-inset-bottom\)\) \+ var\(--sab,0px\)\)/, 'bar pads by the gesture inset');
   assert.match(HTML, /\.mobsheet\{[^}]*calc\(max\(22px,env\(safe-area-inset-bottom\)\) \+ var\(--sab,0px\)\)/, 'sheet pads by the gesture inset');
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(HTML.match(/\/\* \[mob-css-start\] \*\/([\s\S]*?)\/\* \[mob-css-end\] \*\//)[1]), 'mobile CSS uses tokens only');

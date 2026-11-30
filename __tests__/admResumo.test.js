@@ -118,7 +118,8 @@ test('RB1: funnelSteps gives each step its % against the PREVIOUS step (never th
 
 test('RB2: the desktop Summary is organised by question (kpis → chegam → funil/precisa → canais/ficam), the reconciliation lives with the sources, the old funnel table and the daily chart live in Details, and "not measured" is grey', () => {
   for (const fn of ['secKpis', 'secChegam', 'secFunnelQ', 'secPrecisa', 'secCanais', 'secFicam', 'marksHtml']) assert.match(HTML, new RegExp('function ' + fn + '\\('), fn);
-  assert.match(HTML, /if\(TAB==='mgmt'\)\{\n\s*if\(MG\)\{h\+=secKpis\(\);h\+=secChegam\(\);h\+='<div class="grid two">'\+secFunnelQ\(\)\+secPrecisa\(\)\+'<\/div><div class="grid two">'\+secCanais\(\)\+secFicam\(\)\+'<\/div>';\}/);
+  // Redesign F1 (decisions 82 and 86 B): Precisa de você first, then the numbers, then the 2-column grid.
+  assert.match(HTML, /if\(TAB==='mgmt'\)\{\n\s*if\(MG\)\{h\+=secPrecisa\(\);h\+=secKpis\(\);h\+='<div class="rgrid"><div class="rcol">'\+secChegam\(\)\+secCanais\(\)\+'<\/div><div class="rcol">'\+secFunnelQ\(\)\+secFicam\(\)\+'<\/div><\/div>';\}/);
   assert.match(HTML, /h\+=secSources\(\);if\(MG\)h\+=secRecon\(\);/, 'reconciliation after the sources');
   assert.match(HTML, /h\+=secOverview\(\);if\(MG\)\{h\+=secFunnel\(\);h\+=secCharts\(\);\}/, 'detailed funnel table + daily chart in Details');
   assert.match(HTML, /\.nm\{color:var\(--muted\);font-weight:700\}/, 'not measured is grey, not a warning');
@@ -134,7 +135,7 @@ test('RB3: the phone Summary has the same questions as sections (chegam open by 
   for (const id of ["'chegam'", "'precisa'", "'funil'", "'canais'", "'ficam'", "'stores'"]) assert.ok(m.includes('mobSection(' + id), id);
   assert.ok(!m.includes("mobSection('recon'"), 'no reconciliation on the phone Summary');
   assert.ok(!m.includes("mobSection('chart'"), 'the daily chart left the phone Summary');
-  assert.match(HTML, /var MOB=\{tab:'resumo',open:\{chegam:true\}/, 'chegam starts open');
+  assert.match(HTML, /function readOpen\(store\)\{var o=\{precisa:true\};/, 'Precisa de você starts open, the rest closed (decision 85, F1)');
   assert.match(HTML, /MOB\.more==='sources'\)\{[^\n]*secSources\(\)\+\(MG\?secRecon\(\):''\)/, 'phone Fontes includes the reconciliation');
 });
 
