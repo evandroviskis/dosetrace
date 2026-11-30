@@ -105,9 +105,9 @@ test('LB-4: Premium (P2) — only the count, never the 20 and never the renewal'
 // ── LB-5: where the line sits and how it looks ────────────────────────────────────────────────
 test('LB-5: the line sits right under the "Diário de exames" title (phone journal and Fold right page), hidden without a number', () => {
   const journal = BODY.slice(BODY.indexOf('/* LAB TEST JOURNAL (prototype labsScreen) */'));
-  assert.match(journal, /<Text style=\{s\.screenTitle\}>\{t\('body_card_labs_title'\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
+  assert.match(journal, /<Text style=\{s\.screenTitle\}>\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
   const book = sliceBlock(BODY, 'function renderBookJournal(');
-  assert.match(book, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{t\('body_card_labs_title'\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
+  assert.match(book, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
   const r = sliceBlock(BODY, 'function renderScanUsage(');
   assert.match(r, /scanUsageLine\(\{ used: scanUsage\?\.used, renewsOn: scanUsage\?\.renewsOn, premium, language, t \}\)/);
   assert.match(r, /if \(!line\) return null;/, 'no number → nothing');
