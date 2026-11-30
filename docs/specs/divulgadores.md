@@ -1,6 +1,6 @@
 # Programa de divulgadores: página pública, convite pessoal e e-mail — spec e lista de aceite
 
-Escrita em 2026-11-30 pela sessão do painel. RASCUNHO: os desenhos vêm antes do código; a migração, a publicação e o primeiro e-mail de verdade precisam do "pode" do Evandro.
+Escrita em 2026-11-30 pela sessão do painel. DESENHO APROVADO (aba 95, 2026-11-30: "Na assinatura, equipe ... O resto eu concordo"; desenho docs/specs/desenhos/divulgadores.html): o e-mail assina "Equipe DoseTrace"; "Olá, <nome>" num cartão acima do título. a migração, a publicação e o primeiro e-mail de verdade precisam do "pode" do Evandro.
 
 **Origem:** decisão do Evandro de 2026-11-30, na sessão Ads, registrada em `Second Brain/dosetrace/02-decisoes.md` com as palavras dele:
 - "a página de criadores ... gostei, tá aprovado. Passa para o painel aqui ADM ... do painel eu cadastro um criador, eu coloco o nome de um criador e envio para o criador essa página. Aí ele clica ali em quero ser criador ... Talvez até enviar de dentro do painel um e-mail para o criador fazendo convite ... Essa mesma página também tem que ir para o site, mas não precisa ficar no menu principal ... no rodapé".
