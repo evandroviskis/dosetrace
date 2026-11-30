@@ -3537,7 +3537,6 @@ export const translations = {
     eo_then: "then {price} {per}",
     eo_equiv: "works out to {price} {per}",
     eo_all_plans: "See all plans (monthly and lifetime)",
-    eo_ref_row: "Have a referral code?",
     eo_ref_label: "Referral code",
     eo_ref_apply: "Apply",
     eo_ref_applied: "Code {code} applied",
@@ -3575,6 +3574,10 @@ export const translations = {
     eo_ref_unknown: "We couldn't find this code. Check that it is typed correctly.",
     eo_ref_ended: "This code is no longer valid.",
     eo_ref_offline: "The code could not be checked right now. Check your connection and try again.",
+    eo_ref_hint: "Came from a creator? Copy the code from their video or profile and paste it here.",
+    eo_ref_link_applied: "Code from your link applied: {code}",
+    eo_ref_change: "Want a different code? Type it in the field and tap Apply.",
+    eo_ref_remove_failed: "The code could not be removed right now. Check your connection and try again.",
   },
 
   'es': {
@@ -7103,7 +7106,6 @@ export const translations = {
     eo_then: "después, {price} {per}",
     eo_equiv: "equivale a {price} {per}",
     eo_all_plans: "Ver todos los planes (mensual y de por vida)",
-    eo_ref_row: "¿Tienes un código de referido?",
     eo_ref_label: "Código de referido",
     eo_ref_apply: "Aplicar",
     eo_ref_applied: "Código {code} aplicado",
@@ -7141,6 +7143,10 @@ export const translations = {
     eo_ref_unknown: "No encontramos este código. Revisa que esté bien escrito.",
     eo_ref_ended: "Este código ya no es válido.",
     eo_ref_offline: "No se pudo comprobar el código ahora. Revisa tu conexión e inténtalo de nuevo.",
+    eo_ref_hint: "¿Llegaste por un creador? Vuelve a su publicación o a su perfil, copia el código y pégalo aquí.",
+    eo_ref_link_applied: "Código del enlace aplicado: {code}",
+    eo_ref_change: "¿Quieres usar otro código? Escríbelo en el campo y toca Aplicar.",
+    eo_ref_remove_failed: "No se pudo quitar el código ahora. Revisa tu conexión e inténtalo de nuevo.",
   },
 
   'pt': {
@@ -10669,7 +10675,6 @@ export const translations = {
     eo_then: "depois, {price} {per}",
     eo_equiv: "equivale a {price} {per}",
     eo_all_plans: "Ver todos os planos (mensal e vitalício)",
-    eo_ref_row: "Tem um código de indicação?",
     eo_ref_label: "Código de indicação",
     eo_ref_apply: "Aplicar",
     eo_ref_applied: "Código {code} aplicado",
@@ -10707,6 +10712,10 @@ export const translations = {
     eo_ref_unknown: "Este código não existe. Confira se ele foi digitado corretamente.",
     eo_ref_ended: "Este código não é mais válido.",
     eo_ref_offline: "Não foi possível conferir o código agora. Verifique sua conexão e tente novamente.",
+    eo_ref_hint: "Veio por um criador? Volte ao vídeo ou ao perfil dele, copie o código e cole aqui.",
+    eo_ref_link_applied: "Código do link aplicado: {code}",
+    eo_ref_change: "Quer usar outro código? Digite-o no campo e toque em Aplicar.",
+    eo_ref_remove_failed: "Não foi possível remover o código agora. Verifique sua conexão e tente novamente.",
   },
   'fr': {
     // OB-26 builder: shown once, with Agora não
@@ -14234,7 +14243,6 @@ export const translations = {
     eo_then: "ensuite, {price} {per}",
     eo_equiv: "soit {price} {per}",
     eo_all_plans: "Voir toutes les offres (mensuelle et à vie)",
-    eo_ref_row: "Vous avez un code de parrainage ?",
     eo_ref_label: "Code de parrainage",
     eo_ref_apply: "Appliquer",
     eo_ref_applied: "Code {code} appliqué",
@@ -14272,6 +14280,10 @@ export const translations = {
     eo_ref_unknown: "Ce code est introuvable. Vérifiez qu’il est bien saisi.",
     eo_ref_ended: "Ce code n’est plus valable.",
     eo_ref_offline: "Impossible de vérifier le code pour le moment. Vérifiez votre connexion et réessayez.",
+    eo_ref_hint: "Vous venez de la part d’un créateur ? Copiez le code depuis sa vidéo ou son profil et collez-le ici.",
+    eo_ref_link_applied: "Code du lien appliqué : {code}",
+    eo_ref_change: "Vous voulez un autre code ? Saisissez-le dans le champ et touchez Appliquer.",
+    eo_ref_remove_failed: "Impossible de retirer le code pour le moment. Vérifiez votre connexion et réessayez.",
   },
   'de': {
     // OB-26 builder: shown once, with Agora não
@@ -17799,7 +17811,6 @@ export const translations = {
     eo_then: "danach {price} {per}",
     eo_equiv: "entspricht {price} {per}",
     eo_all_plans: "Alle Abos ansehen (monatlich und lebenslang)",
-    eo_ref_row: "Hast du einen Empfehlungscode?",
     eo_ref_label: "Empfehlungscode",
     eo_ref_apply: "Einlösen",
     eo_ref_applied: "Code {code} eingelöst",
@@ -17837,6 +17848,10 @@ export const translations = {
     eo_ref_unknown: "Diesen Code gibt es nicht. Prüfe, ob er richtig geschrieben ist.",
     eo_ref_ended: "Dieser Code ist nicht mehr gültig.",
     eo_ref_offline: "Der Code konnte gerade nicht geprüft werden. Prüfe deine Verbindung und versuche es noch einmal.",
+    eo_ref_hint: "Über einen Creator hier? Kopiere den Code aus seinem Video oder Profil und füge ihn hier ein.",
+    eo_ref_link_applied: "Code aus dem Link eingelöst: {code}",
+    eo_ref_change: "Anderen Code verwenden? Gib ihn ins Feld ein und tippe auf Einlösen.",
+    eo_ref_remove_failed: "Der Code konnte gerade nicht entfernt werden. Prüfe deine Verbindung und versuche es noch einmal.",
   },
 
   'it': {
@@ -21365,7 +21380,6 @@ export const translations = {
     eo_then: "poi {price} {per}",
     eo_equiv: "pari a {price} {per}",
     eo_all_plans: "Vedi tutti i piani (mensile e a vita)",
-    eo_ref_row: "Hai un codice di invito?",
     eo_ref_label: "Codice di invito",
     eo_ref_apply: "Applica",
     eo_ref_applied: "Codice {code} applicato",
@@ -21403,5 +21417,9 @@ export const translations = {
     eo_ref_unknown: "Questo codice non esiste. Controlla di averlo scritto bene.",
     eo_ref_ended: "Questo codice non è più valido.",
     eo_ref_offline: "Non è stato possibile controllare il codice ora. Controlla la connessione e riprova.",
+    eo_ref_hint: "Arrivi da un creator? Copia il codice dal suo video o dal suo profilo e incollalo qui.",
+    eo_ref_link_applied: "Codice del link applicato: {code}",
+    eo_ref_change: "Vuoi usare un altro codice? Scrivilo nel campo e tocca Applica.",
+    eo_ref_remove_failed: "Non è stato possibile rimuovere il codice ora. Controlla la connessione e riprova.",
   },
 };

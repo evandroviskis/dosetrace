@@ -3,18 +3,20 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: a language switch, then one row per theme with four phones (today | Android | iPhone before | iPhone after).
+/* Layout: a language switch, then one row per theme with five phones
+   (today | proposal today, iPhone | proposal with the benefit proven, iPhone | Android link code, benefit proven |
+   locked after the first purchase, still to approve).
    The phones use the app tokens (lib/theme.js) and the real code card of screens/EntryOfferScreen.js
    (coupon: dashed tick border, raised fill, radius 16; field: well, radius 14; Aplicar: well + line, pill). */
 :root{
-  --page:#F1F2EF;--pfg:#15171A;--pmut:#5B6066;--pline:#D5D8D2;--seg:#E3E5E0;--segOn:#FFFFFF;
+  --page:#F1F2EF;--pfg:#15171A;--pacc:#2350D8;--pmut:#5B6066;--pline:#D5D8D2;--seg:#E3E5E0;--segOn:#FFFFFF;
   --g:#DDE0DB;--r:#FFFFFF;--w:#EEF0EC;--ln:#C3C7C0;--tick:#71766F;
   --ink:#111315;--ink2:#454A4F;--ink3:#53585D;--data:#2350D8;--act:#111315;--onAct:#FFFFFF;--ok:#17623F;
   --sysBlue:#007AFF;
   --sans:"Geist",-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}}
-:root[data-theme="dark"]{--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0D0F;--pfg:#ECEDEF;--pacc:#8AA8FF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0C0D0F;--pfg:#ECEDEF;--pacc:#8AA8FF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}
 .dk{--g:#121416;--r:#282B30;--w:#1D2024;--ln:#3C4147;--tick:#747A7F;
   --ink:#EEEFEB;--ink2:#B5B9B4;--ink3:#9A9F9A;--data:#8AA8FF;--act:#EEEFEB;--onAct:#121416;--ok:#62C597;--sysBlue:#0A84FF}
 body{background:var(--page);color:var(--pfg);font-family:var(--sans);margin:0;
@@ -27,10 +29,16 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 .lang button[aria-pressed="true"]{background:var(--segOn);color:var(--pfg)}
 .row{display:flex;gap:20px;flex-wrap:wrap}
 .col{display:flex;flex-direction:column;gap:8px;min-width:0;width:300px;max-width:100%}
-.cap{font-size:13px;color:var(--pmut);line-height:1.4;min-height:54px}
+.cap{font-size:13px;color:var(--pmut);line-height:1.4}
+.col .ph{margin-top:auto}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;line-height:1.3;padding:4px 10px;border-radius:999px;border:1px solid var(--pline);color:var(--pmut)}
+.tag.new{color:var(--pfg);border-color:var(--pfg)}
+.tag.proven{color:var(--pacc);border-color:var(--pacc)}
+.tag.ask{color:var(--pfg);border-style:dashed;border-color:var(--pfg)}
+.lockline{font-size:13px;line-height:1.4;color:var(--ink2)}
 .cap b{color:var(--pfg);font-weight:600}
 
-.ph{width:300px;max-width:100%;height:600px;background:var(--g);border-radius:30px;border:1px solid var(--pline);
+.ph{width:300px;max-width:100%;height:640px;background:var(--g);border-radius:30px;border:1px solid var(--pline);
   box-sizing:border-box;padding:22px 16px 16px;overflow:hidden;color:var(--ink);display:flex;flex-direction:column;gap:10px;font-family:var(--sans)}
 .ttl{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:4px 4px 0}
 .sub{font-size:13px;color:var(--ink2);margin:0 4px 4px;line-height:1.4}
@@ -48,6 +56,11 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 .coupon .ic{width:18px;height:18px;color:var(--ink2);flex:none}
 .coupon .chev{width:14px;height:14px;color:var(--tick);flex:none}
 .flabel{font-size:12px;font-weight:500;color:var(--ink2)}
+.ctitle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink)}
+/* benefit line: server-controlled, shown only once the store offer code is proven */
+.benefit{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:600;line-height:1.4;color:var(--data)}
+.benefit .gf{width:16px;height:16px;flex:none;margin-top:1px;color:var(--data)}
+.benefit .gf svg,.coupon .ic svg{width:100%;height:100%;display:block}
 .frow{display:flex;align-items:center;gap:8px}
 .field{flex:1;min-width:0;min-height:44px;border-radius:14px;background:var(--w);padding:0 12px;font-size:16px;color:var(--ink);letter-spacing:.5px;display:flex;align-items:center}
 .field .ph-t{color:var(--ink3);letter-spacing:0}
@@ -59,8 +72,7 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 .okline .t{flex:1}
 .lnk{font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--tick);text-underline-offset:2px;flex:none}
 .hint{font-size:12px;line-height:1.4;color:var(--ink2)}
-.pasteRow{display:flex;align-items:center;gap:10px}
-.pasteRow .hint{flex:1}
+.pasteRow{display:flex;align-items:center}
 /* Apple UIPasteControl, default look: capsule in the system tint, white icon + label (label and icon fixed by iOS) */
 .uipaste{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--sysBlue);color:#FFFFFF;
   font-family:-apple-system,"SF Pro Text",var(--sans);font-size:15px;font-weight:600}
@@ -85,6 +97,7 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 <script>
 const IC={
   star:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2L10 14.4l-4.6 2.5.9-5.2L2.5 8l5.2-.8z"/></svg>',
+  gift:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="14" height="8.5" rx="1.5"/><rect x="2" y="5.5" width="16" height="3" rx="1"/><path d="M10 5.5V17"/><path d="M10 5.5C9 3 6 2.3 5.6 4.1 5.3 5.4 7.6 5.5 10 5.5zM10 5.5c1-2.5 4-3.2 4.4-1.4.3 1.3-2 1.4-4.4 1.4z"/></svg>',
   chev:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"/></svg>',
   ck:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
   // SF Symbol doc.on.clipboard, drawn: the clipboard UIPasteControl shows
@@ -92,42 +105,58 @@ const IC={
 };
 const T={
   pt:{
-    h1:'Código de indicação que chega pelo link',
-    lead:'Quem instala pelo link de um criador não precisa digitar o código. No Android, a Play Store entrega o código ao app, e ele já aparece aplicado. No iPhone, a página de download copia o código e a pessoa toca no botão Colar do próprio iPhone (o app nunca lê o que foi copiado sem esse toque). Em todos os casos o campo continua editável.',
+    h1:'Código de indicação: à vista e com dica de onde achar',
+    lead:'Quem está com pressa toca em "Começar" e nunca abre a linha fechada do código. Na proposta, o cartão já vem aberto, com o campo à vista, e uma dica curta lembra onde o código está: no vídeo ou no perfil do criador. A frase do mês extra de Premium vem do servidor e só aparece depois que o resgate do código da loja for provado no iPhone e no Android; até lá, o cartão aparece sem ela. O campo continua editável em todos os casos.',
     title:'Seu primeiro protocolo está salvo', sub:'Com o Premium, acompanhe quantos quiser.',
     all:'Ver todos os planos (mensal e vitalício)', cta:'Começar por R$ 19,90',
     row:'Tem um código de indicação?', label:'Código de indicação', apply:'Aplicar', remove:'Remover',
     linkApplied:'Código do link aplicado: {c}', applied:'Código {c} aplicado',
+    locked:'Este código ficou ligado à sua conta na primeira compra e não pode mais ser trocado nem removido.',
     change:'Quer usar outro código? Digite-o no campo e toque em Aplicar.',
-    pasteHint:'Copiou o código na página do DoseTrace? Toque em Colar.', paste:'Colar',
+    hint:'Veio por um criador? Volte ao vídeo ou ao perfil dele, copie o código e cole aqui.',
+    benefit:'Com o código de um criador, você ganha 1 mês extra de Premium depois do primeiro pagamento.',
+    benefitApplied:'Com este código, você ganha 1 mês extra de Premium depois do primeiro pagamento.',
+    paste:'Colar',
     light:'Tema claro', dark:'Tema escuro',
-    caps:['<b>Hoje</b>: a linha fechada; a pessoa precisa tocar e digitar o código.',
-      '<b>Android</b>: o código veio do link pela Play Store e já está aplicado. Dá para trocar ou remover.',
-      '<b>iPhone, antes</b>: o campo aberto e o botão Colar do iPhone, com uma linha explicando.',
-      '<b>iPhone, depois de Colar</b>: o código aplicado, o mesmo texto de quando é digitado.'],
-    notes:['<b>Android</b>: o app lê o código uma única vez, na primeira abertura. Se a pessoa já tiver um código, o dela fica. Sem internet, tenta de novo na próxima abertura.',
+    tags:['Hoje','Proposta, hoje (sem a frase do benefício)','Quando o código da loja estiver provado','Android, com o código da loja provado','Depois da primeira compra (para aprovar)'],
+    caps:['<b>Hoje</b>: a linha fechada. Quem está com pressa não toca nela e perde o código.',
+      '<b>Proposta, hoje</b>: o cartão já aberto, com o título, o campo e a dica de onde achar o código. No iPhone, o botão Colar do próprio iOS. No Android, o mesmo cartão sem o Colar.',
+      '<b>Com o benefício provado</b>: o mesmo cartão com a frase do mês extra acima do campo, na cor de destaque, com o ícone de presente.',
+      '<b>Android, pelo link</b>: o código veio da Play Store e já está aplicado, agora com a frase do benefício. Hoje, a mesma tela sem essa frase. A pessoa pode trocar ou remover.',
+      '<b>Depois da primeira compra</b> (novo, para aprovar): o código fica fixo na conta (regra 96 A). Sem campo, sem Aplicar e sem Remover; uma linha explica por quê.'],
+    notes:['<b>Frase do benefício</b>: vem do servidor e fica desligada até o resgate do código da loja ser provado nas duas lojas (decisões de 20/11 e 24). Desligada, o cartão é o da segunda tela.',
+      '<b>Dica</b>: no máximo duas linhas no celular. Não promete nada; só diz onde está o código.',
+      '<b>Android</b>: o app lê o código do link uma única vez, na primeira abertura. Se a pessoa já tiver um código, o dela fica. Sem internet, tenta de novo na próxima abertura.',
       '<b>iPhone</b>: o botão Colar é o controle do próprio iOS (iOS 16 ou mais novo). O texto "Colar" e o ícone são fixos; só as cores podem seguir as do app. Ele aparece só quando há algum texto copiado e ainda não há código.',
       'Se o texto colado não for um código do DoseTrace, nada acontece e o campo continua vazio para digitar.',
-      'Cores só dos tokens do app, nos dois temas. O campo, "Aplicar" e "Remover" são os de hoje.']
+      'Cores só dos tokens do app, nos dois temas: a frase do benefício usa o token de destaque (data). O campo, "Aplicar" e "Remover" são os de hoje.']
   },
   en:{
-    h1:'A referral code that arrives with the link',
-    lead:'Someone who installs from a creator\'s link does not have to type the code. On Android, the Play Store hands the code to the app, and it shows up already applied. On iPhone, the download page copies the code and the person taps the iPhone\'s own Paste button (the app never reads what was copied without that tap). In every case the field stays editable.',
+    h1:'Referral code: in plain sight, with a hint on where to find it',
+    lead:'Someone in a hurry taps "Start" and never opens the closed code row. In the proposal, the card is already open with the field in view, and a short hint says where the code is: in the creator\'s video or profile. The extra month of Premium sentence comes from the server and shows only after store offer-code redemption is proven on iPhone and Android; until then, the card shows without it. The field stays editable in every case.',
     title:'Your first protocol is saved', sub:'With Premium, track as many as you like.',
     all:'See all plans (monthly and lifetime)', cta:'Start Premium',
     row:'Have a referral code?', label:'Referral code', apply:'Apply', remove:'Remove',
     linkApplied:'Code from your link applied: {c}', applied:'Code {c} applied',
+    locked:'This code was linked to your account with your first purchase and can no longer be changed or removed.',
     change:'Want a different code? Type it in the field and tap Apply.',
-    pasteHint:'Copied the code on the DoseTrace page? Tap Paste.', paste:'Paste',
+    hint:'Came from a creator? Copy the code from their video or profile and paste it here.',
+    benefit:'With a creator\'s code, you get 1 extra month of Premium after your first payment.',
+    benefitApplied:'With this code, you get 1 extra month of Premium after your first payment.',
+    paste:'Paste',
     light:'Light theme', dark:'Dark theme',
-    caps:['<b>Today</b>: the closed row; the person has to tap and type the code.',
-      '<b>Android</b>: the code came from the link through the Play Store and is already applied. It can be changed or removed.',
-      '<b>iPhone, before</b>: the open field and the iPhone\'s Paste button, with one line explaining it.',
-      '<b>iPhone, after Paste</b>: the code applied, the same text as when it is typed.'],
-    notes:['<b>Android</b>: the app reads the code only once, on the first open. If the person already has a code, theirs stays. With no connection, it tries again on the next open.',
+    tags:['Today','Proposal, today (no benefit sentence)','Once the store code is proven','Android, once the store code is proven','After the first purchase (to approve)'],
+    caps:['<b>Today</b>: the closed row. Someone in a hurry never taps it and misses the code.',
+      '<b>Proposal, today</b>: the card already open, with the title, the field and the hint on where to find the code. On iPhone, iOS\'s own Paste button. On Android, the same card without Paste.',
+      '<b>Benefit proven</b>: the same card with the extra-month sentence above the field, in the accent color, with a gift icon.',
+      '<b>Android, from the link</b>: the code came through the Play Store and is already applied, now with the benefit sentence. Today, the same screen without it. It can be changed or removed.',
+      '<b>After the first purchase</b> (new, to approve): the code is fixed on the account (rule 96 A). No field, no Apply and no Remove; one line says why.'],
+    notes:['<b>Benefit sentence</b>: comes from the server and stays off until store offer-code redemption is proven in both stores (decisions of 11/20 and 24). While off, the card is the one in the second screen.',
+      '<b>Hint</b>: two lines at most on a phone. It promises nothing; it only says where the code is.',
+      '<b>Android</b>: the app reads the link code only once, on the first open. If the person already has a code, theirs stays. With no connection, it tries again on the next open.',
       '<b>iPhone</b>: the Paste button is iOS\'s own control (iOS 16 or later). The word "Paste" and the icon are fixed; only the colors can follow the app. It shows only when some text is copied and there is no code yet.',
       'If the pasted text is not a DoseTrace code, nothing happens and the field stays empty for typing.',
-      'Colors from the app tokens only, in both themes. The field, "Apply" and "Remove" are today\'s.']
+      'Colors from the app tokens only, in both themes: the benefit sentence uses the accent token (data). The field, "Apply" and "Remove" are today\'s.']
   }
 };
 const CODE='ANA-IG';
@@ -136,25 +165,35 @@ function shell(L, card){
   <div class="plans"><div class="ghost"></div><div class="ghost s"></div><div class="ghost"></div><div class="ghost s"></div></div>
   <div class="allp">${L.all}</div>${card}<div class="grow"></div><div class="cta">${L.cta}</div>`;
 }
+const benefitLine=(t)=>`<div class="benefit"><span class="gf">${IC.gift}</span><span>${t}</span></div>`;
 const today=(L)=>`<div class="coupon"><span class="ic">${IC.star}</span><span class="txt">${L.row}</span><span class="chev">${IC.chev}</span></div>`;
-const applied=(L,line)=>`<div class="coupon open">
-  <div class="okline"><span class="ck">${IC.ck}</span><span class="t">${line.replace('{c}',CODE)}</span><span class="lnk">${L.remove}</span></div>
-  <div class="flabel">${L.label}</div>
+// open by default: title, (benefit), field, hint, iOS Paste
+const openIos=(L,proven)=>`<div class="coupon open">
+  <div class="ctitle"><span class="ic">${IC.star}</span>${L.label}</div>
+  ${proven?benefitLine(L.benefit):''}
+  <div class="frow"><div class="field"><span class="caret"></span></div><div class="apply off">${L.apply}</div></div>
+  <div class="hint">${L.hint}</div>
+  <div class="pasteRow"><span class="uipaste">${IC.clip}${L.paste}</span></div></div>`;
+const androidApplied=(L)=>`<div class="coupon open">
+  <div class="ctitle"><span class="ic">${IC.star}</span>${L.label}</div>
+  <div class="okline"><span class="ck">${IC.ck}</span><span class="t">${L.linkApplied.replace('{c}',CODE)}</span><span class="lnk">${L.remove}</span></div>
+  ${benefitLine(L.benefitApplied)}
   <div class="frow"><div class="field">${CODE}</div><div class="apply off">${L.apply}</div></div>
   <div class="hint">${L.change}</div></div>`;
-const iosBefore=(L)=>`<div class="coupon open">
-  <div class="flabel">${L.label}</div>
-  <div class="frow"><div class="field"><span class="caret"></span></div><div class="apply off">${L.apply}</div></div>
-  <div class="pasteRow"><span class="hint">${L.pasteHint}</span><span class="uipaste">${IC.clip}${L.paste}</span></div></div>`;
+const lockedCard=(L)=>`<div class="coupon open">
+  <div class="ctitle"><span class="ic">${IC.star}</span>${L.label}</div>
+  <div class="okline"><span class="ck">${IC.ck}</span><span class="t">${L.applied.replace('{c}',CODE)}</span></div>
+  <div class="lockline">${L.locked}</div></div>`;
 function render(lang){
   const L=T[lang];
   document.documentElement.lang=lang==='pt'?'pt-BR':'en';
   document.querySelectorAll('[data-k]').forEach(el=>{el.innerHTML=L[el.dataset.k];});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-  const frames=[today(L),applied(L,L.linkApplied),iosBefore(L),applied(L,L.applied)];
+  const frames=[today(L),openIos(L,false),openIos(L,true),androidApplied(L),lockedCard(L)];
+  const tagCls=['','new','proven','proven','ask'];
   let h='';
   for(const [cls,label] of [['',L.light],['dk',L.dark]]){
-    h+=`<h2>${label}</h2><div class="row ${cls}">`+frames.map((f,i)=>`<div class="col"><div class="cap">${L.caps[i]}</div><div class="ph">${shell(L,f)}</div></div>`).join('')+`</div>`;
+    h+=`<h2>${label}</h2><div class="row ${cls}">`+frames.map((f,i)=>`<div class="col"><span class="tag ${tagCls[i]}">${L.tags[i]}</span><div class="cap">${L.caps[i]}</div><div class="ph">${shell(L,f)}</div></div>`).join('')+`</div>`;
   }
   document.getElementById('out').innerHTML=h;
   document.getElementById('notes').innerHTML=L.notes.map(n=>`<li>${n}</li>`).join('');
@@ -162,5 +201,6 @@ function render(lang){
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.lang)));
 let start='pt';try{const s=localStorage.getItem('cil-lang');if(s==='en'||s==='pt')start=s;}catch(e){}
+const hl=(location.hash||'').replace('#','');if(hl==='en'||hl==='pt')start=hl;
 render(start);
 </script>

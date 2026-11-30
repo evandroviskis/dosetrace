@@ -10,7 +10,9 @@ import {
   Platform,
   Linking,
   BackHandler,
+  AppState,
 } from 'react-native';
+import { ClipboardPasteButton } from 'expo-clipboard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
@@ -26,11 +28,11 @@ import { getEntitlement } from '../lib/entitlement';
 import { purchaseOutcome, restoreOutcome, outcomeSheet } from '../lib/paywallPlans';
 import { offerModel, benefitRows, freePremiumRows, offerProductIds } from '../lib/entryOffer';
 import useFreeProtocolLimit from '../lib/useFreeProtocolLimit'; // OB-28: the account's free protocol count
-import { applyReferralCode, removeReferralCode, loadReferralCode, syncReferralAttributes, flushPendingAttribution, accountReferralSynced } from '../lib/referralSync';
+import { applyReferralCode, removeReferralCode, loadReferralCode, syncReferralAttributes, flushPendingAttribution, accountReferralSynced, applyPastedReferralCode, shouldOfferPaste } from '../lib/referralSync';
+import { referralCardModel, removeErrorKey, pastedFieldText } from '../lib/referralCard';
 import { PRIVACY_URL, termsTarget } from '../lib/legalLinks';
 import { Analytics } from '../lib/analytics';
 import FeatureIcon from '../components/FeatureIcon';
-import RowChevron from '../components/RowChevron';
 import CheckMark from '../components/CheckMark';
 import LegalModal from '../components/LegalModal';
 import Modal from '../components/PresenceModal';
@@ -72,12 +74,14 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   const [sheet, setSheet] = useState(null);
   const [showFree, setShowFree] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
-  const [refOpen, setRefOpen] = useState(false);
   const [refText, setRefText] = useState('');
   const [refCode, setRefCode] = useState(null);
+  const [refSource, setRefSource] = useState(null); // typed | link | play_referrer (frame 4: the link line)
   const [refBenefit, setRefBenefit] = useState(null); // the server benefit_text of the applied code
   const [refError, setRefError] = useState(null);
   const [refChecking, setRefChecking] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [pasteOffered, setPasteOffered] = useState(false); // iPhone: something copied and no code yet
   const busy = purchasing || restoring;
   const kb = useKeyboardLift(); // the referral field stays above the keyboard (A-152)
   const terms = termsTarget(Platform.OS);
@@ -131,7 +135,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   // The code the account really has: the server keeps its first code, which may replace one typed
   // or pasted here (lib/referralCode), so the stored code is read again once the sync answered.
   const refreshCode = useCallback(() => loadReferralCode().then((rec) => {
-    if (rec && mounted.current) { setRefCode(rec.code); setRefBenefit(rec.benefitText || null); }
+    if (rec && mounted.current) { setRefCode(rec.code); setRefSource(rec.source || null); setRefBenefit(rec.benefitText || null); setRefText(rec.code); }
   }), []);
 
   useEffect(() => {
@@ -140,6 +144,16 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     refreshCode();
     accountReferralSynced().then(() => refreshCode()).catch(() => {}); // the sign-in sync (App.js)
   }, []);
+
+  // The iPhone Paste button (UIPasteControl) shows when something is copied and there is no code yet;
+  // checked again when she comes back to the app (the hint sends her to the video to copy it).
+  useEffect(() => {
+    let live = true;
+    const check = () => shouldOfferPaste({ hasCode: !!refCode }).then((v) => { if (live && mounted.current) setPasteOffered(!!v); }).catch(() => {});
+    check();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') check(); });
+    return () => { live = false; sub.remove(); };
+  }, [refCode]);
 
   const model = useMemo(
     () => offerModel({ pkgs: packages, eligibility, platform: Platform.OS, language, t, now: new Date(), dev: __DEV__, selected }),
@@ -219,7 +233,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   // Aplicar asks the server (lib/referralCode checkReferralCode). Only a code it says is valid is
   // applied; unknown / ended / could not check keep what she typed so she can fix it or try again.
   async function applyCode() {
-    if (refChecking || !refText.trim()) return;
+    if (refChecking || !refText.trim() || refText.trim().toUpperCase() === refCode) return;
     setRefChecking(true);
     setRefError(null);
     const r = await applyReferralCode(refText);
@@ -227,9 +241,9 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     setRefChecking(false);
     if (r.ok) {
       setRefCode(r.code);
+      setRefSource('typed');
       setRefBenefit(r.benefitText || null);
-      setRefText('');
-      setRefOpen(false);
+      setRefText(r.code);
       // RevenueCat + the server record (AP4, AP5); pending if offline. The answer may bring the
       // account's first code back (recorded_code): then that one is shown.
       flushPendingAttribution().then(() => refreshCode()).catch(() => {});
@@ -244,12 +258,44 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   async function removeCode() {
     if (removingRef.current) return;
     removingRef.current = true;
+    setRemoving(true);
+    setRefError(null);
     const r = await removeReferralCode();
     removingRef.current = false;
     if (!mounted.current) return;
-    if (r && r.ok) { setRefCode(null); setRefBenefit(null); return; }
+    setRemoving(false);
+    if (r && r.ok) { setRefCode(null); setRefSource(null); setRefBenefit(null); setRefText(''); return; }
+    const key = removeErrorKey(r);
+    if (key) setRefError(t(key));
     refreshCode();
   }
+
+  // iPhone: the system Paste button hands over what she copied. "DTCODE:<CODE>" (the download page) is
+  // applied at once; a plain code (copied from the video) goes into the field; other text: nothing.
+  async function pasteCode(data) {
+    if (refChecking) return;
+    setRefChecking(true);
+    setRefError(null);
+    const r = await applyPastedReferralCode(data);
+    if (!mounted.current) return;
+    setRefChecking(false);
+    if (r && r.ok) {
+      setRefCode(r.code);
+      setRefSource('link');
+      setRefBenefit(r.benefitText || null);
+      setRefText(r.code);
+      refreshCode();
+      return;
+    }
+    if (r && r.reason === 'not_code') {
+      const plain = pastedFieldText(data); // a plain code copied from the video: into the field, she taps Aplicar
+      if (plain) setRefText(plain);
+      return;
+    }
+    if (r && r.reason) setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
+  }
+
+  const card = referralCardModel({ code: refCode, source: refSource, benefitText: refBenefit, platform: Platform.OS, pasteOffered, text: refText, checking: refChecking });
 
   const hero = model.hero;
 
@@ -386,52 +432,56 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
             <Text style={s.allPlansText}>{t('eo_all_plans')}</Text>
           </TouchableOpacity>
 
-          {/* The referral code: a dashed coupon row; tapped, a field; applied, the code and Remove. */}
-          {refCode ? (
-            <View style={s.coupon}>
-              <CheckMark size={16} color={colors.ok} />
-              <View style={s.couponBody}>
-                <Text style={s.couponTitle}>{t('eo_ref_applied').replace('{code}', refCode)}</Text>
-                {/* Only here: a code the server said is valid, and only its own benefit_text (founder
-                    2026-11-20: no default promise until the extra month is granted automatically). */}
-                {refBenefit ? <Text style={s.couponSub}>{refBenefit}</Text> : null}
-              </View>
-              <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy} accessibilityRole="button">
-                <Text style={s.link}>{t('eo_ref_remove')}</Text>
-              </TouchableOpacity>
+          {/* The referral code (docs/design/codigo-indicacao-link.html, approved 2026-11-30): always open,
+              title, applied line + Remover, the field + Aplicar, the hint on where to find the code and, on
+              iPhone with no code, the system Paste button. The benefit line only through the model (off). */}
+          <View style={[s.coupon, s.couponOpen]}>
+            <View style={s.couponHead}>
+              <FeatureIcon name="star" size={18} color={colors.ink2} />
+              <Text style={s.couponHeadText} accessibilityRole="header">{t('eo_ref_label')}</Text>
             </View>
-          ) : refOpen ? (
-            <View style={[s.coupon, s.couponOpen]}>
-              <Text style={s.fieldLabel}>{t('eo_ref_label')}</Text>
-              <View style={s.fieldRow}>
-                <TextInput
-                  {...kb.fieldProps('referral')}
-                  style={s.field}
-                  value={refText}
-                  onChangeText={(v) => { setRefText(v); if (refError) setRefError(null); }}
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  autoComplete="off"
-                  maxLength={20}
-                  returnKeyType="done"
-                  onSubmitEditing={applyCode}
-                  accessibilityLabel={t('eo_ref_label')}
-                  placeholderTextColor={colors.ink3}
-                  autoFocus
-                />
-                <TouchableOpacity style={[s.applyBtn, (!refText.trim() || refChecking) && s.busy]} onPress={applyCode} disabled={!refText.trim() || refChecking} accessibilityRole="button">
-                  {refChecking ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.applyText}>{t('eo_ref_apply')}</Text>}
+            {card.applied ? (
+              <View style={s.okLine}>
+                <CheckMark size={16} color={colors.ok} />
+                <Text style={s.couponTitle}>{t(card.appliedKey).replace('{code}', refCode)}</Text>
+                <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy || removing} accessibilityRole="button" accessibilityState={{ busy: removing }}>
+                  {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.link}>{t('eo_ref_remove')}</Text>}
                 </TouchableOpacity>
               </View>
-              {refError ? <Text style={s.fieldError}>{refError}</Text> : null}
+            ) : null}
+            {card.benefit ? <Text style={s.couponBenefit}>{card.benefit}</Text> : null}
+            <View style={s.fieldRow}>
+              <TextInput
+                {...kb.fieldProps('referral')}
+                style={s.field}
+                value={refText}
+                onChangeText={(v) => { setRefText(v); if (refError) setRefError(null); }}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                autoComplete="off"
+                maxLength={20}
+                returnKeyType="done"
+                onSubmitEditing={() => { if (card.canApply) applyCode(); }}
+                accessibilityLabel={t('eo_ref_label')}
+                placeholderTextColor={colors.ink3}
+              />
+              <TouchableOpacity style={[s.applyBtn, !card.canApply && s.busy]} onPress={applyCode} disabled={!card.canApply} accessibilityRole="button">
+                {refChecking ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.applyText}>{t('eo_ref_apply')}</Text>}
+              </TouchableOpacity>
             </View>
-          ) : (
-            <TouchableOpacity style={s.coupon} onPress={() => setRefOpen(true)} accessibilityRole="button">
-              <FeatureIcon name="star" size={20} color={colors.ink2} />
-              <Text style={s.couponText}>{t('eo_ref_row')}</Text>
-              <RowChevron color={colors.tick} />
-            </TouchableOpacity>
-          )}
+            {refError ? <Text style={s.fieldError}>{refError}</Text> : null}
+            <Text style={s.couponHint}>{t(card.hintKey)}</Text>
+            {card.showPaste ? (
+              <View style={s.pasteRow}>
+                <ClipboardPasteButton
+                  style={s.pasteBtn}
+                  acceptedContentTypes={['plain-text']}
+                  displayMode="iconAndLabel"
+                  onPress={pasteCode}
+                />
+              </View>
+            ) : null}
+          </View>
 
           {model.renewal ? <Text style={s.renewal}>{model.renewal}</Text> : null}
           {model.cta ? (
@@ -664,11 +714,15 @@ const makeStyles = (c) => StyleSheet.create({
 
   coupon: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.tick, backgroundColor: c.raised },
   couponOpen: { flexDirection: 'column', alignItems: 'stretch', gap: 8, paddingVertical: 12 },
-  couponText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '600', color: c.ink },
-  couponBody: { flex: 1, gap: 2 },
-  couponTitle: { fontSize: 15, lineHeight: 20, fontWeight: '600', color: c.ink },
-  couponSub: { fontSize: 13, lineHeight: 18, color: c.ink2 },
-  fieldLabel: { fontSize: 13, fontWeight: '500', color: c.ink2 },
+  couponTitle: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '600', color: c.ink },
+  couponHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  couponHeadText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '700', color: c.ink },
+  okLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  couponBenefit: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: c.data },
+  couponHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
+  pasteRow: { flexDirection: 'row' },
+  // UIPasteControl needs a size (expo-clipboard); its look, label and icon are the system's own.
+  pasteBtn: { width: 140, height: 36 },
   fieldRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   field: { flex: 1, minHeight: 50, borderRadius: 14, backgroundColor: c.well, paddingHorizontal: 14, fontSize: 17, color: c.ink, letterSpacing: 0.5 },
   applyBtn: { minHeight: 50, borderRadius: 25, backgroundColor: c.well, borderWidth: 1, borderColor: c.line, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },

@@ -80,7 +80,10 @@ test('EO-S7: a benefit line appears only with the server benefit_text of a serve
   for (const k of eoKeys) for (const v of valuesOf(k)) assert.doesNotMatch(v, PROMISE, `${k}: ${v}`);
   assert.equal(valuesOf('eo_ref_benefit_default').length, 0, 'the key is removed in all 6 languages');
   assert.doesNotMatch(SRC, /eo_ref_benefit_default/);
-  assert.match(SRC, /\{refCode \? \([\s\S]{0,700}\{refBenefit \? <Text style=\{s\.couponSub\}>\{refBenefit\}<\/Text> : null\}/, 'inside the applied branch, only the server text');
+  // 2026-11-30 (approved card): the server text goes only through lib/referralCard, which keeps it off
+  // until the store offer code is proven (decisions 2026-11-20/24, __tests__/referralCard RC-1).
+  assert.match(SRC, /\{card\.benefit \? <Text style=\{s\.couponBenefit\}>\{card\.benefit\}<\/Text> : null\}/, 'only the model benefit');
+  assert.match(read('lib', 'referralCard.js'), /benefit = benefitOn && applied && typeof benefitText === 'string'/, 'only a server-valid applied code');
   assert.doesNotMatch(SRC, /setRefCode\((?!r\.code\)|rec\.code\)|null\))/, 'refCode only comes from a server-valid apply or the stored valid code');
 });
 
@@ -160,10 +163,11 @@ test('EO-S12c (council 2026-11-20, regulatory, Apple 3.1.2): the Grátis e Premi
 
 test('EO-S13: the referral code row: dashed coupon, field + Apply, applied state + Remove; stored locally, its own key', () => {
   assert.match(SRC, /borderStyle: 'dashed'/);
-  assert.match(SRC, /t\('eo_ref_row'\)/);
+  assert.match(SRC, /t\(card\.hintKey\)/, 'the always-open card (2026-11-30): the hint replaces the closed row');
   assert.match(SRC, /t\('eo_ref_label'\)/);
   assert.match(SRC, /t\('eo_ref_apply'\)/);
-  assert.match(SRC, /t\('eo_ref_applied'\)\.replace\('\{code\}'/);
+  assert.match(SRC, /t\(card\.appliedKey\)\.replace\('\{code\}'/);
+  assert.match(read('lib', 'referralCard.js'), /'eo_ref_applied'/);
   assert.match(SRC, /t\('eo_ref_remove'\)/);
   assert.match(SRC, /applyReferralCode\(/);
   assert.match(SRC, /removeReferralCode\(/);
