@@ -307,5 +307,6 @@ test('DW10 (static, before applying): site_hits has no IP, user agent, cookie, r
   assert.match(fn, />= 200 then\s+v_campaign := ''/, 'cap of 200 campaigns per day');
   assert.match(fn, /\(now\(\) at time zone 'utc'\)::date/, 'UTC day');
   assert.match(fn, /do update set n = public\.site_hits\.n \+ 1/);
-  assert.match(sql, /NOT APPLIED/);
+  assert.match(sql, /STATUS: APPLIED 2026-11-30 \(schema_migrations 20261130063740/);
+  assert.ok(!/NOT APPLIED/.test(sql));
 });

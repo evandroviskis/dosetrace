@@ -1,5 +1,5 @@
 -- Site visits and store-button taps per day and origin — docs/specs/download-page.md §3, founder approved 2026-11-30.
--- STATUS: NOT APPLIED. Apply only after the founder's "pode" for this migration.
+-- STATUS: APPLIED 2026-11-30 (schema_migrations 20261130063740 site_hits) with the founder's "92 pode, com o QR".
 --
 -- What it does:
 --   1. public.site_hits: one counter per (UTC day, page, origin, creator, campaign, event, device). Nothing else:
