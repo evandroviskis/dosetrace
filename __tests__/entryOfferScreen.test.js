@@ -180,8 +180,8 @@ test('EO-S13: the referral code row: dashed coupon, field + Apply, applied state
 
 test('EO-S14: lib/referralSync binds the rules to the app and exports flushPendingAttribution for App.js', () => {
   const sync = read('lib', 'referralSync.js');
-  assert.match(sync, /export function flushPendingAttribution\(\{ getAccessToken = sessionAccessToken, fetch = netFetch \} = \{\}\)/);
-  assert.match(sync, /storage: AsyncStorage, setAttributes: setCreatorAttributes, getAccessToken, fetch/);
+  assert.match(sync, /export function flushPendingAttribution\(\{ getAccessToken = sessionAccessToken, fetch = netFetch, timeoutMs \} = \{\}\)/);
+  assert.match(sync, /storage: AsyncStorage, setAttributes: setCreatorAttributes, getAccessToken, fetch, timeoutMs/);
   assert.match(sync, /data\.session\.access_token/, 'the signed-in user Supabase token');
   assert.match(sync, /globalThis\.fetch\(url, opts\)/, 'the global fetch, read at call time');
   assert.match(read('lib', 'referralCode.js'), /CREATOR_API = 'https:\/\/dosetrace\.io\/api\/creator'/);

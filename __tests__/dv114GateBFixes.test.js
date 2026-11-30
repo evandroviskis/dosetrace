@@ -169,7 +169,8 @@ test('Gate B 1: the deliberate sign-out tries to send it first, counts it, and r
   const acts = read('lib/accountActions.js');
   const fn = acts.slice(acts.indexOf('export async function signOutIntended('), acts.indexOf('// A-119 OD-9: not signed out yet'));
   // Founder 2026-11-24 (B, PS-22): the Edit profile save kept on this phone is sent in the same step.
-  assert.match(fn, /forceSync: async \(\) => \{ try \{ await gateStore\(\)\.flushPendingGate\(\); \} catch \{[^}]*\} try \{ await require\('\.\/profile'\)\.flushProfileEdits\(\); \} catch \{[^}]*\} return forceSync\(\); \}/);
+  assert.match(fn, /forceSync: async \(\) => \{ try \{ await gateStore\(\)\.flushPendingGate\(\); \} catch \{[^}]*\} try \{ await require\('\.\/profile'\)\.flushProfileEdits\(\); \} catch \{[^}]*\} try \{ await require\('\.\/referralSync'\)\.flushPendingAttribution\(\{ timeoutMs: 5000 \}\); \} catch \{[^}]*\} return forceSync\(\); \}/);
+  // 2026-11-30 (referralCodeAccount RA-8): a pending referral record is sent too, before the session goes.
   assert.match(fn, /pendingForSignOut\(\{[^}]*\}\) \+ gateStore\(\)\.keptGateCount\(sessionUserId\)/);
   assert.match(fn, /if \(r && r\.blocked === false && uid\) \{ try \{ await gateStore\(\)\.forgetKeptGate\(uid\); \}/);
   // Account deletion takes it with the account.
