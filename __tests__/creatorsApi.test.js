@@ -175,6 +175,13 @@ test('CR-E2E (in memory): test creator, 2 platforms, clicks, app code, sandbox p
     assert.equal(att.code, 200, JSON.stringify(att.json)); assert.equal(att.json.recorded, true);
     const again = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'MARCUS-TT', source: 'typed' } });
     assert.equal(again.json.recorded, false, 'first touch wins');
+    // the app needs the code that stayed recorded, not the one it sent (founder 2026-11-30, decision 2)
+    assert.equal(att.json.recorded_code, 'TESTE-YT'); assert.equal(att.json.creator_source, 'typed');
+    assert.equal(again.json.recorded_code, 'TESTE-YT', 'the first code, not MARCUS-TT');
+    assert.equal(again.json.creator_source, 'typed');
+    const got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
+    assert.equal(got.code, 200); assert.deepEqual(got.json, { code: 'TESTE-YT', source: 'typed' });
+    assert.equal((await R.run(pub, db, { url: '/api/creator?op=attribution' })).code, 401, 'GET without JWT');
     assert.equal(db.creator_attributions[0].creator_id, db.creators[1].id);
     assert.equal((await R.run(pub, db, { method: 'POST', body: { op: 'attribution', code: 'TESTE-YT', source: 'typed' } })).code, 401, 'no JWT');
     db._test_users = [APPUSER]; // the founder's test account

@@ -8,7 +8,9 @@
  *   invite_submit { token, profile }   → validates per country, seals the profile (CREATOR_DATA_KEY), stores the
  *                                        masked copy; status becomes "submitted" (an active creator stays active).
  *   portal        { token }            → the creator's own numbers (counts under 5 as "<5", no person-level row).
- *   attribution   { code, source }     → with the APP user's "Authorization: Bearer <Supabase JWT>": first touch.
+ *   attribution   { code, source }     → with the APP user's "Authorization: Bearer <Supabase JWT>": first touch;
+ *                 answer { ok, recorded, code, recorded_code, creator_source } (recorded_code = what stayed recorded).
+ * GET ?op=attribution (same JWT) → { code, source } of the account, or { code: null, source: null }.
  * GET /api/creator?op=code&c=ANA-IG    → { valid, platform, benefit_text } for the app (nothing else about the creator).
  * Writes need Origin https://dosetrace.io except "attribution" (the app sends no Origin; its JWT is checked instead).
  * A bad or revoked token is always 401 with the same body. Nothing is logged.
@@ -108,19 +110,45 @@ async function opCode(sb, q, res) {
   return json(res, 200, { valid: true, code: pc.code, platform: pc.platform, benefit_text: benefit });
 }
 
-// The app's record (spec AP5): the account is the JWT's subject, never a body field.
-async function opAttribution(sb, req, b, res) {
+// The app user behind "Authorization: Bearer <Supabase JWT>": { user } or { status } to answer with.
+async function appUser(sb, req) {
   const auth = header(req, 'authorization');
   const jwt = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!jwt) return json(res, 401, DENY);
+  if (!jwt) return { status: 401 };
   let user = null;
   try {
     const r = await fetch(`${sb.url}/auth/v1/user`, { headers: { apikey: process.env.SUPABASE_ANON_KEY || sb.key, Authorization: `Bearer ${jwt}` } });
-    if (r.status >= 500) return json(res, 503, { error: 'unavailable' });
-    if (!r.ok) return json(res, 401, DENY);
+    if (r.status >= 500) return { status: 503 };
+    if (!r.ok) return { status: 401 };
     user = await r.json();
-  } catch (e) { return json(res, 503, { error: 'unavailable' }); }
-  if (!user || !C.UUID_RE.test(String(user.id))) return json(res, 401, DENY);
+  } catch (e) { return { status: 503 }; }
+  if (!user || !C.UUID_RE.test(String(user.id))) return { status: 401 };
+  return { user };
+}
+function denyUser(res, u) { return u.status === 503 ? json(res, 503, { error: 'unavailable' }) : json(res, 401, DENY); }
+
+// The code that stayed recorded for the account (first touch wins), or null.
+async function recordedFor(sb, userId) {
+  const r = await D.rest(sb, `creator_attributions?select=code,source&user_id=eq.${encodeURIComponent(userId)}`);
+  if (!r.ok) return undefined;
+  const a = Array.isArray(r.j) && r.j[0];
+  return a ? { code: a.code, source: a.source } : null;
+}
+
+// GET ?op=attribution with the app's JWT: { code, source } or { code: null }. The app uses it for the RevenueCat attribute.
+async function opAttributionGet(sb, req, res) {
+  const u = await appUser(sb, req);
+  if (!u.user) return denyUser(res, u);
+  const rec = await recordedFor(sb, u.user.id);
+  if (rec === undefined) return json(res, 503, { error: 'unavailable' });
+  return json(res, 200, rec || { code: null, source: null });
+}
+
+// The app's record (spec AP5): the account is the JWT's subject, never a body field.
+async function opAttribution(sb, req, b, res) {
+  const u = await appUser(sb, req);
+  if (!u.user) return denyUser(res, u);
+  const user = u.user;
   const pc = C.parseCode(b.code);
   const source = String(b.source || '');
   if (!pc || ['typed', 'link', 'play_referrer'].indexOf(source) < 0) return json(res, 400, { error: 'invalid' });
@@ -134,7 +162,10 @@ async function opAttribution(sb, req, b, res) {
   const ins = await D.rest(sb, 'creator_attributions?on_conflict=user_id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
   if (!ins.ok) return json(res, 503, { error: 'store' });
   const recorded = Array.isArray(ins.j) && ins.j.length > 0;
-  return json(res, 200, { ok: true, recorded, code: pc.code });
+  // recorded_code / creator_source = what stayed recorded (the first code when recorded is false), for the RevenueCat attribute.
+  let rec = recorded ? { code: pc.code, source } : await recordedFor(sb, user.id);
+  if (!rec) rec = { code: null, source: null };
+  return json(res, 200, { ok: true, recorded, code: pc.code, recorded_code: rec.code, creator_source: rec.source });
 }
 
 async function handler(req, res) {
@@ -143,8 +174,10 @@ async function handler(req, res) {
   let q; try { q = new URL(req.url || '/', 'http://x').searchParams; } catch (e) { q = new URLSearchParams(); }
   try {
     if (method === 'GET') {
-      if (q.get('op') !== 'code') return json(res, 404, { error: 'not_found' });
+      const op = q.get('op');
+      if (op !== 'code' && op !== 'attribution') return json(res, 404, { error: 'not_found' });
       if (!sb) return json(res, 503, { error: 'not_configured' });
+      if (op === 'attribution') return await opAttributionGet(sb, req, res);
       return await opCode(sb, q, res);
     }
     if (method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return json(res, 405, { error: 'method' }); }
