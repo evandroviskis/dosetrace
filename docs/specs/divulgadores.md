@@ -30,6 +30,8 @@ Esta spec reaproveita tudo isso; nada é feito em paralelo.
    - "Enviar convite por e-mail": um e-mail curto, no idioma escolhido, com o link. Cada toque envia um e-mail, depois de uma confirmação que mostra o destinatário e o texto.
 6. **Situação por divulgador:** cadastrado, convite enviado, aberto, aceito, código ativo. Cada uma com data e hora.
 
+**Bônus escondido por enquanto:** o trecho "E o seu público também ganha: 1 mês extra de Premium depois do primeiro pagamento" fica fora da página até a sessão do app provar nas duas lojas o resgate do código de oferta (decisões de 20/11 e 24/11). Não se promete o que o app ainda não entrega.
+
 ## 2. Como o e-mail sai (escolha do Evandro, pergunta na aba)
 | Caminho | Custo e trabalho | Observação |
 |---|---|---|
