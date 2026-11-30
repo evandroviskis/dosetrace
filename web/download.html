@@ -60,7 +60,6 @@
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></svg>
       </button>
-      <a class="btn btn-ghost" href="/" data-i18n="dl_more">See what the app does</a>
     </div>
   </div>
 </header>
@@ -75,11 +74,12 @@
 .dl-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%;margin-top:18px}
 .dl-badge{min-width:260px;padding:16px 26px;border-radius:18px;justify-content:center;gap:14px}
 .dl-badge svg{width:38px;height:38px}
+.dl-badge .sb-text{text-align:left;min-width:156px}
 .dl-badge .sb-small{font-size:12.5px}
 .dl-badge .sb-big{font-size:26px}
+.dl-foot{padding:0 0 32px}.dl-foot .footer-bottom{margin-top:0;border-top:0}
 .dl-badge:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .dl-note{margin:14px 0 0;color:var(--muted);font-size:14px}
-@media (max-width:600px){.nav-actions .btn-ghost{display:none}}
 @media (max-width:560px){.dl-pick{flex-direction:column;align-items:stretch}.dl-badge{min-width:0}}
 </style>
 <main class="dl">
@@ -108,7 +108,7 @@ var a=document.getElementById('dl-ios'),g=document.getElementById('dl-android');
 if(android){p.insertBefore(g,a);}})();
 </script>
 
-<footer class="footer">
+<footer class="footer dl-foot">
   <div class="container">
     <div class="footer-bottom">
       <span data-i18n="f_bottom1">© <span id="year">2026</span> DoseTrace — a product of Outcom. All rights reserved.</span>
