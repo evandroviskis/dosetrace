@@ -377,9 +377,10 @@ test('DV9: the panel tab, the sign-up pages and the copy messages say divulgador
 });
 
 // ------------------------------------------------------------------ the migration (not applied)
-test('DV migration: NOT APPLIED header; creators gets email, handle, network, invite_lang; the invite links get sent_at, opened_at, accepted_at; no grant to anon or authenticated', () => {
+test('DV migration: APPLIED header (20261130080242); creators gets email, handle, network, invite_lang; the invite links get sent_at, opened_at, accepted_at; no grant to anon or authenticated', () => {
   const sql = read('supabase/migrations/20261201000000_divulgadores.sql');
-  assert.match(sql.split('\n').slice(0, 3).join('\n'), /STATUS: NOT APPLIED/);
+  assert.match(sql.split('\n').slice(0, 3).join('\n'), /STATUS: APPLIED 2026-11-30 \(schema_migrations 20261130080242/);
+  assert.ok(!/NOT APPLIED/.test(sql));
   for (const c of ['email', 'handle', 'network', 'invite_lang']) assert.match(sql, new RegExp('add column if not exists ' + c + ' text'), c);
   for (const c of ['sent_at', 'opened_at', 'accepted_at']) assert.match(sql, new RegExp('add column if not exists ' + c + ' timestamptz'), c);
   assert.match(sql, /alter table public\.creator_links/);

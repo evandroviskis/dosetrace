@@ -1,6 +1,6 @@
 -- Partner program ("Programa de divulgadores" / "Affiliate program"), docs/specs/divulgadores.md §3, design approved (95).
--- STATUS: NOT APPLIED. Needs the founder's "pode" before it runs (spec: the migration, the publication and the first
--- real e-mail each need his go).
+-- STATUS: APPLIED 2026-11-30 (schema_migrations 20261130080242 divulgadores) with the founder's go ("98 pode").
+-- The first real e-mail is still his own tap in his mail app (path A).
 --
 -- What it does (columns only; no new table, no function, no policy):
 --   1. public.creators: email, handle, network, invite_lang, typed in "Cadastrar divulgador" (api/adm-creators.js).
