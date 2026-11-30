@@ -6,8 +6,8 @@ Escrita em 2026-11-29 pela sessão do painel.
   1. a origem dos cliques em baixar;
   2. o tráfego do site por origem (ex.: 90% TikTok).
 - **Perda aceita por ele:** só quem digita "DoseTrace" direto na loja.
-- **Estado:** RASCUNHO, versão 3 do desenho (`docs/specs/desenhos/pagina-download.html`, fotos em `docs/evidence/download/`). Precisa do OK dele (aba nº 90) antes de completar o código e do "pode" antes da migração e da publicação.
-- **Pedidos dele de 29/11 sobre a página** (aplicados na versão 3): seguir o layout do site com o logotipo; mais objetiva e direta; logotipo da Apple para iPhone e do Google para Android; botão para a página inicial; fácil voltar à página de download (o botão "Baixar o app" do menu do site abre /download; a página inicial mantém os botões das lojas no topo); página exclusiva para baixar.
+- **Estado:** RASCUNHO, versão 4 do desenho (`docs/specs/desenhos/pagina-download.html`, fotos em `docs/evidence/download/`). Precisa do OK dele (aba nº 90) antes de completar o código e do "pode" antes da migração e da publicação.
+- **Pedidos dele de 29/11 sobre a página** (aplicados na versão 4): seguir o layout do site com o logotipo; mais objetiva e direta; logotipo da Apple para iPhone e do Google para Android; botão para a página inicial; fácil voltar à página de download (o botão "Baixar o app" do menu do site abre /download; a página inicial mantém os botões das lojas no topo); página exclusiva para baixar; usar logotipos que todos reconhecem (os das lojas: Apple e Google Play) e não escrever modelos de celular.
 
 **Registro consultado antes de propor:**
 - `creators.md` §3: `/go/<criador>/<plataforma>` já conta cliques em `creator_clicks`, sem IP, user agent, cookie ou referer. Esta spec segue a mesma regra e não muda esses links.
@@ -16,8 +16,8 @@ Escrita em 2026-11-29 pela sessão do painel.
 
 ## 1. O que muda (uma frase por parte)
 1. **Página nova `dosetrace.io/download`** (`web/download.html`), nos 6 idiomas e nos dois temas, com o menu, o logotipo, as cores e as letras do site.
-   - Só para baixar: título "Baixe o DoseTrace", "Escolha o seu celular:", dois cartões (iPhone com o logotipo da Apple; Android com o logotipo do Google Play), a linha "Grátis · Sem anúncios · Seus dados nunca são vendidos" e o botão "Conhecer o aplicativo" (página inicial).
-   - O celular de quem abre vem primeiro e com contorno azul.
+   - Só para baixar: título "Baixe o DoseTrace", a linha "Grátis · Sem anúncios · Seus dados nunca são vendidos", dois botões grandes das lojas ("Baixar na App Store" com o logotipo da Apple; "Disponível no Google Play" com o logotipo do Google Play) e o botão "Conhecer o aplicativo" (página inicial).
+   - A loja do aparelho de quem abre vem primeiro.
    - Não redireciona sozinha, para que o clique seja contado e o código do criador apareça.
 2. **A origem vem do link.**
    - `?src=` aceita: tiktok, instagram, facebook, youtube, x, reddit, threads, email, site, ou o código de um criador.

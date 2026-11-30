@@ -1,0 +1,123 @@
+<title>Painel: coluna ou grade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: two framed desktop screens of the panel Resumo, A (one column) above B (grid), same blocks and numbers. Panel tokens copied from web/adm.html. */
+:root{
+  --bg:#EEF3F9; --surface:#FFFFFF; --surface2:#F1F5FA; --line:#D6E0EC;
+  --ink:#0C2340; --muted:#5A7085; --accent:#2A78C2; --accent2:#2AA0C8;
+  --good:#159A78; --warn:#B5831C; --bad:#CC4B3D; --accent-ink:#FFFFFF;
+  --page:#E6EDF5;
+  --f-body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-head:"Space Grotesk","Inter",-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1B2E; --surface:#12263C; --surface2:#183454; --line:#22405f; --ink:#EAF2FB; --muted:#8FA6BD; --accent:#4FA3E8; --accent2:#46C6EE;
+  --good:#2CD3A7; --warn:#E8B54F; --bad:#E8776B; --accent-ink:#04121f; --page:#081422; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1B2E; --surface:#12263C; --surface2:#183454; --line:#22405f; --ink:#EAF2FB; --muted:#8FA6BD; --accent:#4FA3E8; --accent2:#46C6EE;
+  --good:#2CD3A7; --warn:#E8B54F; --bad:#E8776B; --accent-ink:#04121f; --page:#081422; color-scheme:dark}
+body{background:var(--page);color:var(--ink);font:14px/1.5 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:34px}
+h1,h2{font-family:var(--f-head);margin:0;text-wrap:balance}h1{font-size:26px}h2{font-size:19px}
+.lead{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.opt{display:grid;gap:10px}
+.tag{display:inline-block;font:700 12px var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:2px 8px;margin-right:8px}
+.why{color:var(--muted);margin:0;max-width:80ch}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+.screen{min-width:980px;background:var(--bg)}
+.top{display:flex;align-items:center;gap:18px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font:700 15px var(--f-head)}
+.tabs{display:flex;gap:4px}.tabs span{padding:6px 12px;border-radius:8px;color:var(--muted);font-weight:600;font-size:13px}.tabs span.on{background:var(--surface2);color:var(--ink)}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ok{display:inline-flex;gap:6px;align-items:center}.ok i{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.btn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink);font-weight:600;background:var(--surface)}
+.filters{display:flex;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg span{padding:5px 12px;font-size:12.5px;color:var(--muted)}.seg span.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.fbtn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink)}
+.body{padding:18px;display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:700 24px var(--f-head);font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--muted)}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.bh{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.bh h3{margin:0;font:700 14.5px var(--f-head)}
+.bh .ans{color:var(--muted);font-size:13px;margin-left:auto;text-align:right}
+.chev{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;border:1px solid var(--line);color:var(--muted);font-size:12px;flex:none}
+.bb{border-top:1px solid var(--line);padding:12px 14px}
+.need .bh h3{color:var(--bad)}
+.need li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.need li:last-child{border:0}
+.need ul{list-style:none;margin:0;padding:0}.need .act{color:var(--accent);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px}.bars i{flex:1;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85}
+.fun{display:grid;gap:6px}.fun div{display:flex;align-items:center;gap:10px;font-size:12.5px}.fun span{width:110px;color:var(--muted)}.fun em{height:12px;border-radius:3px;background:var(--accent2);font-style:normal}
+.fun b{font-variant-numeric:tabular-nums;font-weight:600}
+.col{display:grid;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.ex{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:1px 6px}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.box h3{margin:0;font:700 15px var(--f-head)}.box ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.rec{background:var(--surface2);border-radius:12px;padding:16px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+
+<div class="wrap">
+  <header>
+    <h1>Resumo no computador: uma coluna ou grade</h1>
+    <p class="lead">O mesmo Resumo nas duas formas, já com as suas respostas: primeiro o que precisa do senhor, período de 30 dias, as cores de hoje, blocos fechados que o senhor abre e fecha (seta à direita). Números de exemplo.</p>
+  </header>
+
+  <section class="opt">
+    <h2><span class="tag">A</span>Uma coluna, como no celular</h2>
+    <p class="why">Lida de cima para baixo. Um bloco aberto ocupa a largura toda, com o gráfico grande.</p>
+    <div class="scroll"><div class="screen">
+      <div class="top"><span class="brand">DoseTrace · Painel</span>
+        <div class="tabs"><span class="on">Resumo</span><span>Detalhes</span><span>Contas</span><span>Criadores</span><span>Decisões</span></div>
+        <div class="right"><span class="ok"><i></i>Sistema normal</span><span>atualizado 20:14</span><span class="btn">Atualizar</span></div></div>
+      <div class="filters"><div class="seg"><span>7 dias</span><span class="on">30 dias</span><span>12 semanas</span></div><span class="fbtn">Plataforma: todas ▾</span><span class="ex" style="margin-left:auto">exemplo</span></div>
+      <div class="body" style="max-width:860px;margin:0 auto">
+        <div class="blk need"><div class="bh"><h3>Precisa de você · 3</h3><span class="ans">2 contas paradas · 1 cortesia vence em 6 dias</span><span class="chev">▴</span></div>
+          <div class="bb"><ul><li><span>ana…@gmail.com · e-mail não confirmado há 9 dias</span><span class="act">Reenviar e-mail</span></li><li><span>jo…@outlook.com · sem protocolo há 12 dias</span><span class="act">Mensagem</span></li><li><span>teste… · Premium cortesia vence 05/12</span><span class="act">Abrir conta</span></li></ul></div></div>
+        <div class="kpis"><div class="kpi"><b>42</b><span>Contas reais</span></div><div class="kpi"><b>3</b><span>Pagantes</span></div><div class="kpi"><b>US$ 29</b><span>MRR · inclui teste</span></div><div class="kpi"><b>61%</b><span>Ativação · 30 d</span></div></div>
+        <div class="blk"><div class="bh"><h3>Quantas pessoas reais chegam?</h3><span class="ans">9 nesta semana · semana anterior 6</span><span class="chev">▴</span></div>
+          <div class="bb"><div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:25%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:90%"></i></div></div></div>
+        <div class="blk"><div class="bh"><h3>Onde se perde gente?</h3><span class="ans">maior perda: protocolo → dose</span><span class="chev">▾</span></div></div>
+        <div class="blk"><div class="bh"><h3>De onde vêm?</h3><span class="ans">TikTok 72% das visitas</span><span class="chev">▾</span></div></div>
+        <div class="blk"><div class="bh"><h3>Elas ficam?</h3><span class="ans">não medido ainda</span><span class="chev">▾</span></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="opt">
+    <h2><span class="tag">B</span>Grade de 2 colunas</h2>
+    <p class="why">Cabe mais numa tela sem rolar. Os blocos ficam lado a lado e cada um abre dentro da sua coluna.</p>
+    <div class="scroll"><div class="screen">
+      <div class="top"><span class="brand">DoseTrace · Painel</span>
+        <div class="tabs"><span class="on">Resumo</span><span>Detalhes</span><span>Contas</span><span>Criadores</span><span>Decisões</span></div>
+        <div class="right"><span class="ok"><i></i>Sistema normal</span><span>atualizado 20:14</span><span class="btn">Atualizar</span></div></div>
+      <div class="filters"><div class="seg"><span>7 dias</span><span class="on">30 dias</span><span>12 semanas</span></div><span class="fbtn">Plataforma: todas ▾</span><span class="ex" style="margin-left:auto">exemplo</span></div>
+      <div class="body">
+        <div class="blk need"><div class="bh"><h3>Precisa de você · 3</h3><span class="ans">2 contas paradas · 1 cortesia vence em 6 dias</span><span class="chev">▴</span></div>
+          <div class="bb"><ul><li><span>ana…@gmail.com · e-mail não confirmado há 9 dias</span><span class="act">Reenviar e-mail</span></li><li><span>jo…@outlook.com · sem protocolo há 12 dias</span><span class="act">Mensagem</span></li><li><span>teste… · Premium cortesia vence 05/12</span><span class="act">Abrir conta</span></li></ul></div></div>
+        <div class="kpis"><div class="kpi"><b>42</b><span>Contas reais</span></div><div class="kpi"><b>3</b><span>Pagantes</span></div><div class="kpi"><b>US$ 29</b><span>MRR · inclui teste</span></div><div class="kpi"><b>61%</b><span>Ativação · 30 d</span></div></div>
+        <div class="grid2">
+          <div class="col">
+            <div class="blk"><div class="bh"><h3>Quantas pessoas reais chegam?</h3><span class="ans">9 nesta semana</span><span class="chev">▴</span></div>
+              <div class="bb"><div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:25%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:90%"></i></div></div></div>
+            <div class="blk"><div class="bh"><h3>De onde vêm?</h3><span class="ans">TikTok 72%</span><span class="chev">▾</span></div></div>
+          </div>
+          <div class="col">
+            <div class="blk"><div class="bh"><h3>Onde se perde gente?</h3><span class="ans">protocolo → dose</span><span class="chev">▴</span></div>
+              <div class="bb"><div class="fun"><div><span>Contas</span><em style="width:100%"></em><b>42</b></div><div><span>Confirmaram</span><em style="width:83%"></em><b>35</b></div><div><span>Onboarding</span><em style="width:71%"></em><b>30</b></div><div><span>Protocolo</span><em style="width:57%"></em><b>24</b></div><div><span>Dose</span><em style="width:31%"></em><b>13</b></div></div></div></div>
+            <div class="blk"><div class="bh"><h3>Elas ficam?</h3><span class="ans">não medido ainda</span><span class="chev">▾</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="compare">
+    <div class="box"><h3>A · uma coluna</h3><ul><li>Igual ao celular: o senhor aprende uma vez só</li><li>Gráficos maiores</li><li>Mais rolagem com vários blocos abertos</li></ul></div>
+    <div class="box"><h3>B · grade</h3><ul><li>Mais coisa numa tela, bom para mostrar a alguém</li><li>Gráficos menores</li><li>A ordem de leitura fica em zigue-zague</li></ul></div>
+    <div class="rec"><b>Recomendação: B, a grade.</b> No computador há espaço sobrando e o Resumo cabe quase inteiro numa tela. No celular continua uma coluna de qualquer jeito.</div>
+  </section>
+</div>
