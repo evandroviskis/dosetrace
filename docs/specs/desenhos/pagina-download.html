@@ -1,0 +1,264 @@
+<title>Página de download</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a sheet of mockups — phones in a row, then the computer page, then the panel block (desktop + phone), then what counts. */
+:root{
+  --bg:#EEF3F9; --card:#ffffff; --ink:#0C2340; --muted:#5A7085; --line:#D6E0EC; --accent:#2A78C2; --on:#ffffff;
+  --soft:#E3ECF6; --warn:#8A5A00; --sheet:#F7FAFD;
+  --d-bg:#0C1B2E; --d-card:#12263C; --d-ink:#EAF2FB; --d-muted:#8FA6BD; --d-line:#22405f; --d-accent:#4FA3E8; --d-on:#04121f;
+  --f-body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-head:"Space Grotesk","Inter",-apple-system,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#081422; --card:#0F2236; --ink:#EAF2FB; --muted:#8FA6BD; --line:#22405f; --accent:#4FA3E8; --on:#04121f; --soft:#14304C; --warn:#E3B45C; --sheet:#0B1A2B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#081422; --card:#0F2236; --ink:#EAF2FB; --muted:#8FA6BD; --line:#22405f; --accent:#4FA3E8; --on:#04121f; --soft:#14304C; --warn:#E3B45C; --sheet:#0B1A2B; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:36px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+h1{font-size:28px}h2{font-size:20px}h3{font-size:15px}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+section{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.cap{font-size:13px;color:var(--muted);max-width:300px}
+/* phone frame: fixed light or dark palette per frame */
+.ph{width:300px;max-width:100%;border-radius:30px;padding:10px;background:#1b2433;display:grid;gap:8px}
+.scr{border-radius:22px;overflow:hidden;min-height:540px;padding:16px 14px 20px;display:grid;align-content:start;gap:10px}
+.lt{--x-bg:#EEF3F9;--x-card:#fff;--x-ink:#0C2340;--x-muted:#5A7085;--x-line:#D6E0EC;--x-accent:#2A78C2;--x-on:#fff}
+.dk{--x-bg:#0C1B2E;--x-card:#12263C;--x-ink:#EAF2FB;--x-muted:#8FA6BD;--x-line:#22405f;--x-accent:#4FA3E8;--x-on:#04121f}
+.scr{background:var(--x-bg);color:var(--x-ink)}
+.bar{display:flex;justify-content:space-between;font:600 11px var(--f-body);color:var(--x-muted)}
+.pc{background:var(--x-card);border:1px solid var(--x-line);border-radius:16px;padding:16px 14px;display:grid;gap:10px}
+.brand{font-weight:700;display:flex;gap:8px;align-items:center;font-size:14px}.brand i{width:10px;height:10px;border-radius:50%;background:var(--x-accent)}
+.pc h4{font:700 19px/1.25 var(--f-head);margin:0}
+.pc p{margin:0;color:var(--x-muted);font-size:13.5px}.pc p b{color:var(--x-ink)}
+.btn{display:block;text-align:center;border-radius:999px;padding:12px 14px;font-weight:600;font-size:15px;border:1px solid var(--x-line);color:var(--x-accent)}
+.btn.p{background:var(--x-accent);color:var(--x-on);border-color:var(--x-accent);padding:15px 14px;font-size:16px}
+.lnk{text-align:center;font-size:13px;color:var(--x-accent);text-decoration:underline}
+.code{font:700 26px/1.2 var(--f-mono);letter-spacing:.06em;text-align:center;border:2px dashed var(--x-accent);border-radius:14px;padding:12px}
+.fine{font-size:11.5px!important}
+.pts{display:grid;gap:6px;margin:2px 0 0;padding:0;list-style:none}
+.pts li{font-size:13px;color:var(--x-muted);display:flex;gap:8px}.pts li::before{content:"";flex:0 0 6px;height:6px;margin-top:7px;border-radius:50%;background:var(--x-accent)}
+/* desktop page */
+.desk{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.chrome{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--sheet);font:12px var(--f-mono);color:var(--muted)}
+.chrome i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dpage{padding:36px 20px;display:flex;justify-content:center;background:#EEF3F9}
+.dcard{display:flex;flex-wrap:wrap;gap:28px;align-items:center;max-width:720px;width:100%}
+.dcard .pc{flex:1 1 300px;min-width:0}
+.qr{flex:0 0 168px;display:grid;gap:8px;justify-items:center;color:#5A7085;font-size:12.5px;text-align:center}
+.qr canvas{width:150px;height:150px;border-radius:10px;background:#fff;border:1px solid #D6E0EC}
+/* panel block */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+.ptop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.ex{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);border:1px solid currentColor;border-radius:6px;padding:1px 6px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.tw{min-width:0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+th{font-weight:600;text-align:left;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
+tr.cr td:first-child{padding-left:20px;color:var(--muted)}
+.barc{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-right:6px}
+.note{font-size:12.5px;color:var(--muted)}
+.mphone{width:300px;max-width:100%}
+.mlist{display:grid;gap:0}
+.mrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--x-line);font-size:14px}
+.mrow span:last-child{font-variant-numeric:tabular-nums;color:var(--x-muted)}
+.seg{display:flex;gap:6px}.seg span{flex:1;text-align:center;font-size:12.5px;padding:7px 4px;border-radius:999px;border:1px solid var(--x-line);color:var(--x-muted)}
+.seg span.on{background:var(--x-accent);color:var(--x-on);border-color:var(--x-accent)}
+/* counted / not */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}
+.box ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.ask{background:var(--soft);border-radius:12px;padding:18px;display:grid;gap:8px}
+.ask ol{margin:0;padding-left:20px;display:grid;gap:6px}
+code{font:12.5px var(--f-mono)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Desenho para aprovar · dosetrace.io/download</div>
+    <h1>Página de download e origem das visitas</h1>
+    <p class="lead">Uma página única para todo mundo que vem baixar o app. Ela conta de onde a pessoa veio e se tocou para baixar, sem guardar quem ela é. Os números entram no painel, no bloco "De onde vêm?". Textos em português e provisórios (a sessão Ads revisa o texto de venda); a página sai nos 6 idiomas.</p>
+  </header>
+
+  <section>
+    <h2>No celular</h2>
+    <div class="row">
+      <div>
+        <div class="ph"><div class="scr lt">
+          <div class="bar"><span>9:41</span><span>iPhone · claro</span></div>
+          <div class="pc">
+            <div class="brand"><i></i>DoseTrace</div>
+            <h4>Baixe o DoseTrace</h4>
+            <p>Diário de doses e exames. Registre o que você toma e veja os seus resultados lado a lado.</p>
+            <ul class="pts"><li>Lembretes de dose</li><li>Exames e biomarcadores</li><li>Calculadora de doses</li></ul>
+            <span class="btn p">Baixar na App Store</span>
+            <span class="lnk">Tem Android? Baixar no Google Play</span>
+          </div>
+        </div></div>
+        <p class="cap">Link <code>/download?src=tiktok</code>. O botão grande é o da loja do aparelho. A página não pula sozinha para a loja, para o toque ser contado.</p>
+      </div>
+      <div>
+        <div class="ph"><div class="scr dk">
+          <div class="bar"><span>9:41</span><span>Android · escuro</span></div>
+          <div class="pc">
+            <div class="brand"><i></i>DoseTrace</div>
+            <h4>Baixe o DoseTrace</h4>
+            <p>Diário de doses e exames. Registre o que você toma e veja os seus resultados lado a lado.</p>
+            <ul class="pts"><li>Lembretes de dose</li><li>Exames e biomarcadores</li><li>Calculadora de doses</li></ul>
+            <span class="btn p">Baixar no Google Play</span>
+            <span class="lnk">Tem iPhone? Baixar na App Store</span>
+          </div>
+        </div></div>
+        <p class="cap">O mesmo link num Android escuro. A loja recebe a origem: o Play guarda <code>utm_source=tiktok</code> e a App Store guarda <code>ct=tiktok</code>.</p>
+      </div>
+      <div>
+        <div class="ph"><div class="scr lt">
+          <div class="bar"><span>9:41</span><span>iPhone · com criador</span></div>
+          <div class="pc">
+            <div class="brand"><i></i>DoseTrace</div>
+            <h4>Seu código de indicação</h4>
+            <p>Ao abrir o DoseTrace, informe o código <b>TESTE-IG</b>. Assim Criador Teste recebe o crédito por ter indicado você.</p>
+            <div class="code">TESTE-IG</div>
+            <span class="btn">Copiar código</span>
+            <span class="btn p">Baixar na App Store</span>
+            <p class="fine">Crie a sua conta e, na oferta que aparece logo depois, toque em "Tem um código de indicação?".</p>
+          </div>
+        </div></div>
+        <p class="cap">Link <code>/go/teste</code> (ou <code>/download?c=teste</code>). É a página de criador de hoje, agora no mesmo endereço. Os links antigos <code>/go/teste/instagram</code> continuam valendo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>No computador</h2>
+    <div class="desk">
+      <div class="chrome"><i></i><i></i><i></i><span>dosetrace.io/download?src=instagram</span></div>
+      <div class="dpage lt" style="background:var(--x-bg)">
+        <div class="dcard">
+          <div class="pc">
+            <div class="brand"><i></i>DoseTrace</div>
+            <h4>Baixe o DoseTrace</h4>
+            <p>Diário de doses e exames. Registre o que você toma e veja os seus resultados lado a lado.</p>
+            <span class="btn p">Baixar na App Store</span>
+            <span class="btn">Baixar no Google Play</span>
+          </div>
+          <div class="qr"><canvas id="qr" width="150" height="150" aria-label="Código QR ilustrativo"></canvas>Aponte a câmera do celular para abrir esta página nele.</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">O código QR leva para a mesma página, com a mesma origem. Ilustração acima; o real é gerado no servidor, sem serviço de fora.</p>
+  </section>
+
+  <section>
+    <h2>No painel: "De onde vêm?"</h2>
+    <div class="panel">
+      <div class="ptop">
+        <h3>De onde vêm?</h3>
+        <div class="row" style="gap:8px"><span class="ex">exemplo</span><span class="chip">período da tela: 30 dias</span></div>
+      </div>
+      <div class="tables">
+        <div class="tw">
+          <table>
+            <caption style="text-align:left;font-weight:600;padding-bottom:6px">Visitas ao site por origem</caption>
+            <thead><tr><th>Origem</th><th class="n">Visitas</th><th class="n">%</th></tr></thead>
+            <tbody>
+              <tr><td>TikTok</td><td class="n">1.180</td><td class="n"><span class="barc" style="width:54px"></span>72%</td></tr>
+              <tr><td>Instagram</td><td class="n">214</td><td class="n"><span class="barc" style="width:10px"></span>13%</td></tr>
+              <tr><td>Google</td><td class="n">96</td><td class="n"><span class="barc" style="width:5px"></span>6%</td></tr>
+              <tr><td>Direto (sem link marcado)</td><td class="n">88</td><td class="n"><span class="barc" style="width:4px"></span>5%</td></tr>
+              <tr><td>Outros</td><td class="n">62</td><td class="n"><span class="barc" style="width:3px"></span>4%</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Visitas são aberturas de página, não pessoas. As suas próprias visitas não contam.</p>
+        </div>
+        <div class="tw">
+          <table>
+            <caption style="text-align:left;font-weight:600;padding-bottom:6px">Toques em baixar por origem</caption>
+            <thead><tr><th>Origem</th><th class="n">iPhone</th><th class="n">Android</th><th class="n">Total</th><th class="n">% das visitas</th></tr></thead>
+            <tbody>
+              <tr><td>TikTok</td><td class="n">402</td><td class="n">187</td><td class="n">589</td><td class="n">50%</td></tr>
+              <tr><td>Instagram</td><td class="n">71</td><td class="n">30</td><td class="n">101</td><td class="n">47%</td></tr>
+              <tr class="cr"><td>Criador Teste</td><td class="n">12</td><td class="n">4</td><td class="n">16</td><td class="n">—</td></tr>
+              <tr><td>Google</td><td class="n">22</td><td class="n">19</td><td class="n">41</td><td class="n">43%</td></tr>
+              <tr><td>Direto</td><td class="n">30</td><td class="n">11</td><td class="n">41</td><td class="n">47%</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Toques no botão da loja, não downloads; os downloads seguem no bloco das lojas. Quem procura "DoseTrace" direto na loja não é medido.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="mphone">
+        <div class="ph"><div class="scr dk" style="min-height:0">
+          <div class="bar"><span>Painel · celular</span><span>escuro</span></div>
+          <div class="pc">
+            <h4 style="font-size:17px">De onde vêm?</h4>
+            <div class="seg"><span class="on">Visitas</span><span>Toques em baixar</span></div>
+            <div class="mlist">
+              <div class="mrow"><span>TikTok</span><span>1.180 · 72%</span></div>
+              <div class="mrow"><span>Instagram</span><span>214 · 13%</span></div>
+              <div class="mrow"><span>Google</span><span>96 · 6%</span></div>
+              <div class="mrow"><span>Direto</span><span>88 · 5%</span></div>
+              <div class="mrow"><span>Outros</span><span>62 · 4%</span></div>
+            </div>
+            <p class="fine">Aberturas de página, não pessoas · 30 dias · exemplo</p>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap" style="max-width:420px">No celular, uma tabela por vez, com dois botões grandes para trocar. Saem a linha "Direto / loja", que na verdade era o total, e a coluna Horas. O período é o mesmo da tela, como no redesenho.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>O que é guardado</h2>
+    <div class="two">
+      <div class="box">
+        <h3>Guardado: só contadores por dia</h3>
+        <ul>
+          <li>dia, página (início, download, privacidade)</li>
+          <li>origem em grupo (TikTok, Instagram, Google, direto, outro) ou o criador</li>
+          <li>nome da campanha, se o link tiver</li>
+          <li>visita, toque iPhone ou toque Android; tipo de aparelho</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Nunca guardado</h3>
+        <ul>
+          <li>IP, cookie, identificador do aparelho</li>
+          <li>o endereço completo de onde a pessoa veio</li>
+          <li>hora exata, idioma, nome ou e-mail</li>
+          <li>nenhuma ligação com a conta no app</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">A política de privacidade ganha uma frase: o site conta visitas e toques por dia, sem dados pessoais e sem cookies.</p>
+  </section>
+
+  <section class="ask">
+    <h2>Para o senhor decidir</h2>
+    <ol>
+      <li>Aprova a página e o bloco do painel assim? Recomendação: sim.</li>
+      <li>Depois do OK eu construo com testes e mostro nos aparelhos virtuais. Para criar a tabela de contadores e publicar, peço o "pode" separado.</li>
+      <li>Os links das redes passam a ser <code>dosetrace.io/download?src=tiktok</code> (ou instagram, youtube…). A sessão Ads usa esses links nos posts.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function(){
+  var c=document.getElementById('qr'); if(!c||!c.getContext) return;
+  var x=c.getContext('2d'), n=25, s=150/n, seed=7;
+  function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  x.fillStyle='#ffffff';x.fillRect(0,0,150,150);x.fillStyle='#0C2340';
+  function finder(cx,cy){x.fillRect(cx*s,cy*s,7*s,7*s);x.fillStyle='#ffffff';x.fillRect((cx+1)*s,(cy+1)*s,5*s,5*s);x.fillStyle='#0C2340';x.fillRect((cx+2)*s,(cy+2)*s,3*s,3*s);}
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++){var inF=(i<8&&j<8)||(i>n-9&&j<8)||(i<8&&j>n-9);if(!inF&&r()>.52)x.fillRect(i*s,j*s,s,s);}
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+})();
+</script>
