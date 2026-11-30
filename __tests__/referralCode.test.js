@@ -127,10 +127,10 @@ test('RC-9: reading the stored code never throws; only a server-valid code reads
 test('RC-10: removing clears the code, the pending record and the attributes (null deletes a RevenueCat attribute)', async () => {
   const st = memStorage({ [R.REFERRAL_KEY]: rec('ANA-IG'), [R.PENDING_KEY]: JSON.stringify({ code: 'ANA-IG', source: 'typed' }) });
   const set = recorder();
-  assert.equal(await R.removeReferralCode({ storage: st, setAttributes: set }), true);
+  assert.deepEqual(await R.removeReferralCode({ storage: st, setAttributes: set }), { ok: true });
   assert.equal(st.m.size, 0);
   assert.deepEqual(set.calls, [{ creator_code: null, creator_source: null }]);
-  assert.equal(await R.removeReferralCode({ storage: broken, setAttributes: recorder(false) }), false);
+  assert.deepEqual(await R.removeReferralCode({ storage: broken, setAttributes: recorder(false) }), { ok: false, reason: 'save' });
 });
 
 test('RC-11: before a purchase the stored code goes to RevenueCat again; no code = nothing sent; never throws', async () => {

@@ -38,7 +38,8 @@ import useKeyboardLift from '../components/useKeyboardLift';
 import { DTSheet } from './components/ProtocolParts';
 
 // The message for each way Aplicar can fail (lib/referralCode applyReferralCode reasons).
-const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed' };
+// 'locked' (AP3, after the first purchase) has no text of its own yet: the generic one until the UI step.
+const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed', locked: 'eo_ref_save_failed' };
 
 /**
  * The entry offer, right after account creation (docs/design/onboarding-offer.html, PT version 3
@@ -237,9 +238,17 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
   }
 
+  // Remover asks the server first (lib/referralCode removeReferralCode). Only a removal that worked
+  // clears the row; locked (after the first purchase) shows the account's code again; offline keeps it.
+  const removingRef = useRef(false);
   async function removeCode() {
-    await removeReferralCode();
-    if (mounted.current) { setRefCode(null); setRefBenefit(null); }
+    if (removingRef.current) return;
+    removingRef.current = true;
+    const r = await removeReferralCode();
+    removingRef.current = false;
+    if (!mounted.current) return;
+    if (r && r.ok) { setRefCode(null); setRefBenefit(null); return; }
+    refreshCode();
   }
 
   const hero = model.hero;
