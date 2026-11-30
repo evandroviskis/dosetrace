@@ -6,7 +6,8 @@ Escrita em 2026-11-29 pela sessão do painel.
   1. a origem dos cliques em baixar;
   2. o tráfego do site por origem (ex.: 90% TikTok).
 - **Perda aceita por ele:** só quem digita "DoseTrace" direto na loja.
-- **Estado:** RASCUNHO. Precisa do OK dele no desenho (`docs/specs/desenhos/pagina-download.html`) antes do código e do "pode" antes da migração e da publicação.
+- **Estado:** RASCUNHO, versão 3 do desenho (`docs/specs/desenhos/pagina-download.html`, fotos em `docs/evidence/download/`). Precisa do OK dele (aba nº 90) antes de completar o código e do "pode" antes da migração e da publicação.
+- **Pedidos dele de 29/11 sobre a página** (aplicados na versão 3): seguir o layout do site com o logotipo; mais objetiva e direta; logotipo da Apple para iPhone e do Google para Android; botão para a página inicial; fácil voltar à página de download (o botão "Baixar o app" do menu do site abre /download; a página inicial mantém os botões das lojas no topo); página exclusiva para baixar.
 
 **Registro consultado antes de propor:**
 - `creators.md` §3: `/go/<criador>/<plataforma>` já conta cliques em `creator_clicks`, sem IP, user agent, cookie ou referer. Esta spec segue a mesma regra e não muda esses links.
@@ -14,9 +15,9 @@ Escrita em 2026-11-29 pela sessão do painel.
 - `analytics_events` não guarda user_id desde 05/10. Aqui também não há pessoa: só contadores por dia.
 
 ## 1. O que muda (uma frase por parte)
-1. **Página nova `dosetrace.io/download`**, nos 6 idiomas e nos dois temas.
-   - No celular: um botão grande para a loja do aparelho e, abaixo, um link menor para a outra loja.
-   - No computador: os dois botões e um QR code para abrir no celular.
+1. **Página nova `dosetrace.io/download`** (`web/download.html`), nos 6 idiomas e nos dois temas, com o menu, o logotipo, as cores e as letras do site.
+   - Só para baixar: título "Baixe o DoseTrace", "Escolha o seu celular:", dois cartões (iPhone com o logotipo da Apple; Android com o logotipo do Google Play), a linha "Grátis · Sem anúncios · Seus dados nunca são vendidos" e o botão "Conhecer o aplicativo" (página inicial).
+   - O celular de quem abre vem primeiro e com contorno azul.
    - Não redireciona sozinha, para que o clique seja contado e o código do criador apareça.
 2. **A origem vem do link.**
    - `?src=` aceita: tiktok, instagram, facebook, youtube, x, reddit, threads, email, site, ou o código de um criador.
@@ -64,11 +65,12 @@ Escrita em 2026-11-29 pela sessão do painel.
 - Leitura só pelo `api/adm.js`, para administradores.
 
 ## 4. Código
-- `api/download.js` serve a página. O idioma vem do Accept-Language ou de `?lang=`. Usa o mesmo CSP de `go.js`, sem script externo.
+- `web/download.html` é a página (estática, como o resto do site; textos em `web/i18n.js`). Os links das lojas recebem a origem no navegador. Com criador, a caixa do código é preenchida por uma leitura a `api/go.js` (só código e nome de criador ativo).
 - `api/hit.js` recebe o aviso `{p, e, src, ref, c, cmp}` por POST com `sendBeacon`.
   - Recusa Origin diferente de https://dosetrace.io e corpo acima de 512 bytes.
   - Responde 204 sempre, para não dar pista a robôs.
-- `vercel.json`: `/download` → `/api/download`; `/go/:creator` → `/api/download?c=:creator`.
+- `vercel.json`: `/download` → `/download.html`; `/go/:creator` → `/download?c=:creator`.
+- `web/index.html`: o botão "Baixar o app" do menu abre `/download`.
 - `web/main.js` (site): o aviso de visita e de toque nos botões de loja das páginas início e privacidade.
 - `web/adm.html`: as duas tabelas, a marca "não contar" e "Não contar este navegador" em Mais.
 - Política de privacidade: uma frase nos idiomas em que ela existe, dizendo que o site conta visitas e toques por dia, sem dados pessoais e sem cookies.
