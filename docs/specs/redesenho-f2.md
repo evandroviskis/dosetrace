@@ -1,6 +1,6 @@
 # Redesenho do painel, segunda parte (F2) — spec e lista de aceite
 
-Escrita em 2026-11-30 pela sessão do painel. RASCUNHO: o desenho vem antes do código; a tabela nova só com o "pode" do Evandro.
+Escrita em 2026-11-30 pela sessão do painel. DESENHO APROVADO (aba 101, "101 A", 2026-11-30; docs/specs/desenhos/redesenho-f2.html): o número de cada filtro conta com os outros filtros escolhidos; na coluna Plano só "pago" tem cor. As tabelas novas só com o "pode" do Evandro.
 
 **Origem:**
 - Respostas do Evandro ao redesenho, em 29/11 (`Second Brain/dosetrace/admin-panel/02-decisoes.md`): 89 "Sim" (cópia diária do plano de cada conta no servidor).
