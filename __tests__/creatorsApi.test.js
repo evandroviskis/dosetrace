@@ -182,7 +182,7 @@ test('CR-E2E (in memory): test creator, 2 platforms, clicks, app code, sandbox p
     let got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
     assert.deepEqual(got.json, { code: 'MARCUS-TT', source: 'link', locked: false });
     const out = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution_remove' } });
-    assert.deepEqual(out.json, { ok: true, removed: true, recorded_code: null, locked: false });
+    assert.deepEqual(out.json, { ok: true, removed: true, recorded_code: null, creator_source: null, locked: false });
     assert.equal(db.creator_attributions.length, 0);
     assert.deepEqual((await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() })).json, { code: null, source: null, locked: false });
     assert.equal((await R.run(pub, db, { method: 'POST', body: { op: 'attribution_remove' } })).code, 401, 'take out without JWT');
@@ -199,7 +199,7 @@ test('CR-E2E (in memory): test creator, 2 platforms, clicks, app code, sandbox p
     const late = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'MARCUS-TT', source: 'typed' } });
     assert.equal(late.json.recorded, false); assert.equal(late.json.recorded_code, 'TESTE-YT'); assert.equal(late.json.locked, true);
     const lateOut = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution_remove' } });
-    assert.deepEqual(lateOut.json, { ok: true, removed: false, recorded_code: 'TESTE-YT', locked: true });
+    assert.deepEqual(lateOut.json, { ok: true, removed: false, recorded_code: 'TESTE-YT', creator_source: 'typed', locked: true });
     got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
     assert.deepEqual(got.json, { code: 'TESTE-YT', source: 'typed', locked: true });
     assert.equal(db.creator_attributions[0].creator_id, db.creators[1].id);
@@ -323,3 +323,30 @@ test('CR-NOME (Evandro 2026-11-26, aba nº 23: "código de indicação"): the pu
   }
 });
 
+
+test('CR-LATE (spec creators.md section 6, AP3): an account that bought without a code and types one later gets it recorded as late, no commission; the answers carry creator_source', async () => {
+  env();
+  try {
+    const db = R.makeDb();
+    db._now = Date.now();
+    await createCreator(db, { display_name: 'Teste Criador', code: 'TESTE', platforms: ['instagram', 'youtube'], is_test: true });
+    const U2 = '55555555-5555-4555-8555-555555555555';
+    const jwt2 = () => ({ authorization: 'Bearer ' + F.token(U2, { sub: U2 }) });
+    const ev = { id: 'evt-late-1', type: 'INITIAL_PURCHASE', environment: 'SANDBOX', app_user_id: U2, period_type: 'NORMAL', event_timestamp_ms: Date.now() - 60000, purchased_at_ms: Date.now() - 60000, expiration_at_ms: Date.now() + 30 * 864e5, price: 4.99, tax_percentage: 0, commission_percentage: 0.15, transaction_id: 'late1' };
+    assert.equal((await R.run(hook, db, { method: 'POST', headers: { authorization: HOOK }, body: { event: ev } })).code, 200);
+    const late = await R.run(pub, db, { method: 'POST', headers: jwt2(), body: { op: 'attribution', code: 'TESTE-IG', source: 'typed' } });
+    assert.equal(late.code, 200, JSON.stringify(late.json));
+    assert.equal(late.json.recorded, false); assert.equal(late.json.recorded_code, 'TESTE-IG'); assert.equal(late.json.creator_source, 'typed'); assert.equal(late.json.locked, true);
+    assert.equal(db.creator_attributions.length, 1, 'the late code is kept');
+    const again = await R.run(pub, db, { method: 'POST', headers: jwt2(), body: { op: 'attribution', code: 'TESTE-YT', source: 'link' } });
+    assert.equal(again.json.recorded_code, 'TESTE-IG', 'a second late code does not replace the first');
+    assert.deepEqual((await R.run(pub, db, { url: '/api/creator?op=attribution', headers: jwt2() })).json, { code: 'TESTE-IG', source: 'typed', locked: true });
+    const out = await R.run(pub, db, { method: 'POST', headers: jwt2(), body: { op: 'attribution_remove' } });
+    assert.deepEqual(out.json, { ok: true, removed: false, recorded_code: 'TESTE-IG', creator_source: 'typed', locked: true });
+    // no commission: the code arrived after the first purchase
+    const users = new Map([[U2, [{ type: 'INITIAL_PURCHASE', event_at: new Date(Date.now() - 60000).toISOString() }]]]);
+    const atts = { [U2]: db.creator_attributions[0] };
+    const res = C.resolveAttributions(users, atts, {});
+    assert.equal(res.get(U2).late, true);
+  } finally { envOff(); }
+});

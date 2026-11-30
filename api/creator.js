@@ -201,10 +201,10 @@ async function opAttributionRemove(sb, req, res) {
   if (!u.user) return denyUser(res, u);
   const [rec, locked] = await Promise.all([recordedFor(sb, u.user.id), purchased(sb, u.user.id)]);
   if (rec === undefined || locked === undefined) return json(res, 503, { error: 'unavailable' });
-  if (locked || !rec) return json(res, 200, { ok: true, removed: false, recorded_code: rec ? rec.code : null, locked });
+  if (locked || !rec) return json(res, 200, { ok: true, removed: false, recorded_code: rec ? rec.code : null, creator_source: rec ? rec.source : null, locked });
   const del = await D.rest(sb, `creator_attributions?user_id=eq.${encodeURIComponent(u.user.id)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
   if (!del.ok) return json(res, 503, { error: 'store' });
-  return json(res, 200, { ok: true, removed: true, recorded_code: null, locked: false });
+  return json(res, 200, { ok: true, removed: true, recorded_code: null, creator_source: null, locked: false });
 }
 
 // The app's record (spec AP5): the account is the JWT's subject, never a body field.
@@ -224,9 +224,17 @@ async function opAttribution(sb, req, b, res) {
   const [prev, locked] = await Promise.all([recordedFor(sb, user.id), purchased(sb, user.id)]);
   if (prev === undefined || locked === undefined) return json(res, 503, { error: 'unavailable' });
   const answer = (recorded, rec) => json(res, 200, { ok: true, recorded, code: pc.code, recorded_code: rec ? rec.code : null, creator_source: rec ? rec.source : null, locked });
-  // After the first purchase nothing changes: the recorded code (or none) stays, and the app shows it read-only.
-  if (locked) return answer(false, prev);
   const row = { user_id: user.id, creator_id: c.id, platform: pc.platform, code: pc.code, source, first_seen_at: new Date().toISOString() };
+  // After the first purchase the recorded code stays and the app shows it read-only. An account that bought with no
+  // code gets the typed one recorded as late (creators.md section 6: kept, never commissioned; first_seen_at after
+  // the purchase is what makes it late), so phone, RevenueCat and server show the same code.
+  if (locked) {
+    if (prev) return answer(false, prev);
+    const ins = await D.rest(sb, 'creator_attributions?on_conflict=user_id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
+    if (!ins.ok) return json(res, 503, { error: 'store' });
+    const kept = Array.isArray(ins.j) && ins.j.length > 0 ? { code: pc.code, source } : await recordedFor(sb, user.id);
+    return answer(false, kept || null);
+  }
   let w;
   if (prev) w = await D.rest(sb, `creator_attributions?user_id=eq.${encodeURIComponent(user.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
   else w = await D.rest(sb, 'creator_attributions?on_conflict=user_id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
