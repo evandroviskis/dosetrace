@@ -1,0 +1,100 @@
+// Download page and site counting, browser side (docs/specs/download-page.md, DW2-DW8).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const T = require('../web/track.js');
+
+const web = (f) => fs.readFileSync(path.join(__dirname, '..', 'web', f), 'utf8');
+
+test('DW2: src and cmp go to both stores', () => {
+  const o = T.originOf({ src: 'tiktok', cmp: 'natal' }, '');
+  const l = T.storeLinks(o.origin, 'natal', '');
+  assert.match(l.ios, /ct=tiktok&mt=8$/);
+  assert.match(l.ios, /pt=117222982/);
+  assert.strictEqual(decodeURIComponent(l.android.split('referrer=')[1]), 'utm_source=tiktok&utm_campaign=natal');
+});
+
+test('DW2: creator code reaches Google Play as utm_content', () => {
+  const l = T.storeLinks('anaclara', '', 'ANA10');
+  assert.strictEqual(decodeURIComponent(l.android.split('referrer=')[1]), 'utm_source=anaclara&utm_content=ANA10');
+});
+
+test('DW3: malicious or long src is dropped, never reflected', () => {
+  assert.strictEqual(T.clean('<script>alert(1)</script>'), '');
+  assert.strictEqual(T.clean('a'.repeat(200)), '');
+  const o = T.originOf({ src: '"><img src=x onerror=1>' }, '');
+  assert.strictEqual(o.origin, 'direto');
+  const l = T.storeLinks('<b>', '', '<i>');
+  assert.ok(!/[<>"]/.test(l.ios + l.android));
+  const b = JSON.parse(T.body('/download', 'visit', o, { src: '<x>', cmp: '<y>' }, '', 'ios'));
+  assert.strictEqual(b.src, '');
+  assert.strictEqual(b.cmp, '');
+});
+
+test('DW4: referrer host becomes a group; full address never sent', () => {
+  assert.strictEqual(T.refGroup('l.instagram.com'), 'instagram');
+  assert.strictEqual(T.refGroup('www.tiktok.com'), 'tiktok');
+  assert.strictEqual(T.refGroup('t.co'), 'x');
+  assert.strictEqual(T.refGroup('www.google.com.br'), 'google');
+  assert.strictEqual(T.refGroup('notinstagram.com'), 'outro_site');
+  assert.strictEqual(T.refGroup(''), 'direto');
+  const o = T.originOf({}, 'l.instagram.com');
+  const b = JSON.parse(T.body('/download', 'visit', o, {}, 'l.instagram.com', 'android'));
+  assert.deepStrictEqual(Object.keys(b).sort(), ['c', 'cmp', 'd', 'e', 'p', 'ref', 'src']);
+  assert.strictEqual(b.ref, 'l.instagram.com');
+  assert.ok(!/[/?=]/.test(b.ref));
+});
+
+test('src wins over the referrer; creator wins over src', () => {
+  assert.strictEqual(T.originOf({ src: 'youtube' }, 'l.instagram.com').origin, 'youtube');
+  const o = T.originOf({ c: 'AnaClara', src: 'youtube' }, '');
+  assert.deepStrictEqual(o, { origin: 'anaclara', creator: 'anaclara' });
+});
+
+test('DW8: a browser marked do-not-count sends nothing', () => {
+  assert.strictEqual(T.counts({ getItem: () => '1' }), false);
+  assert.strictEqual(T.counts({ getItem: () => null }), true);
+  assert.strictEqual(T.counts({ getItem: () => { throw new Error('blocked'); } }), true);
+});
+
+test('pages and devices are reduced to the fixed lists', () => {
+  assert.strictEqual(T.pageOf('/download.html'), '/download');
+  assert.strictEqual(T.pageOf('/'), '/');
+  assert.strictEqual(T.pageOf('/privacy-policy'), '/privacy');
+  assert.strictEqual(T.pageOf('/adm'), 'outra');
+  assert.strictEqual(T.device('Mozilla/5.0 (Linux; Android 15)', 5), 'android');
+  assert.strictEqual(T.device('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)', 5), 'ios');
+  assert.strictEqual(T.device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), 'ios');
+  assert.strictEqual(T.device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0), 'desktop');
+});
+
+test('download page: counting script loaded, code box hidden until a creator loads, no em dash in the head', () => {
+  const h = web('download.html');
+  assert.ok(h.includes('<script src="/track.js"></script>'));
+  assert.match(h, /id="dl-code" hidden/);
+  assert.ok(h.includes('.dl-code[hidden]{display:none}'));
+  assert.ok(!h.split('<body')[0].includes('—'));
+  assert.ok(h.includes('/assets/qr/download.svg'));
+});
+
+test('QR code file is a plain SVG for the download link', () => {
+  const q = web('assets/qr/download.svg');
+  assert.match(q, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  assert.ok(q.includes('https://dosetrace.io/download?src=qr'));
+  assert.ok(!/<script|on\w+=/i.test(q));
+});
+
+test('download page keys exist in all 6 languages', () => {
+  const src = web('i18n.js');
+  const keys = ['dl_title', 'dl_more', 'dl_home', 'dl_free', 'dl_noads', 'dl_private', 'dl_code_label', 'dl_copy', 'dl_copied', 'dl_code_help', 'dl_qr_title', 'dl_qr_text'];
+  for (const k of keys) {
+    const n = (src.match(new RegExp('\\b' + k + ': ', 'g')) || []).length;
+    assert.strictEqual(n, 6, k + ' appears ' + n + ' times');
+  }
+  const h = web('download.html');
+  for (const m of h.matchAll(/data-i18n="([a-z0-9_]+)"/g)) {
+    const n = (src.match(new RegExp('\\b' + m[1] + ': ', 'g')) || []).length;
+    assert.strictEqual(n, 6, m[1] + ' used on the page but in ' + n + ' languages');
+  }
+});
