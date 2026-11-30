@@ -94,6 +94,40 @@
           "value": "nosniff"
         }
       ]
+    },
+    {
+      "source": "/divulgadores",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/affiliates",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     }
   ],
   "functions": {
@@ -143,6 +177,10 @@
     {
       "source": "/c/:code",
       "destination": "/api/go?k=:code"
+    },
+    {
+      "source": "/affiliates",
+      "destination": "/divulgadores"
     }
   ]
 }

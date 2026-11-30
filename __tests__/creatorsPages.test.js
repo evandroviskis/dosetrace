@@ -54,7 +54,8 @@ test('CR-UI1b: web/adm.html wires the tab — desktop tab, phone tab bar, label 
 
 test('CR-2c: routes and headers — /go and /c rewrites, creator pages with a strict CSP (no inline script) and noindex, function limits', () => {
   const v = JSON.parse(read('vercel.json'));
-  assert.deepEqual(v.rewrites, [{ source: '/go/:creator/:platform', destination: '/api/go?c=:creator&p=:platform' }, { source: '/c/:code', destination: '/api/go?k=:code' }]);
+  // + /affiliates → /divulgadores (partner program page in English, docs/specs/divulgadores.md DV2)
+  assert.deepEqual(v.rewrites, [{ source: '/go/:creator/:platform', destination: '/api/go?c=:creator&p=:platform' }, { source: '/c/:code', destination: '/api/go?k=:code' }, { source: '/affiliates', destination: '/divulgadores' }]);
   const h = v.headers.find((x) => x.source === '/criador/(.*)');
   const csp = h.headers.find((x) => x.key === 'Content-Security-Policy').value;
   assert.match(csp, /script-src 'self';/); assert.ok(!/unsafe-inline/.test(csp));

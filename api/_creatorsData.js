@@ -33,11 +33,33 @@ async function rpc(sb, fn, args) {
   return { ok: r.ok, status: r.status, j };
 }
 
+// Partner program columns (migration 20261201000000_divulgadores.sql). Until the founder applies it PostgREST answers
+// 400 for a select that names them, so these reads fall back to the columns of today and report what is missing:
+// the creators tab keeps working before the migration.
+const PARTNER_COLS = 'email,handle,network,invite_lang';
+const CREATOR_COLS = 'id,code,slug,display_name,country,platforms,status,is_test,created_at,approved_at,ended_at';
+async function tolerant(sb, table, full, base, extra) {
+  try { return { rows: await all(sb, table, full, extra), ok: true }; } catch (e) {
+    if (e.status !== 400) throw e;
+    return { rows: base ? await all(sb, table, base, extra) : [], ok: false };
+  }
+}
+// The invite stamps of every invite link (a new link keeps the history of the earlier ones): { creator_id: {...} }.
+function inviteStamps(links) {
+  const out = {};
+  for (const l of links) {
+    const o = out[l.creator_id] || (out[l.creator_id] = { sent_at: null, opened_at: null, accepted_at: null });
+    for (const k of ['sent_at', 'opened_at', 'accepted_at']) if (l[k] && (!o[k] || l[k] > o[k])) o[k] = l[k];
+  }
+  return out;
+}
+
 // Everything build() needs. `only` = one creator id (the portal): its rows only, but all events (attribution needs them).
 async function load(sb, only) {
   const f = only ? `creator_id=eq.${encodeURIComponent(only)}` : '';
-  const [creators, terms, clicks, attributions, events, posts, payouts, settings, profiles] = await Promise.all([
-    all(sb, 'creators', 'id,code,slug,display_name,country,platforms,status,is_test,created_at,approved_at,ended_at', only ? `id=eq.${encodeURIComponent(only)}` : 'order=created_at'),
+  const [cr, inv, terms, clicks, attributions, events, posts, payouts, settings, profiles] = await Promise.all([
+    tolerant(sb, 'creators', CREATOR_COLS + ',' + PARTNER_COLS, CREATOR_COLS, only ? `id=eq.${encodeURIComponent(only)}` : 'order=created_at'),
+    tolerant(sb, 'creator_links', 'creator_id,sent_at,opened_at,accepted_at', null, 'kind=eq.invite' + (f ? '&' + f : '')),
     all(sb, 'creator_terms', 'id,creator_id,valid_from,pct,duration,duration_months,basis,fixed_month_cents,fixed_post_cents,contract_signed_on,contract_ref,created_at', (f ? f + '&' : '') + 'order=valid_from'),
     all(sb, 'creator_clicks', 'creator_id,platform,day,device,n', f),
     all(sb, 'creator_attributions', 'user_id,creator_id,platform,code,source,first_seen_at', ''),
@@ -47,6 +69,7 @@ async function load(sb, only) {
     all(sb, 'creator_program_settings', 'payouts_enabled,accountant_ok_at,lawyer_ok_at,min_payout_cents,holdback_days,benefit_text,apple_pt,updated_at', 'id=eq.1'),
     all(sb, 'creator_profiles', 'id,creator_id,submitted_at,country,method,masked,rules_version,review,review_note,reviewed_at,tax_form_received_on', (f ? f + '&' : '') + 'order=submitted_at'),
   ]);
+  const creators = cr.rows;
   const ids = new Set(attributions.map((a) => a.user_id));
   for (const e of events) { const u = C.canonicalUser(e); if (u && C.UUID_RE.test(u)) ids.add(u); }
   let testUsers = [];
@@ -55,7 +78,8 @@ async function load(sb, only) {
     if (!r.ok) { const e = new Error('test users'); e.status = r.status; throw e; }
     testUsers = (Array.isArray(r.j) ? r.j : []).map((x) => (typeof x === 'string' ? x : x && (x.creator_test_users || x.id))).filter(Boolean);
   }
-  return { creators, terms, clicks, attributions, events, posts, payouts, settings: settings[0] || {}, profiles, testUsers };
+  return { creators, terms, clicks, attributions, events, posts, payouts, settings: settings[0] || {}, profiles, testUsers,
+    invites: inviteStamps(inv.rows), features: { invite_fields: cr.ok, invite_stamps: inv.ok } };
 }
 
 const ym = (iso) => String(iso || '').slice(0, 7);
@@ -94,7 +118,10 @@ function build(data, now, opts) {
       if (r.late) { late.push(uid); continue; }
       mine.set(uid, { r, evs: (users.get(uid) || []).filter((e) => keep(uid, e)) });
     }
-    const st = { id: c.id, code: c.code, slug: c.slug, name: c.display_name, country: c.country, platforms: c.platforms || [], status: c.status, is_test: isTest, created_at: c.created_at, months: {}, best_platform: {} };
+    const st = { id: c.id, code: c.code, slug: c.slug, name: c.display_name, country: c.country, platforms: c.platforms || [], status: c.status, is_test: isTest, created_at: c.created_at, approved_at: c.approved_at || null, months: {}, best_platform: {} };
+    // Partner program (admin only: portalView copies explicit fields and never these).
+    st.email = c.email || null; st.handle = c.handle || null; st.network = c.network || null; st.invite_lang = c.invite_lang || null;
+    st.invite = (data.invites && data.invites[c.id]) || { sent_at: null, opened_at: null, accepted_at: null };
     for (const m of months) st.months[m] = blankMonth();
     // clicks
     for (const k of data.clicks) {
@@ -165,7 +192,7 @@ function build(data, now, opts) {
   const cur = months[months.length - 1];
   const program = Object.assign({ payouts_enabled: false, min_payout_cents: 2000, holdback_days: 30 }, data.settings || {});
   return {
-    months, creators: out, totals, program,
+    months, creators: out, totals, program, features: data.features || { invite_fields: true, invite_stamps: true },
     summary: {
       month: cur,
       active_payers: real.reduce((a, s) => a + s.active_payers, 0),
@@ -198,4 +225,4 @@ function portalView(st, program) {
 }
 function pickMasked(m) { if (!m) return null; const o = {}; for (const k of ['method', 'pix_type', 'pix_key', 'payout_email', 'tax_form']) if (m[k] != null) o[k] = m[k]; return o; }
 
-module.exports = { sbConf, rest, rpc, all, load, build, portalView, lastMonths };
+module.exports = { sbConf, rest, rpc, all, load, build, portalView, lastMonths, tolerant, inviteStamps };

@@ -8,7 +8,10 @@
  * GET ?id=<uuid>   → { creator (stats), links: { invite, portal } (the same links, shown again: founder P3),
  *                      history (audit, last 50) }
  * POST { action, ... }: create · review · set_status · rotate_link · add_terms · add_post · delete_post ·
- *   mark_paid · reveal · tax_form · settings. Each write is recorded in creator_audit (no e-mail, no document).
+ *   mark_paid · reveal · tax_form · settings · invite_sent. Each write is recorded in creator_audit (no e-mail, no document).
+ * Partner program (docs/specs/divulgadores.md, decision 95): create also takes email, network, handle and invite_lang
+ * (columns of migration 20261201000000, saved only once it is applied: the answer says extra_saved); invite_sent
+ * records sent_at after the founder confirms he sent the e-mail from his own mail app (path A: the panel sends nothing).
  * Default commission model for a new creator: the founder's 2026-11-19 decision (file 65): 35 % of net revenue,
  * 12 months from the first payment, renewals included, paid subscriptions only. Configurable per creator.
  */
@@ -76,6 +79,13 @@ async function actCreate(sb, who, b, now) {
   let terms = null;
   if (b.terms === 'default' || b.terms == null) terms = Object.assign({ valid_from: new Date(now).toISOString().slice(0, 10) }, DEFAULT_TERMS);
   else if (b.terms !== 'none') { const t = validTerms(b.terms, false); if (t.error) return [400, t]; terms = Object.assign({}, t, { valid_from: t.valid_from || new Date(now).toISOString().slice(0, 10) }); }
+  // Partner program fields: all optional except the invite language (default pt); a bad value is refused.
+  let email = null, handle = null, network = null;
+  if (b.email != null && String(b.email).trim() !== '') { email = C.normEmail(b.email); if (!email) return [400, bad('email')]; }
+  if (b.handle != null && String(b.handle).trim() !== '') { handle = C.normHandle(b.handle); if (!handle) return [400, bad('handle')]; }
+  if (b.network != null && b.network !== '') { network = String(b.network); if (!C.PLATFORMS[network]) return [400, bad('network')]; }
+  const lang = b.invite_lang == null || b.invite_lang === '' ? 'pt' : String(b.invite_lang);
+  if (C.INVITE_LANGS.indexOf(lang) < 0) return [400, bad('invite_lang')];
   const key = C.dataKey();
   if (!key) return [503, { error: 'not_configured', field: 'CREATOR_DATA_KEY' }];
   const invite = C.newToken(), portal = C.newToken();
@@ -86,7 +96,12 @@ async function actCreate(sb, who, b, now) {
   } });
   if (!r.ok) return [503, { error: 'store' }];
   if (r.j && r.j.error === 'code_taken') return [409, { error: 'code_taken', field: 'code' }];
-  return [200, { ok: true, id: r.j && r.j.id, code, links: { invite: C.inviteLink(invite), portal: C.portalLink(portal), invite_expires_at: new Date(now + INVITE_DAYS * 864e5).toISOString() },
+  const id = r.j && r.j.id;
+  // creator_create (2026-11-20) does not know the new columns: they go in a second write, which fails while the
+  // migration is not applied. The creator exists either way; the answer says whether the new fields were saved.
+  let extra = { ok: false };
+  try { if (id) extra = await D.rest(sb, `creators?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ email, handle, network, invite_lang: lang }) }); } catch (e) { /* the creator exists; the answer says the new fields were not saved */ }
+  return [200, { ok: true, id, code, extra_saved: !!extra.ok, links: { invite: C.inviteLink(invite), program: C.programLink(invite, lang), portal: C.portalLink(portal), invite_expires_at: new Date(now + INVITE_DAYS * 864e5).toISOString() },
     codes: platforms.map((p) => ({ platform: p, code: C.platformCode(code, p), link: C.goLink(code, p) })) }];
 }
 
@@ -224,7 +239,22 @@ async function actSettings(sb, who, b, now) {
   return [200, { ok: true }];
 }
 
-const ACTIONS = { create: actCreate, review: actReview, set_status: actStatus, rotate_link: actRotate, add_terms: actTerms, add_post: actPost, delete_post: actPostDelete, mark_paid: actPaid, reveal: actReveal, tax_form: actTaxForm, settings: actSettings };
+// "Sim, enviei": the founder sent the invite e-mail from his own mail app (path A). Records sent_at on the live
+// invite link; each confirmed e-mail moves it to the time of that send.
+async function actInviteSent(sb, who, b, now) {
+  const c = await creatorRow(sb, b.id); if (!c) return [404, { error: 'unknown' }];
+  const lk = await D.rest(sb, `creator_links?select=id,expires_at&creator_id=eq.${c.id}&kind=eq.invite&revoked_at=is.null`);
+  const live = lk.ok && Array.isArray(lk.j) && lk.j[0];
+  if (!live) return [409, { error: 'no_invite' }];
+  const at = new Date(now).toISOString();
+  const r = await D.rest(sb, `creator_links?id=eq.${live.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ sent_at: at }) });
+  if (r.status === 400) return [409, { error: 'migration_pending' }];
+  if (!r.ok) return [503, { error: 'store' }];
+  await audit(sb, who.id, 'invite_sent', c.id, null);
+  return [200, { ok: true, sent_at: at }];
+}
+
+const ACTIONS = { invite_sent: actInviteSent, create: actCreate, review: actReview, set_status: actStatus, rotate_link: actRotate, add_terms: actTerms, add_post: actPost, delete_post: actPostDelete, mark_paid: actPaid, reveal: actReveal, tax_form: actTaxForm, settings: actSettings };
 
 async function handler(req, res, opts) {
   const auth = await checkAdmin(req, opts);
@@ -242,13 +272,18 @@ async function handler(req, res, opts) {
         if (!data.creators.length) return json(res, 404, { error: 'unknown' });
         const built = D.build(data, now);
         const key = C.dataKey();
+        const st = built.creators[0];
         const lk = await D.rest(sb, `creator_links?select=kind,token_enc,expires_at,created_at,last_used_at&creator_id=eq.${encodeURIComponent(id)}&revoked_at=is.null`);
         const links = {};
-        for (const l of (lk.ok && Array.isArray(lk.j) ? lk.j : [])) { const t = key ? C.open(l.token_enc, key) : null; links[l.kind] = { url: t ? (l.kind === 'invite' ? C.inviteLink(t) : C.portalLink(t)) : null, expires_at: l.expires_at, last_used_at: l.last_used_at, created_at: l.created_at }; }
+        for (const l of (lk.ok && Array.isArray(lk.j) ? lk.j : [])) {
+          const t = key ? C.open(l.token_enc, key) : null;
+          links[l.kind] = { url: t ? (l.kind === 'invite' ? C.inviteLink(t) : C.portalLink(t)) : null, expires_at: l.expires_at, last_used_at: l.last_used_at, created_at: l.created_at };
+          // The program page with "Olá, <nome>" (same token), in the invite language: the link the e-mail carries.
+          if (l.kind === 'invite') links.invite.program_url = t ? C.programLink(t, st.invite_lang || 'pt') : null;
+        }
         const h = await D.rest(sb, `creator_audit?select=at,action,detail&creator_id=eq.${encodeURIComponent(id)}&order=at.desc&limit=50`);
-        const st = built.creators[0];
         st.codes = st.platforms.map((p) => ({ platform: p, code: C.platformCode(st.code, p), link: C.goLink(st.code, p) }));
-        return json(res, 200, { months: built.months, creator: st, links, history: h.ok ? h.j : [], program: built.program, generated_at: new Date(now).toISOString() });
+        return json(res, 200, { months: built.months, creator: st, links, history: h.ok ? h.j : [], program: built.program, features: built.features, generated_at: new Date(now).toISOString() });
       }
       const data = await D.load(sb, null);
       const built = D.build(data, now);

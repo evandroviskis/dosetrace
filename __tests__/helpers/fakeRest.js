@@ -83,6 +83,15 @@ function answerFor(db, o) {
     const method = String((init && init.method) || 'GET').toUpperCase();
     const name = m[2];
     if (o.fail && o.fail(name, method)) return json({ message: 'boom' }, 500);
+    // o.missing = { table: [columns] }: a migration not applied yet. PostgREST answers 400 when a select or a filter
+    // names a column that does not exist (42703) and when a write carries one (PGRST204).
+    const miss = (o.missing && o.missing[name]) || [];
+    if (miss.length) {
+      const named = (u.searchParams.get('select') || '').split(',').concat(Array.from(u.searchParams.keys()));
+      if (named.some((c) => miss.indexOf(c) >= 0)) return json({ code: '42703', message: 'column does not exist' }, 400);
+      const rows0 = body == null ? [] : Array.isArray(body) ? body : [body];
+      if ((method === 'PATCH' || method === 'POST') && rows0.some((r) => r && Object.keys(r).some((k) => miss.indexOf(k) >= 0))) return json({ code: 'PGRST204', message: 'Could not find the column' }, 400);
+    }
     if (m[1]) { const r = rpc(db, name, body || {}); return r === null ? json({ message: 'no fn' }, 404) : json(r); }
     const rows = db[name];
     if (!rows) return json({ code: 'PGRST205', message: 'Could not find the table' }, 404);

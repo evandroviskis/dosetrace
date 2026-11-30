@@ -362,6 +362,22 @@ function statement(lines, months, settings, payouts, now, hasTerms) {
 // Counts under 5 become "<5" for the creator (spec §7.4); money stays exact (base of the payout).
 function small(n) { return typeof n === 'number' && n > 0 && n < 5 ? '<5' : n; }
 
+// ------------------------------------------------------------------ partner program (docs/specs/divulgadores.md)
+// The invite token also opens the program page: /divulgadores#i=<token> (pt) or /affiliates#i=<token> (other
+// languages; the page body exists in pt and en, the site menu follows ?lang). The token stays after "#".
+const INVITE_LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+function programLink(token, lang) {
+  const l = INVITE_LANGS.indexOf(lang) >= 0 ? lang : 'pt';
+  const p = l === 'pt' ? '/divulgadores' : l === 'en' ? '/affiliates' : '/affiliates?lang=' + l;
+  return SITE + p + '#i=' + token;
+}
+// A plain address only (it goes into a mailto: link as is): trimmed, lower case, at most 254 characters.
+const PARTNER_EMAIL_RE = /^[a-z0-9._+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/;
+function normEmail(v) { const e = String(v == null ? '' : v).trim().toLowerCase(); return e.length <= 254 && PARTNER_EMAIL_RE.test(e) ? e : null; }
+// "@ana.rotina" or "ana.rotina" → "@ana.rotina"; letters, digits, dot, hyphen and underscore, 1 to 40.
+function normHandle(v) { const h = String(v == null ? '' : v).trim().replace(/^@/, ''); return /^[A-Za-z0-9._-]{1,40}$/.test(h) ? '@' + h : null; }
+function firstName(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
+
 module.exports = {
   PLATFORMS, SUFFIX_TO_PLATFORM, APPLE_APP_ID, PLAY_PACKAGE, SITE, RULES_VERSION, METHODS,
   normBase, validBase, suggestCode, slugOf, platformCode, parseCode, goLink, appleCt, appleUrl, playUrl,
@@ -369,4 +385,5 @@ module.exports = {
   dataKey, seal, open, newToken, tokenHash, validToken, inviteLink, portalLink, safeEqual,
   ledgerRow, netCents, isRefund, isTrialStart, canonicalUser, monthOf, PURCHASE_TYPES,
   resolveAttributions, commissionLines, statement, monthsBetween, termsAt, addMonths, small, UUID_RE,
+  INVITE_LANGS, programLink, normEmail, normHandle, firstName,
 };

@@ -8,6 +8,10 @@
  *   invite_submit { token, profile }   → validates per country, seals the profile (CREATOR_DATA_KEY), stores the
  *                                        masked copy; status becomes "submitted" (an active creator stays active).
  *   portal        { token }            → the creator's own numbers (counts under 5 as "<5", no person-level row).
+ *   invite_hello  { token }            → partner program page (/divulgadores#i=<token>): { first_name, expires_at,
+ *                                        accepted_at } and nothing else; stamps opened_at on the first valid view.
+ *   invite_accept { token }            → "Quero ser divulgador DoseTrace": stamps accepted_at once; { ok, accepted_at }.
+ *                                        Spec docs/specs/divulgadores.md DV3-DV5. Same 401 for every bad token.
  *   attribution   { code, source }     → with the APP user's "Authorization: Bearer <Supabase JWT>": first touch;
  *                 answer { ok, recorded, code, recorded_code, creator_source } (recorded_code = what stayed recorded).
  * GET ?op=attribution (same JWT) → { code, source } of the account, or { code: null, source: null }.
@@ -76,6 +80,38 @@ async function opInviteSubmit(sb, b, res) {
   if (!up.ok) return json(res, 503, { error: 'store' });
   await D.rest(sb, `creator_links?id=eq.${x.link.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ last_used_at: new Date().toISOString() }) });
   return json(res, 200, { ok: true, masked: v.masked });
+}
+
+// Partner program page. The stamps are columns of migration 20261201000000: before it is applied the read fails
+// (400) and the page still says hello; the acceptance then answers 503 (it cannot be recorded) and the page goes on
+// to the next steps anyway.
+async function inviteFor(sb, b) {
+  const x = await byToken(sb, 'invite', b.token);
+  if (!x || x.creator.status === 'ended' || x.creator.status === 'rejected') return null;
+  const r = await D.rest(sb, `creator_links?select=opened_at,accepted_at&id=eq.${x.link.id}`);
+  x.stamps = r.ok && Array.isArray(r.j) && r.j[0] ? r.j[0] : null;
+  return x;
+}
+const W1 = { 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+async function opInviteHello(sb, b, res) {
+  const x = await inviteFor(sb, b);
+  if (!x) return json(res, 401, DENY);
+  // First valid view only (the filter keeps the first time); a failed stamp does not hide the page.
+  if (x.stamps && !x.stamps.opened_at) { try { await D.rest(sb, `creator_links?id=eq.${x.link.id}&opened_at=is.null`, { method: 'PATCH', headers: W1, body: JSON.stringify({ opened_at: new Date().toISOString() }) }); } catch (e) { /* stamp only */ } }
+  return json(res, 200, { first_name: C.firstName(x.creator.display_name), expires_at: x.link.expires_at, accepted_at: (x.stamps && x.stamps.accepted_at) || null });
+}
+async function opInviteAccept(sb, b, res) {
+  const x = await inviteFor(sb, b);
+  if (!x) return json(res, 401, DENY);
+  if (!x.stamps) return json(res, 503, { error: 'store' });
+  if (x.stamps.accepted_at) return json(res, 200, { ok: true, accepted_at: x.stamps.accepted_at });
+  const up = await D.rest(sb, `creator_links?id=eq.${x.link.id}&accepted_at=is.null`, { method: 'PATCH', headers: W1, body: JSON.stringify({ accepted_at: new Date().toISOString() }) });
+  if (!up.ok) return json(res, 503, { error: 'store' });
+  // Read back: two taps at the same moment keep the first time.
+  const r = await D.rest(sb, `creator_links?select=accepted_at&id=eq.${x.link.id}`);
+  const at = r.ok && Array.isArray(r.j) && r.j[0] ? r.j[0].accepted_at : null;
+  if (!at) return json(res, 503, { error: 'store' });
+  return json(res, 200, { ok: true, accepted_at: at });
 }
 
 async function opPortal(sb, b, res) {
@@ -188,6 +224,8 @@ async function handler(req, res) {
     if (b.op === 'invite_get') return await opInviteGet(sb, b, res);
     if (b.op === 'invite_submit') return await opInviteSubmit(sb, b, res);
     if (b.op === 'portal') return await opPortal(sb, b, res);
+    if (b.op === 'invite_hello') return await opInviteHello(sb, b, res);
+    if (b.op === 'invite_accept') return await opInviteAccept(sb, b, res);
     if (b.op === 'attribution') return await opAttribution(sb, req, b, res);
     return json(res, 400, { error: 'invalid' });
   } catch (e) {

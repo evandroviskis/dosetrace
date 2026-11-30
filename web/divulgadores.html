@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-page-lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+<script>/* /affiliates serves this same file: English body, the visitor's menu language unless it is Portuguese. */
+(function () { var d = document.documentElement; if (/^\/affiliates/.test(location.pathname)) { d.setAttribute('data-page-lang', 'intl'); d.lang = 'en'; document.title = 'DoseTrace Affiliate program'; } })();</script>
+<title>Programa de divulgadores DoseTrace</title>
+<meta name="description" content="Indique o DoseTrace com o seu código e receba 35% de cada assinatura, todo mês, por 12 meses. Share DoseTrace with your code and get 35% of every subscription for 12 months." />
+<meta name="theme-color" content="#F4F7FB" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0C1B2E" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/png" href="/assets/logo/dosetrace-drop.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Programa de divulgadores DoseTrace · DoseTrace Affiliate program" />
+<meta property="og:description" content="35% de cada assinatura, todo mês, por 12 meses. 35% of every subscription, every month, for 12 months." />
+<meta property="og:url" content="https://dosetrace.io/divulgadores" />
+<meta property="og:image" content="https://dosetrace.io/assets/og/dosetrace-share-1200x630.jpg" />
+<link rel="alternate" hreflang="pt-BR" href="https://dosetrace.io/divulgadores" />
+<link rel="alternate" hreflang="en" href="https://dosetrace.io/affiliates" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css" />
+<!-- Partner program page (docs/specs/divulgadores.md, design docs/specs/desenhos/divulgadores.html, approved 95).
+     Content from the approved page (programa-...tpl.html in reels-videos), in the site layout (site menu
+     and footer, styles.css tokens, both themes). The bonus for the audience stays out until the app proves the
+     offer code in both stores (decisions of 2026-11-20 and 2026-11-24). Classes are dv-* so styles.css stays as is. -->
+<style>
+:root { --dv-on-accent: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dv-on-accent: #08182A; } }
+:root[data-theme="dark"] { --dv-on-accent: #08182A; }
+
+[data-l] { display: none; }
+html[lang^="pt"] [data-l="pt"], html:not([lang^="pt"]) [data-l="en"] { display: revert; }
+html:not(.is-invite) .dv-inv-only, html.is-invite .dv-pub-only { display: none !important; }
+html:not(.is-accepted) .dv-ty, html.is-accepted .dv-main { display: none !important; }
+
+.dv-hero { position: relative; overflow: hidden; padding: clamp(40px,7vw,88px) 0 clamp(48px,7vw,88px); }
+.dv-hero::before { content: ""; position: absolute; inset: -20% -10% auto -10%; height: 640px; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 60% at 78% 12%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), radial-gradient(50% 50% at 12% 0%, color-mix(in srgb, var(--mint) 16%, transparent), transparent 70%); filter: blur(10px); }
+.dv-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(28px,5vw,64px); align-items: center; }
+.dv-hero h1 { font-size: clamp(34px,5.4vw,58px); font-weight: 800; line-height: 1.12; text-wrap: balance; }
+.dv-hero h1 .grad, .dv-ty .grad { background: linear-gradient(100deg, var(--accent), var(--accent-2) 60%, var(--mint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dv-sub { font-size: clamp(17px,1.6vw,19px); color: var(--ink-soft); margin-top: 18px; max-width: 56ch; }
+.dv-cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.dv-cta-row .btn-primary, .dv-ty .btn-primary { color: var(--dv-on-accent); }
+.dv-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.dv-chip { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--font-head); color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; box-shadow: var(--shadow-sm); }
+.dv-chip svg { width: 15px; height: 15px; color: var(--mint); flex: none; }
+.dv-hello { display: inline-flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 16px; padding: 12px 18px; margin: 0 0 22px; box-shadow: var(--shadow-sm); }
+.dv-hello-name { font: 800 clamp(22px,2.6vw,28px)/1.15 var(--font-head); color: var(--ink); letter-spacing: -.01em; }
+.dv-hello-sub { color: var(--muted); font-size: 14.5px; }
+.dv-phones { position: relative; min-height: 440px; display: flex; justify-content: center; align-items: center; }
+.dv-phone { width: min(250px,44vw); border-radius: 28px; overflow: hidden; border: 6px solid var(--ink); background: var(--ink); box-shadow: var(--shadow-lg); }
+.dv-phone img { display: block; width: 100%; height: auto; }
+.dv-phone.p1 { transform: rotate(-5deg) translateX(18px); z-index: 1; }
+.dv-phone.p2 { transform: rotate(5deg) translateX(-18px) translateY(36px); }
+.dv-float { position: absolute; z-index: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-card); padding: 12px 16px; font-family: var(--font-head); }
+.dv-float .big { font-size: 26px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dv-float .small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.dv-float.f1 { left: 0; top: 18%; }
+.dv-float.f2 { right: 0; bottom: 12%; }
+
+/* stats band: a solid accent surface, white text in both themes */
+.dv-band { background: linear-gradient(110deg, #12385F, #1E77C4 55%, #29ABE2); color: #FFFFFF; }
+:root[data-theme="dark"] .dv-band { background: linear-gradient(110deg, #0F3358, #1D5F9C 55%, #1F86B8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dv-band { background: linear-gradient(110deg, #0F3358, #1D5F9C 55%, #1F86B8); } }
+.dv-band-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; padding-block: 34px; }
+.dv-stat .n { font: 800 clamp(30px,4vw,44px)/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.dv-stat .l { font-size: 14px; opacity: .88; margin-top: 6px; }
+
+.dv-sec { padding: clamp(56px,8vw,112px) 0; }
+.dv-sec.flush { padding-top: 0; }
+.dv-head { max-width: 700px; margin: 0 auto clamp(32px,4vw,52px); text-align: center; }
+.dv-head h2 { font-size: clamp(28px,4vw,42px); line-height: 1.12; text-wrap: balance; }
+.dv-head p { color: var(--muted); margin-top: 12px; font-size: 17px; }
+.dv-grid3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.dv-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 26px 24px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dv-card h3 { font-size: 19px; line-height: 1.2; }
+.dv-card p { color: var(--muted); }
+.dv-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.dv-icon svg { width: 22px; height: 22px; }
+
+.dv-calc { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: stretch; }
+.dv-calc .dv-card { padding: 28px; }
+.dv-range-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 6px; }
+.dv-range-val { font: 800 40px/1 var(--font-head); color: var(--accent); font-variant-numeric: tabular-nums; }
+.dv-seg { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.dv-seg button { font: 600 13px var(--font-head); color: var(--muted); background: transparent; border: 0; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.dv-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.dv-calc input[type=range] { width: 100%; accent-color: var(--accent); margin: 14px 0 4px; }
+.dv-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.dv-result { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.dv-res { background: var(--surface-2); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.dv-res .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.dv-res .v { font: 800 28px/1.15 var(--font-head); font-variant-numeric: tabular-nums; color: var(--ink); }
+.dv-res.hl { background: var(--accent-soft); }
+.dv-res.hl .v { color: var(--accent); }
+.dv-chart h3 { font-size: 17px; }
+.dv-chart-wrap { position: relative; width: 100%; margin-top: 10px; }
+.dv-chart-wrap svg { display: block; width: 100%; height: auto; }
+.dv-legend { font-size: 13px; color: var(--muted); }
+.dv-assume { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+
+.dv-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; counter-reset: s; }
+.dv-step { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px; }
+.dv-step::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 15px var(--font-head); color: var(--dv-on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.dv-step h3 { font-size: 17px; }
+.dv-step p { color: var(--muted); font-size: 15px; }
+
+.dv-two { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; }
+.dv-list { list-style: none; margin: 0; padding: 0; }
+.dv-list li { display: grid; grid-template-columns: 24px minmax(0,1fr); gap: 10px; align-items: start; color: var(--ink-soft); }
+.dv-list li + li { margin-top: 12px; }
+.dv-list svg { width: 20px; height: 20px; margin-top: 3px; }
+.dv-list.ok svg { color: var(--mint); }
+.dv-no { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-color: transparent; }
+.dv-no h3, .dv-list.no svg { color: var(--danger); }
+
+.dv-faq { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.dv-faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; box-shadow: var(--shadow-sm); }
+.dv-faq summary { cursor: pointer; font: 700 16px var(--font-head); padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.dv-faq summary::-webkit-details-marker { display: none; }
+.dv-faq summary::after { content: "+"; color: var(--accent); font-size: 20px; line-height: 1; }
+.dv-faq details[open] summary::after { content: "\2013"; }
+.dv-faq details p { color: var(--muted); padding: 0 0 16px; }
+
+/* closing call: a solid accent surface, white text in both themes */
+.dv-cta { border-radius: 30px; padding: clamp(32px,5vw,56px); text-align: center; background: linear-gradient(120deg, #12385F, #1E77C4 60%, #29ABE2); color: #FFFFFF; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+:root[data-theme="dark"] .dv-cta { background: linear-gradient(120deg, #0F3358, #1D5F9C 60%, #1F86B8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dv-cta { background: linear-gradient(120deg, #0F3358, #1D5F9C 60%, #1F86B8); } }
+.dv-cta h2 { font-size: clamp(28px,4vw,40px); color: #FFFFFF; }
+.dv-cta p { opacity: .92; max-width: 52ch; }
+.dv-mail { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.dv-addr { font: 700 18px var(--font-head); background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); padding: 10px 16px; border-radius: 999px; user-select: all; }
+.dv-white { background: #FFFFFF; color: #12385F; }
+.dv-small { font-size: 14px; opacity: .9; }
+.dv-status { font-size: 14px; min-height: 1.2em; }
+
+/* after the tap: next steps */
+.dv-ty { padding: clamp(40px,7vw,88px) 0 clamp(56px,8vw,104px); position: relative; overflow: hidden; }
+.dv-ty::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(closest-side at 50% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent); }
+.dv-ty-card { position: relative; max-width: 620px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 26px; padding: clamp(24px,4vw,40px); box-shadow: var(--shadow-card); display: grid; gap: 14px; }
+.dv-ty-ok { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.dv-ty-ok svg { width: 26px; height: 26px; }
+.dv-ty h1 { font-size: clamp(28px,4vw,38px); font-weight: 800; }
+.dv-ty-when { color: var(--muted); }
+.dv-ty-when:empty, .dv-ty-fine:empty { display: none; }
+.dv-ty-h { font-size: 18px; margin-top: 6px; }
+.dv-nsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: n; }
+.dv-nsteps li { counter-increment: n; display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 12px; align-items: start; background: var(--surface-2); border-radius: 16px; padding: 12px 14px; }
+.dv-nsteps li::before { content: counter(n); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 14px var(--font-head); color: var(--dv-on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.dv-nsteps b { display: block; font-family: var(--font-head); font-size: 16px; }
+.dv-nsteps span { color: var(--muted); font-size: 14.5px; }
+.dv-ty-note { color: var(--ink-soft); font-size: 15px; }
+.dv-ty .btn { justify-self: start; }
+.dv-ty-fine { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .dv-hero-grid, .dv-grid3, .dv-calc, .dv-two { grid-template-columns: 1fr; }
+  .dv-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) { .dv-band-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) {
+  .dv-steps { grid-template-columns: 1fr; }
+  .dv-float.f1 { left: -4px; } .dv-float.f2 { right: -4px; } .dv-phones { min-height: 380px; }
+  .dv-cta-row .btn, .dv-ty .btn { width: 100%; white-space: normal; text-align: center; }
+  .dv-res .v { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<!-- NAV (as on the other site pages; the program is never in this menu, only in the footer) -->
+<header class="nav" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="/" aria-label="DoseTrace home">
+      <img class="mark" src="/assets/logo/dosetrace-drop.png" alt="" aria-hidden="true" width="24" height="30" />
+      <span><span class="wm-dose">Dose</span><span class="wm-trace">Trace</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="navlink" href="/#features" data-i18n="nav_features">Features</a>
+      <a class="navlink" href="/#screens" data-i18n="nav_screens">Screens</a>
+      <a class="navlink" href="/#privacy" data-i18n="nav_privacy">Privacy</a>
+      <a class="navlink" href="/#pricing" data-i18n="nav_pricing">Pricing</a>
+      <a class="navlink" href="/#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang" id="lang">
+        <button class="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+          <span class="lang-code">PT</span>
+          <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <ul class="lang-menu" role="menu" hidden>
+          <li><button type="button" data-lang="en" role="menuitem">English</button></li>
+          <li><button type="button" data-lang="es" role="menuitem">Español</button></li>
+          <li><button type="button" data-lang="pt" role="menuitem">Português</button></li>
+          <li><button type="button" data-lang="fr" role="menuitem">Français</button></li>
+          <li><button type="button" data-lang="de" role="menuitem">Deutsch</button></li>
+          <li><button type="button" data-lang="it" role="menuitem">Italiano</button></li>
+        </ul>
+      </div>
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- After "Quero ser divulgador DoseTrace": the acceptance is recorded and the next steps open (the sign-up of today). -->
+<section class="dv-ty" aria-live="polite">
+  <div class="container">
+    <div class="dv-ty-card">
+      <div class="dv-ty-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h1 id="dv-ty-h1"></h1>
+      <p class="dv-ty-when" id="dv-ty-when"></p>
+      <h2 class="dv-ty-h"><span data-l="pt">Próximos passos</span><span data-l="en">Next steps</span></h2>
+      <ol class="dv-nsteps">
+        <li><div><b><span data-l="pt">País</span><span data-l="en">Country</span></b><span data-l="pt">Onde você mora. Ele define a forma de pagamento.</span><span data-l="en">Where you live. It sets the payment method.</span></div></li>
+        <li><div><b><span data-l="pt">Contato</span><span data-l="en">Contact</span></b><span data-l="pt">Nome, e-mail e WhatsApp.</span><span data-l="en">Name, email and WhatsApp.</span></div></li>
+        <li><div><b><span data-l="pt">Pagamento</span><span data-l="en">Payment</span></b><span data-l="pt">Pix no Brasil. Nos outros países, PayPal ou Wise.</span><span data-l="en">Pix in Brazil. In other countries, PayPal or Wise.</span></div></li>
+        <li><div><b><span data-l="pt">Regras do programa</span><span data-l="en">Program rules</span></b><span data-l="pt">Ler e aceitar os combinados.</span><span data-l="en">Read and accept the ground rules.</span></div></li>
+      </ol>
+      <p class="dv-ty-note"><span data-l="pt">No fim, você revisa tudo antes de enviar. Depois, analisamos o cadastro e respondemos por e-mail com o seu código e os seus links.</span><span data-l="en">At the end, you review everything before sending. Then we review your sign-up and reply by email with your code and your links.</span></p>
+      <a class="btn btn-primary" id="dv-start" href="/criador/convite"><span data-l="pt">Começar o cadastro</span><span data-l="en">Start the sign-up</span></a>
+      <p class="dv-ty-fine" id="dv-ty-fine"></p>
+    </div>
+  </div>
+</section>
+
+<main class="dv-main">
+<section class="dv-hero">
+  <div class="container dv-hero-grid">
+    <div>
+      <div class="dv-hello dv-inv-only"><p class="dv-hello-name" id="dv-hello-name"></p><p class="dv-hello-sub" id="dv-hello-sub"></p></div>
+      <p class="eyebrow"><span data-l="pt">Programa de divulgadores</span><span data-l="en">Affiliate program</span></p>
+      <h1 data-l="pt">Seu público já cuida da própria rotina. <span class="grad">Ganhe todo mês</span> ajudando essas pessoas a acompanhar tudo.</h1>
+      <h1 data-l="en">Your audience already runs its own routine. <span class="grad">Earn every month</span> helping them keep track of it.</h1>
+      <p class="dv-sub" data-l="pt">O DoseTrace é o diário de doses que faz a conta da seringa, lembra o horário e mostra a curva no corpo. Indique com o seu código e receba 35% de cada assinatura, todo mês, por 12 meses.</p>
+      <p class="dv-sub" data-l="en">DoseTrace is the dose journal that does the syringe math, sends reminders and shows the curve in the body. Share your code and get 35% of every subscription, every month, for 12 months.</p>
+      <div class="dv-cta-row">
+        <a class="btn btn-primary dv-pub-only" href="#contato"><span data-l="pt">Quero ser divulgador DoseTrace</span><span data-l="en">Become a DoseTrace affiliate</span></a>
+        <button class="btn btn-primary dv-inv-only" type="button" data-accept><span data-l="pt">Quero ser divulgador DoseTrace</span><span data-l="en">Become a DoseTrace affiliate</span></button>
+        <a class="btn btn-ghost" href="#ganhos"><span data-l="pt">Calcular meus ganhos</span><span data-l="en">Estimate my earnings</span></a>
+      </div>
+      <div class="dv-chips">
+        <span class="dv-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-l="pt">Sem custo para entrar</span><span data-l="en">Free to join</span></span>
+        <span class="dv-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-l="pt">Premium grátis por 12 meses</span><span data-l="en">12 months of free Premium</span></span>
+        <span class="dv-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-l="pt">Pagamento todo mês</span><span data-l="en">Paid every month</span></span>
+      </div>
+    </div>
+    <div class="dv-phones" aria-hidden="true">
+      <div class="dv-phone p1"><img src="/assets/divulgadores/curva.jpg" alt="" width="520" height="731" /></div>
+      <div class="dv-phone p2"><img src="/assets/divulgadores/hoje.jpg" alt="" width="520" height="598" /></div>
+      <div class="dv-float f1"><div class="big">35%</div><div class="small" data-l="pt">de cada assinatura</div><div class="small" data-l="en">of every subscription</div></div>
+      <div class="dv-float f2"><div class="big">12×</div><div class="small" data-l="pt">meses por assinante</div><div class="small" data-l="en">months per subscriber</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dv-band">
+  <div class="container dv-band-grid">
+    <div class="dv-stat"><div class="n">35%</div><div class="l" data-l="pt">do valor líquido de cada assinatura</div><div class="l" data-l="en">of the net value of each subscription</div></div>
+    <div class="dv-stat"><div class="n">12</div><div class="l" data-l="pt">meses recebendo por cada assinante</div><div class="l" data-l="en">months of earnings per subscriber</div></div>
+    <div class="dv-stat"><div class="n">12</div><div class="l" data-l="pt">meses de Premium grátis para você</div><div class="l" data-l="en">months of free Premium for you</div></div>
+    <div class="dv-stat"><div class="n" data-l="pt">R$ 0</div><div class="n" data-l="en">$0</div><div class="l" data-l="pt">para entrar no programa</div><div class="l" data-l="en">to join the program</div></div>
+  </div>
+</div>
+
+<section class="dv-sec">
+  <div class="container">
+    <div class="dv-head">
+      <p class="eyebrow"><span data-l="pt">Por que o seu público vai querer</span><span data-l="en">Why your audience will want it</span></p>
+      <h2 data-l="pt">Você indica algo que resolve um problema de verdade.</h2>
+      <h2 data-l="en">You recommend something that solves a real problem.</h2>
+    </div>
+    <div class="dv-grid3">
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2l4 4M17 7l3-3M15.5 4.5l4 4M10 10l-6.5 6.5V20.5H7.5L14 14M8 12l4 4"/></svg></div>
+        <h3 data-l="pt">A conta da seringa trava muita gente</h3><h3 data-l="en">Syringe math stops a lot of people</h3>
+        <p data-l="pt">A pessoa informa o frasco, o diluente e a dose. O app mostra quantas unidades aspirar e como chegou nesse número.</p>
+        <p data-l="en">The person enters the vial, the diluent and the dose. The app shows how many units to draw and how it got there.</p></div>
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+        <h3 data-l="pt">Esquecer uma dose acontece</h3><h3 data-l="en">Missing a dose happens</h3>
+        <p data-l="pt">Lembretes na hora certa, registro de cada aplicação e o que ficou pendente de ontem, tudo num lugar só.</p>
+        <p data-l="en">Reminders at the right time, a log of every dose and what was left from yesterday, all in one place.</p></div>
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3 data-l="pt">Exame no papel se perde</h3><h3 data-l="en">Paper lab results get lost</h3>
+        <p data-l="pt">Exames guardados e a curva estimada lado a lado, prontos para levar ao médico. O app mostra os números e não interpreta.</p>
+        <p data-l="en">Lab results stored next to the estimated curve, ready to take to a doctor. The app shows the numbers and never interprets them.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush" id="ganhos">
+  <div class="container">
+    <div class="dv-head">
+      <p class="eyebrow"><span data-l="pt">Quanto você pode ganhar</span><span data-l="en">What you could earn</span></p>
+      <h2 data-l="pt">Cada assinante paga você todo mês. E eles se somam.</h2>
+      <h2 data-l="en">Each subscriber pays you every month. And they add up.</h2>
+      <p data-l="pt">Mova a barra e veja um exemplo de quanto entra por mês.</p>
+      <p data-l="en">Move the slider to see an example of what comes in each month.</p>
+    </div>
+    <div class="dv-calc">
+      <div class="dv-card">
+        <label for="subs" class="dv-legend" data-l="pt">Novos assinantes por mês com o seu código</label>
+        <label for="subs" class="dv-legend" data-l="en">New subscribers per month with your code</label>
+        <div class="dv-range-row"><span class="dv-range-val" id="subs-val">10</span>
+          <div class="dv-seg" role="group" aria-label="Moeda / Currency"><button type="button" id="cur-brl" aria-pressed="true">R$</button><button type="button" id="cur-usd" aria-pressed="false">US$</button></div></div>
+        <input type="range" id="subs" min="1" max="100" step="1" value="10" />
+        <div class="dv-ticks"><span>1</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        <div class="dv-result">
+          <div class="dv-res hl"><div class="k" data-l="pt">Por mês, no 12º mês</div><div class="k" data-l="en">Per month, by month 12</div><div class="v" id="r-month">R$ 532</div></div>
+          <div class="dv-res"><div class="k" data-l="pt">Total em 12 meses</div><div class="k" data-l="en">Total over 12 months</div><div class="v" id="r-total">R$ 3.458</div></div>
+          <div class="dv-res"><div class="k" data-l="pt">Assinantes ativos no 12º mês</div><div class="k" data-l="en">Active subscribers by month 12</div><div class="v" id="r-active">120</div></div>
+          <div class="dv-res"><div class="k" data-l="pt">Por assinante, por mês</div><div class="k" data-l="en">Per subscriber, per month</div><div class="v" id="r-each">R$ 4,43</div></div>
+        </div>
+      </div>
+      <div class="dv-card dv-chart">
+        <h3 data-l="pt">Quanto entra a cada mês</h3><h3 data-l="en">What comes in each month</h3>
+        <div class="dv-chart-wrap"><svg id="chart" viewBox="0 0 640 330" role="img" aria-label="Exemplo de ganhos por mês / Example earnings per month"></svg></div>
+        <p class="dv-assume" data-l="pt">Exemplo, não é promessa de ganho. A conta usa o plano mensal (R$ 14,90 no Brasil e US$ 4,99 nos Estados Unidos), a taxa da loja de 15% e todos os assinantes continuando a pagar. O valor real depende de quantas pessoas assinam e continuam.</p>
+        <p class="dv-assume" data-l="en">An example, not a promise of earnings. It uses the monthly plan (R$ 14.90 in Brazil and US$ 4.99 in the United States), a 15% store fee and every subscriber still paying. Real earnings depend on how many people subscribe and stay.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush">
+  <div class="container">
+    <div class="dv-head">
+      <p class="eyebrow"><span data-l="pt">O que você recebe</span><span data-l="en">What you get</span></p>
+      <h2 data-l="pt">Tudo o que você precisa para começar.</h2><h2 data-l="en">Everything you need to start.</h2>
+    </div>
+    <div class="dv-grid3">
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg></div>
+        <h3 data-l="pt">12 meses de Premium</h3><h3 data-l="en">12 months of Premium</h3>
+        <p data-l="pt">Use o app de verdade na sua rotina e mostre isso ao seu público.</p><p data-l="en">Use the app for real in your routine and show it to your audience.</p></div>
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/></svg></div>
+        <h3 data-l="pt">Seu código e seus links</h3><h3 data-l="en">Your code and your links</h3>
+        <p data-l="pt">Um código só seu e um link para cada rede: YouTube, TikTok e Instagram.</p><p data-l="en">A code that is only yours and a link for each platform: YouTube, TikTok and Instagram.</p></div>
+      <div class="dv-card"><div class="dv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <h3 data-l="pt">35% todo mês</h3><h3 data-l="en">35% every month</h3>
+        <p data-l="pt">Do valor líquido de cada assinatura feita com o seu código, nos primeiros 12 meses de cada assinante.</p><p data-l="en">Of the net value of every subscription made with your code, for each subscriber's first 12 months.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush">
+  <div class="container">
+    <div class="dv-head">
+      <p class="eyebrow"><span data-l="pt">Como funciona</span><span data-l="en">How it works</span></p>
+      <h2 data-l="pt">Quatro passos, sem complicação.</h2><h2 data-l="en">Four simple steps.</h2>
+    </div>
+    <div class="dv-steps">
+      <div class="dv-step"><h3 data-l="pt">Você entra</h3><h3 data-l="en">You join</h3><p data-l="pt">Responda pelo e-mail abaixo. Você recebe o código, os links e o Premium.</p><p data-l="en">Reply at the email below. You get your code, links and Premium.</p></div>
+      <div class="dv-step"><h3 data-l="pt">Você mostra</h3><h3 data-l="en">You show it</h3><p data-l="pt">Use o app na sua rotina e mostre: doses, conta da seringa, lembretes, exames.</p><p data-l="en">Use the app in your routine and show it: doses, syringe math, reminders, lab results.</p></div>
+      <div class="dv-step"><h3 data-l="pt">Eles entram</h3><h3 data-l="en">They join</h3><p data-l="pt">Seus seguidores baixam pelo seu link e usam o seu código ao criar a conta.</p><p data-l="en">Your followers download through your link and use your code when signing up.</p></div>
+      <div class="dv-step"><h3 data-l="pt">Você recebe</h3><h3 data-l="en">You get paid</h3><p data-l="pt">Todo dia 5 fechamos o mês e pagamos a sua parte das assinaturas pagas.</p><p data-l="en">On the 5th of each month we close the month and pay your share of paid subscriptions.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush">
+  <div class="container dv-two">
+    <div class="dv-card">
+      <h3 data-l="pt">Combinados para todo mundo jogar limpo</h3><h3 data-l="en">Ground rules that keep it fair</h3>
+      <ul class="dv-list ok" data-l="pt">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Marque o post como parceria paga: ative a ferramenta de conteúdo de marca da rede e diga ou escreva #publi no vídeo.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Mostre o app de verdade, na sua rotina.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Diga que o DoseTrace registra e calcula. Ele não indica nem confere dose.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Nos posts da parceria, não cite substância, dose, preço, onde comprar nem vendedor.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Não prometa resultado e não dê conselho médico. Para dúvidas de saúde, indique um profissional.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Não peça avaliação nas lojas em troca de nada.</span></li>
+      </ul>
+      <ul class="dv-list ok" data-l="en">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Label the post as a paid partnership: turn on the platform's branded-content tool and say or write #ad in the video.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Show the app for real, in your routine.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Say that DoseTrace logs and calculates. It never recommends or checks a dose.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>In partnership posts, do not name a substance, dose, price, where to buy or a seller.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Do not promise results or give medical advice. For health questions, point people to a professional.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>Do not ask for store reviews in exchange for anything.</span></li>
+      </ul>
+    </div>
+    <div class="dv-card dv-no">
+      <h3 data-l="pt">Quem não participa</h3><h3 data-l="en">Who cannot join</h3>
+      <ul class="dv-list no" data-l="pt">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Quem vende peptídeos, hormônios ou medicamentos.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Clínicas ou serviços que prescrevem ou vendem essas substâncias.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Perfis com links de afiliado de quem vende essas substâncias.</span></li>
+      </ul>
+      <ul class="dv-list no" data-l="en">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Anyone who sells peptides, hormones or medications.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Clinics or services that prescribe or sell these substances.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Profiles with affiliate links to sellers of these substances.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush">
+  <div class="container">
+    <div class="dv-head"><p class="eyebrow"><span data-l="pt">Perguntas</span><span data-l="en">Questions</span></p><h2 data-l="pt">Dúvidas comuns</h2><h2 data-l="en">Common questions</h2></div>
+    <div class="dv-faq">
+      <details open><summary><span data-l="pt">Quando e como eu recebo?</span><span data-l="en">When and how do I get paid?</span></summary>
+        <p data-l="pt">Todo dia 5 fechamos o mês anterior. No Brasil o pagamento é por Pix, quando o saldo passa de R$ 100; abaixo disso, o valor passa para o mês seguinte. Fora do Brasil, a forma e o valor mínimo ficam no acordo escrito.</p>
+        <p data-l="en">On the 5th of each month we close the previous month. In Brazil, payment is by Pix once your balance passes R$ 100; below that it rolls over. Outside Brazil, the method and minimum are set in the written agreement.</p></details>
+      <details><summary><span data-l="pt">O que conta para a comissão?</span><span data-l="en">What counts toward commission?</span></summary>
+        <p data-l="pt">Só assinaturas pagas e confirmadas feitas com o seu código. Clique, instalação e teste grátis não contam. Se a loja devolver o dinheiro de uma assinatura, a comissão dela sai do fechamento seguinte.</p>
+        <p data-l="en">Only paid, confirmed subscriptions made with your code. Clicks, installs and free trials do not count. If the store refunds a subscription, its commission comes out of the next close.</p></details>
+      <details><summary><span data-l="pt">Como vocês sabem que a pessoa veio de mim?</span><span data-l="en">How do you know a person came from me?</span></summary>
+        <p data-l="pt">Pelo seu link e pelo seu código. A pessoa coloca o código ao criar a conta, e ele fica ligado a ela.</p>
+        <p data-l="en">Through your link and your code. The person enters the code when creating the account, and it stays tied to them.</p></details>
+      <details><summary><span data-l="pt">Posso continuar fazendo meus outros conteúdos?</span><span data-l="en">Can I keep making my other content?</span></summary>
+        <p data-l="pt">Sim. Os combinados acima valem para os posts da parceria com o DoseTrace.</p>
+        <p data-l="en">Yes. The ground rules above apply to your DoseTrace partnership posts.</p></details>
+      <details><summary><span data-l="pt">Existe contrato?</span><span data-l="en">Is there a contract?</span></summary>
+        <p data-l="pt">Sim. Antes do primeiro pagamento, cada divulgador assina um acordo escrito simples com estas condições. As condições são as mesmas para todos.</p>
+        <p data-l="en">Yes. Before the first payment, each affiliate signs a short written agreement with these terms. The terms are the same for everyone.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="dv-sec flush" id="contato">
+  <div class="container">
+    <div class="dv-cta">
+      <h2 data-l="pt">Vamos crescer juntos?</h2><h2 data-l="en">Shall we grow together?</h2>
+      <div class="dv-pub-only">
+        <p data-l="pt">Mande uma mensagem com o seu perfil e a rede onde você publica. Respondemos com o seu código e os próximos passos.</p>
+        <p data-l="en">Send us a message with your profile and the platform you post on. We reply with your code and the next steps.</p>
+      </div>
+      <div class="dv-mail dv-pub-only">
+        <span class="dv-addr">hello@dosetrace.io</span>
+        <button class="btn dv-white" id="dv-copy" type="button"><span data-l="pt">Copiar e-mail</span><span data-l="en">Copy email</span></button>
+      </div>
+      <div class="dv-status dv-pub-only" id="dv-status" aria-live="polite"></div>
+      <div class="dv-inv-only">
+        <p data-l="pt">Toque no botão para aceitar o convite. Em seguida vem o cadastro: país, contato, pagamento e os combinados.</p>
+        <p data-l="en">Tap the button to accept the invitation. Next comes the sign-up: country, contact, payment and the ground rules.</p>
+      </div>
+      <button class="btn dv-white dv-inv-only" type="button" data-accept><span data-l="pt">Quero ser divulgador DoseTrace</span><span data-l="en">Become a DoseTrace affiliate</span></button>
+      <p class="dv-small dv-inv-only"><span data-l="pt">Dúvidas: hello@dosetrace.io</span><span data-l="en">Questions: hello@dosetrace.io</span></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="f-about">
+        <a class="brand" href="/"><img class="mark" src="/assets/logo/dosetrace-drop.png" alt="" aria-hidden="true" width="24" height="30" /><span><span class="wm-dose">Dose</span><span class="wm-trace">Trace</span></span></a>
+        <p class="brand-tagline" data-i18n="f_tagline">Track today, a healthier tomorrow</p>
+        <p class="f-blurb" data-i18n="f_blurb">A private journal and calculator for your protocols, labs, and body. Built by Outcom.</p>
+      </div>
+      <div class="f-col">
+        <h4 data-i18n="f_product">Product</h4>
+        <a href="/#features" data-i18n="nav_features">Features</a>
+        <a href="/#screens" data-i18n="nav_screens">Screens</a>
+        <a href="/#pricing" data-i18n="nav_pricing">Pricing</a>
+        <a href="/privacy-policy" data-i18n="f_privacypolicy">Privacy Policy</a>
+      </div>
+      <div class="f-col">
+        <h4 data-i18n="f_getapp">Get the app</h4>
+        <a href="https://apps.apple.com/app/id6761788157" target="_blank" rel="noopener">App Store</a>
+        <a href="https://play.google.com/store/apps/details?id=io.outcom.dosetrace" target="_blank" rel="noopener">Google Play</a>
+      </div>
+      <div class="f-col">
+        <h4 data-i18n="f_company">Company</h4>
+        <a href="https://outcom.io" target="_blank" rel="noopener">Outcom</a>
+        <a href="mailto:hello@dosetrace.io">hello@dosetrace.io</a>
+        <a href="/divulgadores" data-i18n="f_affiliates" data-i18n-href="f_affiliates_href">Programa de divulgadores</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="f_bottom1">© <span id="year">2026</span> DoseTrace, a product of Outcom. All rights reserved.</span>
+      <span data-i18n="f_bottom2">Not a medical service. For any medical question, consult a qualified professional.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/divulgadores.js" defer></script>
+<script src="/track.js" data-auto defer></script>
+<script src="/i18n.js" defer></script>
+<script src="/main.js" defer></script>
+</body>
+</html>

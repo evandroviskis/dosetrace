@@ -59,7 +59,7 @@
       q6_q: 'Which platforms and languages?', q6_a: 'iPhone and Android, in 6 languages: English, Spanish, Portuguese, French, German, and Italian.',
       cta_h2: 'Start tracking — privately.', cta_p: 'Free on iPhone and Android. Your protocols, labs, and body in one honest journal.',
       f_tagline: 'Track today, a healthier tomorrow', f_blurb: 'A private journal and calculator for your protocols, labs, and body. Built by Outcom.',
-      f_product: 'Product', f_getapp: 'Get the app', f_company: 'Company', f_privacypolicy: 'Privacy Policy',
+      f_product: 'Product', f_getapp: 'Get the app', f_company: 'Company', f_privacypolicy: 'Privacy Policy', f_affiliates: 'Affiliate program', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — a product of Outcom. All rights reserved.',
       f_bottom2: 'Not a medical service. For any medical question, consult a qualified professional.'
     },
@@ -111,7 +111,7 @@
       q6_q: '¿Qué plataformas e idiomas?', q6_a: 'iPhone y Android, en 6 idiomas: inglés, español, portugués, francés, alemán e italiano.',
       cta_h2: 'Empieza a registrar — en privado.', cta_p: 'Gratis en iPhone y Android. Tus protocolos, análisis y cuerpo en un diario honesto.',
       f_tagline: 'Registra hoy, un mañana más saludable', f_blurb: 'Un diario privado y una calculadora para tus protocolos, análisis y cuerpo. Creada por Outcom.',
-      f_product: 'Producto', f_getapp: 'Descargar la app', f_company: 'Empresa', f_privacypolicy: 'Política de Privacidad',
+      f_product: 'Producto', f_getapp: 'Descargar la app', f_company: 'Empresa', f_privacypolicy: 'Política de Privacidad', f_affiliates: 'Programa de afiliados', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — un producto de Outcom. Todos los derechos reservados.',
       f_bottom2: 'No es un servicio médico. Para cualquier duda médica, consulta a un profesional cualificado.'
     },
@@ -163,7 +163,7 @@
       q6_q: 'Quais plataformas e idiomas?', q6_a: 'iPhone e Android, em 6 idiomas: inglês, espanhol, português, francês, alemão e italiano.',
       cta_h2: 'Comece a registrar — com privacidade.', cta_p: 'Grátis no iPhone e Android. Seus protocolos, exames e corpo em um diário honesto.',
       f_tagline: 'Registre hoje, um amanhã mais saudável', f_blurb: 'Um diário privado e uma calculadora para seus protocolos, exames e corpo. Feito pela Outcom.',
-      f_product: 'Produto', f_getapp: 'Baixar o app', f_company: 'Empresa', f_privacypolicy: 'Política de Privacidade',
+      f_product: 'Produto', f_getapp: 'Baixar o app', f_company: 'Empresa', f_privacypolicy: 'Política de Privacidade', f_affiliates: 'Programa de divulgadores', f_affiliates_href: '/divulgadores',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — um produto da Outcom. Todos os direitos reservados.',
       f_bottom2: 'Não é um serviço médico. Para qualquer dúvida médica, consulte um profissional qualificado.'
     },
@@ -215,7 +215,7 @@
       q6_q: 'Quelles plateformes et langues ?', q6_a: 'iPhone et Android, en 6 langues : anglais, espagnol, portugais, français, allemand et italien.',
       cta_h2: 'Commencez à suivre — en privé.', cta_p: 'Gratuit sur iPhone et Android. Vos protocoles, analyses et corps dans un journal honnête.',
       f_tagline: "Suivez aujourd’hui, un demain plus sain", f_blurb: 'Un journal privé et un calculateur pour vos protocoles, analyses et votre corps. Créé par Outcom.',
-      f_product: 'Produit', f_getapp: "Obtenir l'app", f_company: 'Entreprise', f_privacypolicy: 'Politique de confidentialité',
+      f_product: 'Produit', f_getapp: "Obtenir l'app", f_company: 'Entreprise', f_privacypolicy: 'Politique de confidentialité', f_affiliates: 'Programme d’affiliation', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — un produit d’Outcom. Tous droits réservés.',
       f_bottom2: 'Pas un service médical. Pour toute question médicale, consultez un professionnel qualifié.'
     },
@@ -267,7 +267,7 @@
       q6_q: 'Welche Plattformen und Sprachen?', q6_a: 'iPhone und Android, in 6 Sprachen: Englisch, Spanisch, Portugiesisch, Französisch, Deutsch und Italienisch.',
       cta_h2: 'Fang an zu tracken — privat.', cta_p: 'Kostenlos auf iPhone und Android. Deine Protokolle, Laborwerte und dein Körper in einem ehrlichen Journal.',
       f_tagline: 'Heute erfassen, ein gesünderes Morgen', f_blurb: 'Ein privates Journal und ein Rechner für deine Protokolle, Laborwerte und deinen Körper. Von Outcom.',
-      f_product: 'Produkt', f_getapp: 'App holen', f_company: 'Unternehmen', f_privacypolicy: 'Datenschutzerklärung',
+      f_product: 'Produkt', f_getapp: 'App holen', f_company: 'Unternehmen', f_privacypolicy: 'Datenschutzerklärung', f_affiliates: 'Partnerprogramm', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — ein Produkt von Outcom. Alle Rechte vorbehalten.',
       f_bottom2: 'Kein medizinischer Dienst. Für jede medizinische Frage wende dich an eine qualifizierte Fachperson.'
     },
@@ -319,11 +319,13 @@
       q6_q: 'Quali piattaforme e lingue?', q6_a: 'iPhone e Android, in 6 lingue: inglese, spagnolo, portoghese, francese, tedesco e italiano.',
       cta_h2: 'Inizia a monitorare — in privato.', cta_p: 'Gratis su iPhone e Android. I tuoi protocolli, le analisi e il corpo in un diario onesto.',
       f_tagline: 'Registra oggi, un domani più sano', f_blurb: 'Un diario privato e un calcolatore per i tuoi protocolli, le analisi e il corpo. Creato da Outcom.',
-      f_product: 'Prodotto', f_getapp: "Scarica l'app", f_company: 'Azienda', f_privacypolicy: 'Informativa sulla privacy',
+      f_product: 'Prodotto', f_getapp: "Scarica l'app", f_company: 'Azienda', f_privacypolicy: 'Informativa sulla privacy', f_affiliates: 'Programma di affiliazione', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — un prodotto di Outcom. Tutti i diritti riservati.',
       f_bottom2: 'Non è un servizio medico. Per qualsiasi domanda medica, consulta un professionista qualificato.'
     }
   };
+
+  if (typeof window !== 'undefined') window.DT_I18N = DICT;
 
   function pick(code) {
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i];
@@ -331,9 +333,15 @@
   }
   function detect() {
     try { var q = new URLSearchParams(location.search).get('lang'); if (q && DICT[q]) return q; } catch (e) {}
-    try { var s = localStorage.getItem('dt-lang'); if (s && DICT[s]) return s; } catch (e) {}
-    var n = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    return DICT[n] ? n : 'en';
+    var base = null;
+    try { var s = localStorage.getItem('dt-lang'); if (s && DICT[s]) base = s; } catch (e) {}
+    if (!base) { var n = (navigator.language || 'en').slice(0, 2).toLowerCase(); base = DICT[n] ? n : 'en'; }
+    /* The partner program page exists in Portuguese (/divulgadores) and English (/affiliates): the address decides.
+       data-page-lang="pt" shows Portuguese; "intl" keeps the visitor's language unless it is Portuguese. */
+    var page = document.documentElement.getAttribute && document.documentElement.getAttribute('data-page-lang');
+    if (page === 'pt') return 'pt';
+    if (page === 'intl' && base === 'pt') return 'en';
+    return base;
   }
 
   function apply(code) {
@@ -342,6 +350,10 @@
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n');
       if (d[k] != null) el.innerHTML = d[k];
+    });
+    document.querySelectorAll('[data-i18n-href]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-href');
+      if (d[k] != null) el.setAttribute('href', d[k]);
     });
     // Year (its span is re-created by the innerHTML swap above)
     var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();

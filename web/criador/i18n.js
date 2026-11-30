@@ -2,7 +2,7 @@
    (__tests__/creatorsPages.test.js). Portuguese formal. No emoji. */
 window.CR_T = {
   en: {
-    brand: 'DoseTrace · Creators', p_brand: 'DoseTrace · Creator portal', loading: 'Loading…', err_link: 'This link is no longer valid. Ask DoseTrace for a new one.', err_conn: 'No connection. Try again.',
+    brand: 'DoseTrace · Affiliates', p_brand: 'DoseTrace · Affiliate portal', loading: 'Loading…', err_link: 'This link is no longer valid. Ask DoseTrace for a new one.', err_conn: 'No connection. Try again.',
     step: 'Step {n} of 5', s1: 'Country', s2: 'Contact', s3: 'Payout', s4: 'Program rules', s5: 'Review and send', hello: 'Hello, {name}.',
     q_country: 'Which country do you live in?', country_sub: 'Your country of tax residence decides how you are paid and which details we ask for.',
     c_br: 'Brazil', c_br_sub: 'PIX', c_us: 'United States', c_us_sub: 'PayPal, Wise or bank transfer', c_other: 'Another country', c_other_sub: 'Wise or PayPal', which_country: 'Which country?',
@@ -27,7 +27,7 @@ window.CR_T = {
     pl_instagram: 'Instagram', pl_youtube: 'YouTube', pl_tiktok: 'TikTok', pl_facebook: 'Facebook', pl_x: 'X', pl_site: 'Site', pl_outro: 'Other', pl_none: 'Platform not given',
   },
   es: {
-    brand: 'DoseTrace · Creadores', p_brand: 'DoseTrace · Portal del creador', loading: 'Cargando…', err_link: 'Este enlace ya no es válido. Pide uno nuevo a DoseTrace.', err_conn: 'Sin conexión. Inténtalo de nuevo.',
+    brand: 'DoseTrace · Afiliados', p_brand: 'DoseTrace · Portal del afiliado', loading: 'Cargando…', err_link: 'Este enlace ya no es válido. Pide uno nuevo a DoseTrace.', err_conn: 'Sin conexión. Inténtalo de nuevo.',
     step: 'Paso {n} de 5', s1: 'País', s2: 'Contacto', s3: 'Pago', s4: 'Reglas del programa', s5: 'Revisar y enviar', hello: 'Hola, {name}.',
     q_country: '¿En qué país vives?', country_sub: 'Tu país de residencia fiscal decide cómo cobras y qué datos pedimos.',
     c_br: 'Brasil', c_br_sub: 'PIX', c_us: 'Estados Unidos', c_us_sub: 'PayPal, Wise o transferencia bancaria', c_other: 'Otro país', c_other_sub: 'Wise o PayPal', which_country: '¿Qué país?',
@@ -52,7 +52,7 @@ window.CR_T = {
     pl_instagram: 'Instagram', pl_youtube: 'YouTube', pl_tiktok: 'TikTok', pl_facebook: 'Facebook', pl_x: 'X', pl_site: 'Sitio', pl_outro: 'Otra', pl_none: 'Plataforma no indicada',
   },
   pt: {
-    brand: 'DoseTrace · Criadores', p_brand: 'DoseTrace · Portal do criador', loading: 'Carregando…', err_link: 'Este link não vale mais. Peça um novo ao DoseTrace.', err_conn: 'Sem conexão. Tente novamente.',
+    brand: 'DoseTrace · Divulgadores', p_brand: 'DoseTrace · Portal do divulgador', loading: 'Carregando…', err_link: 'Este link não vale mais. Peça um novo ao DoseTrace.', err_conn: 'Sem conexão. Tente novamente.',
     step: 'Passo {n} de 5', s1: 'País', s2: 'Contato', s3: 'Pagamento', s4: 'Regras do programa', s5: 'Revisar e enviar', hello: 'Olá, {name}.',
     q_country: 'Em que país você mora?', country_sub: 'O país de residência fiscal decide como o pagamento é feito e quais dados pedimos.',
     c_br: 'Brasil', c_br_sub: 'PIX', c_us: 'Estados Unidos', c_us_sub: 'PayPal, Wise ou transferência bancária', c_other: 'Outro país', c_other_sub: 'Wise ou PayPal', which_country: 'Qual país?',
@@ -77,7 +77,7 @@ window.CR_T = {
     pl_instagram: 'Instagram', pl_youtube: 'YouTube', pl_tiktok: 'TikTok', pl_facebook: 'Facebook', pl_x: 'X', pl_site: 'Site', pl_outro: 'Outro', pl_none: 'Plataforma não informada',
   },
   fr: {
-    brand: 'DoseTrace · Créateurs', p_brand: 'DoseTrace · Portail créateur', loading: 'Chargement…', err_link: 'Ce lien n’est plus valide. Demandez-en un nouveau à DoseTrace.', err_conn: 'Pas de connexion. Réessayez.',
+    brand: 'DoseTrace · Affiliés', p_brand: 'DoseTrace · Portail affilié', loading: 'Chargement…', err_link: 'Ce lien n’est plus valide. Demandez-en un nouveau à DoseTrace.', err_conn: 'Pas de connexion. Réessayez.',
     step: 'Étape {n} sur 5', s1: 'Pays', s2: 'Contact', s3: 'Paiement', s4: 'Règles du programme', s5: 'Vérifier et envoyer', hello: 'Bonjour, {name}.',
     q_country: 'Dans quel pays vivez-vous ?', country_sub: 'Votre pays de résidence fiscale détermine le mode de paiement et les informations demandées.',
     c_br: 'Brésil', c_br_sub: 'PIX', c_us: 'États-Unis', c_us_sub: 'PayPal, Wise ou virement bancaire', c_other: 'Autre pays', c_other_sub: 'Wise ou PayPal', which_country: 'Quel pays ?',
@@ -102,7 +102,7 @@ window.CR_T = {
     pl_instagram: 'Instagram', pl_youtube: 'YouTube', pl_tiktok: 'TikTok', pl_facebook: 'Facebook', pl_x: 'X', pl_site: 'Site', pl_outro: 'Autre', pl_none: 'Plateforme non indiquée',
   },
   de: {
-    brand: 'DoseTrace · Creator', p_brand: 'DoseTrace · Creator-Portal', loading: 'Wird geladen…', err_link: 'Dieser Link ist nicht mehr gültig. Bitten Sie DoseTrace um einen neuen.', err_conn: 'Keine Verbindung. Bitte erneut versuchen.',
+    brand: 'DoseTrace · Affiliates', p_brand: 'DoseTrace · Affiliate-Portal', loading: 'Wird geladen…', err_link: 'Dieser Link ist nicht mehr gültig. Bitten Sie DoseTrace um einen neuen.', err_conn: 'Keine Verbindung. Bitte erneut versuchen.',
     step: 'Schritt {n} von 5', s1: 'Land', s2: 'Kontakt', s3: 'Auszahlung', s4: 'Programmregeln', s5: 'Prüfen und senden', hello: 'Hallo, {name}.',
     q_country: 'In welchem Land wohnen Sie?', country_sub: 'Ihr Land der steuerlichen Ansässigkeit bestimmt, wie Sie bezahlt werden und welche Angaben wir benötigen.',
     c_br: 'Brasilien', c_br_sub: 'PIX', c_us: 'Vereinigte Staaten', c_us_sub: 'PayPal, Wise oder Banküberweisung', c_other: 'Anderes Land', c_other_sub: 'Wise oder PayPal', which_country: 'Welches Land?',
@@ -127,7 +127,7 @@ window.CR_T = {
     pl_instagram: 'Instagram', pl_youtube: 'YouTube', pl_tiktok: 'TikTok', pl_facebook: 'Facebook', pl_x: 'X', pl_site: 'Website', pl_outro: 'Andere', pl_none: 'Plattform nicht angegeben',
   },
   it: {
-    brand: 'DoseTrace · Creator', p_brand: 'DoseTrace · Portale creator', loading: 'Caricamento…', err_link: 'Questo link non è più valido. Chiedine uno nuovo a DoseTrace.', err_conn: 'Nessuna connessione. Riprova.',
+    brand: 'DoseTrace · Affiliati', p_brand: 'DoseTrace · Portale affiliati', loading: 'Caricamento…', err_link: 'Questo link non è più valido. Chiedine uno nuovo a DoseTrace.', err_conn: 'Nessuna connessione. Riprova.',
     step: 'Passo {n} di 5', s1: 'Paese', s2: 'Contatti', s3: 'Pagamento', s4: 'Regole del programma', s5: 'Controlla e invia', hello: 'Ciao, {name}.',
     q_country: 'In quale paese vivi?', country_sub: 'Il paese di residenza fiscale decide come vieni pagato e quali dati chiediamo.',
     c_br: 'Brasile', c_br_sub: 'PIX', c_us: 'Stati Uniti', c_us_sub: 'PayPal, Wise o bonifico bancario', c_other: 'Altro paese', c_other_sub: 'Wise o PayPal', which_country: 'Quale paese?',

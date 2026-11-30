@@ -200,7 +200,9 @@ test('DW6: /go/<creator> → /download?c=<creator> (a redirect, so the page read
   const v = JSON.parse(read('vercel.json'));
   assert.equal(v.cleanUrls, true, '/download serves web/download.html');
   assert.ok(fs.existsSync(path.join(ROOT, 'web', 'download.html')));
-  assert.deepEqual(v.rewrites, [{ source: '/go/:creator/:platform', destination: '/api/go?c=:creator&p=:platform' }, { source: '/c/:code', destination: '/api/go?k=:code' }], 'the old links win exactly as before');
+  assert.deepEqual(v.rewrites.slice(0, 2), [{ source: '/go/:creator/:platform', destination: '/api/go?c=:creator&p=:platform' }, { source: '/c/:code', destination: '/api/go?k=:code' }], 'the old links win exactly as before');
+  // the only other rewrite: /affiliates → /divulgadores (docs/specs/divulgadores.md DV2), which no /go or /c link matches
+  assert.deepEqual(v.rewrites.slice(2), [{ source: '/affiliates', destination: '/divulgadores' }]);
   const r = (v.redirects || []).find((x) => x.source === '/go/:creator');
   assert.ok(r, 'short link present');
   assert.equal(r.destination, '/download?c=:creator'); assert.equal(r.permanent, false);
