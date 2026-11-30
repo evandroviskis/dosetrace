@@ -160,6 +160,9 @@
     },
     "api/rc-webhook.js": {
       "maxDuration": 15
+    },
+    "api/adm-snapshot.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [
@@ -181,6 +184,12 @@
     {
       "source": "/affiliates",
       "destination": "/divulgadores"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/adm-snapshot",
+      "schedule": "0 6 * * *"
     }
   ]
 }

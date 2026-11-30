@@ -799,6 +799,60 @@ async function fetchSite(nowMs) {
   return buildSite(rows, clicks, creators, first[0] ? String(first[0].day).slice(0, 10) : null, nowMs);
 }
 
+// ---------------------------------------------------------------------------
+// F2 (docs/specs/redesenho-f2.md, design "101 A"): the daily plan copy, read apart from the summary so the summary
+// keeps its calls and speed. GET /api/adm?part=plans → { generated_at, plans }.
+// plans = { since, days: [{ day, mrr_cents, currency, active_subs, trials, courtesies, real_accounts }] (the last 90
+// UTC days, today included, only days that have a copy), latest: that list's newest row or null,
+// by_user: { <account id>: { p: plan, s: store, e: end } } of the newest copy } or { missing: true } while the
+// migration 20261202000000_admin_plan_days.sql is not applied. Admin session only, like the Contas list (which
+// already carries ids and e-mails). No e-mail and no health data here.
+// ---------------------------------------------------------------------------
+const PLAN_KEYS = ['pago', 'trial', 'cortesia', 'vitalicio', 'gratis'];
+async function fetchPlans(nowMs) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { error: 'not_configured' };
+  const base = url.replace(/\/$/, '');
+  const H = { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' };
+  const start = addDaysStr(utcDay(nowMs), -89);
+  let days;
+  try {
+    days = await siteRows(base, H, 'admin_metric_days?select=day,mrr_cents,currency,active_subs,trials,courtesies,real_accounts&day=gte.' + start + '&order=day.asc');
+  } catch (e) {
+    if (e && e.status === 404) return { missing: true };
+    return { error: 'load_failed' };
+  }
+  const num = (v) => (v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+  const list = days.filter((d) => d && d.day).map((d) => ({ day: String(d.day).slice(0, 10), mrr_cents: num(d.mrr_cents), currency: d.currency || null, active_subs: num(d.active_subs) || 0, trials: num(d.trials) || 0, courtesies: num(d.courtesies) || 0, real_accounts: num(d.real_accounts) || 0 }));
+  const latest = list.length ? list[list.length - 1] : null;
+  const by_user = {};
+  if (latest) {
+    let rows;
+    try { rows = await siteRows(base, H, 'admin_plan_days?select=user_id,plan,store,expires_at&day=eq.' + latest.day); } catch (e) { return { error: 'load_failed' }; }
+    for (const r of rows) if (r && UUID_RE.test(String(r.user_id)) && PLAN_KEYS.includes(r.plan)) by_user[String(r.user_id).toLowerCase()] = { p: r.plan, s: r.store || null, e: r.expires_at || null };
+  }
+  return { start, days: list, latest, by_user };
+}
+
+// F2-9: the funnel steps a Contas row is stuck at: it reached the step before and not this one (2..5, the W2..W5 of
+// funnel()). Needs admin_accounts rows that carry the account id (migration 20261202010000_admin_accounts_id.sql);
+// without them the rows stay as they are and the page measures steps 2 and 3 from the row's own fields.
+function attachFunnelStops(accounts, rows) {
+  if (!Array.isArray(accounts) || !Array.isArray(rows)) return false;
+  const byId = new Map();
+  for (const a of accounts) if (a && a.id) byId.set(String(a.id).toLowerCase(), a);
+  if (!byId.size) return false;
+  for (const r of rows) {
+    const a = r && r.id ? byId.get(String(r.id).toLowerCase()) : null;
+    if (!a) continue;
+    const reached = [true, true, !!a.e, !!a.o, !!a.pr, !!a.d];
+    const stuck = [];
+    for (let k = 2; k <= 5; k++) if (reached[k - 1] && !reached[k]) stuck.push(k);
+    r.stuck = stuck;
+  }
+  return true;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -824,6 +878,12 @@ module.exports = async (req, res) => {
     res.status(200).json({ generated_at: new Date().toISOString(), site: site && site.status === 'error' ? { error: 'timeout' } : site });
     return;
   }
+  // F2: the daily plan copy (?part=plans), apart from the summary like part=site.
+  if (new URL(req.url || '/', 'http://x').searchParams.get('part') === 'plans') {
+    const plans = await withDeadline('plans', fetchPlans(Date.now()), null);
+    res.status(200).json({ generated_at: new Date().toISOString(), plans: plans && plans.status === 'error' ? { error: 'timeout' } : plans });
+    return;
+  }
 
   // Founder 2026-11-02 ("não carregou nada"): every outside source has a deadline, so one slow store or
   // RevenueCat call can never hold the whole panel past Vercel's limit; a late source shows "error: timeout".
@@ -840,7 +900,8 @@ module.exports = async (req, res) => {
   if (supabase.status === 'ok' && supabase.data && Array.isArray(supabase.data.accounts)) {
     const now = Date.now();
     management = buildManagement(supabase.data, await withRcMatch(rcCustomers, now), now, { apple, google_play });
-    delete supabase.data.accounts; // per-account rows stay server-side
+    if (supabase.data.accounts_list) attachFunnelStops(supabase.data.accounts, supabase.data.accounts_list.rows); // F2-9
+    delete supabase.data.accounts; // per-account rows (and their ids) stay server-side
   }
 
   res.status(200).json({
@@ -857,4 +918,5 @@ Object.assign(module.exports, {
   isAnonymousRcId, dailyNew, weeklyCohorts, weeklyNew, fetchAnnotations, annotationWrite, buildManagement, fetchRevenueCatCustomers, withRcMatch,
   storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH, audienceTotals, ageRange,
   fetchSite, buildSite, buildSiteWindow, SITE_LABELS,
+  fetchRevenueCat, fetchPlans, attachFunnelStops,
 });

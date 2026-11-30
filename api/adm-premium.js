@@ -38,29 +38,20 @@
  */
 const { checkAdmin } = require('./_admAuth.js');
 
-const ENTITLEMENT_LOOKUP_KEY = 'DoseTrace Pro';
+// The plan reader (RevenueCat v2 calls, planState, the whitelist) is shared with api/adm-snapshot.js: api/_rcPlan.js.
+const shared = require('./_rcPlan.js');
+const { ENTITLEMENT_LOOKUP_KEY, WHITELIST, custPath, planState } = shared;
 // PR13: Lifetime stays off until the founder's device check of the 2099 end date passes. Turning it on
 // is a reviewed code change here AND in web/adm.html (PREM_LIFETIME_ON), never an env switch.
 const LIFETIME_ENABLED = false;
 const LIFETIME_ISO = '2099-12-31T23:59:59.000Z';
 const LIFETIME_MS = Date.parse(LIFETIME_ISO);
 const YEAR_2099_MS = Date.parse('2099-01-01T00:00:00.000Z');
-// The app's hard-coded Premium accounts (lib/purchases.js DEVELOPER_EMAILS; a test keeps them equal).
-const WHITELIST = [
-  'jootaerre@gmail.com',
-  'hello@dosetrace.io',
-  'appreview@dosetrace.io',
-  'victor.s.engenharia@gmail.com',
-  'jootaerre@yahoo.com.br',
-  'jeovane_m@live.com',
-];
-const RC_BASE = 'https://api.revenuecat.com/v2';
 const RC_TIMEOUT_MS = 4000;
 const DUP_WINDOW_MS = 2 * 60 * 60 * 1000; // RevenueCat ignores a grant ending within 2 h of the current one
 const ACTIONS = { grant: 'premium_grant', revoke: 'premium_revoke', change_end: 'premium_change_end' };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
-const STORE_KINDS = { app_store: 'app_store', mac_app_store: 'app_store', play_store: 'play_store' };
 
 // ------------------------------------------------------------------ durations (the page uses the same rule)
 function presetEnd(d, nowMs) {
@@ -127,86 +118,11 @@ function rcConf() {
   const ent = process.env.REVENUECAT_ENTITLEMENT_ID;
   return key && project && ent ? { key, project, ent } : null;
 }
-class RcError extends Error {
-  constructor(kind, http, retryAfter) { super(kind); this.kind = kind; this.http = http == null ? null : http; this.retryAfter = retryAfter == null ? null : retryAfter; }
-}
-async function rcFetch(rc, method, pathname, body) {
-  let r;
-  try {
-    r = await fetch(RC_BASE + `/projects/${encodeURIComponent(rc.project)}` + pathname, {
-      method,
-      headers: Object.assign({ Authorization: `Bearer ${rc.key}`, Accept: 'application/json' }, body ? { 'Content-Type': 'application/json' } : {}),
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(RC_TIMEOUT_MS),
-    });
-  } catch (e) {
-    throw new RcError('timeout', null);
-  }
-  let j = null;
-  try { j = await r.json(); } catch (e) { j = null; }
-  if (r.ok) return { status: r.status, j };
-  if (r.status === 401 || r.status === 403) throw new RcError('permission', r.status);
-  if (r.status === 404) throw new RcError('missing', r.status);
-  if (r.status === 429) {
-    const ra = Number(r.headers && r.headers.get ? r.headers.get('retry-after') : NaN);
-    const backoff = j && Number(j.backoff_ms);
-    throw new RcError('rate', 429, Number.isFinite(ra) && ra > 0 ? Math.ceil(ra) : (Number.isFinite(backoff) && backoff > 0 ? Math.ceil(backoff / 1000) : 60));
-  }
-  if (r.status >= 500) throw new RcError('down', r.status);
-  throw new RcError('rejected', r.status);
-}
-const custPath = (id) => `/customers/${encodeURIComponent(id)}`;
-const items = (x) => (x && Array.isArray(x.items) ? x.items : Array.isArray(x) ? x : []);
+// PR9: every RevenueCat call of this file carries a 4 s timeout.
+const rcSignal = () => AbortSignal.timeout(RC_TIMEOUT_MS);
+const rcFetch = (rc, method, pathname, body) => shared.rcFetch(rc, method, pathname, body, rcSignal);
+const readRc = (rc, id) => shared.readRc(rc, id, rcSignal);
 
-// The customer's Premium-related state, read fresh. A customer RevenueCat does not know yet reads as free.
-async function readRc(rc, id) {
-  let cust;
-  try { cust = await rcFetch(rc, 'GET', custPath(id)); } catch (e) { if (e.kind === 'missing') return { exists: false, active: [], subs: [], purchases: [] }; throw e; }
-  const [subs, purchases] = await Promise.all([
-    rcFetch(rc, 'GET', custPath(id) + '/subscriptions?limit=100'),
-    rcFetch(rc, 'GET', custPath(id) + '/purchases?limit=100'),
-  ]);
-  return { exists: true, active: items(cust.j && cust.j.active_entitlements), subs: items(subs.j), purchases: items(purchases.j) };
-}
-
-const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
-function grantsEnt(x, ent) {
-  return items(x && x.entitlements).some((e) => e && (e.id === ent || e.lookup_key === ENTITLEMENT_LOOKUP_KEY));
-}
-// Plan + sources: whitelist (app list), app_store / play_store subscription, Lifetime purchase, promotional
-// (a grant: RevenueCat lists it as a "promotional" subscription; an active entitlement no subscription or
-// purchase explains is a grant too — the only other way to get one). PR5.
-function planState(email, raw, ent, nowMs) {
-  const sources = [];
-  if (email && WHITELIST.includes(String(email).trim().toLowerCase())) sources.push({ kind: 'whitelist', expires_at: null });
-  let promoEnd = null, explained = false;
-  for (const s of (raw && raw.subs) || []) {
-    if (!s || !s.gives_access || !grantsEnt(s, ent)) continue;
-    const end = s.current_period_ends_at != null ? Number(s.current_period_ends_at) : (s.ends_at != null ? Number(s.ends_at) : null);
-    if (end != null && end <= nowMs) continue;
-    explained = true;
-    if (s.store === 'promotional') { promoEnd = promoEnd == null ? end : Math.max(promoEnd, end); continue; }
-    sources.push({ kind: STORE_KINDS[s.store] || 'other_store', expires_at: iso(end) });
-  }
-  for (const p of (raw && raw.purchases) || []) {
-    if (p && p.status === 'owned' && grantsEnt(p, ent)) { explained = true; sources.push({ kind: 'lifetime', expires_at: null }); }
-  }
-  const act = ((raw && raw.active) || []).find((a) => a && a.entitlement_id === ent && (a.expires_at == null || Number(a.expires_at) > nowMs));
-  if (promoEnd == null && act && !explained && act.expires_at != null) promoEnd = Number(act.expires_at);
-  if (promoEnd != null) sources.push({ kind: 'promotional', expires_at: iso(promoEnd) });
-  const order = ['app_store', 'play_store', 'other_store', 'lifetime', 'promotional', 'whitelist'];
-  sources.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
-  const premium = sources.length > 0;
-  let revoke = 'ok';
-  if (promoEnd == null) {
-    const kinds = sources.map((s) => s.kind);
-    revoke = !premium ? 'not_premium' : kinds.some((k) => /store/.test(k)) ? 'source_store' : kinds.includes('lifetime') ? 'source_lifetime' : 'source_whitelist';
-  }
-  // The latest end among the sources (null = no end: whitelist, Lifetime purchase, or a store row without one).
-  const ends = sources.map((s) => s.expires_at);
-  const expires = !premium ? null : ends.some((e) => e == null) ? null : ends.sort().pop();
-  return { premium, sources, revoke, promo_expires_at: iso(promoEnd), expires_at: expires, source: premium ? sources.map((s) => s.kind).join('+') : 'free' };
-}
 // The log keeps the plan state only (PR8): { premium, source, expires_at }.
 function logState(p) { return p ? { premium: p.premium, source: p.source, expires_at: p.expires_at } : null; }
 

@@ -283,6 +283,9 @@ $$;
 -- raw platform signals (the MV-0 rule is applied in api/adm.js platformOf, tested),
 -- funnel flags, and the ISO-week offsets with >=1 analytics event (for G2).
 -- 'e' uses last_sign_in_at only as "ever signed in" (spec MV-0).
+-- F2 (migration 20261202010000_admin_accounts_id.sql, NOT APPLIED): each row carries the account id so api/adm.js can
+-- tell which Contas rows stopped at each funnel step (F2-9). The ids never leave the server: the summary deletes
+-- these rows before answering and sends counts plus the per-row step only.
 create or replace function public.admin_accounts()
  returns jsonb
  language sql
@@ -292,6 +295,7 @@ as $$
   select jsonb_build_object(
     'accounts', coalesce((
       select jsonb_agg(jsonb_build_object(
+        'id', u.id,
         'c', to_char(u.created_at at time zone 'UTC', 'YYYY-MM-DD'),
         't', public.admin_is_test(u.email),
         'apple', coalesce(u.raw_app_meta_data->>'provider', '') = 'apple',
