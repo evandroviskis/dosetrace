@@ -267,7 +267,7 @@
       q6_q: 'Welche Plattformen und Sprachen?', q6_a: 'iPhone und Android, in 6 Sprachen: Englisch, Spanisch, Portugiesisch, Französisch, Deutsch und Italienisch.',
       cta_h2: 'Fang an zu tracken — privat.', cta_p: 'Kostenlos auf iPhone und Android. Deine Protokolle, Laborwerte und dein Körper in einem ehrlichen Journal.',
       f_tagline: 'Heute erfassen, ein gesünderes Morgen', f_blurb: 'Ein privates Journal und ein Rechner für deine Protokolle, Laborwerte und deinen Körper. Von Outcom.',
-      f_product: 'Produkt', f_getapp: 'App holen', f_company: 'Unternehmen', f_privacypolicy: 'Datenschutzerklärung', f_affiliates: 'Partnerprogramm', f_affiliates_href: '/affiliates',
+      f_product: 'Produkt', f_getapp: 'App holen', f_company: 'Unternehmen', f_privacypolicy: 'Datenschutzerklärung', f_affiliates: 'Affiliate-Programm', f_affiliates_href: '/affiliates',
       f_bottom1: '© <span id="year">2026</span> DoseTrace — ein Produkt von Outcom. Alle Rechte vorbehalten.',
       f_bottom2: 'Kein medizinischer Dienst. Für jede medizinische Frage wende dich an eine qualifizierte Fachperson.'
     },

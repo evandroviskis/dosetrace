@@ -73,7 +73,8 @@ test('DV2: the link sits only in the site footers (index, download, privacy, the
   assert.equal((src.match(/\bf_affiliates_href: /g) || []).length, 6);
   const D = boxI18n({}).dict;
   assert.equal(D.pt.f_affiliates, 'Programa de divulgadores'); assert.equal(D.en.f_affiliates, 'Affiliate program');
-  assert.equal(D.es.f_affiliates, 'Programa de afiliados'); assert.match(D.fr.f_affiliates, /affili/i); assert.match(D.de.f_affiliates, /Partnerprogramm/); assert.match(D.it.f_affiliates, /affilia/i);
+  assert.equal(D.es.f_affiliates, 'Programa de afiliados'); assert.equal(D.fr.f_affiliates, 'Programme d’affiliation'); assert.equal(D.de.f_affiliates, 'Affiliate-Programm'); assert.equal(D.it.f_affiliates, 'Programma di affiliazione');
+  assert.ok(!/Partnerprogramm/.test(src), 'German is Affiliate-Programm, never Partnerprogramm');
   assert.equal(D.pt.f_affiliates_href, '/divulgadores'); for (const l of ['en', 'es', 'fr', 'de', 'it']) assert.equal(D[l].f_affiliates_href, '/affiliates', l);
 });
 
@@ -93,7 +94,7 @@ function boxI18n(o) {
 test('DV2: the address decides the page language (/divulgadores pt even for an English visitor; /affiliates never pt); ?lang still wins; the footer link follows the language', () => {
   assert.equal(boxI18n({ page: 'pt', stored: 'en' }).lang, 'pt-BR');
   assert.equal(boxI18n({ page: 'intl', stored: 'pt' }).lang, 'en');
-  assert.equal(boxI18n({ page: 'intl', stored: 'es' }).lang, 'es', 'Spanish keeps its menu; the body shows the English page');
+  assert.equal(boxI18n({ page: 'intl', stored: 'es' }).lang, 'es', 'Spanish keeps its language, and the page body is in Spanish too');
   assert.equal(boxI18n({ page: 'pt', search: '?lang=en' }).lang, 'en');
   assert.equal(boxI18n({ nav: 'fr-FR' }).lang, 'fr', 'other pages unchanged');
   const b = boxI18n({ page: 'pt', links: [['f_affiliates', 'f_affiliates_href']] });
@@ -394,4 +395,121 @@ test('DV9 panel tab: the creators tab is named for affiliates in the 6 languages
   const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'web', 'adm.html'), 'utf8');
   for (const v of ['Affiliates', 'Afiliados', 'Divulgadores', 'Affiliés', 'Affiliati']) assert.ok(h.includes('tab_creators:"' + v + '"'), v);
   assert.ok(!/tab_creators:"(Creators|Creadores|Criadores|Créateurs|Creator)"/.test(h));
+});
+
+// ------------------------------------------------------------------ DV9 languages: the page in es, fr, de, it (founder 2026-11-30)
+const PAGE_LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+const strip = (x) => x.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// Every translated piece of the page: consecutive siblings data-l="pt", "en", "es", "fr", "de", "it", same tag and class.
+function pageGroups(h) {
+  const body = h.slice(h.indexOf('<body>'));
+  const re = /<(\w+)([^>]*?)\sdata-l="(\w+)"([^>]*)>([\s\S]*?)<\/\1>/g;
+  const all = []; let m;
+  while ((m = re.exec(body))) all.push({ tag: m[1], attrs: (m[2] + m[4]).trim(), lang: m[3], text: strip(m[5]), raw: m[5] });
+  const groups = [];
+  for (let i = 0; i < all.length; i += PAGE_LANGS.length) groups.push(all.slice(i, i + PAGE_LANGS.length));
+  return { all, groups };
+}
+test('DV9 languages: every visible piece of the partner page exists in pt, en, es, fr, de and it, in that order, same element, same numbers', () => {
+  const h = read('web/divulgadores.html');
+  const { all, groups } = pageGroups(h);
+  assert.ok(all.length >= 6 * 60, 'the whole page is translated: ' + all.length);
+  assert.equal(all.length % PAGE_LANGS.length, 0, 'every piece has its 6 languages');
+  const nums = (x) => (x.replace(/(\d)[.,](\d)/g, '$1$2').match(/\d+/g) || []).sort().join(' ');
+  groups.forEach((g, i) => {
+    assert.deepEqual(g.map((x) => x.lang), PAGE_LANGS, 'group ' + i + ' (' + g[0].text.slice(0, 40) + ')');
+    for (const x of g) {
+      assert.equal(x.tag + ' ' + x.attrs, g[0].tag + ' ' + g[0].attrs, 'same element ' + i + ' ' + x.lang);
+      assert.ok(x.text.length > 0, 'not empty ' + i + ' ' + x.lang);
+      assert.ok(!/data-l=/.test(x.raw), 'no nested language pieces ' + i);
+      assert.equal(nums(x.text), nums(g[0].text), 'same numbers as pt in group ' + i + ' ' + x.lang + ': ' + x.text);
+    }
+    // a sentence left in English is a miss (short words like "Questions" or "Contact" can be the same in French)
+    for (const l of ['es', 'fr', 'de', 'it']) assert.ok(!(g[1].text.length > 12 && g[PAGE_LANGS.indexOf(l)].text === g[1].text), 'translated, not English, group ' + i + ' ' + l + ': ' + g[1].text);
+  });
+  // the language switcher shows each language's pieces; any other language falls back to English
+  for (const l of ['es', 'fr', 'de', 'it']) assert.ok(h.includes('html[lang^="' + l + '"] [data-l="' + l + '"]'), l + ' css');
+  // names and buttons the founder chose
+  const count = (re) => (h.match(re) || []).length;
+  const btnPt = count(/>Quero ser divulgador DoseTrace</g);
+  assert.ok(btnPt >= 3);
+  for (const b of ['Quiero ser afiliado de DoseTrace', 'Devenir affilié DoseTrace', 'DoseTrace-Affiliate werden', 'Diventa affiliato DoseTrace']) assert.equal(count(new RegExp('>' + b + '<', 'g')), btnPt, b);
+  for (const n of ['Programa de afiliados', 'Programme d’affiliation', 'Affiliate-Programm', 'Programma di affiliazione']) assert.ok(h.includes('>' + n + '<'), n);
+  assert.ok(!/Partnerprogramm/.test(h), 'German: Affiliate-Programm');
+  assert.ok(!/Partnerprogramm/.test(read('web/adm-creators.js')), 'the German invite e-mail and panel text say Affiliate-Programm too');
+  // the hidden buyer bonus stays hidden; no creator wording; no em dash; no EvoxBiolabs
+  assert.ok(!/também ganha|1 mês extra|gets something too|1 extra month|mes extra|mois (supplémentaire|offert)|Extra-?monat|zusätzlichen Monat|mese (extra|in più)/i.test(h), 'no bonus in any language');
+  assert.ok(!/creador|créat(eur|rice)|Ersteller|\bCreator\b|creatore|creatrice/i.test(strip(h.slice(h.indexOf('<body>')))), 'affiliate, never creator');
+  assert.ok(!/—/.test(h) && !/EvoxBiolabs/i.test(h));
+});
+
+test('DV9 languages: the page script speaks the 6 languages (hello card, thanks, copied, chart labels) with the same keys as pt and en', () => {
+  const P = require('../web/divulgadores.js');
+  const keys = Object.keys(P.TXT.pt).sort();
+  assert.deepEqual(Object.keys(P.TXT.en).sort(), keys);
+  for (const l of PAGE_LANGS) {
+    assert.deepEqual(Object.keys(P.TXT[l]).sort(), keys, l + ' parity with pt/en');
+    for (const [k, v] of Object.entries(P.TXT[l])) assert.ok(typeof v === 'string' && v.length && !/—/.test(v), l + ' ' + k);
+    const hh = P.hello(l, 'Ana', '2026-12-14T14:05:00Z');
+    assert.ok(hh.name.includes('Ana') && /2026/.test(hh.sub) && /14/.test(hh.sub), l + ' hello ' + JSON.stringify(hh));
+    const ty = P.thanks(l, 'Ana', '2026-11-30T22:22:00Z', '2026-12-14T14:05:00Z');
+    assert.ok(ty.h1.includes('Ana') && /2026/.test(ty.when) && /2026/.test(ty.fine), l + ' thanks ' + JSON.stringify(ty));
+    assert.equal(P.hello(l, 'Ana', null).sub.includes('{'), false, l + ' no placeholder left');
+  }
+  // pt and en stay as approved
+  assert.equal(P.hello('pt', 'Ana', '2026-12-14T14:05:00Z').sub, 'Este convite é para você. Ele vale até 14/12/2026.');
+  assert.equal(P.hello('es', 'Ana', null).name, 'Hola, Ana');
+  assert.equal(P.hello('de', 'Ana', null).name, 'Hallo, Ana');
+  assert.equal(P.hello('fr', 'Ana', null).name, 'Bonjour, Ana');
+  assert.equal(P.hello('it', 'Ana', null).name, 'Ciao, Ana');
+  assert.deepEqual(PAGE_LANGS.map((l) => P.langOf(l === 'pt' ? 'pt-BR' : l)), PAGE_LANGS);
+  assert.equal(P.langOf('ja'), 'en', 'any other language: English');
+});
+
+// ------------------------------------------------------------------ DV4 Resumo: accepted invites in the summary's "Precisa de você"
+const ADMH = read('web/adm.html');
+const ADM_PURE = (() => {
+  const m = ADMH.match(/\/\/ \[resumo-pure-start\]([\s\S]*?)\/\/ \[resumo-pure-end\]/);
+  return (0, eval)('(function(){' + m[1] + '\nreturn {acceptedPartners:typeof acceptedPartners==="function"?acceptedPartners:null,accWhen:typeof accWhen==="function"?accWhen:null};})()');
+})();
+test('DV4 Resumo: an accepted invite whose sign-up has not arrived is a line in the summary\'s "Precisa de você" (data from /api/adm-creators)', async () => {
+  assert.ok(ADM_PURE.acceptedPartners && ADM_PURE.accWhen, 'acceptedPartners and accWhen in the pure block');
+  env();
+  try {
+    const db = R.makeDb();
+    const j = await create(db, ANA);
+    await create(db, Object.assign({}, ANA, { display_name: 'Bruno Lima', email: 'bruno.lima@exemplo.com', handle: '@bruno.lima' }));
+    const list0 = await R.run(adm, db, { url: '/api/adm-creators', headers: F.bearer('admin') });
+    assert.deepEqual(ADM_PURE.acceptedPartners(list0.json.creators), [], 'nobody accepted yet');
+    await R.run(pub, db, { method: 'POST', headers: O, body: { op: 'invite_accept', token: tokenOf(j.links.program) } });
+    const list = await R.run(adm, db, { url: '/api/adm-creators', headers: F.bearer('admin') });
+    const acc = ADM_PURE.acceptedPartners(list.json.creators);
+    assert.equal(acc.length, 1); assert.equal(acc[0].name, 'Ana Souza'); assert.equal(acc[0].id, list.json.creators.find((c) => c.name === 'Ana Souza').id);
+    assert.ok(acc[0].accepted_at);
+    assert.match(ADM_PURE.accWhen(acc[0].accepted_at, 'pt'), /^\d{2}\/\d{2} \d{2}:\d{2}$/);
+    db.creators.find((c) => c.display_name === 'Ana Souza').status = 'submitted';
+    const l2 = await R.run(adm, db, { url: '/api/adm-creators', headers: F.bearer('admin') });
+    assert.deepEqual(ADM_PURE.acceptedPartners(l2.json.creators), [], 'gone once the sign-up arrived');
+    assert.deepEqual(ADM_PURE.acceptedPartners(null), []);
+  } finally { envOff(); }
+  // the text, 6 languages
+  const T = (0, eval)('(' + ADMH.match(/<script>\n([\s\S]*?)<\/script>/)[1].match(/var T=(\{[\s\S]*?\n  \});/)[1] + ')');
+  for (const l of LANGS) for (const k of ['ny_acc', 'ny_acc_sub', 'ny_see']) { assert.ok(T[l][k] && !/—/.test(T[l][k]), l + ' ' + k); if (k === 'ny_acc') assert.ok(T[l][k].includes('{n}') && T[l][k].includes('{d}'), l); }
+  assert.equal(T.pt.ny_acc, '{n} aceitou o convite em {d} · cadastro ainda não chegou');
+});
+test('DV4 Resumo: desktop and phone show the lines, the count badge includes them, a tap opens the partner in the Divulgadores tab; the summary API is untouched', () => {
+  const sec = ADMH.match(/function secPrecisa\(\)\{[\s\S]*?\n  \}/)[0];
+  assert.match(sec, /acceptedPartners\(CRN\)/); assert.match(sec, /list\.length\+acc\.length/);
+  const mob = ADMH.match(/function mobResumo\(\)\{[\s\S]*?\n  \}\n/)[0];
+  assert.match(mob, /acceptedPartners\(CRN\)/); assert.match(mob, /ny\.length\+acc\.length/);
+  assert.match(ADMH, /function nyAccRow\(x\)\{return '<li onclick="nyCreator\(\\''\+esc\(x\.id\)\+'\\'\)">/);
+  assert.match(ADMH, /function loadCreatorsNeed\(\)\{AUTH\.api\('GET',null,'\/api\/adm-creators'\)/);
+  assert.match(ADMH, /loadSite\(\);\n\s*loadCreatorsNeed\(\);/, 'loaded once after the main load, like the website numbers');
+  const go = ADMH.match(/window\.nyCreator=function\(id\)\{[^\n]*/)[0];
+  assert.match(go, /MOB\.tab='criadores'/); assert.match(go, /TAB='creators'/); assert.match(go, /window\.CRTab\.select\(id\)/);
+  const W = loadInBox('web/adm-creators.js', { DTADM: { lang: () => 'pt' } });
+  W.CRTab._state.det = { creator: { id: 'old' } };
+  W.CRTab.select('c-123');
+  assert.equal(W.CRTab._state.sel, 'c-123'); assert.equal(W.CRTab._state.det, null, 'the partner screen loads fresh');
+  assert.ok(!/adm-creators|creator_links/.test(read('api/adm.js')), 'no new Supabase call in the summary');
 });
