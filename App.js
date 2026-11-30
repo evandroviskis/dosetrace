@@ -153,7 +153,7 @@ import EntryOfferScreen from './screens/EntryOfferScreen';
 import { applyOnboardingDraft, keepOnboardingDraft, discardOnboardingDraft, builderShouldShow, markBuilderShown, saveBuilderProtocol } from './lib/onboardingApp';
 import { freeProtocolLimit } from './lib/freePlan'; // OB-28: 1 for a new account, 3 for one made before the rule
 import { pluralKey } from './lib/plural';
-import { flushPendingAttribution } from './lib/referralSync';
+import { flushPendingAttribution, checkPlayReferrerOnce } from './lib/referralSync';
 import AgeConfirmScreen from './screens/AgeConfirmScreen';
 import { needsAdultConfirmation } from './lib/adultGate';
 import { usePendingGate, useGateToast, withPendingAnswer, startPendingGateFlush, flushPendingGate } from './lib/pendingGateStore';
@@ -671,6 +671,9 @@ export default function App() {
   // AD-96 B copy: the moment this phone first ran 1.3.2 — the curve's one-time notice is only for
   // accounts that had a protocol before it (lib/curveNotice). Fire and forget.
   useEffect(() => { markCurveNoticeSince(); }, []);
+  // Creators AP7: on Android the Play Install Referrer is read once per install; a creator code in it
+  // is applied before the account exists and goes to the server at sign-in (lib/referralLink).
+  useEffect(() => { checkPlayReferrerOnce().catch(() => {}); }, []);
   // DV-242: { previous, pending, userId } while the cross-account sheet is up; guardTick re-reads
   // the local data owner after a discard.
   const [accountAsk, setAccountAsk] = useState(null);
@@ -851,7 +854,9 @@ export default function App() {
   // through a ref so the run always uses this render's state setters and navigation.
   const obRunImpl = useRef(null);
   obRunImpl.current = async (user) => {
-    flushPendingAttribution().catch(() => {});
+    // The referrer's code (Android, once per install) is in before the record goes to the server;
+    // not awaited: a slow network never holds the rest of the sign-in.
+    checkPlayReferrerOnce().catch(() => {}).then(() => flushPendingAttribution()).catch(() => {});
     onboardingFunnel.flush(logEvent).catch(() => {}); // the onboarding steps seen before the account (one event)
     let r = null;
     try { r = await applyOnboardingDraft(user); } catch { r = null; }

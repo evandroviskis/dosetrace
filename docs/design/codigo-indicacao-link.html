@@ -1,0 +1,166 @@
+<title>Código pelo link</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a language switch, then one row per theme with four phones (today | Android | iPhone before | iPhone after).
+   The phones use the app tokens (lib/theme.js) and the real code card of screens/EntryOfferScreen.js
+   (coupon: dashed tick border, raised fill, radius 16; field: well, radius 14; Aplicar: well + line, pill). */
+:root{
+  --page:#F1F2EF;--pfg:#15171A;--pmut:#5B6066;--pline:#D5D8D2;--seg:#E3E5E0;--segOn:#FFFFFF;
+  --g:#DDE0DB;--r:#FFFFFF;--w:#EEF0EC;--ln:#C3C7C0;--tick:#71766F;
+  --ink:#111315;--ink2:#454A4F;--ink3:#53585D;--data:#2350D8;--act:#111315;--onAct:#FFFFFF;--ok:#17623F;
+  --sysBlue:#007AFF;
+  --sans:"Geist",-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;--seg:#1B1E22;--segOn:#2F3338;color-scheme:dark}
+.dk{--g:#121416;--r:#282B30;--w:#1D2024;--ln:#3C4147;--tick:#747A7F;
+  --ink:#EEEFEB;--ink2:#B5B9B4;--ink3:#9A9F9A;--data:#8AA8FF;--act:#EEEFEB;--onAct:#121416;--ok:#62C597;--sysBlue:#0A84FF}
+body{background:var(--page);color:var(--pfg);font-family:var(--sans);margin:0;
+  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:24px;margin:0 0 8px;text-wrap:balance}
+p.lead{color:var(--pmut);max-width:70ch;margin:0 0 16px;line-height:1.5;font-size:15px}
+h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
+.lang{display:inline-flex;background:var(--seg);border-radius:12px;padding:3px;gap:2px}
+.lang button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--pmut);padding:7px 16px;border-radius:9px;cursor:pointer;min-height:36px}
+.lang button[aria-pressed="true"]{background:var(--segOn);color:var(--pfg)}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0;width:300px;max-width:100%}
+.cap{font-size:13px;color:var(--pmut);line-height:1.4;min-height:54px}
+.cap b{color:var(--pfg);font-weight:600}
+
+.ph{width:300px;max-width:100%;height:600px;background:var(--g);border-radius:30px;border:1px solid var(--pline);
+  box-sizing:border-box;padding:22px 16px 16px;overflow:hidden;color:var(--ink);display:flex;flex-direction:column;gap:10px;font-family:var(--sans)}
+.ttl{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:4px 4px 0}
+.sub{font-size:13px;color:var(--ink2);margin:0 4px 4px;line-height:1.4}
+.plans{background:var(--r);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ghost{height:12px;border-radius:6px;background:var(--w)}
+.ghost.s{width:60%}
+.allp{min-height:40px;border-radius:20px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--ink);text-align:center;padding:0 12px}
+.grow{flex:1;min-height:0}
+.cta{min-height:46px;border-radius:23px;background:var(--act);color:var(--onAct);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+
+/* the code card (EntryOfferScreen s.coupon / s.couponOpen) */
+.coupon{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:16px;border:1.5px dashed var(--tick);background:var(--r);box-sizing:border-box}
+.coupon.open{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px}
+.coupon .txt{flex:1;font-size:14px;font-weight:600;line-height:1.3}
+.coupon .ic{width:18px;height:18px;color:var(--ink2);flex:none}
+.coupon .chev{width:14px;height:14px;color:var(--tick);flex:none}
+.flabel{font-size:12px;font-weight:500;color:var(--ink2)}
+.frow{display:flex;align-items:center;gap:8px}
+.field{flex:1;min-width:0;min-height:44px;border-radius:14px;background:var(--w);padding:0 12px;font-size:16px;color:var(--ink);letter-spacing:.5px;display:flex;align-items:center}
+.field .ph-t{color:var(--ink3);letter-spacing:0}
+.field .caret{display:inline-block;width:1.5px;height:20px;background:var(--data);margin-left:2px}
+.apply{min-height:44px;border-radius:22px;background:var(--w);border:1px solid var(--ln);padding:0 14px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--ink);box-sizing:border-box}
+.apply.off{opacity:.5}
+.okline{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.3}
+.okline .ck{width:16px;height:16px;color:var(--ok);flex:none}
+.okline .t{flex:1}
+.lnk{font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--tick);text-underline-offset:2px;flex:none}
+.hint{font-size:12px;line-height:1.4;color:var(--ink2)}
+.pasteRow{display:flex;align-items:center;gap:10px}
+.pasteRow .hint{flex:1}
+/* Apple UIPasteControl, default look: capsule in the system tint, white icon + label (label and icon fixed by iOS) */
+.uipaste{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--sysBlue);color:#FFFFFF;
+  font-family:-apple-system,"SF Pro Text",var(--sans);font-size:15px;font-weight:600}
+.uipaste svg{width:15px;height:15px}
+
+.note{max-width:72ch;color:var(--pmut);font-size:14px;line-height:1.55;margin-top:28px}
+.note li{margin-bottom:6px}
+.note b{color:var(--pfg)}
+</style>
+
+<h1 data-k="h1"></h1>
+<p class="lead" data-k="lead"></p>
+<div class="lang" role="group" aria-label="Idioma / Language">
+  <button type="button" data-lang="pt" aria-pressed="true">Português</button>
+  <button type="button" data-lang="en" aria-pressed="false">English</button>
+</div>
+
+<div id="out"></div>
+
+<div class="note"><ul id="notes"></ul></div>
+
+<script>
+const IC={
+  star:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 2.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2L10 14.4l-4.6 2.5.9-5.2L2.5 8l5.2-.8z"/></svg>',
+  chev:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"/></svg>',
+  ck:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+  // SF Symbol doc.on.clipboard, drawn: the clipboard UIPasteControl shows
+  clip:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="3" width="10" height="11.5" rx="2"/><path d="M6 3V2.2c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7V3"/><path d="M6 7.5h4M6 10h4" stroke-linecap="round"/></svg>'
+};
+const T={
+  pt:{
+    h1:'Código de indicação que chega pelo link',
+    lead:'Quem instala pelo link de um criador não precisa digitar o código. No Android, a Play Store entrega o código ao app, e ele já aparece aplicado. No iPhone, a página de download copia o código e a pessoa toca no botão Colar do próprio iPhone (o app nunca lê o que foi copiado sem esse toque). Em todos os casos o campo continua editável.',
+    title:'Seu primeiro protocolo está salvo', sub:'Com o Premium, acompanhe quantos quiser.',
+    all:'Ver todos os planos (mensal e vitalício)', cta:'Começar por R$ 19,90',
+    row:'Tem um código de indicação?', label:'Código de indicação', apply:'Aplicar', remove:'Remover',
+    linkApplied:'Código do link aplicado: {c}', applied:'Código {c} aplicado',
+    change:'Quer usar outro código? Digite-o no campo e toque em Aplicar.',
+    pasteHint:'Copiou o código na página do DoseTrace? Toque em Colar.', paste:'Colar',
+    light:'Tema claro', dark:'Tema escuro',
+    caps:['<b>Hoje</b>: a linha fechada; a pessoa precisa tocar e digitar o código.',
+      '<b>Android</b>: o código veio do link pela Play Store e já está aplicado. Dá para trocar ou remover.',
+      '<b>iPhone, antes</b>: o campo aberto e o botão Colar do iPhone, com uma linha explicando.',
+      '<b>iPhone, depois de Colar</b>: o código aplicado, o mesmo texto de quando é digitado.'],
+    notes:['<b>Android</b>: o app lê o código uma única vez, na primeira abertura. Se a pessoa já tiver um código, o dela fica. Sem internet, tenta de novo na próxima abertura.',
+      '<b>iPhone</b>: o botão Colar é o controle do próprio iOS (iOS 16 ou mais novo). O texto "Colar" e o ícone são fixos; só as cores podem seguir as do app. Ele aparece só quando há algum texto copiado e ainda não há código.',
+      'Se o texto colado não for um código do DoseTrace, nada acontece e o campo continua vazio para digitar.',
+      'Cores só dos tokens do app, nos dois temas. O campo, "Aplicar" e "Remover" são os de hoje.']
+  },
+  en:{
+    h1:'A referral code that arrives with the link',
+    lead:'Someone who installs from a creator\'s link does not have to type the code. On Android, the Play Store hands the code to the app, and it shows up already applied. On iPhone, the download page copies the code and the person taps the iPhone\'s own Paste button (the app never reads what was copied without that tap). In every case the field stays editable.',
+    title:'Your first protocol is saved', sub:'With Premium, track as many as you like.',
+    all:'See all plans (monthly and lifetime)', cta:'Start Premium',
+    row:'Have a referral code?', label:'Referral code', apply:'Apply', remove:'Remove',
+    linkApplied:'Code from your link applied: {c}', applied:'Code {c} applied',
+    change:'Want a different code? Type it in the field and tap Apply.',
+    pasteHint:'Copied the code on the DoseTrace page? Tap Paste.', paste:'Paste',
+    light:'Light theme', dark:'Dark theme',
+    caps:['<b>Today</b>: the closed row; the person has to tap and type the code.',
+      '<b>Android</b>: the code came from the link through the Play Store and is already applied. It can be changed or removed.',
+      '<b>iPhone, before</b>: the open field and the iPhone\'s Paste button, with one line explaining it.',
+      '<b>iPhone, after Paste</b>: the code applied, the same text as when it is typed.'],
+    notes:['<b>Android</b>: the app reads the code only once, on the first open. If the person already has a code, theirs stays. With no connection, it tries again on the next open.',
+      '<b>iPhone</b>: the Paste button is iOS\'s own control (iOS 16 or later). The word "Paste" and the icon are fixed; only the colors can follow the app. It shows only when some text is copied and there is no code yet.',
+      'If the pasted text is not a DoseTrace code, nothing happens and the field stays empty for typing.',
+      'Colors from the app tokens only, in both themes. The field, "Apply" and "Remove" are today\'s.']
+  }
+};
+const CODE='ANA-IG';
+function shell(L, card){
+  return `<div class="ttl">${L.title}</div><div class="sub">${L.sub}</div>
+  <div class="plans"><div class="ghost"></div><div class="ghost s"></div><div class="ghost"></div><div class="ghost s"></div></div>
+  <div class="allp">${L.all}</div>${card}<div class="grow"></div><div class="cta">${L.cta}</div>`;
+}
+const today=(L)=>`<div class="coupon"><span class="ic">${IC.star}</span><span class="txt">${L.row}</span><span class="chev">${IC.chev}</span></div>`;
+const applied=(L,line)=>`<div class="coupon open">
+  <div class="okline"><span class="ck">${IC.ck}</span><span class="t">${line.replace('{c}',CODE)}</span><span class="lnk">${L.remove}</span></div>
+  <div class="flabel">${L.label}</div>
+  <div class="frow"><div class="field">${CODE}</div><div class="apply off">${L.apply}</div></div>
+  <div class="hint">${L.change}</div></div>`;
+const iosBefore=(L)=>`<div class="coupon open">
+  <div class="flabel">${L.label}</div>
+  <div class="frow"><div class="field"><span class="caret"></span></div><div class="apply off">${L.apply}</div></div>
+  <div class="pasteRow"><span class="hint">${L.pasteHint}</span><span class="uipaste">${IC.clip}${L.paste}</span></div></div>`;
+function render(lang){
+  const L=T[lang];
+  document.documentElement.lang=lang==='pt'?'pt-BR':'en';
+  document.querySelectorAll('[data-k]').forEach(el=>{el.innerHTML=L[el.dataset.k];});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  const frames=[today(L),applied(L,L.linkApplied),iosBefore(L),applied(L,L.applied)];
+  let h='';
+  for(const [cls,label] of [['',L.light],['dk',L.dark]]){
+    h+=`<h2>${label}</h2><div class="row ${cls}">`+frames.map((f,i)=>`<div class="col"><div class="cap">${L.caps[i]}</div><div class="ph">${shell(L,f)}</div></div>`).join('')+`</div>`;
+  }
+  document.getElementById('out').innerHTML=h;
+  document.getElementById('notes').innerHTML=L.notes.map(n=>`<li>${n}</li>`).join('');
+  try{localStorage.setItem('cil-lang',lang);}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.lang)));
+let start='pt';try{const s=localStorage.getItem('cil-lang');if(s==='en'||s==='pt')start=s;}catch(e){}
+render(start);
+</script>
