@@ -180,7 +180,7 @@ test('MB2-1: Evolução\'s tile is one shared component; Journey renders the sam
   assert.match(code, /\{book && selected \? <View pointerEvents="none" style=\{\[StyleSheet\.absoluteFill, s\.selected\]\} \/> : null\}/);
   assert.match(code, /<FeatureIcon name=\{icon\} size=\{22\} color=\{iconColor \|\| colors\.ink2\} \/>/);
   assert.match(code, /\{tag \? <Text style=\{s\.tag\}>\{tag\}<\/Text> : <RowChevron color=\{colors\.tick\} \/>\}/);
-  assert.match(code, /<Text style=\{s\.tileTitle\}>\{title\}<\/Text>/);
+  assert.match(code, /<Text style=\{s\.tileTitle\}>\{breakAfterHyphens\(title\)\}<\/Text>/);
   // Journey: the same two tiles, same icons, titles, outline and Premium tag as before.
   const tiles = elements(JOURNEY, 'DashTile');
   assert.equal(tiles.length, 2);
@@ -352,7 +352,7 @@ test('MB2-4: the right page shows the journal, then a test, marker or vaccine wi
   assert.match(right, /importantForAccessibility=\{bookVaccine \? 'no-hide-descendants' : 'auto'\}/);
   // The lab journal on the right page: title (a header), + Upload, Export, then the journal; a test or marker opens in place.
   const journal = fnCode(BODY, 'renderBookJournal');
-  assert.match(journal, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{t\('body_card_labs_title'\)\}<\/Text>/);
+  assert.match(journal, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>/);
   assert.match(journal, /onPress=\{handleUploadPress\}/);
   assert.match(journal, /\{canExportLabs && renderExportButton\(\)\}/);
   assert.match(journal, /\{renderJournalBody\(true\)\}/);

@@ -79,6 +79,7 @@ import { fetchScanUsage, scanUsageLine, scanUsageShown } from '../lib/scanUsage'
 import { movedCardKey, applyLabelMoves } from '../lib/labDateMove';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { imageMediaType } from '../lib/imageType';
+import { breakAfterHyphens } from '../lib/textBreaks';
 
 // Small monoline controls of the Lab test journal (prototype CHEV / BI.star / BI.pen,
 // 24-grid, 1.8 stroke). Colors always come from the theme.
@@ -1617,7 +1618,7 @@ export default function BodyScreen({ navigation, route }) {
     return (
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={[s.titleBlock, s.pageTop]}>
-          <Text style={s.screenTitle} accessibilityRole="header">{t('body_card_labs_title')}</Text>
+          <Text style={s.screenTitle} accessibilityRole="header">{breakAfterHyphens(t('body_card_labs_title'))}</Text>
           {renderScanUsage()}
         </View>
         <View style={s.bookActions}>
@@ -1749,7 +1750,7 @@ export default function BodyScreen({ navigation, route }) {
       /* LAB TEST JOURNAL (prototype labsScreen) */
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={s.titleBlock}>
-          <Text style={s.screenTitle}>{t('body_card_labs_title')}</Text>
+          <Text style={s.screenTitle}>{breakAfterHyphens(t('body_card_labs_title'))}</Text>
           {renderScanUsage()}
         </View>
 

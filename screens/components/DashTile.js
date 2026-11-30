@@ -10,6 +10,7 @@
  */
 
 import { useMemo } from 'react';
+import { breakAfterHyphens } from '../../lib/textBreaks';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import FeatureIcon from '../../components/FeatureIcon';
 import RowChevron from '../../components/RowChevron';
@@ -32,7 +33,7 @@ export default function DashTile({ icon, iconColor = null, title, tag = null, on
         <FeatureIcon name={icon} size={22} color={iconColor || colors.ink2} />
         {tag ? <Text style={s.tag}>{tag}</Text> : <RowChevron color={colors.tick} />}
       </View>
-      <Text style={s.tileTitle}>{title}</Text>
+      <Text style={s.tileTitle}>{breakAfterHyphens(title)}</Text>
       {children}
     </TouchableOpacity>
   );
