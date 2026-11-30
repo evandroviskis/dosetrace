@@ -15,7 +15,8 @@
     --navbg:rgba(23,45,77,.92); --accent-ink:#0F1F36; --scrim:rgba(8,16,28,.6);
     --qrbg:#FFFFFF; --brand:#4FA3E8;
     --good-soft:rgba(108,199,161,.15); --muted-soft:rgba(174,182,194,.15); --bad-soft:rgba(238,143,125,.15);
-    --chart-ink:#F4F1EA; --chart-muted:#AEB6C2; --chart-grid:rgba(244,241,234,.08);
+    --chart-ink:#F4F1EA; --chart-muted:#AEB6C2; --chart-grid:rgba(244,241,234,.08); --chart-bar:rgba(244,241,234,.30);
+    color-scheme:dark;
   }
   :root[data-theme="light"]{
     --bg:#F4F1EA; --surface:#FBF9F4; --surface2:#EEE9DE; --line:#DDD5C5;
@@ -24,7 +25,8 @@
     --navbg:rgba(244,241,234,.92); --accent-ink:#FFFFFF; --scrim:rgba(23,45,77,.45);
     --qrbg:#FFFFFF; --brand:#2A78C2;
     --good-soft:rgba(46,117,88,.12); --muted-soft:rgba(91,101,119,.12); --bad-soft:rgba(168,67,47,.12);
-    --chart-ink:#172D4D; --chart-muted:#5B6577; --chart-grid:rgba(23,45,77,.08);
+    --chart-ink:#172D4D; --chart-muted:#5B6577; --chart-grid:rgba(23,45,77,.08); --chart-bar:rgba(23,45,77,.24);
+    color-scheme:light;
   }
   @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_400Regular.ttf) format("truetype");font-weight:400;font-display:swap}
   @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_500Medium.ttf) format("truetype");font-weight:500;font-display:swap}
@@ -103,7 +105,7 @@
   .kpi .srcrow{margin:8px 0 0}
   .src{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;font-size:11px;font-weight:600;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px}
   .src:hover{color:var(--ink);border-color:var(--accent)}
-  .src .ids{color:var(--accent);font-variant-numeric:tabular-nums}
+  .src .ids{color:var(--ink);font-variant-numeric:tabular-nums}
   .tscroll{overflow-x:auto}
   .tabs{display:flex;gap:6px;margin:4px 0 2px}
   .tabs button{font-weight:700}
@@ -124,7 +126,7 @@
   .sent{margin-top:10px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
   .fq>div{display:grid;grid-template-columns:minmax(110px,150px) 1fr 70px;gap:8px;align-items:center;margin:6px 0;font-size:12.5px}
   .fq .b{height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
-  .fq .b i{display:block;height:100%;background:var(--accent)}
+  .fq .b i{display:block;height:100%;background:var(--chart-bar)}
   .fq .n{text-align:right;color:var(--muted);font-size:12px;white-space:nowrap;display:block}
   .fq .n b{color:var(--ink)}
   .need ul{margin:0;padding:0;list-style:none}
@@ -160,7 +162,7 @@
   table.mv tr.sub td{color:var(--muted)}
   table.mv tr.sub td:nth-child(2){padding-left:24px}
   .bar{display:inline-block;width:90px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:8px}
-  .bar span{display:block;height:100%;background:var(--accent)}
+  .bar span{display:block;height:100%;background:var(--chart-bar)}
   .check-ok{color:var(--good);font-weight:700}.check-bad{color:var(--bad);font-weight:700}
   .qsub{color:var(--muted);font-size:12.5px;margin:-6px 0 8px}
   table.g2 td{text-align:center;padding:6px 8px;border-radius:6px;font-size:12.5px}
@@ -215,7 +217,7 @@
     .mobkpi .v{font-size:24px;font-weight:800;line-height:1.1;margin-top:2px;letter-spacing:-.02em}
     .mobkpi .v small{font-size:13px;font-weight:700;margin-left:4px}
     .mobkpi .s{color:var(--muted);font-size:11.5px;margin-top:2px}
-    .mobkpi .src{position:absolute;top:8px;right:9px;width:18px;height:18px;padding:0;border-radius:50%;font-size:0;line-height:16px;text-align:center;color:var(--muted)}
+    .mobkpi .src{position:absolute;top:10px;right:10px;width:20px;height:20px;padding:0;gap:0;justify-content:center;border-radius:50%;font-size:0;line-height:18px;text-align:center;color:var(--muted)}
     .mobkpi .src::before{content:'i';font-size:11px;font-weight:700}
     .mobkpi .src .ids{display:none}
     .mobsec{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
@@ -260,6 +262,8 @@
   .linp:focus{outline:none;border-color:var(--accent)}
   .linp.errb{border-color:var(--bad)}
   .linp.code{font-size:22px;letter-spacing:.42em;text-indent:.42em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+  .markform .lbtn,.us-optbtn{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--ink)!important}
+  input[type=checkbox],input[type=radio]{accent-color:var(--accent2)}
   .lbtn{display:block;width:100%;font:inherit;font-weight:700;text-align:center;border-radius:9px;padding:9px 13px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);margin-top:4px}
   .lbtn.sec{background:var(--surface2);border-color:var(--line);color:var(--ink);font-weight:600}
   .lbtn:disabled{opacity:.6;cursor:default}
@@ -1480,10 +1484,10 @@
   function drawCharts(){
     if(!MG)return;var C=cc();
     if(MG.g4&&document.getElementById('c-wk')){var wk=MG.g4.weeks;var marked={};((ANN&&ANN.rows)||[]).forEach(function(m){marked[isoWeekStartJs(m.day)]=1;});
-      makeChart('c-wk',{type:'bar',data:{labels:wk.map(function(r){return weekLabel(r.w,LANG);}),datasets:[{label:t('kpi_real'),data:wk.map(function(r){return r.n;}),backgroundColor:wk.map(function(r){return marked[r.w]?cssVar('--warn'):cssVar('--accent');}),borderRadius:4}]},
+      makeChart('c-wk',{type:'bar',data:{labels:wk.map(function(r){return weekLabel(r.w,LANG);}),datasets:[{label:t('kpi_real'),data:wk.map(function(r){return r.n;}),backgroundColor:wk.map(function(r,i){return marked[r.w]?cssVar('--warn'):(i===wk.length-1?cssVar('--accent2'):cssVar('--chart-bar'));}),borderRadius:4}]},
         options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:C.muted,font:{size:10}}},y:{beginAtZero:true,grid:{color:C.grid},ticks:{color:C.muted,precision:0}}}}});}
     if(!MG.g1||!document.getElementById('c-g1'))return;var d=MG.g1.days;
-    var col={ios:cssVar('--accent'),android:cssVar('--good'),unknown:cssVar('--muted')};
+    var col={ios:cssVar('--chart-muted'),android:cssVar('--good'),unknown:cssVar('--chart-bar')};
     makeChart('c-g1',{type:'bar',data:{labels:d.map(function(r){return r.d;}),datasets:[
       {label:t('pf_ios'),data:d.map(function(r){return r.ios;}),backgroundColor:col.ios,stack:'p'},
       {label:t('pf_android'),data:d.map(function(r){return r.android;}),backgroundColor:col.android,stack:'p'},
@@ -1509,7 +1513,7 @@
     return '<div class="card"><h3>'+t('period_comparison')+'</h3>'+srcBtn('C3,C4,C5')+'<div class="tscroll"><table class="cmp">'+head+body+'</table></div></div>';
   }
   function drawCmp(){
-    var C=cc();var M=metrics();var vals=periods.map(kpiFor);var palette=[cssVar('--accent2'),cssVar('--good'),cssVar('--chart-muted'),cssVar('--bad'),cssVar('--warn'),cssVar('--accent')];
+    var C=cc();var M=metrics();var vals=periods.map(kpiFor);var palette=[cssVar('--chart-muted'),cssVar('--good'),cssVar('--accent2'),cssVar('--bad'),cssVar('--warn'),cssVar('--chart-ink')];
     makeChart('c-cmp',{type:'bar',data:{labels:M.map(function(m){return m.l;}),datasets:periods.map(function(p,i){return {label:p.label,data:M.map(function(m){return vals[i][m.k];}),backgroundColor:palette[i%palette.length]};})},options:{responsive:true,plugins:{legend:{labels:{color:C.ink,boxWidth:12}}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
   }
 
@@ -1522,7 +1526,7 @@
   function drawEngagement(){
     var C=cc();
     var d=KPI.slice(-90);
-    makeChart('c-doses',{type:'bar',data:{labels:d.map(function(r){return r.date;}),datasets:[{label:t('m_doses'),data:d.map(function(r){return r.doses;}),backgroundColor:cssVar('--accent2')}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted,maxTicksLimit:8,font:{size:10}}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
+    makeChart('c-doses',{type:'bar',data:{labels:d.map(function(r){return r.date;}),datasets:[{label:t('m_doses'),data:d.map(function(r){return r.doses;}),backgroundColor:cssVar('--chart-bar')}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted,maxTicksLimit:8,font:{size:10}}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
   }
 
   function secAdoption(){

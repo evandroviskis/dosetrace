@@ -57,7 +57,7 @@
 
   /* What the visit came from: ?c= creator, else ?src=, else the referrer group. */
   function originOf(params, refHost) {
-    var c = clean(params.c);
+    var c = clean(params.c) || clean(params.code);
     var src = clean(params.src);
     if (c) return { origin: c, creator: c };
     if (src) return { origin: src, creator: '' };
@@ -65,12 +65,16 @@
   }
 
   /* Store links carry the origin so the stores report it too (App Store ct, Play referrer). */
-  function storeLinks(origin, cmp, code) {
+  /* With a creator code the Play referrer follows docs/specs/creators-app-side.md AP7, the only shape the app reads:
+     utm_source=<platform>&utm_medium=creator&utm_campaign=<creator>&utm_content=<CODE>. */
+  function storeLinks(origin, cmp, code, creator, src) {
     var o = clean(origin) || 'site';
     var ios = 'https://apps.apple.com/app/apple-store/id6761788157?pt=117222982&ct=' + o + '&mt=8';
     var ref = 'utm_source=' + o;
     if (clean(cmp)) ref += '&utm_campaign=' + clean(cmp);
-    if (code && /^[A-Za-z0-9_-]{1,32}$/.test(code)) ref += '&utm_content=' + code;
+    if (code && /^[A-Za-z0-9_-]{1,32}$/.test(code)) {
+      ref = 'utm_source=' + (clean(src) || 'site') + '&utm_medium=creator&utm_campaign=' + (clean(creator) || o) + '&utm_content=' + code;
+    }
     var play = 'https://play.google.com/store/apps/details?id=io.outcom.dosetrace&referrer=' + encodeURIComponent(ref);
     return { ios: ios, android: play };
   }
@@ -122,7 +126,7 @@
     return {
       page: page, origin: o, device: dev, counting: on,
       setCode: function (code) {
-        var l = storeLinks(o.origin, q.cmp, code);
+        var l = storeLinks(o.origin, q.cmp, code, o.creator, q.src);
         doc.querySelectorAll('a[href*="play.google.com"]').forEach(function (a) { a.href = l.android; });
       }
     };

@@ -15,9 +15,16 @@ test('DW2: src and cmp go to both stores', () => {
   assert.strictEqual(decodeURIComponent(l.android.split('referrer=')[1]), 'utm_source=tiktok&utm_campaign=natal');
 });
 
-test('DW2: creator code reaches Google Play as utm_content', () => {
-  const l = T.storeLinks('anaclara', '', 'ANA10');
-  assert.strictEqual(decodeURIComponent(l.android.split('referrer=')[1]), 'utm_source=anaclara&utm_content=ANA10');
+test('DW2 + AP7: with a creator code the Play referrer has the shape the app reads (utm_medium=creator, code in utm_content)', () => {
+  const l = T.storeLinks('anaclara', '', 'ANA-IG', 'anaclara', 'instagram');
+  assert.strictEqual(decodeURIComponent(l.android.split('referrer=')[1]), 'utm_source=instagram&utm_medium=creator&utm_campaign=anaclara&utm_content=ANA-IG');
+  const n = T.storeLinks('anaclara', '', 'ANA', 'anaclara', '');
+  assert.strictEqual(decodeURIComponent(n.android.split('referrer=')[1]), 'utm_source=site&utm_medium=creator&utm_campaign=anaclara&utm_content=ANA');
+  assert.ok(!/<|>/.test(T.storeLinks('a', '', '<x>', 'a', '').android));
+});
+
+test('?code= is read like ?c= (creator links that carry the code)', () => {
+  assert.deepStrictEqual(T.originOf({ code: 'ANA-IG' }, ''), { origin: 'ana-ig', creator: 'ana-ig' });
 });
 
 test('DW3: malicious or long src is dropped, never reflected', () => {
