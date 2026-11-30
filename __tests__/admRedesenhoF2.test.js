@@ -289,3 +289,134 @@ test('F2-9 server: the summary attaches the stops to the Contas rows and still n
     assert.deepEqual(d.accounts_list.rows[0].stuck, [3]);
   } finally { F.envOff(); }
 });
+
+// ------------------------------------------------------------------ page: the pure blocks, run as-is
+function pagePure() {
+  const acc = HTML.match(/\/\/ \[acc-pure-start\]([\s\S]*?)\/\/ \[acc-pure-end\]/);
+  const f2 = HTML.match(/\/\/ \[f2-pure-start\]([\s\S]*?)\/\/ \[f2-pure-end\]/);
+  assert.ok(acc && f2, 'acc and f2 pure blocks present');
+  return (0, eval)('(function(){' + acc[1] + f2[1] + '\nreturn {accFilter:accFilter,accPlatform:accPlatform,f2PlanOf:f2PlanOf,f2Facet:f2Facet,f2Stuck:f2Stuck,f2Measured:f2Measured,f2StuckRows:f2StuckRows,f2Courtesy:f2Courtesy,f2MrrSeries:f2MrrSeries,f2MrrPath:f2MrrPath,f2Paying:f2Paying};})()');
+}
+const NOWP = Date.parse('2026-11-30T12:00:00Z');
+const dayP = (k) => new Date(NOWP - k * DAY).toISOString().slice(0, 10);
+const ROWS = [
+  { id: ID(1), email: 'a@x.y', created: dayP(3), provider: 'apple', apple: true, pu: [], ua: [], confirmed: true, last_sign_in: dayP(1), onboarded: true, has_active_protocol: true },
+  { id: ID(2), email: 'b@x.y', created: dayP(4), provider: 'google', apple: false, pu: ['android'], ua: [], confirmed: true, last_sign_in: dayP(2), onboarded: false, has_active_protocol: false },
+  { id: ID(3), email: 'c@x.y', created: dayP(5), provider: 'email', apple: false, pu: [], ua: [], confirmed: false, last_sign_in: null, onboarded: false, has_active_protocol: false },
+  { id: ID(4), email: 'd@x.y', created: dayP(6), provider: 'email', apple: false, pu: ['ios'], ua: [], confirmed: false, last_sign_in: dayP(6), onboarded: true, has_active_protocol: false },
+  { id: ID(5), email: 'e@x.y', created: dayP(60), provider: 'google', apple: false, pu: ['android'], ua: [], confirmed: true, last_sign_in: null, onboarded: true, has_active_protocol: true },
+];
+const PLANS = { days: [{ day: dayP(2), mrr_cents: 1900 }, { day: dayP(0), mrr_cents: 3900 }], latest: { day: dayP(0), active_subs: 1, trials: 1, courtesies: 2, real_accounts: 5 },
+  by_user: { [ID(1)]: { p: 'pago', s: 'app_store', e: '2026-12-20T00:00:00Z' }, [ID(2)]: { p: 'trial', s: 'play_store', e: '2026-12-03T00:00:00Z' }, [ID(3)]: { p: 'cortesia', s: 'panel', e: '2026-12-05T08:00:00Z' }, [ID(4)]: { p: 'cortesia', s: 'panel', e: '2026-12-29T00:00:00Z' } } };
+const W30 = { start: dayP(30), end: dayP(0) };
+
+test('F2-5 page: the MRR line has 90 days ending today; a day without a copy is null (blank), never a number; the path breaks at each gap', () => {
+  const P = pagePure();
+  const s = P.f2MrrSeries(PLANS, NOWP);
+  assert.equal(s.length, 90);
+  assert.equal(s[89].d, dayP(0)); assert.equal(s[0].d, dayP(89));
+  assert.equal(s[89].v, 39); assert.equal(s[87].v, 19); assert.equal(s[88].v, null, 'no copy that day');
+  assert.equal(s.filter((x) => x.v != null).length, 2);
+  const p = P.f2MrrPath(s, 320, 64, 6, 56);
+  assert.equal(p.segs.length, 2, 'two copies with a gap between them are two separate lines');
+  assert.ok(p.gaps.includes(88) && p.gaps.includes(0));
+  assert.deepEqual(P.f2MrrSeries({ missing: true }, NOWP).filter((x) => x.v != null), [], 'tables missing: all blank');
+  assert.match(SCRIPT, /function mrrCard\(\)\{[\s\S]*?f2MrrSeries\(PLANS,Date\.now\(\)\)/, 'the MRR card draws the copies');
+});
+
+test('F2-6 page: Pagantes counts only pago; trial and cortesia beside it; compared with RevenueCat (difference said); without copies only the RevenueCat number', () => {
+  const P = pagePure();
+  const RCm = { status: 'ok', data: { metrics: [{ id: 'active_subscriptions', value: 2 }, { id: 'active_trials', value: 1 }] } };
+  const s = P.f2Paying(PLANS, RCm);
+  assert.deepEqual([s.measured, s.pago, s.trial, s.cortesia, s.rcSubs, s.diff], [true, 1, 1, 2, 2, 1]);
+  const m = P.f2Paying({ missing: true }, RCm);
+  assert.deepEqual([m.measured, m.rcSubs], [false, 2]);
+  assert.equal(P.f2Paying(null, null).rcSubs, null);
+  assert.match(SCRIPT, /function payingCard\(\)\{[\s\S]*?f2Paying\(PLANS,RC\)/);
+});
+
+test('F2-7 page: the plan filter, combined with the others; each option counts with the other chosen filters; no copy = "not measured"', () => {
+  const P = pagePure();
+  const planOf = (r) => P.f2PlanOf(PLANS, r);
+  assert.deepEqual(planOf(ROWS[0]), { plan: 'pago', store: 'app_store', end: '2026-12-20T00:00:00Z' });
+  assert.equal(planOf(ROWS[4]), null, 'not in the copy');
+  assert.equal(P.f2PlanOf({ missing: true }, ROWS[0]), null);
+  const base = { q: '', platform: 'all', provider: 'all', onboarded: 'all', protocols: 'all', rule: false, plan: 'all', planOf };
+  const em = (l) => l.map((r) => r.email);
+  assert.deepEqual(em(P.accFilter(ROWS, Object.assign({}, base, { plan: 'cortesia' }))), ['c@x.y', 'd@x.y']);
+  assert.deepEqual(em(P.accFilter(ROWS, Object.assign({}, base, { plan: 'nm' }))), ['e@x.y']);
+  assert.deepEqual(em(P.accFilter(ROWS, Object.assign({}, base, { plan: 'cortesia', platform: 'ios' }))), ['d@x.y'], 'filters combine');
+  const f = Object.assign({}, base, { platform: 'ios' });
+  const facet = P.f2Facet(ROWS, f, 'plan', ['all', 'pago', 'trial', 'cortesia', 'vitalicio', 'gratis'], P.accFilter);
+  assert.deepEqual(facet.map((x) => x.n), [2, 1, 0, 1, 0, 0], 'plan counts with platform iOS already chosen');
+  const plat = P.f2Facet(ROWS, Object.assign({}, base, { plan: 'cortesia' }), 'platform', ['all', 'ios', 'android', 'unknown'], P.accFilter);
+  assert.deepEqual(plat.map((x) => x.n), [2, 1, 0, 1], 'platform counts with plan cortesia chosen; its own choice ignored');
+  assert.deepEqual(em(P.accFilter(ROWS, Object.assign({}, base, { plan: 'pago' }))), em(P.accFilter(ROWS, base)).filter((e) => e === 'a@x.y'));
+});
+
+test('F2-7 page: Plano column, the filter bar with counts (computer) and the sheet that opens from the bottom (phone); only "pago" has a colour', () => {
+  assert.match(SCRIPT, /function accHeadReal\(\)\{[^\n]*t\('f2_plan'\)/, 'Plano column header');
+  assert.match(SCRIPT, /function planCell\(r\)\{/);
+  for (const id of ['fl-plan', 'fl-platform', 'fl-login', 'fl-onboarding', 'fl-protocols', 'fl-rule']) assert.ok(SCRIPT.includes(id), id);
+  assert.match(SCRIPT, /f2-sheet/, 'phone sheet');
+  assert.match(SCRIPT, /f2_show_n/, 'the sheet button says how many accounts will show');
+  const css = HTML.match(/\/\* \[f2-css-start\] \*\/([\s\S]*?)\/\* \[f2-css-end\] \*\//);
+  assert.ok(css, 'F2 css block');
+  assert.match(css[1], /\.pl\.pago\{[^}]*color:var\(--good\)/);
+  for (const p of ['trial', 'cortesia', 'vitalicio']) assert.ok(!new RegExp('\\.pl\\.' + p + '\\b').test(css[1]), p + ' has no colour of its own');
+  assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(|\bwhite\b|\bblack\b/i.test(css[1].replace(/white-space/g, '')), 'tokens only, both themes');
+});
+
+test('F2-8 page: a courtesy ending within 7 days appears in "Precisa de você" with Abrir conta; later, past or other plans do not', () => {
+  const P = pagePure();
+  const c = P.f2Courtesy(PLANS, ROWS, NOWP);
+  assert.deepEqual(c.map((x) => [x.id, x.days, x.end]), [[ID(3), 5, '2026-12-05']]);
+  assert.equal(c[0].email, 'c@x.y');
+  const past = { by_user: { [ID(1)]: { p: 'cortesia', e: '2026-11-29T00:00:00Z' }, [ID(2)]: { p: 'cortesia', e: '2026-12-01T00:00:00Z' } } };
+  assert.deepEqual(P.f2Courtesy(past, ROWS, NOWP).map((x) => x.id), [ID(2)]);
+  assert.deepEqual(P.f2Courtesy({ missing: true }, ROWS, NOWP), []);
+  assert.match(SCRIPT, /window\.nyCourt=function\(id\)\{/);
+  assert.match(SCRIPT, /f2_ny_open/);
+  assert.match(SCRIPT, /function secPrecisa\(\)\{[\s\S]*?f2Courtesy\(PLANS,/);
+});
+
+test('F2-9 page: each funnel step counts who stopped there, and Contas filtered on that step shows exactly those accounts', () => {
+  const P = pagePure();
+  const stuck2 = P.f2StuckRows(ROWS, W30, 2), stuck3 = P.f2StuckRows(ROWS, W30, 3);
+  assert.deepEqual(stuck2.map((r) => r.email), ['c@x.y'], 'not confirmed and never signed in');
+  assert.deepEqual(stuck3.map((r) => r.email), ['b@x.y'], 'confirmed, no onboarding; outside the window not counted');
+  assert.equal(P.f2Measured(ROWS, 4), false, 'protocol step needs the server stops');
+  const withStops = ROWS.map((r, i) => Object.assign({}, r, { stuck: i === 0 ? [5] : i === 1 ? [3] : i === 2 ? [2] : [] }));
+  assert.equal(P.f2Measured(withStops, 5), true);
+  for (const k of [2, 3, 5]) {
+    const chip = P.f2StuckRows(withStops, W30, k);
+    const contas = P.accFilter(withStops, { q: '', platform: 'all', provider: 'all', onboarded: 'all', protocols: 'all', rule: false, plan: 'all', stage: { k, w: W30 }, stuckRows: P.f2StuckRows });
+    assert.deepEqual(contas.map((r) => r.id), chip.map((r) => r.id), 'same accounts, same count, step ' + k);
+  }
+  assert.match(SCRIPT, /window\.funOpen=function\(k\)\{/);
+  assert.match(SCRIPT, /function secFunnelQ\(\)\{[\s\S]*?funOpen\(/);
+  assert.match(SCRIPT, /function mobFunnelList\(W\)\{[\s\S]*?funOpen\(/);
+});
+
+test('F2 page: the plan copy is read apart (part=plans), the snapshot is triggered once after the main load, both fire and forget', () => {
+  assert.match(SCRIPT, /function loadPlans\(\)\{AUTH\.api\('GET',null,'\/api\/adm\?part=plans'\)/);
+  assert.match(SCRIPT, /function triggerSnapshot\(\)\{if\(SNAP_DONE\)return;SNAP_DONE=true;AUTH\.api\('GET',null,'\/api\/adm-snapshot'\)/);
+  const load = SCRIPT.match(/function load\(\)\{[\s\S]*?\n  \}\n/)[0];
+  assert.ok(load.indexOf('loadPlans();') > load.indexOf('render();') && load.includes('triggerSnapshot();'), 'after the main answer');
+});
+
+test('F2-10: every new string exists in the 6 languages, none is empty, no em dash, no emoji', () => {
+  const en = Object.keys(T.en).filter((k) => k.startsWith('f2_'));
+  assert.ok(en.length >= 30, 'the F2 strings');
+  for (const l of LANGS) {
+    assert.deepEqual(Object.keys(T[l]).filter((k) => k.startsWith('f2_')).sort(), en.slice().sort(), l + ' parity');
+    for (const k of en) {
+      const v = String(T[l][k]);
+      assert.ok(v.trim(), l + ' ' + k);
+      assert.ok(!/—/.test(v), 'no em dash: ' + l + ' ' + k);
+      assert.ok(!/\p{Extended_Pictographic}/u.test(v), 'no emoji ' + l + ' ' + k);
+    }
+  }
+  assert.equal(T.pt.f2_p_pago, 'pago'); assert.equal(T.pt.f2_p_trial, 'teste grátis'); assert.equal(T.pt.f2_p_nm, 'não medido');
+  assert.ok(!/evox/i.test(HTML + SNAP_SRC + MIG), 'never EvoxBiolabs');
+});

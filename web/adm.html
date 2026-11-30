@@ -18,7 +18,7 @@
     --chart-ink:#F4F1EA; --chart-muted:#AEB6C2; --chart-grid:rgba(244,241,234,.08); --chart-bar:rgba(244,241,234,.30);
     /* F1 redesign (decision 91 picture): top bar and the MRR hero card */
     --top:#122640; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D;
-    --hero:#24406A; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2;
+    --hero:#24406A; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2; --hero-accent:#D2AC6B; --hero-line:rgba(244,241,234,.16);
     color-scheme:dark;
   }
   :root[data-theme="light"]{
@@ -31,7 +31,7 @@
     --chart-ink:#172D4D; --chart-muted:#5B6577; --chart-grid:rgba(23,45,77,.08); --chart-bar:rgba(23,45,77,.24);
     /* Day: the top bar and the MRR card stay navy with ivory letters (picture approved 2026-11-30) */
     --top:#172D4D; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D;
-    --hero:#172D4D; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2;
+    --hero:#172D4D; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2; --hero-accent:#D2AC6B; --hero-line:rgba(244,241,234,.16);
     color-scheme:light;
   }
   @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_400Regular.ttf) format("truetype");font-weight:400;font-display:swap}
@@ -501,6 +501,94 @@
     #rsd{padding:12px}#rsd .pdlg{padding:16px}
   }
   /* [users-css-end] */
+  /* [f2-css-start] */
+  /* Panel redesign part 2 (docs/specs/redesenho-f2.md, design "101 A"): MRR line, paying split, Plano column (only
+     "pago" has a colour), filter bar with counts, the phone sheet, the funnel stops. Tokens only, both themes. */
+  .kpi.hero .mrrtop{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .mrrread{font-size:12px;color:var(--hero-muted);text-align:right;white-space:nowrap}
+  .mrrread b{color:var(--hero-ink);font-weight:700}
+  svg.mrr{display:block;width:100%;height:auto;margin-top:8px;color:var(--hero-ink);touch-action:pan-y;cursor:crosshair}
+  svg.mrr .base{stroke:var(--hero-line)}
+  svg.mrr .gapt{stroke:var(--hero-muted)}
+  svg.mrr .guide{stroke:var(--hero-muted)}
+  svg.mrr .dot{fill:var(--hero-accent)}
+  .mrrax{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--hero-muted);margin-top:2px}
+  .mrrleg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--hero-muted);margin-top:6px}
+  .mrrleg span{display:inline-flex;align-items:center;gap:5px}
+  .mrrleg i{display:inline-block;width:14px;height:2px;background:var(--hero-ink);border-radius:2px}
+  .mrrleg i.gap{background:none;border-bottom:2px dotted var(--hero-muted);height:0}
+  .f2split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .f2split div{padding:6px 9px;min-width:0}
+  .f2split div+div{border-left:1px solid var(--line)}
+  .f2split div:first-child{background:var(--surface2)}
+  .f2split b{display:block;font-size:18px;font-weight:800;line-height:1.2;color:var(--ink)}
+  .f2split span{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+  .f2note{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .pl{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink);line-height:17px}
+  .pl.pago{background:var(--good-soft);color:var(--good);border-color:transparent}
+  .pl.gratis{border-color:transparent;color:var(--muted);padding-left:0;font-weight:600}
+  .pls{font-size:11.5px;color:var(--muted);margin-left:6px}
+  .fbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:10px;margin:0 0 10px}
+  .fbar .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .fbar .frow input[type=search],.f2m input[type=search]{flex:1;min-width:220px;max-width:420px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;color:var(--ink);font:inherit;font-size:13.5px}
+  .fbar .chk{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+  .f2res{margin-left:auto;font-size:13px;color:var(--muted)}
+  .f2res b{color:var(--ink)}
+  .lnk{background:none;border:0;padding:0;color:var(--accent);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+  .fgroups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px;border-top:1px solid var(--line);padding-top:10px}
+  .fgrp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .fgrp.wide{grid-column:1/-1}
+  .fgl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:118px;flex:none}
+  .fgnm{font-size:12.5px;color:var(--muted)}
+  .fc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .fc em{font-style:normal;color:var(--muted);font-weight:500}
+  .fc:hover{border-color:var(--muted)}
+  .fc.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .fc.on em{color:inherit;opacity:.72}
+  .fc.on.all{background:var(--surface2);border-color:var(--muted);color:var(--ink)}
+  .fc.on.all em{color:var(--muted);opacity:1}
+  .fc.zero{opacity:.45}
+  .achips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ac{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:3px 6px 3px 11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  .ac.fun{border-color:var(--accent)}
+  .ac button{width:20px;height:20px;padding:0;border:0;background:none;border-radius:50%;color:var(--muted);font-size:14px;line-height:1}
+  .ac button:hover{color:var(--bad)}
+  .acfrom{color:var(--muted);font-size:12px}
+  .f2pbar{display:flex;align-items:center;gap:8px;margin:8px 0}
+  .fbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13.5px}
+  .fbtn svg{width:15px;height:15px}
+  .f2pbar .f2res{font-size:13px}
+  .f2hs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin:0 0 8px;scrollbar-width:none}
+  #f2-sheet{position:fixed;inset:0;z-index:75;background:var(--scrim);display:flex;align-items:flex-end}
+  #f2-sheet .sht{width:100%;max-height:84vh;background:var(--surface);color:var(--ink);border-radius:22px 22px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column}
+  #f2-sheet .shh{padding:8px 16px;display:grid;gap:8px}
+  #f2-sheet .handle{justify-self:center;width:38px;height:4px;border-radius:4px;background:var(--line)}
+  #f2-sheet .shh div{display:flex;align-items:center;justify-content:space-between}
+  #f2-sheet .shh b{font-size:17px}
+  #f2-sheet .shb{overflow-y:auto;padding:2px 16px 12px;display:grid;gap:14px}
+  #f2-sheet .fgrp{display:grid;gap:7px}
+  #f2-sheet .fgl{width:auto}
+  #f2-sheet .chips{display:flex;flex-wrap:wrap;gap:6px}
+  #f2-sheet .fc{padding:6px 12px;font-size:13px}
+  #f2-sheet .shf{padding:12px 16px calc(22px + var(--sab,0px));border-top:1px solid var(--line);display:flex;gap:10px}
+  #f2-sheet .shf button{border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px}
+  #f2-sheet .shf .pri{flex:1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .fq>.fhd{display:block;font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+  .fq>.f2r{display:grid;grid-template-columns:minmax(110px,150px) 1fr 70px 104px;gap:8px;align-items:center;width:calc(100% + 16px);margin:2px -8px;padding:5px 8px;border:0;border-radius:9px;background:none;color:var(--ink);text-align:left;font-size:12.5px}
+  .fq>button.f2r:hover{background:var(--surface2)}
+  .fq>button.f2r:active{transform:none}
+  .stk{justify-self:end;font-size:12px;font-weight:600;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .stk.nm{color:var(--muted);font-weight:500;border-style:dashed}
+  button.stk{cursor:pointer}
+  .fq>button.f2r .stk::after,button.stk::after{content:" \203A"}
+  .fq>.fnote{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+  .mobli .stk{display:inline-block;margin-top:6px}
+  .mobkpi.span{grid-column:1/-1}
+  @media(max-width:699px){
+    .fq>.f2r{grid-template-columns:1fr auto auto;row-gap:4px}
+    .fq>.f2r>span:first-child{grid-column:1/-1}
+  }
+  /* [f2-css-end] */
 </style>
 </head>
 <body>
@@ -522,6 +610,7 @@
   var LANGS=[['en','English'],['es','Español'],['pt','Português'],['fr','Français'],['de','Deutsch'],['it','Italiano']];
   var T={
     en:{
+      f2_plan_none:"The column and the filter start with the first daily plan copy.", f2_plan:"Plan", f2_p_pago:"paid", f2_p_trial:"free trial", f2_p_cortesia:"courtesy", f2_p_vitalicio:"lifetime", f2_p_gratis:"free", f2_p_nm:"not measured", f2_p_nm_why:"This account is not in the daily plan copy yet.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"other store", f2_st_panel:"panel", f2_st_whitelist:"app list", f2_until:"until {d}", f2_o_with:"with protocol", f2_o_without:"without protocol", f2_o_done:"complete", f2_showing:"Showing {n} of {t} accounts", f2_clear:"Clear filters", f2_clear_short:"Clear", f2_filters:"Filters", f2_show_n:"Show {n} accounts", f2_show_1:"Show 1 account", f2_none:"No account matches these filters.", f2_from_funnel:"from \"Where do people drop off?\"", f2_fun_chip:"Funnel: {s} · {n}", f2_rm:"Remove filter", f2_stuck_n:"{n} stopped", f2_stuck_1:"1 stopped", f2_stuck_nm:"not measured", f2_stuck_aria:"{n} stopped at {s}", f2_fun_hint:"tap a step to see who stopped there", f2_fun_note:"Stopped at a step: reached the one before and not this one.", f2_sk_2:"no confirmed e-mail", f2_sk_3:"confirmed, no onboarding", f2_sk_4:"onboarded, no protocol", f2_sk_5:"protocol, no dose", f2_ny_court:"courtesy ends in {n} days, on {d}", f2_ny_court1:"courtesy ends in 1 day, on {d}", f2_ny_open:"Open account", f2_ny_sub:"courtesies ending within 7 days", f2_mrr_copy:"daily copy", f2_mrr_gap:"day without a copy, left blank", f2_mrr_90:"90 days", f2_mrr_nocopy:"no copy", f2_mrr_none:"The line starts with the first daily plan copy.", f2_mrr_aria:"MRR per day, 90 days", f2_pay_sub:"active, paid store subscriptions", f2_pay_out:"Free trials and courtesies stay out of paying.", f2_rc_same:"Matches RevenueCat: {n} subscriptions.", f2_rc_more:"RevenueCat: {n} subscriptions, {d} more: it also counts test accounts.", f2_rc_less:"RevenueCat: {n} subscriptions, {d} fewer: the copy is from {day}.", f2_copy_of:"copy of {d}", f2_split_nm:"The split into paid, free trial and courtesy starts with the first daily plan copy.",
       f1_week:'{n} this week', f1_pull:'pull to refresh · {d}', f1_pull_hint:'Pull to refresh', f1_release:'Release to refresh', f1_worst:'biggest loss: {a} → {b}', f1_s_w1:'accounts', f1_s_w2:'confirmed', f1_s_w3:'onboarding', f1_s_w4:'protocol', f1_s_w5:'dose', f1_aud_scope:'accounts created in the last {n} days', f1_aud_note:'Totals only, summed on the server. A group of fewer than 5 people shows as <5.', f1_age_u18:'Under 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Sign in", li_signin_sub:"Access is limited to authorised accounts.", li_email:"Email", li_email_ph:"name@example.com", li_password:"Password", li_continue:"Continue", li_fine:"Your session ends when you close the tab or after 12 hours.", li_code_title:"Verification code", li_code_sub:"Enter the 6-digit code from your authenticator app.", li_code:"Code", li_verify:"Verify", li_back:"Back", li_enrol_title:"Set up two-step verification", li_enrol_sub:"Scan the QR code with your authenticator app, then enter the 6-digit code.", li_enrol_key:"Can't scan? Enter this key:", li_enrol_on:"Turn on", li_qr_alt:"QR code for your authenticator app", li_err_creds:"Incorrect email or password.", li_err_code:"Incorrect or expired code. Try again.", li_err_many:"Too many attempts. Wait 5 minutes and try again.", li_err_conn:"Couldn't reach the server. Check your connection and try again.", li_err_device:"This device is not authorised. Register it again on the panel or ask for new access.", li_noauth_title:"This account can't access the panel", li_noauth_sub:"No data was loaded. Sign in with an authorised account.", li_signed_as:"Signed in as", li_signout:"Sign out", li_exp_title:"Your session has expired", li_exp_sub:"For your security, sign in again. Nothing was changed.", li_exp_again:"Sign in again", li_step_title:"Confirm your code to continue", li_step_sub:"Changes need a fresh code when your last check was more than 15 minutes ago.", err_notconf:"The panel is not configured on the server yet.",
@@ -606,6 +695,7 @@
       gl_active_t:'Active users', gl_active_d:'Unique users who triggered any tracked event in the selected period.'
     },
     es:{
+      f2_plan_none:"La columna y el filtro empiezan con la primera copia diaria del plan.", f2_plan:"Plan", f2_p_pago:"de pago", f2_p_trial:"prueba gratis", f2_p_cortesia:"cortesía", f2_p_vitalicio:"de por vida", f2_p_gratis:"gratis", f2_p_nm:"no medido", f2_p_nm_why:"Esta cuenta aún no está en la copia diaria del plan.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"otra tienda", f2_st_panel:"panel", f2_st_whitelist:"lista de la app", f2_until:"hasta el {d}", f2_o_with:"con protocolo", f2_o_without:"sin protocolo", f2_o_done:"completo", f2_showing:"Mostrando {n} de {t} cuentas", f2_clear:"Quitar filtros", f2_clear_short:"Quitar", f2_filters:"Filtros", f2_show_n:"Mostrar {n} cuentas", f2_show_1:"Mostrar 1 cuenta", f2_none:"Ninguna cuenta con estos filtros.", f2_from_funnel:"desde \"¿Dónde se pierde gente?\"", f2_fun_chip:"Embudo: {s} · {n}", f2_rm:"Quitar filtro", f2_stuck_n:"{n} detenidas", f2_stuck_1:"1 detenida", f2_stuck_nm:"no medido", f2_stuck_aria:"{n} detenidas en {s}", f2_fun_hint:"toca un paso para ver quién se detuvo en él", f2_fun_note:"Detenida en un paso: llegó al anterior y no a este.", f2_sk_2:"sin correo confirmado", f2_sk_3:"confirmaron, sin onboarding", f2_sk_4:"onboarding hecho, sin protocolo", f2_sk_5:"con protocolo, sin dosis", f2_ny_court:"la cortesía vence en {n} días, el {d}", f2_ny_court1:"la cortesía vence en 1 día, el {d}", f2_ny_open:"Abrir cuenta", f2_ny_sub:"cortesías que vencen en 7 días", f2_mrr_copy:"copia del día", f2_mrr_gap:"día sin copia, en blanco", f2_mrr_90:"90 días", f2_mrr_nocopy:"sin copia", f2_mrr_none:"La línea empieza con la primera copia diaria del plan.", f2_mrr_aria:"MRR por día, 90 días", f2_pay_sub:"suscripciones de tienda activas y pagadas", f2_pay_out:"La prueba gratis y la cortesía quedan fuera de los de pago.", f2_rc_same:"Coincide con RevenueCat: {n} suscripciones.", f2_rc_more:"RevenueCat: {n} suscripciones, {d} más: también cuenta las cuentas de prueba.", f2_rc_less:"RevenueCat: {n} suscripciones, {d} menos: la copia es del {day}.", f2_copy_of:"copia del {d}", f2_split_nm:"La separación en de pago, prueba gratis y cortesía empieza con la primera copia diaria del plan.",
       f1_week:'{n} esta semana', f1_pull:'desliza para actualizar · {d}', f1_pull_hint:'Desliza hacia abajo para actualizar', f1_release:'Suelta para actualizar', f1_worst:'mayor pérdida: {a} → {b}', f1_s_w1:'cuentas', f1_s_w2:'confirmaron', f1_s_w3:'onboarding', f1_s_w4:'protocolo', f1_s_w5:'dosis', f1_aud_scope:'cuentas creadas en los últimos {n} días', f1_aud_note:'Solo totales, sumados en el servidor. Un grupo de menos de 5 personas aparece como <5.', f1_age_u18:'Menos de 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Iniciar sesión", li_signin_sub:"Acceso solo para cuentas autorizadas.", li_email:"Correo electrónico", li_email_ph:"nombre@ejemplo.com", li_password:"Contraseña", li_continue:"Continuar", li_fine:"La sesión termina al cerrar la pestaña o a las 12 horas.", li_code_title:"Código de verificación", li_code_sub:"Introduce el código de 6 dígitos de tu app de autenticación.", li_code:"Código", li_verify:"Verificar", li_back:"Volver", li_enrol_title:"Activa la verificación en dos pasos", li_enrol_sub:"Escanea el código QR con tu app de autenticación e introduce el código de 6 dígitos.", li_enrol_key:"¿No puedes escanearlo? Introduce esta clave:", li_enrol_on:"Activar", li_qr_alt:"Código QR para tu app de autenticación", li_err_creds:"Correo o contraseña incorrectos.", li_err_code:"Código incorrecto o caducado. Inténtalo de nuevo.", li_err_many:"Demasiados intentos. Espera 5 minutos y vuelve a intentarlo.", li_err_conn:"No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.", li_err_device:"Este dispositivo no está autorizado. Regístralo de nuevo en el panel o pide un nuevo acceso.", li_noauth_title:"Esta cuenta no tiene acceso al panel", li_noauth_sub:"No se ha cargado ningún dato. Inicia sesión con una cuenta autorizada.", li_signed_as:"Sesión iniciada como", li_signout:"Cerrar sesión", li_exp_title:"Tu sesión ha caducado", li_exp_sub:"Por seguridad, vuelve a iniciar sesión. No se ha cambiado nada.", li_exp_again:"Iniciar sesión de nuevo", li_step_title:"Confirma el código para continuar", li_step_sub:"Para hacer cambios se pide un código nuevo si la última verificación fue hace más de 15 minutos.", err_notconf:"El panel aún no está configurado en el servidor.",
@@ -693,6 +783,7 @@
       gl_active_t:'Usuarios activos', gl_active_d:'Usuarios únicos que activaron algún evento registrado en el periodo seleccionado.'
     },
     pt:{
+      f2_plan_none:"A coluna e o filtro começam na primeira cópia diária do plano.", f2_plan:"Plano", f2_p_pago:"pago", f2_p_trial:"teste grátis", f2_p_cortesia:"cortesia", f2_p_vitalicio:"vitalício", f2_p_gratis:"grátis", f2_p_nm:"não medido", f2_p_nm_why:"Esta conta ainda não está na cópia diária do plano.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"outra loja", f2_st_panel:"painel", f2_st_whitelist:"lista da app", f2_until:"até {d}", f2_o_with:"com protocolo", f2_o_without:"sem protocolo", f2_o_done:"completo", f2_showing:"Mostrando {n} de {t} contas", f2_clear:"Limpar filtros", f2_clear_short:"Limpar", f2_filters:"Filtros", f2_show_n:"Mostrar {n} contas", f2_show_1:"Mostrar 1 conta", f2_none:"Nenhuma conta com estes filtros.", f2_from_funnel:"vindo de \"Onde se perde gente?\"", f2_fun_chip:"Funil: {s} · {n}", f2_rm:"Tirar filtro", f2_stuck_n:"{n} paradas", f2_stuck_1:"1 parada", f2_stuck_nm:"não medido", f2_stuck_aria:"{n} paradas em {s}", f2_fun_hint:"toque numa etapa para ver quem parou nela", f2_fun_note:"Parada numa etapa: chegou à anterior e não a esta.", f2_sk_2:"sem e-mail confirmado", f2_sk_3:"confirmaram, sem onboarding", f2_sk_4:"onboarding feito, sem protocolo", f2_sk_5:"com protocolo, sem dose", f2_ny_court:"cortesia vence em {n} dias, em {d}", f2_ny_court1:"cortesia vence em 1 dia, em {d}", f2_ny_open:"Abrir conta", f2_ny_sub:"cortesias que vencem em 7 dias", f2_mrr_copy:"cópia do dia", f2_mrr_gap:"dia sem cópia, em branco", f2_mrr_90:"90 dias", f2_mrr_nocopy:"sem cópia", f2_mrr_none:"A linha começa na primeira cópia diária do plano.", f2_mrr_aria:"MRR por dia, 90 dias", f2_pay_sub:"assinaturas da loja ativas e pagas", f2_pay_out:"Teste grátis e cortesia ficam fora de pagantes.", f2_rc_same:"Bate com a RevenueCat: {n} assinaturas.", f2_rc_more:"RevenueCat: {n} assinaturas, {d} a mais: ela conta também as contas de teste.", f2_rc_less:"RevenueCat: {n} assinaturas, {d} a menos: a cópia é de {day}.", f2_copy_of:"cópia de {d}", f2_split_nm:"A separação em pago, teste grátis e cortesia começa na primeira cópia diária do plano.",
       f1_week:'{n} nesta semana', f1_pull:'puxe para atualizar · {d}', f1_pull_hint:'Puxe para atualizar', f1_release:'Solte para atualizar', f1_worst:'maior perda: {a} → {b}', f1_s_w1:'contas', f1_s_w2:'confirmaram', f1_s_w3:'onboarding', f1_s_w4:'protocolo', f1_s_w5:'dose', f1_aud_scope:'contas criadas nos últimos {n} dias', f1_aud_note:'Somente totais, somados no servidor. Um grupo com menos de 5 pessoas aparece como <5.', f1_age_u18:'Menos de 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Entrar", li_signin_sub:"Acesso restrito a contas autorizadas.", li_email:"E-mail", li_email_ph:"nome@exemplo.com", li_password:"Senha", li_continue:"Continuar", li_fine:"A sessão termina ao fechar a aba ou após 12 horas.", li_code_title:"Código de verificação", li_code_sub:"Digite o código de 6 dígitos do seu aplicativo autenticador.", li_code:"Código", li_verify:"Verificar", li_back:"Voltar", li_enrol_title:"Ative a verificação em duas etapas", li_enrol_sub:"Leia o código QR com o aplicativo autenticador e digite o código de 6 dígitos.", li_enrol_key:"Não consegue ler? Digite esta chave:", li_enrol_on:"Ativar", li_qr_alt:"Código QR para o aplicativo autenticador", li_err_creds:"E-mail ou senha incorretos.", li_err_code:"Código incorreto ou expirado. Tente novamente.", li_err_many:"Muitas tentativas. Aguarde 5 minutos e tente novamente.", li_err_conn:"Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.", li_err_device:"Este aparelho não está autorizado. Cadastre-o de novo no painel ou peça um novo acesso.", li_noauth_title:"Esta conta não tem acesso ao painel", li_noauth_sub:"Nenhum dado foi carregado. Entre com uma conta autorizada.", li_signed_as:"Conectado como", li_signout:"Sair", li_exp_title:"Sua sessão expirou", li_exp_sub:"Por segurança, entre novamente. Nada foi alterado.", li_exp_again:"Entrar novamente", li_step_title:"Confirme o código para continuar", li_step_sub:"Alterações pedem um código novo quando a última verificação tem mais de 15 minutos.", err_notconf:"O painel ainda não está configurado no servidor.",
@@ -779,6 +870,7 @@
       gl_active_t:'Usuários ativos', gl_active_d:'Usuários únicos que dispararam qualquer evento registrado no período selecionado.'
     },
     fr:{
+      f2_plan_none:"La colonne et le filtre commencent avec la première copie quotidienne de la formule.", f2_plan:"Formule", f2_p_pago:"payant", f2_p_trial:"essai gratuit", f2_p_cortesia:"offert", f2_p_vitalicio:"à vie", f2_p_gratis:"gratuit", f2_p_nm:"non mesuré", f2_p_nm_why:"Ce compte n'est pas encore dans la copie quotidienne de la formule.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"autre store", f2_st_panel:"panneau", f2_st_whitelist:"liste de l'app", f2_until:"jusqu'au {d}", f2_o_with:"avec protocole", f2_o_without:"sans protocole", f2_o_done:"terminé", f2_showing:"{n} comptes sur {t} affichés", f2_clear:"Effacer les filtres", f2_clear_short:"Effacer", f2_filters:"Filtres", f2_show_n:"Afficher {n} comptes", f2_show_1:"Afficher 1 compte", f2_none:"Aucun compte avec ces filtres.", f2_from_funnel:"depuis \"Où perd-on des gens ?\"", f2_fun_chip:"Entonnoir : {s} · {n}", f2_rm:"Retirer le filtre", f2_stuck_n:"{n} arrêtés", f2_stuck_1:"1 arrêté", f2_stuck_nm:"non mesuré", f2_stuck_aria:"{n} arrêtés à {s}", f2_fun_hint:"touchez une étape pour voir qui s'y est arrêté", f2_fun_note:"Arrêté à une étape : a atteint la précédente et pas celle-ci.", f2_sk_2:"sans e-mail confirmé", f2_sk_3:"confirmés, sans onboarding", f2_sk_4:"onboarding fait, sans protocole", f2_sk_5:"avec protocole, sans dose", f2_ny_court:"l'offre se termine dans {n} jours, le {d}", f2_ny_court1:"l'offre se termine dans 1 jour, le {d}", f2_ny_open:"Ouvrir le compte", f2_ny_sub:"offres qui se terminent sous 7 jours", f2_mrr_copy:"copie du jour", f2_mrr_gap:"jour sans copie, laissé vide", f2_mrr_90:"90 jours", f2_mrr_nocopy:"sans copie", f2_mrr_none:"La ligne commence avec la première copie quotidienne de la formule.", f2_mrr_aria:"MRR par jour, 90 jours", f2_pay_sub:"abonnements store actifs et payés", f2_pay_out:"L'essai gratuit et l'offert restent hors des payants.", f2_rc_same:"Correspond à RevenueCat : {n} abonnements.", f2_rc_more:"RevenueCat : {n} abonnements, {d} de plus : il compte aussi les comptes de test.", f2_rc_less:"RevenueCat : {n} abonnements, {d} de moins : la copie date du {day}.", f2_copy_of:"copie du {d}", f2_split_nm:"La répartition payant, essai gratuit et offert commence avec la première copie quotidienne de la formule.",
       f1_week:'{n} cette semaine', f1_pull:'tirez pour actualiser · {d}', f1_pull_hint:'Tirez vers le bas pour actualiser', f1_release:'Relâchez pour actualiser', f1_worst:'plus forte perte : {a} → {b}', f1_s_w1:'comptes', f1_s_w2:'confirmés', f1_s_w3:'onboarding', f1_s_w4:'protocole', f1_s_w5:'dose', f1_aud_scope:'comptes créés ces {n} derniers jours', f1_aud_note:'Totaux uniquement, additionnés sur le serveur. Un groupe de moins de 5 personnes s’affiche <5.', f1_age_u18:'Moins de 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Connexion", li_signin_sub:"Accès réservé aux comptes autorisés.", li_email:"Adresse e-mail", li_email_ph:"nom@exemple.com", li_password:"Mot de passe", li_continue:"Continuer", li_fine:"La session se termine à la fermeture de l'onglet ou après 12 heures.", li_code_title:"Code de vérification", li_code_sub:"Saisissez le code à 6 chiffres de votre application d'authentification.", li_code:"Code", li_verify:"Vérifier", li_back:"Retour", li_enrol_title:"Activez la validation en deux étapes", li_enrol_sub:"Scannez le code QR avec votre application d'authentification, puis saisissez le code à 6 chiffres.", li_enrol_key:"Impossible de scanner ? Saisissez cette clé :", li_enrol_on:"Activer", li_qr_alt:"Code QR pour votre application d'authentification", li_err_creds:"Adresse e-mail ou mot de passe incorrect.", li_err_code:"Code incorrect ou expiré. Réessayez.", li_err_many:"Trop de tentatives. Patientez 5 minutes, puis réessayez.", li_err_conn:"Impossible de joindre le serveur. Vérifiez votre connexion, puis réessayez.", li_err_device:"Cet appareil n’est pas autorisé. Enregistrez-le à nouveau dans le panneau ou demandez un nouvel accès.", li_noauth_title:"Ce compte n'a pas accès au panneau", li_noauth_sub:"Aucune donnée n'a été chargée. Connectez-vous avec un compte autorisé.", li_signed_as:"Connecté en tant que", li_signout:"Se déconnecter", li_exp_title:"Votre session a expiré", li_exp_sub:"Par sécurité, reconnectez-vous. Rien n'a été modifié.", li_exp_again:"Se reconnecter", li_step_title:"Confirmez le code pour continuer", li_step_sub:"Toute modification demande un nouveau code si la dernière vérification date de plus de 15 minutes.", err_notconf:"Le panneau n'est pas encore configuré sur le serveur.",
@@ -867,6 +959,7 @@
       gl_active_t:'Utilisateurs actifs', gl_active_d:'Utilisateurs uniques ayant déclenché un événement suivi durant la période sélectionnée.'
     },
     de:{
+      f2_plan_none:"Spalte und Filter beginnen mit der ersten täglichen Tarifkopie.", f2_plan:"Tarif", f2_p_pago:"zahlend", f2_p_trial:"Gratis-Test", f2_p_cortesia:"Kulanz", f2_p_vitalicio:"lebenslang", f2_p_gratis:"kostenlos", f2_p_nm:"nicht gemessen", f2_p_nm_why:"Dieses Konto ist noch nicht in der täglichen Tarifkopie.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"anderer Store", f2_st_panel:"Panel", f2_st_whitelist:"App-Liste", f2_until:"bis {d}", f2_o_with:"mit Protokoll", f2_o_without:"ohne Protokoll", f2_o_done:"abgeschlossen", f2_showing:"{n} von {t} Konten", f2_clear:"Filter löschen", f2_clear_short:"Löschen", f2_filters:"Filter", f2_show_n:"{n} Konten zeigen", f2_show_1:"1 Konto zeigen", f2_none:"Kein Konto mit diesen Filtern.", f2_from_funnel:"aus \"Wo verlieren wir Leute?\"", f2_fun_chip:"Trichter: {s} · {n}", f2_rm:"Filter entfernen", f2_stuck_n:"{n} gestoppt", f2_stuck_1:"1 gestoppt", f2_stuck_nm:"nicht gemessen", f2_stuck_aria:"{n} gestoppt bei {s}", f2_fun_hint:"tippe auf einen Schritt, um zu sehen, wer dort stoppte", f2_fun_note:"Bei einem Schritt gestoppt: den vorigen erreicht, diesen nicht.", f2_sk_2:"ohne bestätigte E-Mail", f2_sk_3:"bestätigt, ohne Onboarding", f2_sk_4:"Onboarding fertig, ohne Protokoll", f2_sk_5:"mit Protokoll, ohne Dosis", f2_ny_court:"Kulanz endet in {n} Tagen, am {d}", f2_ny_court1:"Kulanz endet in 1 Tag, am {d}", f2_ny_open:"Konto öffnen", f2_ny_sub:"Kulanzen, die in 7 Tagen enden", f2_mrr_copy:"Tageskopie", f2_mrr_gap:"Tag ohne Kopie, leer", f2_mrr_90:"90 Tage", f2_mrr_nocopy:"keine Kopie", f2_mrr_none:"Die Linie beginnt mit der ersten täglichen Tarifkopie.", f2_mrr_aria:"MRR pro Tag, 90 Tage", f2_pay_sub:"aktive, bezahlte Store-Abos", f2_pay_out:"Gratis-Test und Kulanz zählen nicht als zahlend.", f2_rc_same:"Stimmt mit RevenueCat überein: {n} Abos.", f2_rc_more:"RevenueCat: {n} Abos, {d} mehr: zählt auch Testkonten.", f2_rc_less:"RevenueCat: {n} Abos, {d} weniger: die Kopie ist vom {day}.", f2_copy_of:"Kopie vom {d}", f2_split_nm:"Die Aufteilung in zahlend, Gratis-Test und Kulanz beginnt mit der ersten täglichen Tarifkopie.",
       f1_week:'{n} diese Woche', f1_pull:'zum Aktualisieren ziehen · {d}', f1_pull_hint:'Zum Aktualisieren nach unten ziehen', f1_release:'Loslassen zum Aktualisieren', f1_worst:'größter Verlust: {a} → {b}', f1_s_w1:'Konten', f1_s_w2:'bestätigt', f1_s_w3:'Onboarding', f1_s_w4:'Protokoll', f1_s_w5:'Dosis', f1_aud_scope:'in den letzten {n} Tagen erstellte Konten', f1_aud_note:'Nur Summen, auf dem Server addiert. Eine Gruppe mit weniger als 5 Personen erscheint als <5.', f1_age_u18:'Unter 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Anmelden", li_signin_sub:"Zugang nur für freigegebene Konten.", li_email:"E-Mail", li_email_ph:"name@beispiel.de", li_password:"Passwort", li_continue:"Weiter", li_fine:"Die Sitzung endet, wenn Sie den Tab schließen, spätestens nach 12 Stunden.", li_code_title:"Bestätigungscode", li_code_sub:"Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.", li_code:"Code", li_verify:"Bestätigen", li_back:"Zurück", li_enrol_title:"Zwei-Faktor-Authentifizierung einrichten", li_enrol_sub:"Scannen Sie den QR-Code mit Ihrer Authenticator-App und geben Sie den 6-stelligen Code ein.", li_enrol_key:"Scannen nicht möglich? Diesen Schlüssel eingeben:", li_enrol_on:"Aktivieren", li_qr_alt:"QR-Code für Ihre Authenticator-App", li_err_creds:"E-Mail oder Passwort ist falsch.", li_err_code:"Code falsch oder abgelaufen. Bitte versuchen Sie es erneut.", li_err_many:"Zu viele Versuche. Bitte warten Sie 5 Minuten und versuchen Sie es erneut.", li_err_conn:"Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.", li_err_device:"Dieses Gerät ist nicht freigegeben. Registriere es erneut im Panel oder bitte um neuen Zugang.", li_noauth_title:"Dieses Konto hat keinen Zugriff auf das Panel", li_noauth_sub:"Es wurden keine Daten geladen. Melden Sie sich mit einem freigegebenen Konto an.", li_signed_as:"Angemeldet als", li_signout:"Abmelden", li_exp_title:"Ihre Sitzung ist abgelaufen", li_exp_sub:"Melden Sie sich aus Sicherheitsgründen erneut an. Es wurde nichts geändert.", li_exp_again:"Erneut anmelden", li_step_title:"Code bestätigen, um fortzufahren", li_step_sub:"Für Änderungen ist ein neuer Code nötig, wenn die letzte Bestätigung mehr als 15 Minuten zurückliegt.", err_notconf:"Das Panel ist auf dem Server noch nicht eingerichtet.",
@@ -959,6 +1052,7 @@
       gl_active_t:'Aktive Nutzer', gl_active_d:'Eindeutige Nutzer, die im gewählten Zeitraum ein erfasstes Ereignis ausgelöst haben.'
     },
     it:{
+      f2_plan_none:"La colonna e il filtro partono dalla prima copia giornaliera del piano.", f2_plan:"Piano", f2_p_pago:"pagante", f2_p_trial:"prova gratuita", f2_p_cortesia:"omaggio", f2_p_vitalicio:"a vita", f2_p_gratis:"gratis", f2_p_nm:"non misurato", f2_p_nm_why:"Questo account non è ancora nella copia giornaliera del piano.", f2_st_app_store:"App Store", f2_st_play_store:"Google Play", f2_st_other_store:"altro store", f2_st_panel:"pannello", f2_st_whitelist:"lista dell'app", f2_until:"fino al {d}", f2_o_with:"con protocollo", f2_o_without:"senza protocollo", f2_o_done:"completato", f2_showing:"{n} di {t} account mostrati", f2_clear:"Togli i filtri", f2_clear_short:"Togli", f2_filters:"Filtri", f2_show_n:"Mostra {n} account", f2_show_1:"Mostra 1 account", f2_none:"Nessun account con questi filtri.", f2_from_funnel:"da \"Dove si perde gente?\"", f2_fun_chip:"Imbuto: {s} · {n}", f2_rm:"Togli filtro", f2_stuck_n:"{n} fermi", f2_stuck_1:"1 fermo", f2_stuck_nm:"non misurato", f2_stuck_aria:"{n} fermi a {s}", f2_fun_hint:"tocca un passo per vedere chi si è fermato lì", f2_fun_note:"Fermo a un passo: ha raggiunto il precedente e non questo.", f2_sk_2:"senza e-mail confermata", f2_sk_3:"confermati, senza onboarding", f2_sk_4:"onboarding fatto, senza protocollo", f2_sk_5:"con protocollo, senza dose", f2_ny_court:"l'omaggio scade tra {n} giorni, il {d}", f2_ny_court1:"l'omaggio scade tra 1 giorno, il {d}", f2_ny_open:"Apri account", f2_ny_sub:"omaggi che scadono entro 7 giorni", f2_mrr_copy:"copia del giorno", f2_mrr_gap:"giorno senza copia, vuoto", f2_mrr_90:"90 giorni", f2_mrr_nocopy:"senza copia", f2_mrr_none:"La linea parte dalla prima copia giornaliera del piano.", f2_mrr_aria:"MRR al giorno, 90 giorni", f2_pay_sub:"abbonamenti store attivi e pagati", f2_pay_out:"Prova gratuita e omaggio restano fuori dai paganti.", f2_rc_same:"Coincide con RevenueCat: {n} abbonamenti.", f2_rc_more:"RevenueCat: {n} abbonamenti, {d} in più: conta anche gli account di prova.", f2_rc_less:"RevenueCat: {n} abbonamenti, {d} in meno: la copia è del {day}.", f2_copy_of:"copia del {d}", f2_split_nm:"La divisione in pagante, prova gratuita e omaggio parte dalla prima copia giornaliera del piano.",
       f1_week:'{n} questa settimana', f1_pull:'trascina per aggiornare · {d}', f1_pull_hint:'Trascina in basso per aggiornare', f1_release:'Rilascia per aggiornare', f1_worst:'perdita maggiore: {a} → {b}', f1_s_w1:'account', f1_s_w2:'confermati', f1_s_w3:'onboarding', f1_s_w4:'protocollo', f1_s_w5:'dose', f1_aud_scope:'account creati negli ultimi {n} giorni', f1_aud_note:'Solo totali, sommati sul server. Un gruppo con meno di 5 persone appare come <5.', f1_age_u18:'Meno di 18',
       // 3.1 login (docs/design/adm-31-login.html)
       li_signin_title:"Accedi", li_signin_sub:"Accesso riservato agli account autorizzati.", li_email:"Email", li_email_ph:"nome@esempio.it", li_password:"Password", li_continue:"Continua", li_fine:"La sessione termina alla chiusura della scheda o dopo 12 ore.", li_code_title:"Codice di verifica", li_code_sub:"Inserisci il codice a 6 cifre della tua app di autenticazione.", li_code:"Codice", li_verify:"Verifica", li_back:"Indietro", li_enrol_title:"Attiva la verifica in due passaggi", li_enrol_sub:"Inquadra il codice QR con la tua app di autenticazione e inserisci il codice a 6 cifre.", li_enrol_key:"Non riesci a inquadrarlo? Inserisci questa chiave:", li_enrol_on:"Attiva", li_qr_alt:"Codice QR per la tua app di autenticazione", li_err_creds:"Email o password errate.", li_err_code:"Codice errato o scaduto. Riprova.", li_err_many:"Troppi tentativi. Attendi 5 minuti e riprova.", li_err_conn:"Impossibile raggiungere il server. Controlla la connessione e riprova.", li_err_device:"Questo dispositivo non è autorizzato. Registralo di nuovo nel pannello o richiedi un nuovo accesso.", li_noauth_title:"Questo account non ha accesso al pannello", li_noauth_sub:"Non è stato caricato alcun dato. Accedi con un account autorizzato.", li_signed_as:"Accesso effettuato come", li_signout:"Esci", li_exp_title:"La sessione è scaduta", li_exp_sub:"Per sicurezza, accedi di nuovo. Non è stato modificato nulla.", li_exp_again:"Accedi di nuovo", li_step_title:"Conferma il codice per continuare", li_step_sub:"Per le modifiche serve un nuovo codice se l'ultima verifica risale a più di 15 minuti fa.", err_notconf:"Il pannello non è ancora configurato sul server.",
@@ -1459,8 +1553,42 @@
   }
   function accWhen(iso,lang){var d=new Date(iso);if(isNaN(d))return '';return d.toLocaleDateString(lang||'en',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString(lang||'en',{hour:'2-digit',minute:'2-digit'});}
   // [resumo-pure-end]
-  function payingCard(){var n=null;if(RC&&RC.status==='ok'&&RC.data&&RC.data.metrics){RC.data.metrics.forEach(function(m){if(m.id==='active_subscriptions')n=Number(m.value);});}
-    return '<div class="card kpi"><div class="label">'+esc(t('kpi_paying'))+'</div><div class="val">'+(n==null?'<span class="nm">'+esc(t('nm'))+'</span>':fmt(n))+'</div><div class="sub">'+esc(n==null?(RC&&RC.status!=='ok'?rcWhy(RC.status):''):t('kpi_paying_sub'))+'</div>'+srcBtn('V1')+'</div>';}
+  // F2-6: Pagantes = pago of the newest daily copy, with teste grátis and cortesia beside it (never added in) and
+  // RevenueCat's own count under it. Without a copy (tables missing): the RevenueCat number alone, as before.
+  function payingNote(s){if(s.rcSubs==null)return '';if(s.diff===0)return t('f2_rc_same',{n:fmt(s.rcSubs)});
+    return s.diff>0?t('f2_rc_more',{n:fmt(s.rcSubs),d:fmt(s.diff)}):t('f2_rc_less',{n:fmt(s.rcSubs),d:fmt(-s.diff),day:f2Day(s.day)});}
+  function payingSplitHtml(s){return '<div class="f2split"><div><b>'+fmt(s.pago)+'</b><span>'+esc(t('f2_p_pago'))+'</span></div><div><b>'+fmt(s.trial)+'</b><span>'+esc(t('f2_p_trial'))+'</span></div><div><b>'+fmt(s.cortesia)+'</b><span>'+esc(t('f2_p_cortesia'))+'</span></div></div>';}
+  function payingCard(){var s=f2Paying(PLANS,RC),n=s.rcSubs;
+    if(!s.measured)return '<div class="card kpi"><div class="label">'+esc(t('kpi_paying'))+'</div><div class="val">'+(n==null?'<span class="nm">'+esc(t('nm'))+'</span>':fmt(n))+'</div><div class="sub">'+esc(n==null?(RC&&RC.status!=='ok'?rcWhy(RC.status):''):t('kpi_paying_sub'))+'</div>'+(PLANS?'<div class="f2note">'+esc(t('f2_split_nm'))+'</div>':'')+srcBtn('V1')+'</div>';
+    var old=s.day!==utcDay(0);
+    return '<div class="card kpi"><div class="label">'+esc(t('kpi_paying'))+'</div><div class="val">'+fmt(s.pago)+'</div><div class="sub">'+esc(t('f2_pay_sub'))+(old?' · '+esc(t('f2_copy_of',{d:f2Day(s.day)})):'')+'</div>'
+      +payingSplitHtml(s)+'<div class="f2note">'+esc(t('f2_pay_out'))+(payingNote(s)?' '+esc(payingNote(s)):'')+'</div>'+srcBtn('V1')+'</div>';}
+  // dd/mm of a UTC day or ISO time, in the panel language.
+  function f2Day(d){if(!d)return '';var x=new Date(String(d).length===10?d+'T00:00:00Z':d);if(isNaN(x))return '';try{return x.toLocaleDateString(LANG,{day:'2-digit',month:'2-digit',timeZone:'UTC'});}catch(e){return String(d).slice(5,10);}}
+  function f2DayShort(d){var x=new Date(d+'T00:00:00Z');try{return x.toLocaleDateString(LANG,{day:'numeric',month:'short',timeZone:'UTC'}).replace('.','');}catch(e){return d.slice(5);}}
+  // F2-5: the MRR line of the last 90 daily copies; a day without a copy stays blank (a gap and a tick under it).
+  var MRR_S=null;
+  function mrrMoney(v,cur){return (cur&&cur!=='USD'?cur+' ':'$')+Number(v).toLocaleString(LANG,{maximumFractionDigits:0});}
+  function mrrReadTxt(i){var x=MRR_S&&MRR_S[i];if(!x)return '';return esc(f2DayShort(x.d))+' · <b>'+(x.v==null?esc(t('f2_mrr_nocopy')):esc(mrrMoney(x.v,x.cur)))+'</b>';}
+  function mrrSvg(series){
+    var W=320,H=64,TOP=6,BASE=56,g=f2MrrPath(series,W,H,TOP,BASE);
+    var h='<svg class="mrr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t('f2_mrr_aria'))+'" onpointermove="mrrMove(event,this)" onpointerleave="mrrLeave(this)">'
+      +'<line class="base" x1="4" x2="'+(W-4)+'" y1="'+BASE+'" y2="'+BASE+'" stroke-width="1"/>';
+    g.segs.forEach(function(d){h+='<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';});
+    g.gaps.forEach(function(i){h+='<line class="gapt" x1="'+g.px(i)+'" x2="'+g.px(i)+'" y1="'+(BASE+3)+'" y2="'+(BASE+7)+'" stroke-width="2" stroke-linecap="round"/>';});
+    h+='<line class="guide" x1="0" x2="0" y1="'+TOP+'" y2="'+BASE+'" stroke-width="1" visibility="hidden"/>';
+    if(g.last)h+='<circle class="dot" cx="'+g.last.x+'" cy="'+g.last.y+'" r="3.6"/>';
+    return h+'</svg>';
+  }
+  window.mrrMove=function(e,svg){if(!MRR_S)return;var r=svg.getBoundingClientRect();if(!r.width)return;var x=(e.clientX-r.left)/r.width*320;var i=Math.max(0,Math.min(89,Math.round((x-4)/(312/89))));
+    var g=svg.querySelector('.guide'),px=(i*312/89+4).toFixed(1);if(g){g.setAttribute('x1',px);g.setAttribute('x2',px);g.setAttribute('visibility','visible');}
+    var rd=svg.parentNode.querySelector('.mrrread');if(rd)rd.innerHTML=mrrReadTxt(i);};
+  window.mrrLeave=function(svg){var g=svg.querySelector('.guide');if(g)g.setAttribute('visibility','hidden');var rd=svg.parentNode.querySelector('.mrrread');if(rd)rd.innerHTML=mrrReadTxt(mrrLastIdx());};
+  function mrrLastIdx(){var k=89;if(MRR_S)for(var i=89;i>=0;i--)if(MRR_S[i].v!=null){k=i;break;}return k;}
+  // The line, its axis and legend; '' when there is no copy yet (then the old rule holds: nothing is drawn).
+  function mrrLineHtml(){var s=f2MrrSeries(PLANS,Date.now());MRR_S=s;if(!s.some(function(x){return x.v!=null;}))return '';
+    return mrrSvg(s)+'<div class="mrrax"><span>'+esc(f2DayShort(s[0].d))+'</span><span>'+esc(t('f2_mrr_90'))+'</span><span>'+esc(f2DayShort(s[89].d))+'</span></div>'
+      +'<div class="mrrleg"><span><i></i>'+esc(t('f2_mrr_copy'))+'</span><span><i class="gap"></i>'+esc(t('f2_mrr_gap'))+'</span></div>';}
   // MRR on the navy hero card, first and larger. The line of recent months appears only if a monthly series ever
   // comes with the payload: RevenueCat's overview gives today's MRR only, so nothing is drawn (never invented).
   function mrrSpark(){var s=RC&&RC.data&&RC.data.mrr_series;if(!Array.isArray(s)||s.length<2)return '';
@@ -1468,7 +1596,9 @@
     var pts=v.map(function(y,i){return Math.round(i/(v.length-1)*200)+','+Math.round(24-(y-mn)/r*20);}).join(' ');
     return '<svg class="spark" viewBox="0 0 200 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';}
   function mrrCard(){var m=null;if(RC&&RC.status==='ok'&&RC.data&&RC.data.metrics){RC.data.metrics.forEach(function(x){if(x.id==='mrr')m=x;});}
-    return '<div class="card kpi hero"><div class="label">MRR</div><div class="val">'+(m?(m.unit==='$'?'$':'')+Number(m.value).toLocaleString(LANG,{maximumFractionDigits:0}):'<span class="nm">'+esc(t('nm'))+'</span>')+'</div><div class="sub">'+esc(m?t('mob_kpi_mrr_sub'):(RC&&RC.status!=='ok'?rcWhy(RC.status):''))+'</div>'+mrrSpark()+srcBtn('V1')+'</div>';}
+    var line=mrrLineHtml(),series=f2MrrSeries(PLANS,Date.now());
+    return '<div class="card kpi hero"><div class="mrrtop"><div><div class="label">MRR</div><div class="val">'+(m?(m.unit==='$'?'$':'')+Number(m.value).toLocaleString(LANG,{maximumFractionDigits:0}):'<span class="nm">'+esc(t('nm'))+'</span>')+'</div></div>'+(line&&series?'<div class="mrrread">'+mrrReadTxt(mrrLastIdx())+'</div>':'')+'</div>'
+      +(line||mrrSpark())+'<div class="sub"'+(line?' style="margin-top:6px"':'')+'>'+esc(m?t('mob_kpi_mrr_sub'):(RC&&RC.status!=='ok'?rcWhy(RC.status):''))+'</div>'+(!line&&PLANS?'<div class="sub">'+esc(t('f2_mrr_none'))+'</div>':'')+srcBtn('V1')+'</div>';}
   function secKpis(){
     var c30=null;MG.headline.forEach(function(c){if(c.days===30)c30=c;});var a=MG.activation;
     var h='<section id="kpis">'+winSel()+'<div class="grid kpis f1">';
@@ -1491,24 +1621,30 @@
   function secChegam(){var g=MG.g4||{};
     return blk('chegam',t('q_chegam'),t('f1_week',{n:fmt(g.this_week||0)}),'<div class="qsub2">'+esc(t('q_chegam_sub'))+'</div>'+srcBtn('H2,G1')+'<canvas id="c-wk" height="110"></canvas>'+marksHtml()+'<div class="sent">'+chegamSentence()+'</div>');
   }
+  // F2-9: the people of the window's cohort stuck at step k (2..5), from the Contas rows.
+  function funStop(W,k){var rows=(D.accounts_list||{}).rows||[];if(!f2Measured(rows,k))return {measured:false};var n=f2StuckRows(rows,W.window,k).length;return {measured:true,n:n,label:t(n===1?'f2_stuck_1':'f2_stuck_n',{n:fmt(n)})};}
   function funnelLine(W){var ws=W?worstStep(W.funnel):null;return ws?t('f1_worst',{a:t('f1_s_'+ws.from.toLowerCase()),b:t('f1_s_'+ws.to.toLowerCase())}):rangeText(W&&W.window);}
   function secFunnelQ(){
     var W=MG.windows[MWIN];if(!W)return '';var steps=funnelSteps(W.funnel);var base=(steps[0]||{}).total||0;
-    var h='<div class="fq"><div class="qsub2">'+esc(t('q_funil_sub',{n:MWIN}))+'</div>'+srcBtn('W1,W2,W3,W4,W5');
-    steps.forEach(function(s){var w=base?Math.round(s.total/base*100):0;h+='<div><span>'+esc(t(s.id.toLowerCase()))+'</span><div class="b"><i style="width:'+w+'%"></i></div><span class="n"><b>'+fmt(s.total)+'</b>'+(s.pctPrev==null?'':' · '+s.pctPrev+'%')+'</span></div>';});
-    h+='<div class="qmore"><span>'+esc(rangeText(W.window))+'</span><a href="#" onclick="setTab(\'details\');return false;">›</a></div></div>';
+    var h='<div class="fq"><div class="qsub2">'+esc(t('q_funil_sub',{n:MWIN}))+'</div>'+srcBtn('W1,W2,W3,W4,W5')+'<div class="fhd">'+esc(t('f2_fun_hint'))+'</div>';
+    steps.forEach(function(s,i){var w=base?Math.round(s.total/base*100):0;var cells='<span>'+esc(t(s.id.toLowerCase()))+'</span><div class="b"><i style="width:'+w+'%"></i></div><span class="n"><b>'+fmt(s.total)+'</b>'+(s.pctPrev==null?'':' · '+s.pctPrev+'%')+'</span>';
+      if(!i){h+='<div class="f2r">'+cells+'<span></span></div>';return;}
+      var st=funStop(W,i+1);h+=st.measured?'<button class="f2r" onclick="funOpen('+(i+1)+')" aria-label="'+esc(t('f2_stuck_aria',{n:st.n,s:t(s.id.toLowerCase())}))+'">'+cells+'<span class="stk">'+esc(st.label)+'</span></button>':'<div class="f2r">'+cells+'<span class="stk nm">'+esc(t('f2_stuck_nm'))+'</span></div>';});
+    h+='<div class="fnote">'+esc(t('f2_fun_note'))+'</div><div class="qmore"><span>'+esc(rangeText(W.window))+'</span><a href="#" onclick="setTab(\'details\');return false;">›</a></div></div>';
     return blk('funil',t('q_funil'),funnelLine(W),h);
   }
   // 82: the Resumo starts here. 87: the e-mail is cut in this list too (picture); the card opened by a tap shows it whole.
   function nyRow(x){return '<li onclick="nyOpen(\''+esc(x.id)+'\')"><span>'+esc(maskEmail(x.email))+'<span class="why">'+esc(t(x.why==='unconfirmed'?'ny_unconfirmed':'ny_no_protocol',{d:x.days}))+'</span></span><span class="act'+(x.action==='resend'?' main':'')+'">'+esc(t(x.action==='resend'?'ny_resend':'ny_message'))+'</span></li>';}
   // An accepted partner invite: the tap opens that partner in the Divulgadores tab.
   function nyAccRow(x){return '<li onclick="nyCreator(\''+esc(x.id)+'\')"><span>'+esc(t('ny_acc',{n:x.name,d:accWhen(x.accepted_at,LANG)}))+'</span><span class="act">'+esc(t('ny_see'))+'</span></li>';}
-  function precisaInner(list,acc){acc=acc||[];if(!list.length&&!acc.length)return '<div class="muted">'+esc(t('q_precisa_none'))+'</div>';
-    return '<div class="need"><ul>'+acc.map(nyAccRow).join('')+list.map(nyRow).join('')+'</ul></div>'+(list.length?'<div class="qmore"><span>'+esc(t('ny_open',{n:fmt(list.length)}))+'</span></div>':'');}
-  function precisaLine(list,acc){return list.length?t('q_precisa_sub'):(acc.length?t('ny_acc_sub'):t('q_precisa_none'));}
+  // F2-8: a courtesy that ends within 7 days, with the button that opens the account.
+  function nyCourtRow(x){return '<li onclick="nyCourt(\''+esc(x.id)+'\')"><span>'+esc(maskEmail(x.email))+'<span class="why">'+esc(t(x.days===1?'f2_ny_court1':'f2_ny_court',{n:x.days,d:f2Day(x.end)}))+'</span></span><span class="act">'+esc(t('f2_ny_open'))+'</span></li>';}
+  function precisaInner(list,acc,court){acc=acc||[];court=court||[];if(!list.length&&!acc.length&&!court.length)return '<div class="muted">'+esc(t('q_precisa_none'))+'</div>';
+    return '<div class="need"><ul>'+acc.map(nyAccRow).join('')+list.map(nyRow).join('')+court.map(nyCourtRow).join('')+'</ul></div>'+(list.length?'<div class="qmore"><span>'+esc(t('ny_open',{n:fmt(list.length)}))+'</span></div>':'');}
+  function precisaLine(list,acc,court){court=court||[];var l=list.length?t('q_precisa_sub'):(acc.length?t('ny_acc_sub'):(court.length?'':t('q_precisa_none')));return court.length?(l?l+' · ':'')+t('f2_ny_sub'):l;}
   function secPrecisa(){
-    var list=needsYou((D.accounts_list||{}).rows,Date.now()),acc=acceptedPartners(CRN),n=list.length+acc.length;
-    return '<section id="precisa">'+blk('precisa',t('q_precisa'),precisaLine(list,acc),precisaInner(list,acc),n?'<span class="count">'+fmt(n)+'</span>':'')+'</section>';
+    var rows=(D.accounts_list||{}).rows,list=needsYou(rows,Date.now()),acc=acceptedPartners(CRN),court=f2Courtesy(PLANS,rows,Date.now()),n=list.length+acc.length+court.length;
+    return '<section id="precisa">'+blk('precisa',t('q_precisa'),precisaLine(list,acc,court),precisaInner(list,acc,court),n?'<span class="count">'+fmt(n)+'</span>':'')+'</section>';
   }
   // Website visits and store taps by origin (docs/specs/download-page.md section 1 item 8 and section 2). Read apart from
   // the summary: GET /api/adm?part=site. Same 7/30/90 window as the screen.
@@ -1517,6 +1653,18 @@
   var CRN=null;
   function loadCreatorsNeed(){AUTH.api('GET',null,'/api/adm-creators').then(function(x){if(x&&x.status===200&&x.j&&Array.isArray(x.j.creators)){CRN=x.j.creators;render();}},function(){});}
   function loadSite(){AUTH.api('GET',null,'/api/adm?part=site').then(function(x){if(x&&x.status===200&&x.j&&x.j.site){SITE=x.j.site;render();}},function(){});}
+  // F2: the daily plan copy, read apart from the summary (GET /api/adm?part=plans); null until it answers, then
+  // { days, latest, by_user } or { missing: true } (tables not there: no plan data, the old numbers stay).
+  var PLANS=null, SNAP_DONE=false;
+  function loadPlans(){AUTH.api('GET',null,'/api/adm?part=plans').then(function(x){if(x&&x.status===200&&x.j&&x.j.plans&&!x.j.plans.error){PLANS=x.j.plans;render();}},function(){});}
+  // Once per page: ask the server for today's copy (it does nothing when the copy exists); fire and forget, and
+  // read the copy again only when today's was not there yet.
+  function triggerSnapshot(){if(SNAP_DONE)return;SNAP_DONE=true;AUTH.api('GET',null,'/api/adm-snapshot').then(function(x){if(x&&x.status===204&&!(PLANS&&PLANS.latest&&PLANS.latest.day===utcDay(0)))loadPlans();},function(){});}
+  function goAccounts(){if(isMobile()){MOB.tab='contas';MOB.more=null;MOB.menu=false;}else{TAB='accounts';try{localStorage.setItem('dt_adm_tab',TAB);}catch(e){}}}
+  // F2-8: Abrir conta: Contas on the courtesies, the account's card open.
+  window.nyCourt=function(id){if(!id)return;accFlReset();ACCFL.plan='cortesia';ACCQ='';ACCV='real';goAccounts();window.selectAccount(id,false);};
+  // F2-9: a funnel step opens Contas on exactly the people stuck there (same rows, same count as the step's chip).
+  window.funOpen=function(k){var W=MG&&MG.windows&&MG.windows[MWIN];if(!W)return;accFlReset();ACCFL.stage={k:k,w:W.window};ACCQ='';ACCV='real';US=null;SEL={};goAccounts();render();try{window.scrollTo(0,0);}catch(e){}};
   function siteWin(){return SITE&&SITE.windows?SITE.windows[String(MWIN)]:null;}
   function siteLabel(r){var k='og_'+r.origin;var v=t(k);return r.creator?r.label:(v&&v!==k?v:r.label);}
   function siteLine(){if(!SITE)return t('site_loading');if(SITE.missing)return t('site_missing');var w=siteWin();return w?t('site_line',{n:fmt(w.visits_total||0),c:fmt(w.clicks_total||0)}):t('site_none');}
@@ -1730,7 +1878,8 @@
   // plus the "Contas de teste" view so the founder can undo. The only write of the panel.
   var ACCV='real', ACCQ='', SEL={}, MSG=null;
   var ACCSORT={key:'created',dir:'desc'};
-  var ACCFL={platform:'all',provider:'all',onboarded:'all',protocols:'all',rule:false};
+  var ACCFL={platform:'all',provider:'all',onboarded:'all',protocols:'all',rule:false,plan:'all',stage:null}, ACCSHEET=false;
+  function accFlReset(){ACCFL={platform:'all',provider:'all',onboarded:'all',protocols:'all',rule:false,plan:'all',stage:null};}
   // Pure helpers; __tests__/admManagement.test.js evaluates the block between the markers as-is.
   // [acc-pure-start]
   var RULE_RE=/^[a-z]+\.[0-9]{5,6}@gmail\.com$/;
@@ -1760,6 +1909,10 @@
       if(f.protocols==='with'&&!r.has_active_protocol)return false;
       if(f.protocols==='without'&&r.has_active_protocol)return false;
       if(f.rule&&!RULE_RE.test(String(r.email).toLowerCase()))return false;
+      // F2-7: the plan of the daily copy (f.planOf gives it; 'nm' = no copy for this account).
+      if(f.plan&&f.plan!=='all'){var pl=typeof f.planOf==='function'?f.planOf(r):null;if((pl?pl.plan:'nm')!==f.plan)return false;}
+      // F2-9: the people stuck at one funnel step (f.stage = {k, w}; f.stuckRows gives the step's rows).
+      if(f.stage&&typeof f.stuckRows==='function'&&f.stuckRows([r],f.stage.w,f.stage.k).length!==1)return false;
       return true;
     });
   }
@@ -1791,6 +1944,53 @@
     return h+'</div>';
   }
   // [acc-pure-end]
+  // [f2-pure-start]
+  // Panel redesign part 2 (docs/specs/redesenho-f2.md, design "101 A"). P = the answer of GET /api/adm?part=plans:
+  // { days, latest, by_user } or { missing: true } while the tables are not there. Pure helpers, run as-is by
+  // __tests__/admRedesenhoF2.test.js together with the acc-pure block.
+  // F2-7: one Contas row's plan in the newest copy; null = not measured (no copy, or the account is newer than it).
+  function f2PlanOf(P,r){var x=P&&P.by_user&&r?P.by_user[String(r.id||'').toLowerCase()]:null;return x?{plan:x.p,store:x.s||null,end:x.e||null}:null;}
+  // F2-7 (decision "101 A"): each option of a group counts the accounts that would show if it were chosen, with
+  // the other chosen filters kept. filterFn is accFilter.
+  function f2Facet(rows,f,key,opts,filterFn){return opts.map(function(o){var g={},k;for(k in f)g[k]=f[k];g[key]=o;return {v:o,n:filterFn(rows,g).length};});}
+  // F2-9: is the row stuck at funnel step k (2..5: reached the step before and not this one)? The server marks the
+  // rows (r.stuck) when it can; without that the page knows steps 2 and 3 from the row itself, the others are null.
+  function f2Stuck(r,k){if(Array.isArray(r.stuck))return r.stuck.indexOf(k)>=0;var e=!!(r.confirmed||r.last_sign_in);if(k===2)return !e;if(k===3)return e&&!r.onboarded;return null;}
+  function f2Measured(rows,k){return k<=3||(rows||[]).some(function(r){return r&&Array.isArray(r.stuck);});}
+  // The funnel's cohort is the accounts created in the window (w = {start, end}, end excluded), as on the server.
+  function f2StuckRows(rows,w,k){return (rows||[]).filter(function(r){return r&&w&&r.created>=w.start&&r.created<w.end&&f2Stuck(r,k)===true;});}
+  // F2-8: courtesies of real accounts that end within the next 7 days, soonest first.
+  function f2Courtesy(P,rows,nowMs){
+    var by={},out=[];(rows||[]).forEach(function(r){if(r&&r.id)by[String(r.id).toLowerCase()]=r;});
+    var u=(P&&P.by_user)||{};Object.keys(u).forEach(function(id){var x=u[id],ms=x&&x.p==='cortesia'&&x.e?Date.parse(x.e):NaN,r=by[id];
+      if(!r||!isFinite(ms)||ms<=nowMs||ms-nowMs>7*86400000)return;
+      out.push({id:r.id,email:r.email,days:Math.max(1,Math.ceil((ms-nowMs)/86400000)),end:new Date(ms).toISOString().slice(0,10),ms:ms,why:'courtesy_end',action:'open'});});
+    out.sort(function(a,b){return a.ms-b.ms;});return out;
+  }
+  // F2-5: the 90 UTC days ending today; v = MRR of that day's copy, null when there is no copy (shown blank).
+  function f2MrrSeries(P,nowMs){
+    var by={};((P&&P.days)||[]).forEach(function(d){if(d&&d.day)by[String(d.day).slice(0,10)]=d;});
+    var out=[],t0=Date.parse(new Date(nowMs).toISOString().slice(0,10)+'T00:00:00Z');
+    for(var i=89;i>=0;i--){var d=new Date(t0-i*86400000).toISOString().slice(0,10),x=by[d];out.push({d:d,v:x&&x.mrr_cents!=null&&isFinite(Number(x.mrr_cents))?Number(x.mrr_cents)/100:null,cur:x?x.currency||null:null});}
+    return out;
+  }
+  // The line as SVG path pieces: a new piece after every blank day; gaps = the blank days' indexes.
+  function f2MrrPath(series,W,H,top,base){
+    var n=series.length,max=0;series.forEach(function(x){if(x.v!=null&&x.v>max)max=x.v;});max=max>0?max*1.15:1;
+    var px=function(i){return +(i*(W-8)/Math.max(1,n-1)+4).toFixed(1);},py=function(v){return +(base-(v/max)*(base-top)).toFixed(1);};
+    var segs=[],cur='',gaps=[],last=null;
+    series.forEach(function(x,i){if(x.v==null){gaps.push(i);if(cur)segs.push(cur);cur='';return;}cur+=(cur?' L':'M')+px(i)+' '+py(x.v);last={i:i,x:px(i),y:py(x.v),v:x.v};});
+    if(cur)segs.push(cur);
+    return {segs:segs,gaps:gaps,max:max,last:last,px:px,py:py};
+  }
+  // F2-6: Pagantes = pago of the newest copy; trial and cortesia beside it; RevenueCat's own count for comparison.
+  function f2Paying(P,RC){
+    var rcSubs=null,rcTrials=null;var ms=RC&&RC.status==='ok'&&RC.data&&RC.data.metrics||[];
+    ms.forEach(function(m){if(m&&m.id==='active_subscriptions')rcSubs=Number(m.value);if(m&&m.id==='active_trials')rcTrials=Number(m.value);});
+    var L=P&&P.latest;if(!L)return {measured:false,rcSubs:rcSubs,rcTrials:rcTrials};
+    return {measured:true,day:L.day,pago:Number(L.active_subs)||0,trial:Number(L.trials)||0,cortesia:Number(L.courtesies)||0,rcSubs:rcSubs,rcTrials:rcTrials,diff:rcSubs==null?null:rcSubs-(Number(L.active_subs)||0)};
+  }
+  // [f2-pure-end]
   // 3.3 Users tab (docs/specs/admin-panel.md Phase 3 › 3.3, US1–US8; founder 2026-10-22: one Opções menu for the
   // selected account, no per-row buttons). Pure helpers; __tests__/admAccounts.test.js evaluates this block as-is
   // together with the prem-pure block (premActions, premPlanLabel, premUtc).
@@ -1878,20 +2078,64 @@
     return h+'<div class="lbtns">'+close('btn_cancel')+'<button type="button" class="lbtn" data-rs="go"'+(st.busy?' disabled':'')+'>'+esc(st.busy?t('rs_sending'):t('rs_send'))+'</button></div>';
   }
   // [us-pure-end]
-  function accFiltered(rows){return accSort(accFilter(rows,{q:ACCQ,platform:ACCFL.platform,provider:ACCFL.provider,onboarded:ACCFL.onboarded,protocols:ACCFL.protocols,rule:ACCFL.rule}),ACCSORT.key,ACCSORT.dir);}
+  function accF(){return {q:ACCQ,platform:ACCFL.platform,provider:ACCFL.provider,onboarded:ACCFL.onboarded,protocols:ACCFL.protocols,rule:ACCFL.rule,plan:ACCFL.plan,planOf:function(r){return f2PlanOf(PLANS,r);},stage:ACCFL.stage,stuckRows:f2StuckRows};}
+  function accFiltered(rows){return accSort(accFilter(rows,accF()),ACCSORT.key,ACCSORT.dir);}
+  // F2-7: the Plano cell: the plan of the newest daily copy, its store and end; "não medido" when there is no copy.
+  var F2_STORE={app_store:'f2_st_app_store',play_store:'f2_st_play_store',other_store:'f2_st_other_store',panel:'f2_st_panel',whitelist:'f2_st_whitelist'};
+  function planCell(r){var p=f2PlanOf(PLANS,r);if(!p)return '<span class="nm" title="'+esc(t('f2_p_nm_why'))+'">'+esc(t('f2_p_nm'))+'</span>';
+    var sub=[p.store&&F2_STORE[p.store]?t(F2_STORE[p.store]):'',p.end&&p.plan!=='gratis'?t('f2_until',{d:f2Day(p.end)}):''].filter(Boolean).join(' · ');
+    return '<span class="pl'+(p.plan==='pago'?' pago':p.plan==='gratis'?' gratis':'')+'">'+esc(t('f2_p_'+p.plan))+'</span>'+(sub?'<span class="pls">'+esc(sub)+'</span>':'');}
+  // F2-7: the filter bar. Each option counts the accounts that would show with it, the other chosen filters kept.
+  var F2_GROUPS=[['plan','f2_plan','fl-plan'],['platform','fl_platform','fl-platform'],['onboarded','fl_onboarding','fl-onboarding'],['protocols','fl_protocols','fl-protocols'],['provider','fl_login','fl-login']];
+  function f2Opts(key){
+    if(key==='plan'){var o=[['all',t('o_all')]].concat(['pago','trial','cortesia','vitalicio','gratis'].map(function(p){return [p,t('f2_p_'+p)];}));return o;}
+    if(key==='platform')return [['all',t('o_all')],['ios',t('pf_ios')],['android',t('pf_android')],['unknown',t('pf_unknown')]];
+    if(key==='onboarded')return [['all',t('o_all')],['yes',t('f2_o_done')],['no',t('o_no')]];
+    if(key==='protocols')return [['all',t('o_all')],['with',t('f2_o_with')],['without',t('f2_o_without')]];
+    return [['all',t('o_all')],['apple','Apple'],['google','Google'],['email',t('st_email')]];
+  }
+  function f2Chips(rows,key){var f=accF(),opts=f2Opts(key);
+    if(key==='plan'&&PLANS&&PLANS.latest&&rows.some(function(r){return !f2PlanOf(PLANS,r);}))opts.push(['nm',t('f2_p_nm')]);
+    var n=f2Facet(rows,f,key,opts.map(function(o){return o[0];}),accFilter);
+    return opts.map(function(o,i){var on=ACCFL[key]===o[0],c=n[i].n;return '<button class="fc'+(on?' on':'')+(o[0]==='all'?' all':'')+(c===0&&!on?' zero':'')+'" onclick="f2Pick(\''+key+'\',\''+o[0]+'\')">'+esc(o[1])+' <em>'+fmt(c)+'</em></button>';}).join('');}
+  function f2Group(rows,g,sheet){var body=g[0]==='plan'&&!(PLANS&&PLANS.latest)?'<span class="fgnm">'+esc(t('f2_p_nm'))+' · '+esc(t('f2_plan_none'))+'</span>':f2Chips(rows,g[0]);
+    return '<div class="fgrp'+(g[0]==='plan'&&!sheet?' wide':'')+'" id="'+g[2]+(sheet?'-s':'')+'"><span class="fgl">'+esc(t(g[1]))+'</span>'+(sheet?'<div class="chips">'+body+'</div>':body)+'</div>';}
+  function f2On(){return F2_GROUPS.filter(function(g){return ACCFL[g[0]]!=='all';}).length+(ACCFL.rule?1:0);}
+  function f2StageChip(){return ACCFL.stage?'<span class="ac fun">'+esc(t('f2_fun_chip',{s:t('f2_sk_'+ACCFL.stage.k),n:fmt(f2StuckRows((D.accounts_list||{}).rows,ACCFL.stage.w,ACCFL.stage.k).length)}))+'<button onclick="f2ClearStage()" aria-label="'+esc(t('f2_rm'))+'">×</button></span>':'';}
+  function f2Active(){var h=f2StageChip();
+    F2_GROUPS.forEach(function(g){var v=ACCFL[g[0]];if(v==='all')return;var o=f2Opts(g[0]).concat([['nm',t('f2_p_nm')]]).filter(function(x){return x[0]===v;})[0];h+='<span class="ac">'+esc(t(g[1]))+': '+esc(o?o[1]:v)+'<button onclick="f2Pick(\''+g[0]+'\',\'all\')" aria-label="'+esc(t('f2_rm'))+'">×</button></span>';});
+    return h;}
+  function f2Bar(all,rows,search){
+    var any=f2On()||!!ACCFL.stage||!!String(ACCQ).trim(),ac=f2Active();
+    var rule='<label class="chk"><input type="checkbox" id="fl-rule"'+(ACCFL.rule?' checked':'')+' onchange="setAccFl(\'rule\',this.checked)" /> '+esc(t('fl_rule'))+'</label>';
+    if(isMobile()){var n=f2On()+(ACCFL.stage?1:0);
+      return '<div class="accbar">'+search+'</div><div class="f2pbar"><button class="fbtn" onclick="f2Sheet(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>'+esc(t('f2_filters'))+(n?' <span class="count">'+n+'</span>':'')+'</button><span class="f2res" style="margin-left:auto">'+t('f2_showing',{n:'<b>'+fmt(rows.length)+'</b>',t:fmt(all.length)})+'</span></div>'
+        +(ac?'<div class="f2hs">'+ac+'</div>':'');}
+    return '<div class="fbar"><div class="frow">'+search+rule+'<span class="f2res">'+t('f2_showing',{n:'<b>'+fmt(rows.length)+'</b>',t:fmt(all.length)})+'</span>'+(any?'<button class="lnk" onclick="f2ClearAll()">'+esc(t('f2_clear'))+'</button>':'')+'</div>'
+      +(ac?'<div class="achips">'+ac+(ACCFL.stage?'<span class="acfrom">'+esc(t('f2_from_funnel'))+'</span>':'')+'</div>':'')
+      +'<div class="fgroups">'+F2_GROUPS.map(function(g){return f2Group(all,g,false);}).join('')+'</div></div>';}
+  // The phone sheet: the same groups and counts; the bottom button says how many accounts will show.
+  function f2SheetHtml(all,rows){if(!ACCSHEET||!isMobile())return '';var n=rows.length;
+    return '<div id="f2-sheet" onclick="if(event.target===this)f2Sheet(false)"><div class="sht" role="dialog" aria-modal="true" aria-label="'+esc(t('f2_filters'))+'"><div class="shh"><span class="handle"></span><div><b>'+esc(t('f2_filters'))+'</b><button class="lnk" onclick="f2ClearAll()">'+esc(t('f2_clear_short'))+'</button></div></div>'
+      +'<div class="shb">'+(ACCFL.stage?'<div class="achips">'+f2StageChip()+'</div>':'')+F2_GROUPS.map(function(g){return f2Group(all,g,true);}).join('')
+      +'<label class="chk"><input type="checkbox"'+(ACCFL.rule?' checked':'')+' onchange="setAccFl(\'rule\',this.checked)" /> '+esc(t('fl_rule'))+'</label></div>'
+      +'<div class="shf"><button onclick="f2ClearAll()">'+esc(t('f2_clear_short'))+'</button><button class="pri" onclick="f2Sheet(false)">'+esc(n===1?t('f2_show_1'):t('f2_show_n',{n:fmt(n)}))+'</button></div></div></div>';}
+  window.f2Pick=function(k,v){ACCFL[k]=(ACCFL[k]===v&&v!=='all')?'all':v;render();};
+  window.f2ClearStage=function(){ACCFL.stage=null;render();};
+  window.f2ClearAll=function(){accFlReset();ACCQ='';render();};
+  window.f2Sheet=function(on){ACCSHEET=!!on;render();};
   function thSort(key,label,left){var on=ACCSORT.key===key;return '<th class="sortable'+(on?' sorted':'')+'"'+(left?' style="text-align:left"':'')+' onclick="setAccSort(\''+key+'\')">'+esc(label)+(on?(ACCSORT.dir==='asc'?' ▲':' ▼'):'')+'</th>';}
-  function flSel(id,labelKey,opts,cur,onchange){return '<label>'+esc(t(labelKey))+' <select id="'+id+'" onchange="'+onchange+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';}
   // One row of the Contas list: a click (or Enter) selects the account and opens its card (founder 2026-10-22).
   function accRowReal(r){
     var pf=accPlatform(r);var pfl=pf==='ios'?t('pf_ios'):pf==='android'?t('pf_android'):t('pf_unknown')+(pf==='mixed'?' (mixed)':'');
     var badge=r.excepted?' <span class="pill off">'+esc(t('badge_exc'))+'</span>':'';
-    return '<tr class="acc-row'+(US&&US.id===r.id?' sel':'')+'" data-acc="'+esc(r.id)+'" tabindex="0"><td class="chk"><input type="checkbox" '+(SEL[r.email]?'checked':'')+' onchange="toggleSel(\''+esc(r.email)+'\',this.checked)" /></td><td class="em">'+esc(listEmail(r.email))+(r.confirmed?'':' <span class="nmwhy">· '+esc(t('acc_unconfirmed'))+'</span>')+badge+'</td><td data-l="'+esc(t('acc_created'))+'">'+esc(r.created)+'</td><td data-l="'+esc(t('acc_method'))+'">'+esc(r.provider||'—')+'</td><td data-l="'+esc(t('acc_platform'))+'">'+esc(pfl)+'</td><td data-l="'+esc(t('acc_protocols'))+'">'+(r.has_active_protocol?t('acc_yes'):t('acc_no'))+'</td><td data-l="'+esc(t('acc_last_sign_in'))+'">'+esc(r.last_sign_in||'—')+'</td></tr>';
+    return '<tr class="acc-row'+(US&&US.id===r.id?' sel':'')+'" data-acc="'+esc(r.id)+'" tabindex="0"><td class="chk"><input type="checkbox" '+(SEL[r.email]?'checked':'')+' onchange="toggleSel(\''+esc(r.email)+'\',this.checked)" /></td><td class="em">'+esc(listEmail(r.email))+(r.confirmed?'':' <span class="nmwhy">· '+esc(t('acc_unconfirmed'))+'</span>')+badge+'</td><td data-l="'+esc(t('acc_created'))+'">'+esc(r.created)+'</td><td data-l="'+esc(t('f2_plan'))+'" style="text-align:left">'+planCell(r)+'</td><td data-l="'+esc(t('acc_method'))+'">'+esc(r.provider||'—')+'</td><td data-l="'+esc(t('acc_platform'))+'">'+esc(pfl)+'</td><td data-l="'+esc(t('acc_protocols'))+'">'+(r.has_active_protocol?t('acc_yes'):t('acc_no'))+'</td><td data-l="'+esc(t('acc_last_sign_in'))+'">'+esc(r.last_sign_in||'—')+'</td></tr>';
   }
   function accRowTest(x){
     var b=x.kind==='rule'?t('badge_rule'):x.kind==='domain'?t('badge_domain'):t('badge_list');
     return '<tr class="acc-row'+(US&&US.id===x.id?' sel':'')+'" data-acc="'+esc(x.id)+'" data-test="1" tabindex="0"><td class="chk"><input type="checkbox" '+(SEL[x.email]?'checked':'')+' onchange="toggleSel(\''+esc(x.email)+'\',this.checked)" /></td><td class="em">'+esc(listEmail(x.email))+'</td><td style="text-align:left"><span class="pill off">'+esc(b)+'</span></td></tr>';
   }
-  function accHeadReal(){return '<tr class="acc-hdr"><th class="chk"></th>'+thSort('email',t('acc_email'),true)+thSort('created',t('acc_created'))+thSort('provider',t('acc_method'))+thSort('platform',t('acc_platform'))+thSort('protocols',t('acc_protocols'))+thSort('last',t('acc_last_sign_in'))+'</tr>';}
+  function accHeadReal(){return '<tr class="acc-hdr"><th class="chk"></th>'+thSort('email',t('acc_email'),true)+thSort('created',t('acc_created'))+'<th class="nolab" style="text-align:left">'+esc(t('f2_plan'))+'</th>'+thSort('provider',t('acc_method'))+thSort('platform',t('acc_platform'))+thSort('protocols',t('acc_protocols'))+thSort('last',t('acc_last_sign_in'))+'</tr>';}
   function usAside(){
     if(!US)return '<aside class="acc-card" id="acc-card"><div class="us-empty"><h4>'+esc(t('us_pick_t'))+'</h4>'+esc(t('us_pick'))+'</div></aside>';
     US.lang=LANG;
@@ -1906,7 +2150,7 @@
     var search='<input type="search" id="acc-search" placeholder="'+esc(t('us_search_ph'))+'" value="'+esc(ACCQ)+'" oninput="setAccQuery(this.value)" />';
     // US1: an exact Supabase / RevenueCat id finds the account in either view; an anonymous RC id is not an account.
     var hit=accSearch(AL,ACCQ);
-    var L='',shown,filtered;
+    var L='',shown,filtered,FB='';
     if(hit.kind==='id'||hit.kind==='rc_anon'){
       shown=hit.hits.map(function(x){return x.row;});filtered=true;
       L+='<div class="accbar">'+search+'</div>';
@@ -1918,16 +2162,14 @@
       }
     } else if(ACCV==='real'){
       var rows=accFiltered(AL.rows);
-      shown=rows;filtered=accFiltersOn({q:ACCQ,platform:ACCFL.platform,provider:ACCFL.provider,onboarded:ACCFL.onboarded,protocols:ACCFL.protocols,rule:ACCFL.rule});
-      L+='<div class="accbar">'+search
-        +flSel('fl-platform','fl_platform',[['all',t('o_all')],['ios',t('pf_ios')],['android',t('pf_android')],['unknown',t('pf_unknown')]],ACCFL.platform,"setAccFl('platform',this.value)")
-        +flSel('fl-login','fl_login',[['all',t('o_all')],['google','google'],['apple','apple'],['email','email']],ACCFL.provider,"setAccFl('provider',this.value)")
-        +flSel('fl-onboarding','fl_onboarding',[['all',t('o_all')],['yes',t('o_yes')],['no',t('o_no')]],ACCFL.onboarded,"setAccFl('onboarded',this.value)")
-        +flSel('fl-protocols','fl_protocols',[['all',t('o_all')],['with',t('o_yes')],['without',t('o_no')]],ACCFL.protocols,"setAccFl('protocols',this.value)")
-        +'<label><input type="checkbox" id="fl-rule"'+(ACCFL.rule?' checked':'')+' onchange="setAccFl(\'rule\',this.checked)" /> '+esc(t('fl_rule'))+'</label></div>';
+      shown=rows;filtered=accFiltersOn({q:ACCQ,platform:ACCFL.platform,provider:ACCFL.provider,onboarded:ACCFL.onboarded,protocols:ACCFL.protocols,rule:ACCFL.rule})||ACCFL.plan!=='all'||!!ACCFL.stage;
+      // F2-7: the filter bar (computer) or the Filtros button and its sheet (phone) replace the selects.
+      // On the computer the bar spans the list and the card (design "101 A"); on the phone it sits on the list.
+      if(isMobile())L+=f2Bar(AL.rows||[],rows,search);else FB=f2Bar(AL.rows||[],rows,search);
       L+='<div class="accbar"><button onclick="selectAllShown()">'+esc(t('select_all'))+'</button><span class="sel">'+esc(t('n_selected',{n:fmt(nsel)}))+' · '+esc(t('sort_hint'))+'</span>'
         +'<button class="on" onclick="markTests(true)"'+(nsel?'':' disabled')+'>'+esc(t('btn_mark'))+'</button></div>';
-      L+='<div class="card"><div class="tscroll"><table class="cmp acc">'+accHeadReal()+rows.map(accRowReal).join('')+'</table></div></div>';
+      L+='<div class="card"><div class="tscroll"><table class="cmp acc">'+accHeadReal()+rows.map(accRowReal).join('')+'</table>'+(rows.length?'':'<div class="muted" style="text-align:center;padding:20px">'+esc(t('f2_none'))+'</div>')+'</div></div>';
+      L+=f2SheetHtml(AL.rows||[],rows);
     } else {
       var tests=accSort((AL.tests||[]).filter(function(x){var q=ACCQ.trim().toLowerCase();return !q||String(x.email).toLowerCase().indexOf(q)>=0;}),ACCSORT.key==='kind'?'kind':'email',ACCSORT.key==='kind'?ACCSORT.dir:(ACCSORT.key==='email'?ACCSORT.dir:'asc'));
       shown=tests;filtered=accFiltersOn({q:ACCQ});
@@ -1939,7 +2181,7 @@
     // One summary strip (founder 2026-10-22) for the list being viewed; it replaced the two running-text lines.
     h+=accStripHtml(accStrip(shown,{total:all.length,filtered:filtered}),{view:ACCV,testExcluded:AL.test_excluded},t,esc,fmt);
     if(MSG)h+='<div class="msg '+(MSG.ok?'ok':'err')+'">'+esc(MSG.text)+'</div>';
-    h+='<div class="acc-split"><div class="acc-list">'+L+'</div>'+usAside()+'</div>';
+    h+=FB+'<div class="acc-split"><div class="acc-list">'+L+'</div>'+usAside()+'</div>';
     return h+'</section>';
   }
   function shownEmails(){var AL=D.accounts_list||{};if(ACCV==='real')return accFiltered(AL.rows).map(function(r){return r.email;});var q=ACCQ.trim().toLowerCase();return (AL.tests||[]).map(function(x){return x.email;}).filter(function(e){return !q||e.toLowerCase().indexOf(q)>=0;});}
@@ -2642,7 +2884,7 @@
     if(!al.length)return '';
     return '<div class="mobalert">'+al.map(function(a){return a.kind==='source'?esc(t('mob_alert_source',{s:SRC_NAMES[a.source]||a.source,m:a.message}))+'':esc(t('mob_alert_play',{d:a.latest}));}).join(' · ')+'</div>';
   }
-  function mobKpiHtml(label,val,sub,ids,cls){return '<div class="mobkpi'+(cls?' '+cls:'')+'"><div class="l">'+esc(label)+'</div><div class="v">'+val+'</div><div class="s">'+esc(sub||'')+'</div>'+(ids?'<button class="src" onclick="showDef(\''+ids+'\')"><span class="ids"></span></button>':'')+'</div>';}
+  function mobKpiHtml(label,val,sub,ids,cls,extra){return '<div class="mobkpi'+(cls?' '+cls:'')+'"><div class="l">'+esc(label)+'</div><div class="v">'+val+'</div><div class="s">'+esc(sub||'')+'</div>'+(extra||'')+(ids?'<button class="src" onclick="showDef(\''+ids+'\')"><span class="ids"></span></button>':'')+'</div>';}
   // The phone uses the same blocks as the desktop (decision 85): closed by default, open and close in place.
   function mobSection(id,title,line,inner,extra){return blk(id,title,line,typeof inner==='function'?inner():inner,extra);}
   function mobLi(n,s,val,small){return '<div class="mobli"><div><span class="n">'+n+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</div><div class="val">'+val+(small?'<small>'+small+'</small>':'')+'</div></div>';}
@@ -2652,8 +2894,9 @@
     var h=srcBtn('W0,W1,W2,W3,W4,W5,W6');
     h+=mobLi(esc(t('w0')),esc(t('mob_stores_line',{a:ss.apple.ok?fmt(ss.apple.n):t('mob_no_answer'),g:ss.google.ok?fmt(ss.google.n):t('mob_no_answer')})),
       (ss.apple.ok||ss.google.ok)?fmt((ss.apple.ok?ss.apple.n:0)+(ss.google.ok?ss.google.n:0)):'<span class="nm">'+esc(t('nm'))+'</span>',null);
-    W.funnel.forEach(function(st){var p=base?Math.round(st.total/base*100):0;
-      h+=mobLi(esc(t(st.id.toLowerCase())),(st.id==='W1'?esc(t('pf_ios')+' '+fmt(st.ios)+' · '+t('pf_android')+' '+fmt(st.android)+' · '+t('pf_unknown').toLowerCase()+' '+fmt(st.unknown)):'')+mobBar(p),fmt(st.total),st.id==='W1'?null:p+'%');});
+    W.funnel.forEach(function(st,i){var p=base?Math.round(st.total/base*100):0;var sp=i?funStop(W,i+1):null;
+      var chip=!sp?'':sp.measured?'<button class="stk" onclick="funOpen('+(i+1)+')" aria-label="'+esc(t('f2_stuck_aria',{n:sp.n,s:t(st.id.toLowerCase())}))+'">'+esc(sp.label)+'</button>':'<span class="stk nm">'+esc(t('f2_stuck_nm'))+'</span>';
+      h+=mobLi(esc(t(st.id.toLowerCase())),(st.id==='W1'?esc(t('pf_ios')+' '+fmt(st.ios)+' · '+t('pf_android')+' '+fmt(st.android)+' · '+t('pf_unknown').toLowerCase()+' '+fmt(st.unknown)):'')+mobBar(p)+chip,fmt(st.total),st.id==='W1'?null:p+'%');});
     h+=mobLi(esc(t('w6')),'','<span class="nm">'+esc(t('nm'))+'</span>',null);
     return h+'<div class="sub muted" style="margin-top:6px">'+esc(rangeText(W.window))+' · '+esc(t('late_note'))+'</div>';
   }
@@ -2682,16 +2925,18 @@
     if(!MG)return '<div class="card muted" style="margin-top:10px">'+t('mv_na')+'</div>';
     var W=MG.windows[MWIN];var k=mobKpis(MG,RC,MWIN);var a=MG.activation;
     // 82: Precisa de você first.
-    var ny=needsYou((D.accounts_list||{}).rows,Date.now()),acc=acceptedPartners(CRN),nn=ny.length+acc.length;
-    var h=mobSection('precisa',t('q_precisa'),nn?'':t('q_precisa_none'),precisaInner(ny,acc),nn?'<span class="count">'+fmt(ny.length+acc.length)+'</span>':'');
+    var ny=needsYou((D.accounts_list||{}).rows,Date.now()),acc=acceptedPartners(CRN),court=f2Courtesy(PLANS,(D.accounts_list||{}).rows,Date.now()),nn=ny.length+acc.length+court.length;
+    var h=mobSection('precisa',t('q_precisa'),nn?'':t('q_precisa_none'),precisaInner(ny,acc,court),nn?'<span class="count">'+fmt(nn)+'</span>':'');
     h+=mobAlertsHtml()+winSel();
     var c30=null;MG.headline.forEach(function(c){if(c.days===30)c30=c;});
-    var pay=null;if(RC&&RC.status==='ok'&&RC.data&&RC.data.metrics){RC.data.metrics.forEach(function(m){if(m.id==='active_subscriptions')pay=Number(m.value);});}
+    // F2: MRR (with the 90-day line) and Pagantes (with the split) take the full width; Contas reais and Ativação side by side.
+    var ps=f2Paying(PLANS,RC),pay=ps.measured?ps.pago:ps.rcSubs,line=mrrLineHtml();
+    var payExtra=ps.measured?payingSplitHtml(ps)+'<div class="f2note">'+esc(t('f2_pay_out'))+(payingNote(ps)?' '+esc(payingNote(ps)):'')+'</div>':(PLANS?'<div class="f2note">'+esc(t('f2_split_nm'))+'</div>':'');
     h+='<div class="mobkpis">'
-      +mobKpiHtml(t('mob_kpi_mrr'),k.mrr?(k.mrr.unit==='$'?'$':'')+Number(k.mrr.value).toLocaleString(LANG,{maximumFractionDigits:0}):'<span class="nm">'+esc(t('nm'))+'</span>',k.mrr?t('mob_kpi_mrr_sub'):(RC&&RC.status!=='ok'?rcWhy(RC.status):''),'V1','hero')
+      +mobKpiHtml(t('mob_kpi_mrr'),k.mrr?(k.mrr.unit==='$'?'$':'')+Number(k.mrr.value).toLocaleString(LANG,{maximumFractionDigits:0}):'<span class="nm">'+esc(t('nm'))+'</span>',k.mrr?t('mob_kpi_mrr_sub'):(RC&&RC.status!=='ok'?rcWhy(RC.status):''),'V1','hero span',line?'<div class="mrrread" style="text-align:left;margin-top:4px">'+mrrReadTxt(mrrLastIdx())+'</div>'+line:'')
       +mobKpiHtml(t('kpi_real'),fmt(k.real)+(c30?'<small class="up">'+esc(t('kpi_real_delta',{n:fmt(c30.count)}))+'</small>':''),t('mob_kpi_real_sub',{n:fmt(k.test)}),'O1,H2')
-      +mobKpiHtml(t('kpi_paying'),pay==null?'<span class="nm">'+esc(t('nm'))+'</span>':fmt(pay),pay==null?(RC&&RC.status!=='ok'?rcWhy(RC.status):''):t('kpi_paying_sub'),'V1')
       +mobKpiHtml(t('mob_kpi_act'),a&&a.rate!=null?esc(t('kpi_of',{a:fmt(a.num),b:fmt(a.den)})):'<span class="nm">'+esc(t('nm'))+'</span>',a?t('mob_kpi_act_sub',{a:fmt(a.num),b:fmt(a.den)}):'','A1')
+      +mobKpiHtml(t('kpi_paying'),pay==null?'<span class="nm">'+esc(t('nm'))+'</span>':fmt(pay),ps.measured?t('f2_pay_sub'):(pay==null?(RC&&RC.status!=='ok'?rcWhy(RC.status):''):t('kpi_paying_sub')),'V1','span',payExtra)
       +'</div>';
     var g=MG.g4||{};
     h+=mobSection('chegam',t('q_chegam'),t('f1_week',{n:fmt(g.this_week||0)}),function(){return srcBtn('H2,G1')+'<canvas id="c-wk" height="150"></canvas>'+marksHtml()+'<div class="sent">'+chegamSentence()+'</div>';});
@@ -2872,6 +3117,8 @@
       render();
       loadSite();
       loadCreatorsNeed();
+      loadPlans();
+      triggerSnapshot();
       if(US)usLoad(true);
       askAlertsToken();
       try{if(window.DCTab)window.DCTab.prefetch();}catch(e){}
