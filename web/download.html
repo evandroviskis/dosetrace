@@ -87,7 +87,8 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 @media (hover:hover) and (pointer:fine){.dl-badge:hover{transform:translateY(-2px);box-shadow:var(--shadow-card)}.dl-badge:active{transform:translateY(-2px) scale(.97)}}
 .dl-badge:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .dl-code{display:grid;gap:8px;justify-items:center;width:100%;max-width:400px;margin-top:6px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
-.dl-code[hidden]{display:none}
+.dl-code[hidden],.dl-auto[hidden]{display:none}
+.dl-auto{color:var(--ink);font-weight:600}
 .dl-code-row{display:flex;align-items:center;gap:12px}
 .dl-code b{font-family:var(--font-head);font-size:24px;letter-spacing:.08em}
 .dl-code small{color:var(--muted);font-size:13.5px}
@@ -133,6 +134,7 @@ body{min-height:100dvh;display:flex;flex-direction:column}
       <div class="dl-code-row"><b id="dl-code-value"></b><button class="dl-copy" type="button" id="dl-copy" data-i18n="dl_copy">Copy code</button></div>
       <span id="dl-copied-txt" data-i18n="dl_copied" hidden>Copied</span>
       <small data-i18n="dl_code_help">After installing, paste this code in the app.</small>
+      <small class="dl-auto" id="dl-auto" hidden data-i18n="dl_code_auto">Code copied: the app will offer to use it when it opens.</small>
     </div>
     <div class="dl-qr">
       <img src="/assets/qr/download.svg" alt="" width="96" height="96" />
@@ -157,6 +159,11 @@ body{min-height:100dvh;display:flex;flex-direction:column}
     document.getElementById('dl-code-value').textContent = j.code;
     document.getElementById('dl-code').hidden = false;
     t.setCode(j.code);
+    /* iPhone: the App Store does not carry the code, so the tap copies "DTCODE:<code>" and the app offers it on first open
+       (decision 2 of 2026-11-30, dosetrace/02-decisoes.md). Copying happens inside the tap, as browsers require. */
+    document.getElementById('dl-ios').addEventListener('click', function () {
+      try { navigator.clipboard.writeText('DTCODE:' + j.code).then(function () { document.getElementById('dl-auto').hidden = false; }, function () {}); } catch (e) {}
+    });
     var b = document.getElementById('dl-copy');
     b.addEventListener('click', function () {
       var done = function () { b.dataset.was = b.dataset.was || b.textContent; b.textContent = document.getElementById('dl-copied-txt').textContent; setTimeout(function () { b.textContent = b.dataset.was; }, 1600); };

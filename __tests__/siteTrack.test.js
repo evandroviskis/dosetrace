@@ -80,7 +80,7 @@ test('download page: counting script loaded, code box hidden until a creator loa
   const h = web('download.html');
   assert.ok(h.includes('<script src="/track.js"></script>'));
   assert.match(h, /id="dl-code" hidden/);
-  assert.ok(h.includes('.dl-code[hidden]{display:none}'));
+  assert.match(h, /\.dl-code\[hidden\][^{]*\{display:none\}/);
   assert.ok(!h.split('<body')[0].includes('—'));
   assert.ok(h.includes('/assets/qr/download.svg'));
 });
@@ -117,4 +117,13 @@ test('DW8 + DW11 panel: opening the panel marks the browser, the origin block re
     const n = (h.match(new RegExp('\\b' + k + ":'", 'g')) || []).length;
     assert.strictEqual(n, 6, k + ' in ' + n + ' languages');
   }
+});
+
+test('iPhone: with a live creator code, the App Store tap copies DTCODE:<code> and shows the notice (decision 2, 2026-11-30)', () => {
+  const h = web('download.html');
+  assert.ok(h.includes("document.getElementById('dl-ios').addEventListener('click'"));
+  assert.ok(h.includes("navigator.clipboard.writeText('DTCODE:' + j.code)"));
+  assert.match(h, /id="dl-auto" hidden data-i18n="dl_code_auto"/);
+  const i18n = web('i18n.js');
+  assert.strictEqual((i18n.match(/\bdl_code_auto: /g) || []).length, 6);
 });
