@@ -211,6 +211,6 @@ test('RL-13: the app wiring: the referrer runs on open and before the sign-in re
   for (const silent of ['getStringAsync', 'getUrlAsync', 'getImageAsync']) assert.doesNotMatch(sync, new RegExp(silent), `${silent} reads the clipboard (iOS shows the paste prompt)`);
   const app = read('App.js');
   assert.match(app, /checkPlayReferrerOnce\(\)/, 'on app open');
-  assert.match(app, /checkPlayReferrerOnce\(\)\.catch\(\(\) => \{\}\)\.then\(\(\) => flushPendingAttribution\(\)\)/, 'at sign-in the referrer code is in before the record goes to the server');
+  assert.match(app, /checkPlayReferrerOnce\(\)\.catch\(\(\) => \{\}\)\.then\(\(\) => syncAccountReferral\(\)\)/, 'at sign-in the referrer code is in before the record goes to the server (syncAccountReferral flushes it first)');
   assert.doesNotMatch(app, /await checkPlayReferrerOnce/, 'never holds the sign-in');
 });

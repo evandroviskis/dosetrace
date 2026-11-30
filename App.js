@@ -153,7 +153,7 @@ import EntryOfferScreen from './screens/EntryOfferScreen';
 import { applyOnboardingDraft, keepOnboardingDraft, discardOnboardingDraft, builderShouldShow, markBuilderShown, saveBuilderProtocol } from './lib/onboardingApp';
 import { freeProtocolLimit } from './lib/freePlan'; // OB-28: 1 for a new account, 3 for one made before the rule
 import { pluralKey } from './lib/plural';
-import { flushPendingAttribution, checkPlayReferrerOnce } from './lib/referralSync';
+import { syncAccountReferral, checkPlayReferrerOnce } from './lib/referralSync';
 import AgeConfirmScreen from './screens/AgeConfirmScreen';
 import { needsAdultConfirmation } from './lib/adultGate';
 import { usePendingGate, useGateToast, withPendingAnswer, startPendingGateFlush, flushPendingGate } from './lib/pendingGateStore';
@@ -855,8 +855,9 @@ export default function App() {
   const obRunImpl = useRef(null);
   obRunImpl.current = async (user) => {
     // The referrer's code (Android, once per install) is in before the record goes to the server;
-    // not awaited: a slow network never holds the rest of the sign-in.
-    checkPlayReferrerOnce().catch(() => {}).then(() => flushPendingAttribution()).catch(() => {});
+    // not awaited: a slow network never holds the rest of the sign-in. With nothing pending, the
+    // account's code comes from the server (lib/referralSync syncAccountReferral).
+    checkPlayReferrerOnce().catch(() => {}).then(() => syncAccountReferral()).catch(() => {});
     onboardingFunnel.flush(logEvent).catch(() => {}); // the onboarding steps seen before the account (one event)
     let r = null;
     try { r = await applyOnboardingDraft(user); } catch { r = null; }

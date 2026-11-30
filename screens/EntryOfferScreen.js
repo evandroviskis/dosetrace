@@ -26,7 +26,7 @@ import { getEntitlement } from '../lib/entitlement';
 import { purchaseOutcome, restoreOutcome, outcomeSheet } from '../lib/paywallPlans';
 import { offerModel, benefitRows, freePremiumRows, offerProductIds } from '../lib/entryOffer';
 import useFreeProtocolLimit from '../lib/useFreeProtocolLimit'; // OB-28: the account's free protocol count
-import { applyReferralCode, removeReferralCode, loadReferralCode, syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
+import { applyReferralCode, removeReferralCode, loadReferralCode, syncReferralAttributes, flushPendingAttribution, accountReferralSynced } from '../lib/referralSync';
 import { PRIVACY_URL, termsTarget } from '../lib/legalLinks';
 import { Analytics } from '../lib/analytics';
 import FeatureIcon from '../components/FeatureIcon';
@@ -127,10 +127,17 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     if (ent && ent.premium) showOutcome('premium_already', () => finish('closed'));
   }, [showOutcome, finish]); // load-end
 
+  // The code the account really has: the server keeps its first code, which may replace one typed
+  // or pasted here (lib/referralCode), so the stored code is read again once the sync answered.
+  const refreshCode = useCallback(() => loadReferralCode().then((rec) => {
+    if (rec && mounted.current) { setRefCode(rec.code); setRefBenefit(rec.benefitText || null); }
+  }), []);
+
   useEffect(() => {
     Analytics.viewed('entry_offer');
     load();
-    loadReferralCode().then((rec) => { if (rec && mounted.current) { setRefCode(rec.code); setRefBenefit(rec.benefitText || null); } });
+    refreshCode();
+    accountReferralSynced().then(() => refreshCode()).catch(() => {}); // the sign-in sync (App.js)
   }, []);
 
   const model = useMemo(
@@ -222,7 +229,9 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
       setRefBenefit(r.benefitText || null);
       setRefText('');
       setRefOpen(false);
-      flushPendingAttribution(); // RevenueCat + the server record (AP4, AP5); pending if offline
+      // RevenueCat + the server record (AP4, AP5); pending if offline. The answer may bring the
+      // account's first code back (recorded_code): then that one is shown.
+      flushPendingAttribution().then(() => refreshCode()).catch(() => {});
       return;
     }
     setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
