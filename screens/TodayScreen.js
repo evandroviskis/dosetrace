@@ -177,6 +177,9 @@ import { protocolDisplayName } from '../lib/protocolName';
 import { localISO } from '../lib/localDate';
 
 const localDayKey = (ms) => { const d = new Date(ms); return localISO(d); };
+// The tables whose arrival during a sync pass reloads Today at once (pull_table, lib/sync): a renamed
+// protocol, a new vial or a dose from another device shows without waiting for the end of the pass.
+const TODAY_PULL_TABLES = new Set(['protocols', 'vials', 'dose_logs']);
 
 const WEEKDAY_KEYS = ['today_sun','today_mon','today_tue','today_wed','today_thu','today_fri','today_sat'];
 
@@ -615,7 +618,7 @@ export default function TodayScreen() {
   // reminder-time edit reflects here immediately without a tab switch.
   useEffect(() => {
     const unsub = addSyncListener((e) => {
-      if (e.type === 'import_complete' || e.type === 'sync_complete' || e.type === 'data_changed') {
+      if (e.type === 'import_complete' || e.type === 'sync_complete' || e.type === 'data_changed' || (e.type === 'pull_table' && TODAY_PULL_TABLES.has(e.table))) {
         fetchProtocols();
         fetchTodayLogs();
         fetchPendingYesterday();
