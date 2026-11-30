@@ -8,26 +8,35 @@
 <script src="/assets/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous"></script>
 <style>
   :root{
-    --bg:#0C1B2E; --surface:#12263C; --surface2:#183454; --line:#22405f;
-    --ink:#EAF2FB; --muted:#8FA6BD; --accent:#4FA3E8; --accent2:#46C6EE;
-    --good:#2CD3A7; --warn:#E8B54F; --bad:#E8776B;
-    --navbg:rgba(12,27,46,.92); --accent-ink:#04121f; --scrim:rgba(4,10,18,.6);
-    --qrbg:#FFFFFF;
+    /* Navy 60 / ivory 30 / gold 10 (docs/specs/painel-cores.md, decision 91). Night = the theme that opens. */
+    --bg:#172D4D; --surface:#1D3659; --surface2:#24406A; --line:#2E4A73;
+    --ink:#F4F1EA; --muted:#AEB6C2; --accent:#D2AC6B; --accent2:#B58A45;
+    --good:#6CC7A1; --warn:#E9A35F; --bad:#EE8F7D;
+    --navbg:rgba(23,45,77,.92); --accent-ink:#0F1F36; --scrim:rgba(8,16,28,.6);
+    --qrbg:#FFFFFF; --brand:#4FA3E8;
+    --good-soft:rgba(108,199,161,.15); --muted-soft:rgba(174,182,194,.15); --bad-soft:rgba(238,143,125,.15);
+    --chart-ink:#F4F1EA; --chart-muted:#AEB6C2; --chart-grid:rgba(244,241,234,.08);
   }
   :root[data-theme="light"]{
-    --bg:#EEF3F9; --surface:#FFFFFF; --surface2:#F1F5FA; --line:#D6E0EC;
-    --ink:#0C2340; --muted:#5A7085; --accent:#2A78C2; --accent2:#2AA0C8;
-    --good:#159A78; --warn:#B5831C; --bad:#CC4B3D;
-    --navbg:rgba(238,243,249,.92); --accent-ink:#FFFFFF; --scrim:rgba(12,27,46,.45);
-    --qrbg:#FFFFFF;
+    --bg:#F4F1EA; --surface:#FBF9F4; --surface2:#EEE9DE; --line:#DDD5C5;
+    --ink:#172D4D; --muted:#5B6577; --accent:#806030; --accent2:#A67C3A;
+    --good:#2E7558; --warn:#8F5310; --bad:#A8432F;
+    --navbg:rgba(244,241,234,.92); --accent-ink:#FFFFFF; --scrim:rgba(23,45,77,.45);
+    --qrbg:#FFFFFF; --brand:#2A78C2;
+    --good-soft:rgba(46,117,88,.12); --muted-soft:rgba(91,101,119,.12); --bad-soft:rgba(168,67,47,.12);
+    --chart-ink:#172D4D; --chart-muted:#5B6577; --chart-grid:rgba(23,45,77,.08);
   }
+  @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_400Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_500Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+  @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_600SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+  @font-face{font-family:"Geist";src:url(/assets/fonts/Geist_700Bold.ttf) format("truetype");font-weight:700 900;font-display:swap}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
   a{color:var(--accent)}
   .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 80px}
   header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--brand)}
   .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .meta{color:var(--muted);font-size:12.5px}
   .stale{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--surface2);border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:700}
@@ -37,6 +46,9 @@
   button{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer}
   button:hover{border-color:var(--accent)}
   button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  button{transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,border-color 160ms ease}
+  button:active{transform:scale(.97)}
+  @media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
   button.icon{padding:7px 11px;font-size:15px;line-height:1}
   select{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer}
   nav.sections{position:sticky;top:0;z-index:40;background:var(--navbg);backdrop-filter:blur(6px);display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;margin:6px 0 4px;border-bottom:1px solid var(--line)}
@@ -65,9 +77,9 @@
   .delta{font-size:11.5px;font-weight:700;margin-left:6px}
   .up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
-  .pill.ok{background:rgba(44,211,167,.15);color:var(--good)}
-  .pill.off{background:rgba(143,166,189,.15);color:var(--muted)}
-  .pill.err{background:rgba(232,119,107,.15);color:var(--bad)}
+  .pill.ok{background:var(--good-soft);color:var(--good)}
+  .pill.off{background:var(--muted-soft);color:var(--muted)}
+  .pill.err{background:var(--bad-soft);color:var(--bad)}
   .muted{color:var(--muted)}
   .chip{display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 11px;font-size:12.5px;font-weight:600}
   .chip button{padding:0 6px;background:none;border:none;color:var(--muted);font-size:14px;line-height:1}
@@ -965,7 +977,7 @@
   // L9: inside the Android app the status-bar icons follow the page theme (the app paints them).
   function tellTheme(){try{if(DT_BRIDGE&&window.DTAdmin&&window.DTAdmin.setTheme)window.DTAdmin.setTheme(curTheme());}catch(e){}}
   (function initTheme(){var th='dark';try{th=localStorage.getItem('dt_adm_theme')||'dark';}catch(e){}if(th==='light')document.documentElement.setAttribute('data-theme','light');})();
-  function cc(){var l=curTheme()==='light';return {ink:l?'#0C2340':'#EAF2FB',muted:l?'#5A7085':'#8FA6BD',grid:l?'rgba(0,0,0,.08)':'rgba(255,255,255,.07)'};}
+  function cc(){return {ink:cssVar('--chart-ink'),muted:cssVar('--chart-muted'),grid:cssVar('--chart-grid')};}
 
   // Nothing sensitive is ever read from the URL; any query or hash is stripped on load.
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
@@ -1497,7 +1509,7 @@
     return '<div class="card"><h3>'+t('period_comparison')+'</h3>'+srcBtn('C3,C4,C5')+'<div class="tscroll"><table class="cmp">'+head+body+'</table></div></div>';
   }
   function drawCmp(){
-    var C=cc();var M=metrics();var vals=periods.map(kpiFor);var palette=['#4FA3E8','#2CD3A7','#E8B54F','#E8776B','#9E7BE8','#46C6EE'];
+    var C=cc();var M=metrics();var vals=periods.map(kpiFor);var palette=[cssVar('--accent2'),cssVar('--good'),cssVar('--chart-muted'),cssVar('--bad'),cssVar('--warn'),cssVar('--accent')];
     makeChart('c-cmp',{type:'bar',data:{labels:M.map(function(m){return m.l;}),datasets:periods.map(function(p,i){return {label:p.label,data:M.map(function(m){return vals[i][m.k];}),backgroundColor:palette[i%palette.length]};})},options:{responsive:true,plugins:{legend:{labels:{color:C.ink,boxWidth:12}}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
   }
 
@@ -1510,7 +1522,7 @@
   function drawEngagement(){
     var C=cc();
     var d=KPI.slice(-90);
-    makeChart('c-doses',{type:'bar',data:{labels:d.map(function(r){return r.date;}),datasets:[{label:t('m_doses'),data:d.map(function(r){return r.doses;}),backgroundColor:'#46C6EE'}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted,maxTicksLimit:8,font:{size:10}}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
+    makeChart('c-doses',{type:'bar',data:{labels:d.map(function(r){return r.date;}),datasets:[{label:t('m_doses'),data:d.map(function(r){return r.doses;}),backgroundColor:cssVar('--accent2')}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid},ticks:{color:C.muted,maxTicksLimit:8,font:{size:10}}},y:{grid:{color:C.grid},ticks:{color:C.muted},beginAtZero:true}}}});
   }
 
   function secAdoption(){

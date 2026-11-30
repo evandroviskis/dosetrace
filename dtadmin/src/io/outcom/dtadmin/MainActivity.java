@@ -48,6 +48,9 @@ import javax.crypto.spec.GCMParameterSpec;
  * and AlertJob polls the alert feed every 15 minutes (notifications on the channel "Alertas do sistema").
  */
 public class MainActivity extends Activity {
+    // Navy, ivory and gold (docs/specs/painel-cores.md, decision 91). The launcher icon keeps the original colours.
+    static final String NAVY = "#172D4D", IVORY = "#F4F1EA", MUTED = "#AEB6C2", GOLD = "#B58A45", ON_GOLD = "#0F1F36", BAD = "#EE8F7D";
+
     private static final String PANEL = "https://dosetrace.io/adm";
     private static final long RELOCK_MS = 5 * 60 * 1000L;          // biometrics again after 5 min away
     private static final int AUTH_VALID_S = 300;                    // Keystore key usable 5 min after a biometric
@@ -73,7 +76,7 @@ public class MainActivity extends Activity {
     private final class Bridge {
         // The key is handed only to the panel page itself (never to another page the WebView might be sent to).
         @JavascriptInterface public String deviceKey() { return unlocked && deviceKey != null && onPanelPage() ? deviceKey : ""; }
-        @JavascriptInterface public String appVersion() { return "0.8"; }
+        @JavascriptInterface public String appVersion() { return "0.9"; }
         // Phase 5 (SA15): the panel page asks the server for an alerts-only token (device path) only when the app
         // has none, and hands it here; the 15-minute job (AlertJob) reads the system alerts with it.
         @JavascriptInterface public boolean alertsTokenWanted() { return unlocked && deviceKey != null && onPanelPage() && !AlertJob.hasToken(MainActivity.this); }
@@ -87,7 +90,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 android.view.WindowInsetsController c = getWindow().getInsetsController();
                 if (c != null) c.setSystemBarsAppearance(light ? android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-                root.setBackgroundColor(light ? Color.parseColor("#EEF2F7") : Color.parseColor("#0C2340"));
+                root.setBackgroundColor(light ? Color.parseColor(IVORY) : Color.parseColor(NAVY));
             });
         }
         // L8: the panel asks the phone browser to open an https link (RevenueCat, Supabase); nothing else is accepted.
@@ -104,14 +107,14 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         AlertJob.ensureChannel(this);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0C2340"));
+        root.setBackgroundColor(Color.parseColor(NAVY));
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setSupportZoom(false);
-        s.setUserAgentString(s.getUserAgentString() + " DTAdmin/0.8");
+        s.setUserAgentString(s.getUserAgentString() + " DTAdmin/0.9");
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.addJavascriptInterface(new Bridge(), "DTAdmin");
@@ -135,7 +138,8 @@ public class MainActivity extends Activity {
 
         gate = new TextView(this);
         gate.setText(getString(R.string.bio_subtitle));
-        gate.setTextColor(Color.WHITE);
+        gate.setTextColor(Color.parseColor(IVORY));
+        gate.setBackgroundColor(Color.parseColor(NAVY));
         gate.setTextSize(16);
         gate.setGravity(Gravity.CENTER);
         gate.setPadding(48, 48, 48, 48);
@@ -161,23 +165,26 @@ public class MainActivity extends Activity {
         l.setOrientation(LinearLayout.VERTICAL);
         l.setGravity(Gravity.CENTER);
         l.setPadding(64, 64, 64, 64);
-        l.setBackgroundColor(Color.parseColor("#0C2340"));
+        l.setBackgroundColor(Color.parseColor(NAVY));
         TextView title = new TextView(this);
         title.setText(getString(R.string.reg_title));
-        title.setTextColor(Color.WHITE); title.setTextSize(20); title.setGravity(Gravity.CENTER);
+        title.setTextColor(Color.parseColor(IVORY)); title.setTextSize(20); title.setGravity(Gravity.CENTER);
         TextView sub = new TextView(this);
         sub.setText(getString(R.string.reg_sub));
-        sub.setTextColor(Color.parseColor("#B8C4D6")); sub.setTextSize(14); sub.setGravity(Gravity.CENTER); sub.setPadding(0, 16, 0, 32);
+        sub.setTextColor(Color.parseColor(MUTED)); sub.setTextSize(14); sub.setGravity(Gravity.CENTER); sub.setPadding(0, 16, 0, 32);
         regInput = new EditText(this);
         regInput.setHint(getString(R.string.reg_hint));
         regInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-        regInput.setTextColor(Color.WHITE); regInput.setHintTextColor(Color.parseColor("#7F8FA6"));
+        regInput.setTextColor(Color.parseColor(IVORY)); regInput.setHintTextColor(Color.parseColor(MUTED));
+        regInput.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor(GOLD)));
         regInput.setSingleLine(true);
         Button save = new Button(this);
         save.setText(getString(R.string.reg_save));
+        save.setTextColor(Color.parseColor(ON_GOLD));
+        save.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor(GOLD)));
         save.setOnClickListener(v -> saveRegistration());
         regMsg = new TextView(this);
-        regMsg.setTextColor(Color.parseColor("#FFB4A2")); regMsg.setTextSize(14); regMsg.setGravity(Gravity.CENTER); regMsg.setPadding(0, 16, 0, 0);
+        regMsg.setTextColor(Color.parseColor(BAD)); regMsg.setTextSize(14); regMsg.setGravity(Gravity.CENTER); regMsg.setPadding(0, 16, 0, 0);
         l.addView(title); l.addView(sub); l.addView(regInput); l.addView(save); l.addView(regMsg);
         return l;
     }

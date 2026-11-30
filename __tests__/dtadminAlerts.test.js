@@ -18,12 +18,12 @@ const STR = read('res/values/strings.xml');
 const ICON = read('res/drawable/ic_alert.xml');
 const PAGE = fs.readFileSync(path.join(ROOT, 'web/adm.html'), 'utf8');
 
-test('SA12: DT Admin is 0.8 / versionCode 8 everywhere (manifest, bridge, user agent)', () => {
-  assert.match(MAN, /android:versionCode="8"/);
-  assert.match(MAN, /android:versionName="0\.8"/);
-  assert.match(MAIN, /appVersion\(\) \{ return "0\.8"; \}/);
-  assert.match(MAIN, /" DTAdmin\/0\.8"/);
-  assert.ok(!/DTAdmin\/0\.7|return "0\.7"/.test(MAIN));
+test('SA12: DT Admin is 0.9 / versionCode 9 everywhere (manifest, bridge, user agent); 0.9 = navy, ivory and gold (painel-cores.md)', () => {
+  assert.match(MAN, /android:versionCode="9"/);
+  assert.match(MAN, /android:versionName="0\.9"/);
+  assert.match(MAIN, /appVersion\(\) \{ return "0\.9"; \}/);
+  assert.match(MAIN, /" DTAdmin\/0\.9"/);
+  assert.ok(!/DTAdmin\/0\.8|return "0\.8"/.test(MAIN));
 });
 
 test('SA12: the manifest declares the job service and the permissions it needs (notifications, boot, network state)', () => {
