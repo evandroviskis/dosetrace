@@ -173,14 +173,21 @@ test('CR-E2E (in memory): test creator, 2 platforms, clicks, app code, sandbox p
     assert.equal((await R.run(pub, db, { url: '/api/creator?op=code&c=nobody' })).json.valid, false);
     const att = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'TESTE-YT', source: 'typed' } });
     assert.equal(att.code, 200, JSON.stringify(att.json)); assert.equal(att.json.recorded, true);
-    const again = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'MARCUS-TT', source: 'typed' } });
-    assert.equal(again.json.recorded, false, 'first touch wins');
-    // the app needs the code that stayed recorded, not the one it sent (founder 2026-11-30, decision 2)
     assert.equal(att.json.recorded_code, 'TESTE-YT'); assert.equal(att.json.creator_source, 'typed');
-    assert.equal(again.json.recorded_code, 'TESTE-YT', 'the first code, not MARCUS-TT');
-    assert.equal(again.json.creator_source, 'typed');
-    const got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
-    assert.equal(got.code, 200); assert.deepEqual(got.json, { code: 'TESTE-YT', source: 'typed' });
+    // decision 96 A (2026-11-30): before the first purchase the last code wins; the account may change or take it out
+    const again = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'MARCUS-TT', source: 'link' } });
+    assert.equal(again.json.recorded, true, 'no purchase yet: the new code replaces the old one');
+    assert.equal(again.json.recorded_code, 'MARCUS-TT'); assert.equal(again.json.creator_source, 'link');
+    assert.equal(db.creator_attributions.length, 1); assert.equal(db.creator_attributions[0].creator_id, db.creators[0].id);
+    let got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
+    assert.deepEqual(got.json, { code: 'MARCUS-TT', source: 'link', locked: false });
+    const out = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution_remove' } });
+    assert.deepEqual(out.json, { ok: true, removed: true, recorded_code: null, locked: false });
+    assert.equal(db.creator_attributions.length, 0);
+    assert.deepEqual((await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() })).json, { code: null, source: null, locked: false });
+    assert.equal((await R.run(pub, db, { method: 'POST', body: { op: 'attribution_remove' } })).code, 401, 'take out without JWT');
+    const back = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'TESTE-YT', source: 'typed' } });
+    assert.equal(back.json.recorded, true);
     assert.equal((await R.run(pub, db, { url: '/api/creator?op=attribution' })).code, 401, 'GET without JWT');
     assert.equal(db.creator_attributions[0].creator_id, db.creators[1].id);
     assert.equal((await R.run(pub, db, { method: 'POST', body: { op: 'attribution', code: 'TESTE-YT', source: 'typed' } })).code, 401, 'no JWT');
@@ -188,6 +195,14 @@ test('CR-E2E (in memory): test creator, 2 platforms, clicks, app code, sandbox p
     // sandbox purchase through the webhook, 1 minute after the code
     const ev = { id: 'evt-sbx-1', type: 'INITIAL_PURCHASE', environment: 'SANDBOX', app_user_id: APPUSER, period_type: 'NORMAL', event_timestamp_ms: Date.now() + 60000, purchased_at_ms: Date.now() + 60000, expiration_at_ms: Date.now() + 30 * 864e5, price: 4.99, tax_percentage: 0, commission_percentage: 0.15, transaction_id: 'sbx1', subscriber_attributes: { creator_code: { value: 'TESTE-YT' } } };
     assert.equal((await R.run(hook, db, { method: 'POST', headers: { authorization: HOOK }, body: { event: ev } })).code, 200);
+    // after the first purchase the code is locked: a new code and the take-out are refused, the recorded one comes back
+    const late = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution', code: 'MARCUS-TT', source: 'typed' } });
+    assert.equal(late.json.recorded, false); assert.equal(late.json.recorded_code, 'TESTE-YT'); assert.equal(late.json.locked, true);
+    const lateOut = await R.run(pub, db, { method: 'POST', headers: appJwt(), body: { op: 'attribution_remove' } });
+    assert.deepEqual(lateOut.json, { ok: true, removed: false, recorded_code: 'TESTE-YT', locked: true });
+    got = await R.run(pub, db, { url: '/api/creator?op=attribution', headers: appJwt() });
+    assert.deepEqual(got.json, { code: 'TESTE-YT', source: 'typed', locked: true });
+    assert.equal(db.creator_attributions[0].creator_id, db.creators[1].id);
     const list = await R.run(adm, db, { url: '/api/adm-creators', headers: F.bearer('admin') });
     const ym = new Date().toISOString().slice(0, 7);
     const st = list.json.creators.find((c) => c.code === 'TESTE');

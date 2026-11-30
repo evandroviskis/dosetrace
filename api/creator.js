@@ -171,13 +171,40 @@ async function recordedFor(sb, userId) {
   return a ? { code: a.code, source: a.source } : null;
 }
 
-// GET ?op=attribution with the app's JWT: { code, source } or { code: null }. The app uses it for the RevenueCat attribute.
+// Decision 96 A (founder 2026-11-30): before the account's first purchase (INITIAL_PURCHASE, trials included, or any
+// purchase event) the code may be changed or taken out and the last one wins; after it, the code is locked.
+// true / false, or undefined when the store cannot be read (the caller then answers 503 and changes nothing).
+async function purchased(sb, userId) {
+  const id = encodeURIComponent(userId);
+  const [a, o] = await Promise.all([
+    D.rest(sb, `rc_events?select=type&app_user_id=eq.${id}`),
+    D.rest(sb, `rc_events?select=type&original_app_user_id=eq.${id}`),
+  ]);
+  if (!a.ok || !o.ok) return undefined;
+  const rows = [].concat(Array.isArray(a.j) ? a.j : [], Array.isArray(o.j) ? o.j : []);
+  return rows.some((e) => C.PURCHASE_TYPES.indexOf(e.type) >= 0);
+}
+
+// GET ?op=attribution with the app's JWT: { code, source, locked } (code null when none). The app uses it for the
+// RevenueCat attribute and to make the field read-only once locked (spec AP3).
 async function opAttributionGet(sb, req, res) {
   const u = await appUser(sb, req);
   if (!u.user) return denyUser(res, u);
-  const rec = await recordedFor(sb, u.user.id);
-  if (rec === undefined) return json(res, 503, { error: 'unavailable' });
-  return json(res, 200, rec || { code: null, source: null });
+  const [rec, locked] = await Promise.all([recordedFor(sb, u.user.id), purchased(sb, u.user.id)]);
+  if (rec === undefined || locked === undefined) return json(res, 503, { error: 'unavailable' });
+  return json(res, 200, Object.assign(rec || { code: null, source: null }, { locked }));
+}
+
+// POST { op: 'attribution_remove' } with the app's JWT: takes the code out only before the first purchase.
+async function opAttributionRemove(sb, req, res) {
+  const u = await appUser(sb, req);
+  if (!u.user) return denyUser(res, u);
+  const [rec, locked] = await Promise.all([recordedFor(sb, u.user.id), purchased(sb, u.user.id)]);
+  if (rec === undefined || locked === undefined) return json(res, 503, { error: 'unavailable' });
+  if (locked || !rec) return json(res, 200, { ok: true, removed: false, recorded_code: rec ? rec.code : null, locked });
+  const del = await D.rest(sb, `creator_attributions?user_id=eq.${encodeURIComponent(u.user.id)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  if (!del.ok) return json(res, 503, { error: 'store' });
+  return json(res, 200, { ok: true, removed: true, recorded_code: null, locked: false });
 }
 
 // The app's record (spec AP5): the account is the JWT's subject, never a body field.
@@ -194,14 +221,17 @@ async function opAttribution(sb, req, b, res) {
   const live = c && (c.status === 'active' || (c.is_test && c.status !== 'ended' && c.status !== 'rejected'));
   if (!live) return json(res, 200, { ok: false, reason: 'unknown' });
   if (pc.platform && (c.platforms || []).indexOf(pc.platform) < 0) return json(res, 200, { ok: false, reason: 'unknown' });
-  const row = { user_id: user.id, creator_id: c.id, platform: pc.platform, code: pc.code, source };
-  const ins = await D.rest(sb, 'creator_attributions?on_conflict=user_id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
-  if (!ins.ok) return json(res, 503, { error: 'store' });
-  const recorded = Array.isArray(ins.j) && ins.j.length > 0;
-  // recorded_code / creator_source = what stayed recorded (the first code when recorded is false), for the RevenueCat attribute.
-  let rec = recorded ? { code: pc.code, source } : await recordedFor(sb, user.id);
-  if (!rec) rec = { code: null, source: null };
-  return json(res, 200, { ok: true, recorded, code: pc.code, recorded_code: rec.code, creator_source: rec.source });
+  const [prev, locked] = await Promise.all([recordedFor(sb, user.id), purchased(sb, user.id)]);
+  if (prev === undefined || locked === undefined) return json(res, 503, { error: 'unavailable' });
+  const answer = (recorded, rec) => json(res, 200, { ok: true, recorded, code: pc.code, recorded_code: rec ? rec.code : null, creator_source: rec ? rec.source : null, locked });
+  // After the first purchase nothing changes: the recorded code (or none) stays, and the app shows it read-only.
+  if (locked) return answer(false, prev);
+  const row = { user_id: user.id, creator_id: c.id, platform: pc.platform, code: pc.code, source, first_seen_at: new Date().toISOString() };
+  let w;
+  if (prev) w = await D.rest(sb, `creator_attributions?user_id=eq.${encodeURIComponent(user.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+  else w = await D.rest(sb, 'creator_attributions?on_conflict=user_id', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(row) });
+  if (!w.ok) return json(res, 503, { error: 'store' });
+  return answer(true, { code: pc.code, source });
 }
 
 async function handler(req, res) {
@@ -219,7 +249,7 @@ async function handler(req, res) {
     if (method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return json(res, 405, { error: 'method' }); }
     const b = await readBody(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { error: 'invalid' });
-    if (b.op !== 'attribution' && header(req, 'origin') !== ORIGIN) return json(res, 403, { error: 'origin' });
+    if (b.op !== 'attribution' && b.op !== 'attribution_remove' && header(req, 'origin') !== ORIGIN) return json(res, 403, { error: 'origin' });
     if (!sb) return json(res, 503, { error: 'not_configured' });
     if (b.op === 'invite_get') return await opInviteGet(sb, b, res);
     if (b.op === 'invite_submit') return await opInviteSubmit(sb, b, res);
@@ -227,6 +257,7 @@ async function handler(req, res) {
     if (b.op === 'invite_hello') return await opInviteHello(sb, b, res);
     if (b.op === 'invite_accept') return await opInviteAccept(sb, b, res);
     if (b.op === 'attribution') return await opAttribution(sb, req, b, res);
+    if (b.op === 'attribution_remove') return await opAttributionRemove(sb, req, res);
     return json(res, 400, { error: 'invalid' });
   } catch (e) {
     return json(res, 503, { error: 'unavailable' });

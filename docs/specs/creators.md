@@ -79,7 +79,7 @@ Regra do painel mantida: **nunca estimar.** Onde não há medida aparece "Não m
 - **Atribuição** (`creator_attributions`, uma linha por conta, decidida no primeiro toque):
   - Fonte 1: o app grava (`api/creator-attribution`, com o JWT do usuário) o código e a origem (digitado / link / referrer do Play) quando a pessoa usa um código. Essa é a linha "contas com o código".
   - Fonte 2: o atributo `creator_code` no evento do RevenueCat.
-  - Regra: a conta conta para o criador **só se o código existia antes da primeira compra** (INITIAL_PURCHASE, inclusive teste grátis). Código digitado depois da compra fica registrado, mas não gera comissão ("chegou depois da compra"). Depois disso a atribuição não muda (o primeiro toque vence).
+  - Regra: a conta conta para o criador **só se o código existia antes da primeira compra** (INITIAL_PURCHASE, inclusive teste grátis). Código digitado depois da compra fica registrado, mas não gera comissão ("chegou depois da compra"). Antes da primeira compra a pessoa pode trocar ou tirar o código e vale o último (decisão 96 A do Evandro, 2026-11-30, que substitui "o primeiro toque vence"); depois da primeira compra a atribuição não muda.
   - Contas de teste (`admin_is_test`) e eventos SANDBOX ficam fora de todo total, ranking e pagamento. Aparecem só na tela do criador de teste (P5).
 - **Conciliação mensal**: soma líquida do livro no mês × gráfico Revenue do RevenueCat no mesmo mês (o total, não por criador). A diferença aparece com o motivo provável: dias antes do webhook, teste, sandbox. Por criador, a conferência é a lista de clientes do RevenueCat filtrada pelo atributo `creator_code`, se o filtro existir; senão "conferência manual".
 
