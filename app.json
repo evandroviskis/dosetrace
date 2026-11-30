@@ -31,6 +31,7 @@
         "UIFileSharingEnabled": false,
         "LSSupportsOpeningDocumentsInPlace": false,
         "ITSAppUsesNonExemptEncryption": false,
+        "UIViewControllerBasedStatusBarAppearance": false,
         "CFBundleDevelopmentRegion": "en",
         "CFBundleLocalizations": [
           "en",
