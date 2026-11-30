@@ -98,3 +98,16 @@ test('download page keys exist in all 6 languages', () => {
     assert.strictEqual(n, 6, m[1] + ' used on the page but in ' + n + ' languages');
   }
 });
+
+test('DW8 + DW11 panel: opening the panel marks the browser, the origin block reads part=site and drops "Direct / store" and "Hours"', () => {
+  const h = web('adm.html');
+  assert.ok(h.includes("localStorage.setItem('dt_nocount','1')"));
+  assert.ok(h.includes("AUTH.api('GET',null,'/api/adm?part=site')"));
+  const canais = h.slice(h.indexOf('function secCanais(){'), h.indexOf('function secFicam(){'));
+  assert.ok(!canais.includes("t('ch_direct')") && !canais.includes("t('ch_hours')"));
+  assert.ok(!/mobSection\('canais'[^\n]*ch_hours/.test(h));
+  for (const k of ['site_t_visits', 'site_t_clicks', 'site_note_visits', 'site_note_clicks', 'site_note_direct', 'site_note_store', 'site_missing', 'og_direto', 'og_qr']) {
+    const n = (h.match(new RegExp('\\b' + k + ":'", 'g')) || []).length;
+    assert.strictEqual(n, 6, k + ' in ' + n + ' languages');
+  }
+});

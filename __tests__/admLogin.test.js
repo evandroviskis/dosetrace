@@ -446,7 +446,8 @@ test('AU8 static: in the browser the session lives in sessionStorage only (local
   assert.match(HTML, /ADM_STORE=DT_BRIDGE\?window\.localStorage:window\.sessionStorage;/);
   assert.match(HTML, /var AUTH=makeAuth\(\{[^\n]*store:ADM_STORE[\s\S]{0,200}?device:DT_BRIDGE/);
   const lsKeys = [...HTML.matchAll(/localStorage\.setItem\('([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(lsKeys)].sort(), ['dt_adm_lang', 'dt_adm_tab', 'dt_adm_theme']);
+  // dt_nocount (docs/specs/download-page.md DW8): a non-secret flag so the founder's own visits to dosetrace.io are not counted.
+  assert.deepEqual([...new Set(lsKeys)].sort(), ['dt_adm_lang', 'dt_adm_tab', 'dt_adm_theme', 'dt_nocount']);
   const noBridge = HTML.replace(/sessionStorage/g, '').replace(/ADM_STORE=DT_BRIDGE\?window\.localStorage:window\.;/, '');
   assert.ok(!/localStorage[^;]*(session|token)/i.test(noBridge), 'no session in localStorage outside the bridge line');
   assert.match(HTML, /history\.replaceState\(null,'',location\.pathname\)/, 'query and hash are stripped');
