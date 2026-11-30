@@ -388,3 +388,9 @@ test('DV migration: NOT APPLIED header; creators gets email, handle, network, in
   assert.match(sql, /begin;[\s\S]*commit;/);
   assert.match(sql, /Rollback/);
 });
+
+test('DV9 panel tab: the creators tab is named for affiliates in the 6 languages', () => {
+  const h = require('fs').readFileSync(require('path').join(__dirname, '..', 'web', 'adm.html'), 'utf8');
+  for (const v of ['Affiliates', 'Afiliados', 'Divulgadores', 'Affiliés', 'Affiliati']) assert.ok(h.includes('tab_creators:"' + v + '"'), v);
+  assert.ok(!/tab_creators:"(Creators|Creadores|Criadores|Créateurs|Creator)"/.test(h));
+});
