@@ -76,7 +76,12 @@ test('RC-8: the new texts exist in the 6 languages, natural, formal pt, and prom
   for (const k of ['eo_ref_hint', 'eo_ref_link_applied', 'eo_ref_change', 'eo_ref_remove_failed']) {
     for (const l of LANGS) assert.ok(typeof T[l][k] === 'string' && T[l][k].trim(), `${k} ${l}`);
   }
-  assert.equal(T.pt.eo_ref_hint, 'Veio por um criador? Volte ao vídeo ou ao perfil dele, copie o código e cole aqui.');
+  // Founder 2026-11-30: "criador" is vague (creator of what?). The hint names the influencer, in every language.
+  assert.equal(T.pt.eo_ref_hint, 'Conheceu o DoseTrace por um influenciador? Copie o código que aparece no vídeo ou no perfil e cole aqui.');
+  for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it']) {
+    assert.match(T[l].eo_ref_hint, /influenc/i, `${l}: names the influencer`);
+    assert.doesNotMatch(T[l].eo_ref_hint, /criador|creator|creador|créat|\bcreator\b/i, `${l}: no vague creator`);
+  }
   assert.equal(T.pt.eo_ref_link_applied, 'Código do link aplicado: {code}');
   for (const l of LANGS) {
     assert.match(T[l].eo_ref_link_applied, /\{code\}/, l);
