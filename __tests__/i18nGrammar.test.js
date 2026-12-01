@@ -178,9 +178,17 @@ test('Terms and the FAQ "Can I cancel anytime?" explain cancelling on Android (G
 test('the reality check names three numbers everywhere (start weight, weight now, daily intake)', () => {
   const three = { en: /\bthree\b/i, es: /\btres\b/i, pt: /\btrês\b/i, fr: /\btrois\b/i, de: /\bdrei\b/i, it: /\btre\b/i };
   const four = /\b(four|cuatro|quatro|quatre|vier|quattro)\b/i;
-  for (const l of LANGS) for (const k of ['cal_rc_sub', 'cal_rc_locked_lead']) {
+  for (const l of LANGS) for (const k of ['cal_rc_locked_lead']) {
     assert.match(tr[l][k], three[l], `${l}.${k}`);
     assert.doesNotMatch(tr[l][k], four, `${l}.${k}`);
+  }
+  // Revisão de textos 2026-11-30 (7.5, founder "1 aprovo todas"): the card's subtitle no longer counts numbers
+  // ("três números que você já conhece" was stale: it is now the weigh-ins and 7 days of food). It names what
+  // it uses instead, and never a wrong count.
+  const uses = { en: /weigh-ins.*food log/i, es: /pesajes.*registro de comida/i, pt: /pesagens.*registro de comida/i, fr: /pesées.*journal alimentaire/i, de: /Wägungen.*Essensprotokoll/i, it: /pesate.*diario alimentare/i };
+  for (const l of LANGS) {
+    assert.match(tr[l].cal_rc_sub, uses[l], `${l}.cal_rc_sub`);
+    assert.doesNotMatch(tr[l].cal_rc_sub, four, `${l}.cal_rc_sub`);
   }
 });
 

@@ -74,7 +74,7 @@ test('OB-28: the Portuguese copy for a new account (1) and an existing one (3), 
   assert.equal(FP.fillFreeProtocols(t('protocols_limit_msg'), t, 1, 'pt'), 'O plano gratuito inclui 1 protocolo ativo. Assine o Premium para protocolos ilimitados e experimente grátis por 7 dias.');
   assert.equal(FP.freeProtocolsLabel(t, 1, 'pt'), '1 protocolo');
   assert.equal(FP.freeProtocolsLabel(t, 3, 'pt'), 'Até 3 protocolos');
-  assert.equal(FP.fillFreeProtocols(t('pw_prev_protos_body'), t, 1, 'pt'), 'O plano grátis comporta 1 protocolo ativo. O Premium comporta quantos você seguir, cada um com sua agenda, seus lembretes e sua calculadora.');
+  assert.equal(FP.fillFreeProtocols(t('pw_prev_protos_body'), t, 1, 'pt'), 'No plano grátis, você acompanha 1 protocolo ativo. No Premium, quantos quiser, cada um com seus horários, seus lembretes e o cálculo da seringa.');
   assert.match(FP.fillFreeProtocols(startFree('pt'), t, 1, 'pt'), /O plano gratuito inclui 1 protocolo ativo, 3 leituras por mês/);
   assert.match(FP.fillFreeProtocols(startFree('pt'), t, 3, 'pt'), /O plano gratuito inclui até 3 protocolos ativos, 3 leituras por mês/);
   assert.equal(t('ob_limit_body_one').replace('{n}', '1').replace('{name}', 'BPC-157'), 'Esta conta já tem 1 protocolo ativo, o limite do plano grátis. Para guardar BPC-157, assine o Premium ou descarte este protocolo.');

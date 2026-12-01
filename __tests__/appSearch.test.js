@@ -116,7 +116,7 @@ test('AS-6: place matching table (accents, typos, six languages, question words,
   for (const want of ['Doses perdidas', 'Doses puladas', 'Pendente de ontem', 'Próximas doses']) assert.ok(doses.includes(want), `doses → ${want}`);
   const frasko = S.searchPlaces(pt, 'frasko');
   const vials = frasko.filter((r) => r.entry === 'D14').map((r) => r.title);
-  assert.deepEqual(vials, ['Frasco · BPC-157', 'Frasco · Testosterona Cipionato', 'Frasco · Vitamina D3']);
+  assert.deepEqual(vials, ['Frasco · BPC-157', 'Frasco · Cipionato de testosterona', 'Frasco · Vitamina D3']);
   assert.equal(frasko.filter((r) => r.entry === 'D15' || r.entry === 'D16').length, 0, '"frasco" alone never lists Novo / Editar frasco');
   assert.equal(first(pt, 'idoma').id, 'D33');
   assert.equal(first(pt, 'tema escuro').id, 'D34');
@@ -128,7 +128,7 @@ test('AS-6: place matching table (accents, typos, six languages, question words,
   assert.equal(first(pt, 'gripe').title, 'Gripe 2026');
   const testo = titles(S.searchPlaces(pt, 'testosterona'));
   assert.ok(testo.includes('Testosterona total'), 'the marker');
-  assert.ok(testo.includes('Testosterona Cipionato'), 'the protocol (compound name and aliases)');
+  assert.ok(testo.includes('Cipionato de testosterona'), 'the protocol (compound name and aliases)');
   for (const q of ['efeito colateral', 'quanto aplicar', 'quanto puxar']) assert.deepEqual(S.searchPlaces(pt, q), [], q);
   // titles and paths in the app language, whatever language was typed
   const en = first(index('en'), 'perdidas');
@@ -160,7 +160,7 @@ test('AS-11: only what exists is listed; oral calculator; Novo / Editar frasco n
   const all = index('pt');
   assert.ok(S.searchPlaces(all, 'pendente ontem').some((r) => r.id === 'D05'));
   const calc = S.searchPlaces(all, 'calculadora').filter((r) => r.entry === 'D13').map((r) => r.title);
-  assert.deepEqual(calc, ['Calculadora de seringa · BPC-157', 'Calculadora de seringa · Testosterona Cipionato', 'Calculadora de porções · Vitamina D3']);
+  assert.deepEqual(calc, ['Calculadora de seringa · BPC-157', 'Calculadora de seringa · Cipionato de testosterona', 'Calculadora de porções · Vitamina D3']);
   assert.ok(S.searchPlaces(all, 'novo frasco').some((r) => r.entry === 'D15'));
   assert.ok(S.searchPlaces(all, 'editar frasco').some((r) => r.entry === 'D16'));
   // only active protocols are given to the index (ended / deleted never reach it)
@@ -246,7 +246,12 @@ test('AS-25: text matching table (same paragraph, endings, typos, closest words 
   assert.match(top('de', 'Abo kündigen'), /^terms\|PREMIUM-ABONNEMENT\|/);
   assert.equal(top('fr', 'supprimer mes données'), `privacy|${head('fr', 9)}|${tr.fr.settings_privacy_policy}`);
   assert.equal(top('it', 'cancellare i dati'), `privacy|${head('it', 9)}|${tr.it.settings_privacy_policy}`);
-  for (const q of ['efeito colateral', 'quanto puxar']) assert.deepEqual(tsearch('pt', q), [], q);
+  assert.deepEqual(tsearch('pt', 'efeito colateral'), [], 'efeito colateral');
+  // Revisão de textos 2026-11-30 (founder "1 aprovo todas"): the FAQ now says "puxar" like every screen (it said
+  // "aspirar"), so "quanto puxar" finds the app's own description of the syringe math and only that: the two FAQ
+  // answers that say the app works out the amount from the user's own vial, never a dosing answer (AS-25 lists
+  // only "quanto aplicar" and "efeito colateral" as no-result queries; CE-7 is the same kind of accepted hit).
+  assert.deepEqual(tsearch('pt', 'quanto puxar').map((h) => `${h.unit.src}|${h.unit.open && h.unit.open.id}`).sort(), ['faq|recon_calculator', 'faq|start_what']);
   // CE-7 (docs/specs/curve-explained.md, signed 2026-11-13): the curve's approved answer 'Para que serve?' ends
   // 'Não indica quando nem quanto aplicar.', so 'quanto aplicar' finds that sentence and only it: the app's own
   // statement that it never says how much to apply, never a dosing answer.

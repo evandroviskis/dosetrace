@@ -563,9 +563,9 @@ test('DO-20: repeat shown after the first mark or observation, copies this dose,
   assert.deepEqual(repeatOnFields({ dose_context: 'fasted', dose_note: ' Antes da yoga ' }), { repeat_dose_context: 'fasted', repeat_dose_note: 'Antes da yoga' });
   assert.deepEqual(REPEAT_OFF, { repeat_dose_context: null, repeat_dose_note: null });
   assert.equal(repeatBody({ repeat_dose_context: 'fasted', repeat_dose_note: 'Antes da yoga' }, 'L-Carnitina', pt),
-    'Cada dose concluída de L-Carnitina já sai com “Em jejum” e “Antes da yoga”. Você pode trocar ou apagar em qualquer dose.');
+    'Cada dose concluída de L-Carnitina já vem marcada com “Em jejum” e “Antes da yoga”. Você pode trocar ou apagar em qualquer dose.');
   assert.equal(repeatBody({ repeat_dose_context: 'meal', repeat_dose_note: null }, 'Berberina', pt),
-    'Cada dose concluída de Berberina já sai com “Com refeição”. Você pode trocar ou apagar em qualquer dose.');
+    'Cada dose concluída de Berberina já vem marcada com “Com refeição”. Você pode trocar ou apagar em qualquer dose.');
   // Switching on saves the typed text first, then copies this dose; it never writes another dose.
   const sw = sliceBlock(LOG, 'function setSheetRepeat(');
   assert.match(sw, /const fresh = on \? flushNote\(\) : null;/);

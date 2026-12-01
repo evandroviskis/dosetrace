@@ -83,7 +83,7 @@ test('UP-14: the summary is the plan\'s (Tomei todas, Não tomei, Escolher quais
   const unk = U.planUnrecordedAnswer({ protocol: daily, entries: e, choice: 'unknown', nowMs: NOW });
   assert.match(X.summaryText(unk.summary, ctx('pt')), /ficam sem registro, como estão hoje: não entram no Registro de doses e a curva não as soma\. Esta pergunta não volta para elas\./);
   const oral = U.planUnrecordedAnswer({ protocol: { ...daily, type: 'oral' }, entries: e, choice: 'all', nowMs: NOW });
-  assert.match(X.summaryText(oral.summary, ctx('pt')), /O pote não muda\.$/);
+  assert.match(X.summaryText(oral.summary, ctx('pt')), /O frasco não muda\.$/);
 });
 
 test('UP-12: a period that crosses a dose change shows both amounts in the summary', () => {

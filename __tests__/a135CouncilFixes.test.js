@@ -65,9 +65,9 @@ test('council (2): BootTabs still prevents navigation but records the tap; the a
 test('council (3): the serving unit warning says how to fix it, natural in all 6 languages', () => {
   const { translations: tr } = require('../i18n/translations.js');
   const want = {
-    en: { iu: 'IU', field: 'strength per serving' },
+    en: { iu: 'IU', field: 'amount per serving' },
     es: { iu: 'UI', field: 'contenido por porción' },
-    pt: { iu: 'UI', field: 'concentração por porção' },
+    pt: { iu: 'UI', field: 'quantidade por porção' },
     fr: { iu: 'UI', field: 'dosage par portion' },
     de: { iu: 'IE', field: 'Wirkstoff pro Portion' },
     it: { iu: 'UI', field: 'dosaggio per porzione' },

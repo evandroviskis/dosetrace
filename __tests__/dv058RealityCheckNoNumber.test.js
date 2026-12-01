@@ -164,7 +164,7 @@ test('Progress, rendered: a free user whose result is ready sees "the result is 
   });
   const tx = texts(node);
   assert.ok(tx.includes('cal_rc_sb_ready_locked'));
-  assert.ok(tx.includes('nutri_grace_cta'), 'Ver Premium');
+  assert.ok(tx.includes('nutri_grace_cta'), 'Ver o Premium');
   assert.ok(!tx.includes('cal_rc_sb_ready'));
   assert.ok(!tx.includes('cal_log_today_weight'), 'the weigh-in is done: the button is Ver Premium');
   assert.ok(presses(node).includes(STOP), 'Stop stays');
@@ -179,6 +179,6 @@ test('new lines in all 6 languages', () => {
   assert.equal(T.pt.cal_rc_sb_ready_locked, 'Pronto · o resultado faz parte do Premium');
   assert.equal(T.pt.cal_rc_sb_closed, 'Encerrada · sem resultado');
   assert.equal(T.pt.cal_rc_closed_note, 'Esta medição foi encerrada. Você pode começar uma nova quando quiser.');
-  assert.equal(T.pt.nutri_grace_cta, 'Ver Premium');
+  assert.equal(T.pt.nutri_grace_cta, 'Ver o Premium');
   assert.equal(T.pt.cal_rc_reset, 'Começar de novo');
 });

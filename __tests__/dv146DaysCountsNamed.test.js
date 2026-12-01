@@ -19,7 +19,7 @@ test('pt: each count says what it counts (the approved wording)', () => {
   assert.equal(T.pt.cal_rc_sofar_run_one, 'Sequência atual: {d} dia · ~{kcal} kcal/dia');
   assert.equal(T.pt.nutri_hero_run_ready_journey, 'Resultado com {d} dias seguidos');
   assert.match(T.pt.nutri_free_ending_note, /com comida registrada em \{logged\} dias \(seguidos ou não\)\./);
-  assert.match(T.pt.nutri_grace_note_premium, /com comida registrada em \{logged\} dias \(seguidos ou não\) —/);
+  assert.match(T.pt.nutri_grace_note_premium, /com comida registrada em \{logged\} dias \(seguidos ou não\)\./);
   // The picture's numbers.
   assert.equal(fill(T.pt.nutri_run_summary, { d: 9, avg: '2.150' }), 'Usados no resultado: 9 dias seguidos · ≈ 2.150 kcal/dia');
   assert.equal(fill(T.pt[pluralKey('cal_rc_sofar_run', 3, 'pt')], { d: 3, kcal: '2.000' }), 'Sequência atual: 3 dias seguidos · ~2.000 kcal/dia');

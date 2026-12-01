@@ -219,7 +219,7 @@ test('RS-4: the screen reads the phone again on return, warm (AppState) and cold
 });
 
 // ── RS-5: what the app cannot read ─────────────────────────────────────────────────────────────
-test('RS-5: an item the app cannot read never gets a green check: a neutral "Confira lá que ficou…" line and it goes on', () => {
+test('RS-5: an item the app cannot read never gets a green check: a neutral "Confira se ficou…" line and it goes on', () => {
   const h = { ...fold, exactAlarms: null, hibernationExempt: null, permission: 'granted', batteryOptimized: false, deepSleepCheckedAt: NOW - DAY, manufacturer: 'Google' };
   // Nothing readable to do → the summary; an unreadable alarm alone does not walk.
   assert.equal(C.startConversation(h).phase, 'summary');
@@ -230,13 +230,13 @@ test('RS-5: an item the app cannot read never gets a green check: a neutral "Con
   ({ conv } = C.choose(conv, 'act', w));
   conv = C.returned(conv, w);
   const note = conv.messages.filter((m) => m.kind === 'note').pop();
-  assert.equal(text(tPt, note), 'Confira lá que ficou ligado');
+  assert.equal(text(tPt, note), 'Confira se ficou ligado');
   assert.ok(!conv.messages.some((m) => m.kind === 'done' && m.item === 'alarms'), 'no green check it did not earn');
   assert.equal(conv.current, 'battery', 'and it goes on');
   // The hibernation switch, unreadable: "desligado".
   conv = C.choose(C.returned(C.choose(conv, 'act', w).conv, { ...w, batteryOptimized: false }), 'act', w).conv;
   conv = C.returned(conv, w);
-  assert.equal(text(tPt, conv.messages.filter((m) => m.kind === 'note').pop()), 'Confira lá que ficou desligado');
+  assert.equal(text(tPt, conv.messages.filter((m) => m.kind === 'note').pop()), 'Confira se ficou desligado');
 });
 
 test('RS-5 / SP-10: Samsung deep sleep keeps "Abrir" / "Já conferi"; "Já conferi" saves the date; back from Android it stays on the step', () => {
@@ -249,7 +249,7 @@ test('RS-5 / SP-10: Samsung deep sleep keeps "Abrir" / "Já conferi"; "Já confe
   const opened = C.choose(conv, 'act', h);
   assert.equal(opened.effect.fix, 'deepSleep');
   conv = C.returned(opened.conv, h);
-  assert.equal(text(tPt, conv.messages.filter((m) => m.kind === 'note').pop()), 'Confira lá que o DoseTrace não está na lista');
+  assert.equal(text(tPt, conv.messages.filter((m) => m.kind === 'note').pop()), 'Confira se o DoseTrace saiu da lista');
   assert.equal(conv.current, 'deep_sleep', 'it cannot read it: the person confirms');
   assert.deepEqual(chipIds(conv, h), ['checked', 'act', 'skip']);
   const r = C.choose(conv, 'checked', h);
@@ -371,7 +371,7 @@ test('RS-9: the summary offers "Ajustar <item>" for every item not OK; it walks 
   assert.deepEqual(fixes.map((x) => x.id), ['fix:battery', 'fix:deep_sleep', 'fix:channel_checkin']);
   assert.equal(text(tPt, fixes[0]), 'Ajustar Bateria');
   assert.equal(text(tPt, fixes[1]), 'Ajustar Aplicativos em suspensão profunda');
-  assert.equal(text(tPt, fixes[2]), 'Ajustar Check-ins e registro de comida');
+  assert.equal(text(tPt, fixes[2]), 'Ajustar Peso e cintura semanais e registro de comida');
   // Tap "Ajustar Bateria": the person's bubble, then the normal step (why + action + Agora não).
   let r = C.choose(conv, 'fix:battery', h);
   conv = r.conv;

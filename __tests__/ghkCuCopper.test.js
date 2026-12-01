@@ -230,7 +230,7 @@ test('CU-7: KLOW without the amount — no copper, the ask, the button and the n
   const v = view(klow(), taken(9, 18, 4), { name: 'KLOW' });
   assert.equal(v.summary, 'Falta o GHK-Cu do frasco');
   assert.deepEqual(v.rows.map((r) => [r.label, r.value]), [['Início do ciclo', '3 de nov.'], ['Doses concluídas', '18'], ['KLOW nas doses', '72 mg']]);
-  assert.deepEqual(v.ask, { line: 'Informe quanto de GHK-Cu o frasco tem para ver o cobre.', button: 'Informar o GHK-Cu do frasco', note: 'A mistura muda de fornecedor para fornecedor; o app não supõe uma receita.' });
+  assert.deepEqual(v.ask, { line: 'Informe quanto de GHK-Cu o frasco tem para ver o cobre.', button: 'Informar o GHK-Cu do frasco', note: 'A mistura muda de fornecedor para fornecedor; o app não supõe uma composição.' });
   assert.equal(v.why, null, 'nothing to explain yet');
 });
 

@@ -63,7 +63,7 @@ test('DV-098: the rows reuse the channel names, say where it is switched, and th
   const ROW = rowTable();
   assert.deepEqual(ROW.channel_checkin, { icon: ROW.channel_checkin.icon, title: 'notif_channel_checkin', ok: 'rc_channel_on_android', block: 'rc_channel_block' });
   assert.deepEqual(ROW.channel_vial, { icon: ROW.channel_vial.icon, title: 'notif_channel_vials', ok: 'rc_channel_on_android', block: 'rc_channel_block' });
-  assert.equal(T.pt.notif_channel_checkin, 'Check-ins e registro de comida');
+  assert.equal(T.pt.notif_channel_checkin, 'Peso e cintura semanais e registro de comida');
   assert.equal(T.pt.notif_channel_vials, 'Alertas de frasco');
   assert.equal(T.pt.rc_channel_on_android, 'Ligada nas configurações do Android');
   assert.equal(T.pt.rc_channel_block, 'Desligada nas configurações do Android');
