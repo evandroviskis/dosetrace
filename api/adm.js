@@ -834,6 +834,48 @@ async function fetchPlans(nowMs) {
   return { start, days: list, latest, by_user };
 }
 
+// RS5 (founder 2026-11-30, "você precisa me relembrar só talvez em mais 4, 5, 6, 7 dias"): what the admin already did
+// from the panel, so "Precisa de você" can wait before asking again. GET /api/adm?part=acted → { generated_at, acted }.
+// acted = { <account id>: { resend: <iso>, message: <iso> } }: the newest successful (status ok) resend_confirmation /
+// message_send of the last 30 days, only for accounts of the Contas list (admin_accounts_list), or { missing: true }
+// without the log table. Admin role only. Ids and times only: no e-mail, no text, no health data.
+const ACTED_KIND = { resend_confirmation: 'resend', message_send: 'message' };
+async function fetchActed(nowMs) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { error: 'not_configured' };
+  const base = url.replace(/\/$/, '');
+  const H = { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' };
+  const since = new Date(nowMs - 30 * 864e5).toISOString();
+  let log, list;
+  try {
+    [log, list] = await Promise.all([
+      siteRows(base, H, 'admin_actions_log?select=at,action,user_id,status&status=eq.ok&action=in.(resend_confirmation,message_send)&at=gte.' + encodeURIComponent(since) + '&order=at.desc'),
+      fetch(base + '/rest/v1/rpc/admin_accounts_list', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' }),
+    ]);
+  } catch (e) {
+    if (e && e.status === 404) return { missing: true };
+    return { error: 'load_failed' };
+  }
+  if (!list || !list.ok) return { error: 'load_failed' };
+  const scope = new Set();
+  try {
+    const j = await list.json();
+    for (const r of [].concat(Array.isArray(j && j.rows) ? j.rows : [], Array.isArray(j && j.tests) ? j.tests : [])) if (r && r.id) scope.add(String(r.id).toLowerCase());
+  } catch (e) { return { error: 'load_failed' }; }
+  const sinceMs = Date.parse(since), out = {};
+  for (const r of log) {
+    const kind = r && r.status === 'ok' ? ACTED_KIND[r.action] : null;
+    const ms = r ? Date.parse(r.at) : NaN;
+    if (!kind || !Number.isFinite(ms) || ms < sinceMs || !UUID_RE.test(String(r.user_id))) continue;
+    const id = String(r.user_id).toLowerCase();
+    if (!scope.has(id)) continue;
+    const iso = new Date(ms).toISOString();
+    if (!out[id]) out[id] = {};
+    if (!out[id][kind] || Date.parse(out[id][kind]) < ms) out[id][kind] = iso;
+  }
+  return out;
+}
+
 // F2-9: the funnel steps a Contas row is stuck at: it reached the step before and not this one (2..5, the W2..W5 of
 // funnel()). Needs admin_accounts rows that carry the account id (migration 20261202010000_admin_accounts_id.sql);
 // without them the rows stay as they are and the page measures steps 2 and 3 from the row's own fields.
@@ -884,6 +926,13 @@ module.exports = async (req, res) => {
     res.status(200).json({ generated_at: new Date().toISOString(), plans: plans && plans.status === 'error' ? { error: 'timeout' } : plans });
     return;
   }
+  // RS5: what the admin already did from the panel (?part=acted), apart from the summary; admin role only.
+  if (new URL(req.url || '/', 'http://x').searchParams.get('part') === 'acted') {
+    if (auth.role !== 'admin') { res.status(403).json({ error: 'Forbidden', code: 'role' }); return; }
+    const acted = await withDeadline('acted', fetchActed(Date.now()), null);
+    res.status(200).json({ generated_at: new Date().toISOString(), acted: acted && acted.status === 'error' ? { error: 'timeout' } : acted });
+    return;
+  }
 
   // Founder 2026-11-02 ("não carregou nada"): every outside source has a deadline, so one slow store or
   // RevenueCat call can never hold the whole panel past Vercel's limit; a late source shows "error: timeout".
@@ -918,5 +967,5 @@ Object.assign(module.exports, {
   isAnonymousRcId, dailyNew, weeklyCohorts, weeklyNew, fetchAnnotations, annotationWrite, buildManagement, fetchRevenueCatCustomers, withRcMatch,
   storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH, audienceTotals, ageRange,
   fetchSite, buildSite, buildSiteWindow, SITE_LABELS,
-  fetchRevenueCat, fetchPlans, attachFunnelStops,
+  fetchRevenueCat, fetchPlans, attachFunnelStops, fetchActed,
 });
