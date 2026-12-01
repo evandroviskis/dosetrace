@@ -170,3 +170,16 @@ test('RS5-7: the new strings exist in the 6 languages, filled, no em dash, no em
   }
   assert.equal(T.pt.ny_waiting_n.replace('{n}', '2').replace('{d}', '5'), '2 contas esperando a resposta (você agiu nos últimos 5 dias)');
 });
+
+test('RS5-8 (founder 2026-12-01, "corrige o há 1 dia"): one day reads in the singular in all 6 languages', () => {
+  const ONE = { en: /\b1 day\b/, es: /\b1 día\b/, pt: /\b1 dia\b/, fr: /\b1 jour\b/, de: /\b1 Tag\b/, it: /\b1 giorno\b/ };
+  for (const l of LANGS) {
+    for (const k of ['ny_unconfirmed_1', 'ny_no_protocol_1']) {
+      assert.equal(typeof T[l][k], 'string', l + ' ' + k);
+      assert.match(T[l][k], ONE[l], l + ' ' + k + ' singular');
+      assert.ok(!T[l][k].includes('{d}'), l + ' ' + k + ' has the number written in');
+    }
+  }
+  const row = HTML.match(/function nyRow\(x\)\{[^\n]*/)[0];
+  assert.match(row, /x\.days===1\?'_1':''/, 'nyRow picks the singular text when the count is 1');
+});
