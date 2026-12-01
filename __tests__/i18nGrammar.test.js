@@ -147,7 +147,7 @@ const OXFORD_OK = new Set([
   'nutri_demo_meal', 'nutri_input_placeholder', // the food-chat example is what a user types; the demo splits it on ", " and " and "
 ]);
 // Not lists: the pattern matches, but the words after the comma are one phrase.
-const NOT_A_LIST = ['account.apple.com, under Sign-In and Security', 'longer, with letters and numbers', 'Name, birth month and year',
+const NOT_A_LIST = ['account.apple.com, under Sign-In and Security', 'longer, with letters and numbers', 'Name, birth month and year', 'name, birth month and year',
   'math estimates, not measurements or dosing', 'Desk job, little or no', 'any language, photo or PDF'];
 test('English lists use the serial comma ("labs, vaccine cards, and vials")', () => {
   const bad = [];
