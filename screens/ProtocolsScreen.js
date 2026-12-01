@@ -76,7 +76,7 @@ import { isClockTime } from '../lib/assistantTime';
 import { renderText } from '../lib/assistantText';
 import ProtocolAssistant from './components/ProtocolAssistant';
 import PurposeTiles from '../components/PurposeTiles';
-import { purposeOrder, purposeProductKey, goalsAfterProductChange } from '../lib/protocolPurpose';
+import { purposeOrder, purposeProductKey, goalsAfterProductChange, goalKeys } from '../lib/protocolPurpose';
 import FitExplainer from './components/FitExplainer';
 import { SyringePickerRow, SyringePickerSheet } from './components/SyringePicker';
 import { supplyState, bottleState } from '../lib/supplyLow';
@@ -812,7 +812,7 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
           </View>
         )}
         <View style={s.otag}><Text style={s.otagText}>{typeLabel(p.type, t)}</Text></View>
-        {p.goal ? p.goal.split(',').filter(Boolean).map(g => (
+        {p.goal ? goalKeys(p.goal).map(g => (
           <View key={g} style={s.otag}><Text style={s.otagText}>{t(g) || g}</Text></View>
         )) : null}
       </View>
@@ -872,7 +872,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
     onSaveNote(p.id, noteDraft);
   };
 
-  const goals = p.goal ? p.goal.split(',').filter(Boolean) : [];
+  const goals = goalKeys(p.goal);
   const blocks = detailBlocks(p, withoutVial);
   // The vial block draws only when there is something to count (ProtocolVialBlock's rule).
   const vialShown = !ended && blocks.vialBlock && (supplyState(vial, p).capacity != null

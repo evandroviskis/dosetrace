@@ -10,9 +10,11 @@ const tFor = (lang) => (k) => T[lang][k] || k;
 const order = (o) => P.purposeOrder({ language: 'pt', label: tFor('pt'), protocols: [], ...o });
 const alpha = (keys, lang = 'pt') => [...keys].sort((a, b) => tFor(lang)(a).localeCompare(tFor(lang)(b), lang));
 
-test('PQ-9: the type lists are the ones the form always had (oral 17, injectable 30), no key twice', () => {
+test('PQ-9: the type lists (oral 17, injectable 22 since the merge of 2026-11-30), no key twice', () => {
   assert.equal(P.purposeKeysFor('oral').length, 17);
-  assert.equal(P.purposeKeysFor('recon').length, 30);
+  // Founder 2026-11-30 ("3 juntar"): the 8 near-duplicate injectable goals were merged into the kept ones (30 → 22);
+  // the old keys stay readable through P.GOAL_ALIASES (__tests__/copyRevisaoAprovada1130.test.js).
+  assert.equal(P.purposeKeysFor('recon').length, 22);
   assert.deepEqual(P.purposeKeysFor('rtu'), P.purposeKeysFor('recon'));
   for (const type of ['oral', 'recon']) assert.equal(new Set(P.purposeKeysFor(type)).size, P.purposeKeysFor(type).length);
   for (const k of [...P.purposeKeysFor('oral'), ...P.purposeKeysFor('recon')]) for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.ok(T[l][k], `${l} ${k}`);
@@ -29,8 +31,8 @@ test('PQ-7: a product with no history and no table entry → every key, alphabet
 
 test('PQ-6: melatonin → sleep and circadian first; vitamin C → immune and antioxidant, never sleep', () => {
   const mel = order({ type: 'oral', compoundId: 'oral_melatonin', name: 'Melatonina' });
-  assert.deepEqual(mel.slice(0, 2), ['wt_sleep_quality', 'wt_circadian']);
-  assert.ok(mel.includes('wt_circadian'), 'the circadian key joins the capsule list for melatonin');
+  assert.deepEqual(mel.slice(0, 2), ['wt_sleep_quality', 'wt_sleep_opt']);
+  assert.ok(mel.includes('wt_sleep_opt'), 'the sleep-and-circadian key (wt_circadian merged into it, 2026-11-30) joins the capsule list for melatonin');
   assert.equal(mel.length, 18);
   // Council 2026-11-20 (regulatory): injectable melatonin, glutathione and NAD+ have no approved
   // injectable use, so they are not in the table: their tiles are in the normal order.
@@ -67,17 +69,22 @@ test('PQ-5: her own past choices for the same product come first (ended protocol
     { id: 3, compound_id: 'oral_zinc', name: 'Zinco', goal: 'wt_immune,wt_kidney_wellness' }, // another product
   ];
   const mel = order({ type: 'oral', compoundId: 'oral_melatonin', name: 'Melatonina', protocols });
-  assert.deepEqual(mel.slice(0, 4), ['wt_stress_mgmt', 'wt_mental', 'wt_sleep_quality', 'wt_circadian']);
+  assert.deepEqual(mel.slice(0, 4), ['wt_stress_mgmt', 'wt_mental', 'wt_sleep_quality', 'wt_sleep_opt']);
   assert.ok(mel.indexOf('wt_kidney_wellness') > 3, 'another product’s goals are not pulled up');
   // The same typed name (no compound id), case and spaces aside.
   const typed = [{ id: 7, compound_id: null, name: 'Chá de Camomila ', goal: 'wt_sleep_quality,wt_digestive_wellness' }];
   assert.deepEqual(order({ type: 'oral', compoundId: null, name: 'chá de camomila', protocols: typed }).slice(0, 2), ['wt_sleep_quality', 'wt_digestive_wellness']);
   // The protocol being edited is not its own history.
-  assert.deepEqual(order({ type: 'oral', compoundId: 'oral_melatonin', name: 'Melatonina', protocols: [protocols[1]], excludeId: 2 }).slice(0, 2), ['wt_sleep_quality', 'wt_circadian']);
+  assert.deepEqual(order({ type: 'oral', compoundId: 'oral_melatonin', name: 'Melatonina', protocols: [protocols[1]], excludeId: 2 }).slice(0, 2), ['wt_sleep_quality', 'wt_sleep_opt']);
   // A past goal from another type's list joins the tiles (she chose it for this product) — once.
-  const cross = order({ type: 'oral', compoundId: 'oral_creatine', name: 'Creatina', protocols: [{ id: 9, compound_id: 'oral_creatine', name: 'Creatina', goal: 'wt_muscle' }] });
-  assert.equal(cross[0], 'wt_muscle');
-  assert.equal(cross.filter((k) => k === 'wt_muscle').length, 1);
+  const cross = order({ type: 'oral', compoundId: 'oral_creatine', name: 'Creatina', protocols: [{ id: 9, compound_id: 'oral_creatine', name: 'Creatina', goal: 'wt_strength' }] });
+  assert.equal(cross[0], 'wt_strength');
+  assert.equal(cross.filter((k) => k === 'wt_strength').length, 1);
+  // An old merged key in her history reads as the kept key (2026-11-30): wt_muscle → wt_recovery_support, once.
+  const old = order({ type: 'oral', compoundId: 'oral_creatine', name: 'Creatina', protocols: [{ id: 9, compound_id: 'oral_creatine', name: 'Creatina', goal: 'wt_muscle,wt_tissue' }] });
+  assert.equal(old[0], 'wt_recovery_support');
+  assert.equal(old.filter((k) => k === 'wt_recovery_support').length, 1);
+  assert.ok(!old.includes('wt_muscle') && !old.includes('wt_tissue'));
 });
 
 test('PQ-5: a goal whose label is already on screen is not added twice (wt_stress and wt_stress_mgmt read the same)', () => {
@@ -136,7 +143,9 @@ test('PQ-2 / PQ-10 / PQ-11: 6 visible, then all; a selected tile is always visib
 });
 
 test('PQ-12: storage is the same comma-separated goal string, parsed and written as before', () => {
-  assert.deepEqual(P.goalKeys('wt_sleep_quality,wt_circadian'), ['wt_sleep_quality', 'wt_circadian']);
+  assert.deepEqual(P.goalKeys('wt_sleep_quality,wt_sleep_opt'), ['wt_sleep_quality', 'wt_sleep_opt']);
+  // 2026-11-30 merge: an old key is read as the kept one (no data migration), each key once.
+  assert.deepEqual(P.goalKeys('wt_sleep_quality,wt_circadian,wt_sleep_opt'), ['wt_sleep_quality', 'wt_sleep_opt']);
   assert.deepEqual(P.goalKeys(''), []);
   assert.deepEqual(P.goalKeys(null), []);
   assert.deepEqual(P.goalKeys(' wt_a , ,wt_b'), ['wt_a', 'wt_b']);

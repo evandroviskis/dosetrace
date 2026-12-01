@@ -47,14 +47,15 @@ test('PQ-4: the old "Objetivo de bem-estar" pills row under the schedule is gone
   const step4 = FORM.slice(FORM.indexOf('{step === 4 && ('), FORM.indexOf("{step === 5 && type === 'recon'"));
   assert.doesNotMatch(step4, /goals/);
   // One tile list in the app: the pure lib.
-  assert.match(FORM, /import \{ purposeOrder, purposeProductKey, goalsAfterProductChange \} from '\.\.\/lib\/protocolPurpose';/);
+  assert.match(FORM, /import \{ purposeOrder, purposeProductKey, goalsAfterProductChange, goalKeys \} from '\.\.\/lib\/protocolPurpose';/);
 });
 
 test('PQ-5 / PQ-11: the form orders by her protocols, ended ones too, never the one being edited; Edit keeps the saved goals', () => {
   assert.match(FORM, /purposeOrder\(\{ type: ty, compoundId: cid, name: nm, protocols: \[\.\.\.protocols, \.\.\.endedProtocols\], excludeId: editingId, times, label: t, language \}\)/);
   // Edit fills the goals from the stored row (lib/protocolForm formFromProtocol → applyForm).
   assert.match(FORM, /setGoals\(f\.goals\);/);
-  assert.match(read('lib', 'protocolForm.js'), /f\.goals = p\.goal \? p\.goal\.split\(','\)\.filter\(Boolean\) : \[\];/);
+  // 2026-11-30 merge: the saved string is read through goalKeys, so an old merged key opens as the kept tile, selected.
+  assert.match(read('lib', 'protocolForm.js'), /f\.goals = goalKeys\(p\.goal\);/);
 });
 
 test('PQ-12: storage unchanged — protocols.goal is the comma-joined keys, no migration', () => {
