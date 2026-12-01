@@ -99,12 +99,13 @@ test('Pendente de ontem: a take or a skip clears that slot\'s delivered reminder
   assert.match(fnBody('skipPending'), /showTakeRefused\(/);
 });
 
-test('the refusal reads naturally in 6 languages: nothing new TO log, and where the dose is (the Log tab)', () => {
+test('the refusal reads naturally in 6 languages: nothing new TO log, and where the dose is (the dose log screen; the app has no Log tab)', () => {
   const want = { en: 'Nothing new to log', pt: 'Nada novo a registrar', es: 'No hay nada nuevo que registrar', fr: 'Rien de nouveau à enregistrer', de: 'Nichts Neues einzutragen', it: 'Niente di nuovo da registrare' };
   for (const [l, title] of Object.entries(want)) {
     assert.equal(T[l].notif_taken_nothing_title, title, l);
     const body = T[l].today_take_logged_body;
-    assert.ok(body.includes(T[l].tab_log), `${l}: names the ${T[l].tab_log} tab`);
+    assert.ok(body.includes(T[l].log_title), `${l}: names the ${T[l].log_title} screen`);
+    assert.doesNotMatch(body, /\baba\b|\btab\b|pestaña|onglet|scheda/i, `${l}: no tab that does not exist`);
     assert.doesNotMatch(body, /\(/, `${l}: no aside about notifications or another device`);
   }
 });
