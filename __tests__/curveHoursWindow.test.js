@@ -75,7 +75,7 @@ test('wired: the curve screen uses the window, the hour labels ×6 read natively
 // blood in hours and that the curve never measures effects (Apple 1.4.1); "Estimar em uma data" is hidden
 // while the curve is in hours (a date-level readout means nothing on a 36 h window).
 test('short-compound note ×6 (approved text) and no date readout in hours mode', () => {
-  assert.equal(translations.pt.curve_fast_note, 'Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra apenas o nível estimado no sangue; ela não mede efeitos.');
+  assert.equal(translations.pt.curve_fast_note, 'Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra só uma estimativa da quantidade no corpo; ela não mede efeitos.');
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
     const v = translations[l].curve_fast_note;
     assert.match(v, /\{names\}/, l);
