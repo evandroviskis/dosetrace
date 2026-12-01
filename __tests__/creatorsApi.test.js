@@ -259,9 +259,11 @@ test('CR-COM1e: terms versions and transitions — new version validated; pause/
     await createCreator(db, { display_name: 'Ana Ribeiro', platforms: ['instagram'] });
     const id = db.creators[0].id;
     const P = (b) => R.run(adm, db, { method: 'POST', headers: ADMIN, body: Object.assign({ id }, b) });
-    assert.equal((await P({ action: 'add_terms', valid_from: '2026-12-01', pct: 120, duration: 'lifetime', basis: 'all' })).json.field, 'pct');
-    assert.equal((await P({ action: 'add_terms', valid_from: '2026-12-01', pct: 20, duration: 'months', basis: 'all' })).json.field, 'duration_months');
-    assert.equal((await P({ action: 'add_terms', valid_from: '2026-12-01', pct: 20, duration: 'lifetime', basis: 'all', fixed_post_cents: 5000, contract_signed_on: '2026-11-28' })).code, 200);
+    // A date after today: the creator's default terms already start today, and a second version on the same date is refused (duplicate_date).
+    const LATER = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+    assert.equal((await P({ action: 'add_terms', valid_from: LATER, pct: 120, duration: 'lifetime', basis: 'all' })).json.field, 'pct');
+    assert.equal((await P({ action: 'add_terms', valid_from: LATER, pct: 20, duration: 'months', basis: 'all' })).json.field, 'duration_months');
+    assert.equal((await P({ action: 'add_terms', valid_from: LATER, pct: 20, duration: 'lifetime', basis: 'all', fixed_post_cents: 5000, contract_signed_on: '2026-11-28' })).code, 200);
     assert.equal(db.creator_terms.length, 2);
     assert.equal((await P({ action: 'set_status', status: 'active' })).code, 409, 'activation only through approval');
     db.creators[0].status = 'active';
