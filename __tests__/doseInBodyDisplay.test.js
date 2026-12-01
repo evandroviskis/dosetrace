@@ -142,7 +142,7 @@ test('DB-12 (strings): six languages for every new string, the approved pt wordi
   assert.equal(tr.pt.body_depot_label, 'Ainda no local da aplicação, não liberado');
   assert.equal(tr.pt.body_not_blood_test, '(não é o exame de sangue)');
   assert.match(tr.pt.body_at_most, /^no máximo \{v\}/);
-  assert.match(tr.pt.body_depot_note, /^F = 1 é uma suposição para óleo IM/);
+  assert.match(tr.pt.body_depot_note, /^Nas injeções em óleo no músculo, nenhum estudo mediu/); // writer review 2026-11-30: no F = 1 / IM notation
   assert.equal(tr.pt.body_between, 'entre {lo} e {hi} {unit}');
   const BANNED = {
     all: /recomend|recommend|raccomand|empfehl|ideal|otimiz|optimi|ottimizz|crash/i,
