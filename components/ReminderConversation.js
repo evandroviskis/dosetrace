@@ -298,7 +298,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
     const label = tr(chip.key, chip.params);
     return (
       <TouchableOpacity key={chip.id} style={[s.chip, chip.primary && s.chipPrimary]} onPress={() => tap(chip.id)} accessibilityRole="button" accessibilityLabel={label}>
-        <Text style={[s.chipText, chip.primary && s.chipTextPrimary]}>{label}</Text>
+        <Text style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{label}</Text>
       </TouchableOpacity>
     );
   }
@@ -350,7 +350,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
           <View style={s.chips}>
             {chipList.map((chip) => (
               <TouchableOpacity key={chip.id} style={[s.chip, chip.primary && s.chipPrimary]} onPress={() => tap(chip.id)} accessibilityRole="button" accessibilityLabel={t(chip.key)}>
-                <Text style={[s.chipText, chip.primary && s.chipTextPrimary]}>{t(chip.key)}</Text>
+                <Text style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{t(chip.key)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -400,7 +400,11 @@ const makeStyles = (c) => StyleSheet.create({
   sumState: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1, marginLeft: 'auto' },
   sumStateText: { flexShrink: 1, fontSize: 14, lineHeight: 19, fontWeight: '600', textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  chip: { minHeight: 44, maxWidth: '100%', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 9, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, justifyContent: 'center' },
+  // A chip never shrinks (Ads dt1 es 2026-12-01: "Terminar" broke next to the long test chip): it keeps its
+  // natural width and the row wraps the next chip to its own line. Its text uses the simple break strategy,
+  // because Android measures bold text a little narrower than it draws it. RS-11 still holds: at the largest
+  // system text a label may wrap inside its chip, but it is never cut.
+  chip: { minHeight: 44, maxWidth: '100%', flexShrink: 0, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 9, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, justifyContent: 'center' },
   chipPrimary: { backgroundColor: c.act, borderColor: c.act },
   chipText: { fontSize: 15, fontWeight: '600', color: c.ink },
   chipTextPrimary: { color: c.onAct },
