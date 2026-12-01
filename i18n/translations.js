@@ -3577,6 +3577,7 @@ export const translations = {
     eo_ref_hint: "Came from a creator? Copy the code from their video or profile and paste it here.",
     eo_ref_link_applied: "Code from your link applied: {code}",
     eo_ref_change: "Want a different code? Type it in the field and tap Apply.",
+    eo_ref_locked_note: "This code was linked to your account with your first purchase and can no longer be changed or removed.",
     eo_ref_remove_failed: "The code could not be removed right now. Check your connection and try again.",
   },
 
@@ -7146,6 +7147,7 @@ export const translations = {
     eo_ref_hint: "¿Llegaste por un creador? Vuelve a su publicación o a su perfil, copia el código y pégalo aquí.",
     eo_ref_link_applied: "Código del enlace aplicado: {code}",
     eo_ref_change: "¿Quieres usar otro código? Escríbelo en el campo y toca Aplicar.",
+    eo_ref_locked_note: "Este código quedó vinculado a tu cuenta con tu primera compra y ya no se puede cambiar ni quitar.",
     eo_ref_remove_failed: "No se pudo quitar el código ahora. Revisa tu conexión e inténtalo de nuevo.",
   },
 
@@ -10715,6 +10717,7 @@ export const translations = {
     eo_ref_hint: "Veio por um criador? Volte ao vídeo ou ao perfil dele, copie o código e cole aqui.",
     eo_ref_link_applied: "Código do link aplicado: {code}",
     eo_ref_change: "Quer usar outro código? Digite-o no campo e toque em Aplicar.",
+    eo_ref_locked_note: "Este código ficou ligado à sua conta na primeira compra e não pode mais ser trocado nem removido.",
     eo_ref_remove_failed: "Não foi possível remover o código agora. Verifique sua conexão e tente novamente.",
   },
   'fr': {
@@ -14283,6 +14286,7 @@ export const translations = {
     eo_ref_hint: "Vous venez de la part d’un créateur ? Copiez le code depuis sa vidéo ou son profil et collez-le ici.",
     eo_ref_link_applied: "Code du lien appliqué : {code}",
     eo_ref_change: "Vous voulez un autre code ? Saisissez-le dans le champ et touchez Appliquer.",
+    eo_ref_locked_note: "Ce code a été associé à votre compte lors de votre premier achat et ne peut plus être modifié ni retiré.",
     eo_ref_remove_failed: "Impossible de retirer le code pour le moment. Vérifiez votre connexion et réessayez.",
   },
   'de': {
@@ -17851,6 +17855,7 @@ export const translations = {
     eo_ref_hint: "Über einen Creator hier? Kopiere den Code aus seinem Video oder Profil und füge ihn hier ein.",
     eo_ref_link_applied: "Code aus dem Link eingelöst: {code}",
     eo_ref_change: "Anderen Code verwenden? Gib ihn ins Feld ein und tippe auf Einlösen.",
+    eo_ref_locked_note: "Dieser Code ist seit deinem ersten Kauf mit deinem Konto verknüpft und kann nicht mehr geändert oder entfernt werden.",
     eo_ref_remove_failed: "Der Code konnte gerade nicht entfernt werden. Prüfe deine Verbindung und versuche es noch einmal.",
   },
 
@@ -21420,6 +21425,7 @@ export const translations = {
     eo_ref_hint: "Arrivi da un creator? Copia il codice dal suo video o dal suo profilo e incollalo qui.",
     eo_ref_link_applied: "Codice del link applicato: {code}",
     eo_ref_change: "Vuoi usare un altro codice? Scrivilo nel campo e tocca Applica.",
+    eo_ref_locked_note: "Questo codice è stato collegato al tuo account con il tuo primo acquisto e non può più essere cambiato né rimosso.",
     eo_ref_remove_failed: "Non è stato possibile rimuovere il codice ora. Controlla la connessione e riprova.",
   },
 };

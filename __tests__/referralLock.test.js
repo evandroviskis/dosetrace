@@ -270,9 +270,12 @@ test('RK-15: referralSync passes the session token to Remover, exposes isReferra
   assert.match(sync, /export function isReferralLocked\(/);
 });
 
-test('RK-16: the entry offer does not crash on the new reasons: locked has a message, and Remover clears the screen only when it worked', () => {
+// Since frame 5 was approved (2026-11-30, "1 A") locked is no longer a generic error: Aplicar, Paste and
+// Remover read the stored record again and the card turns locked (__tests__/referralCardLocked.test.js).
+test('RK-16: the entry offer does not crash on the new reasons: locked turns the card locked, and Remover clears the screen only when it worked', () => {
   const src = read('screens', 'EntryOfferScreen.js');
-  assert.match(src, /REF_ERROR = \{[^}]*locked: 'eo_ref_save_failed'/);
+  const apply = src.slice(src.indexOf('async function applyCode'), src.indexOf('async function removeCode'));
+  assert.match(apply, /r\.reason === 'locked'\) \{ refreshCode\(\); return; \}/);
   const rm = src.slice(src.indexOf('async function removeCode'), src.indexOf('const hero = model.hero'));
   assert.match(rm, /const r = await removeReferralCode\(\)/);
   assert.match(rm, /r && r\.ok/);

@@ -41,7 +41,7 @@ import { DTSheet } from './components/ProtocolParts';
 
 // The message for each way Aplicar can fail (lib/referralCode applyReferralCode reasons).
 // 'locked' (AP3, after the first purchase) has no text of its own yet: the generic one until the UI step.
-const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed', locked: 'eo_ref_save_failed' };
+const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed' };
 
 /**
  * The entry offer, right after account creation (docs/design/onboarding-offer.html, PT version 3
@@ -78,6 +78,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   const [refCode, setRefCode] = useState(null);
   const [refSource, setRefSource] = useState(null); // typed | link | play_referrer (frame 4: the link line)
   const [refBenefit, setRefBenefit] = useState(null); // the server benefit_text of the applied code
+  const [refLocked, setRefLocked] = useState(false); // frame 5: the code is fixed after the first purchase (AP3)
   const [refError, setRefError] = useState(null);
   const [refChecking, setRefChecking] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -135,7 +136,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   // The code the account really has: the server keeps its first code, which may replace one typed
   // or pasted here (lib/referralCode), so the stored code is read again once the sync answered.
   const refreshCode = useCallback(() => loadReferralCode().then((rec) => {
-    if (rec && mounted.current) { setRefCode(rec.code); setRefSource(rec.source || null); setRefBenefit(rec.benefitText || null); setRefText(rec.code); }
+    if (rec && mounted.current) { setRefCode(rec.code); setRefSource(rec.source || null); setRefBenefit(rec.benefitText || null); setRefText(rec.code); setRefLocked(rec.locked === true); }
   }), []);
 
   useEffect(() => {
@@ -249,6 +250,9 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
       flushPendingAttribution().then(() => refreshCode()).catch(() => {});
       return;
     }
+    // Locked (after the first purchase): no error line, the stored record is read again and the card
+    // turns into frame 5 (the code fixed, with the line saying why).
+    if (r.reason === 'locked') { refreshCode(); return; }
     setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
   }
 
@@ -264,7 +268,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     removingRef.current = false;
     if (!mounted.current) return;
     setRemoving(false);
-    if (r && r.ok) { setRefCode(null); setRefSource(null); setRefBenefit(null); setRefText(''); return; }
+    if (r && r.ok) { setRefCode(null); setRefSource(null); setRefBenefit(null); setRefText(''); setRefLocked(false); return; }
     const key = removeErrorKey(r);
     if (key) setRefError(t(key));
     refreshCode();
@@ -292,10 +296,11 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
       if (plain) setRefText(plain);
       return;
     }
+    if (r && r.reason === 'locked') { refreshCode(); return; }
     if (r && r.reason) setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
   }
 
-  const card = referralCardModel({ code: refCode, source: refSource, benefitText: refBenefit, platform: Platform.OS, pasteOffered, text: refText, checking: refChecking });
+  const card = referralCardModel({ code: refCode, source: refSource, benefitText: refBenefit, platform: Platform.OS, pasteOffered, text: refText, checking: refChecking, locked: refLocked });
 
   const hero = model.hero;
 
@@ -434,7 +439,8 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
 
           {/* The referral code (docs/design/codigo-indicacao-link.html, approved 2026-11-30): always open,
               title, applied line + Remover, the field + Aplicar, the hint on where to find the code and, on
-              iPhone with no code, the system Paste button. The benefit line only through the model (off). */}
+              iPhone with no code, the system Paste button. Frame 5 (locked after the first purchase): the code
+              with the check and one line saying why, no field, no Aplicar, no Remover. The benefit line only through the model (off). */}
           <View style={[s.coupon, s.couponOpen]}>
             <View style={s.couponHead}>
               <FeatureIcon name="star" size={18} color={colors.ink2} />
@@ -444,12 +450,16 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
               <View style={s.okLine}>
                 <CheckMark size={16} color={colors.ok} />
                 <Text style={s.couponTitle}>{t(card.appliedKey).replace('{code}', refCode)}</Text>
-                <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy || removing} accessibilityRole="button" accessibilityState={{ busy: removing }}>
-                  {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.link}>{t('eo_ref_remove')}</Text>}
-                </TouchableOpacity>
+                {card.showRemove ? (
+                  <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy || removing} accessibilityRole="button" accessibilityState={{ busy: removing }}>
+                    {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.link}>{t('eo_ref_remove')}</Text>}
+                  </TouchableOpacity>
+                ) : null}
               </View>
             ) : null}
             {card.benefit ? <Text style={s.couponBenefit}>{card.benefit}</Text> : null}
+            {card.lockedKey ? <Text style={s.couponLocked}>{t(card.lockedKey)}</Text> : null}
+            {card.showField ? (
             <View style={s.fieldRow}>
               <TextInput
                 {...kb.fieldProps('referral')}
@@ -469,8 +479,9 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                 {refChecking ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.applyText}>{t('eo_ref_apply')}</Text>}
               </TouchableOpacity>
             </View>
+            ) : null}
             {refError ? <Text style={s.fieldError}>{refError}</Text> : null}
-            <Text style={s.couponHint}>{t(card.hintKey)}</Text>
+            {card.hintKey ? <Text style={s.couponHint}>{t(card.hintKey)}</Text> : null}
             {card.showPaste ? (
               <View style={s.pasteRow}>
                 <ClipboardPasteButton
@@ -720,6 +731,7 @@ const makeStyles = (c) => StyleSheet.create({
   okLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   couponBenefit: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: c.data },
   couponHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
+  couponLocked: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   pasteRow: { flexDirection: 'row' },
   // UIPasteControl needs a size (expo-clipboard); its look, label and icon are the system's own.
   pasteBtn: { width: 140, height: 36 },
