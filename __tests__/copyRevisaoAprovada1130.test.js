@@ -96,8 +96,10 @@ test('3: merged goals — old saved keys still show, new picks save the merged k
   assert.equal(P.PROFILE_PURPOSE.sexual_health.injectable, 'wt_libido');
 });
 
-test('4: the curve fasting note says the amount in the body, in all 6 languages', () => {
-  assert.equal(T.pt.curve_fast_note, 'Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra só uma estimativa da quantidade no corpo; ela não mede efeitos.');
+test('4: the curve fasting note says "dose no corpo" (the name of the curve), in all 6 languages', () => {
+  assert.equal(T.pt.curve_fast_note, 'Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra só uma estimativa da dose no corpo; ela não mede efeitos.');
   for (const l of L6) assert.doesNotMatch(T[l].curve_fast_note, /nível estimado|blood level|nivel estimado|niveau sanguin|Blutspiegel|livello stimato/i, l);
+  const NAME = { pt: /dose no corpo/, en: /dose in the body/, es: /dosis en el cuerpo/, fr: /dose dans le corps/, de: /Dosis im Körper/, it: /dose nel corpo/ };
+  for (const l of L6) assert.match(T[l].curve_fast_note, NAME[l], `${l}: names the dose in the body`);
   assert.equal(T.pt.curve_doses_in_level, 'Doses no nível', '8.2 stays (founder pick 26/10)');
 });

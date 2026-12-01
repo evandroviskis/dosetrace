@@ -1375,7 +1375,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · bloodwork',
     curve_half_life: 'Half-life',
     curve_source_label: 'Source',
-    curve_fast_note: "In this model, {names} leaves the blood within a few hours of each dose. The curve shows only an estimate of the amount in the body; it does not measure effects.",
+    curve_fast_note: "In this model, {names} leaves the blood within a few hours of each dose. The curve shows only an estimate of the dose in the body; it does not measure effects.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "No study in humans proves how long {names} stays in the blood. The values on this curve are estimates and may not reflect your case.",
     curve_nostudy_many: "No study in humans proves how long {names} stay in the blood. The values on this curve are estimates and may not reflect your case.",
@@ -4945,7 +4945,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · análisis',
     curve_half_life: 'Vida media',
     curve_source_label: 'Fuente',
-    curve_fast_note: "En este modelo, {names} sale de la sangre en pocas horas después de cada dosis. La curva muestra solo una estimación de la cantidad en el cuerpo; no mide efectos.",
+    curve_fast_note: "En este modelo, {names} sale de la sangre en pocas horas después de cada dosis. La curva muestra solo una estimación de la dosis en el cuerpo; no mide efectos.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "Ningún estudio en humanos comprueba cuánto tiempo permanece {names} en la sangre. Los valores de esta curva son estimaciones y pueden no reflejar tu caso.",
     curve_nostudy_many: "Ningún estudio en humanos comprueba cuánto tiempo permanecen {names} en la sangre. Los valores de esta curva son estimaciones y pueden no reflejar tu caso.",
@@ -8515,7 +8515,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · exame de sangue',
     curve_half_life: 'Meia-vida',
     curve_source_label: 'Fonte',
-    curve_fast_note: "Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra só uma estimativa da quantidade no corpo; ela não mede efeitos.",
+    curve_fast_note: "Neste modelo, {names} sai do sangue em poucas horas após cada dose. A curva mostra só uma estimativa da dose no corpo; ela não mede efeitos.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "Não há estudos em humanos que comprovem quanto tempo {names} fica no sangue. Os valores desta curva são estimativas e podem não refletir o seu caso.",
     curve_nostudy_many: "Não há estudos em humanos que comprovem quanto tempo {names} ficam no sangue. Os valores desta curva são estimativas e podem não refletir o seu caso.",
@@ -12084,7 +12084,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · prise de sang',
     curve_half_life: 'Demi-vie',
     curve_source_label: 'Source',
-    curve_fast_note: "Dans ce modèle, {names} quitte le sang en quelques heures après chaque dose. La courbe montre seulement une estimation de la quantité dans le corps ; elle ne mesure pas les effets.",
+    curve_fast_note: "Dans ce modèle, {names} quitte le sang en quelques heures après chaque dose. La courbe montre seulement une estimation de la dose dans le corps ; elle ne mesure pas les effets.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "Aucune étude chez l’humain ne montre combien de temps {names} reste dans le sang. Les valeurs de cette courbe sont des estimations et peuvent ne pas refléter votre cas.",
     curve_nostudy_many: "Aucune étude chez l’humain ne montre combien de temps {names} restent dans le sang. Les valeurs de cette courbe sont des estimations et peuvent ne pas refléter votre cas.",
@@ -15653,7 +15653,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · Bluttest',
     curve_half_life: 'Halbwertszeit',
     curve_source_label: 'Quelle',
-    curve_fast_note: "In diesem Modell verlässt {names} das Blut innerhalb weniger Stunden nach jeder Dosis. Die Kurve zeigt nur eine Schätzung der Menge im Körper; sie misst keine Wirkungen.",
+    curve_fast_note: "In diesem Modell verlässt {names} das Blut innerhalb weniger Stunden nach jeder Dosis. Die Kurve zeigt nur eine Schätzung der Dosis im Körper; sie misst keine Wirkungen.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "Keine Studie am Menschen belegt, wie lange {names} im Blut bleibt. Die Werte dieser Kurve sind Schätzungen und spiegeln deinen Fall möglicherweise nicht wider.",
     curve_nostudy_many: "Keine Studie am Menschen belegt, wie lange {names} im Blut bleiben. Die Werte dieser Kurve sind Schätzungen und spiegeln deinen Fall möglicherweise nicht wider.",
@@ -19223,7 +19223,7 @@ export const translations = {
     curve_bloodwork_chip: '{date} · analisi',
     curve_half_life: 'Emivita',
     curve_source_label: 'Fonte',
-    curve_fast_note: "In questo modello, {names} esce dal sangue in poche ore dopo ogni dose. La curva mostra solo una stima della quantità nel corpo; non misura gli effetti.",
+    curve_fast_note: "In questo modello, {names} esce dal sangue in poche ore dopo ogni dose. La curva mostra solo una stima della dose nel corpo; non misura gli effetti.",
     // Founder 2026-11-01: the line under the chart for compounds with no human study (lib/curveEvidence).
     curve_nostudy_one: "Nessuno studio sull’uomo dimostra quanto tempo {names} resta nel sangue. I valori di questa curva sono stime e potrebbero non riflettere il tuo caso.",
     curve_nostudy_many: "Nessuno studio sull’uomo dimostra quanto tempo {names} restano nel sangue. I valori di questa curva sono stime e potrebbero non riflettere il tuo caso.",
