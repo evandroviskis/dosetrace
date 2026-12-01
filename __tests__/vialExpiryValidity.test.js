@@ -27,8 +27,8 @@ test('the plan carries the validity the person gave (reconstituted) and stays 7 
 });
 
 test('the text: the validity the person gave, in the app language; the box date and the day itself keep theirs', () => {
-  assert.equal(expiryAlertBody({ daysLeft: 7, validDays: 30 }, 'GHK-Cu', tPt), 'GHK-Cu: pela validade que você informou (30 dias após reconstituir), vence em 7 dias.');
-  assert.equal(expiryAlertBody({ daysLeft: 1, validDays: 30 }, 'GHK-Cu', tPt), 'GHK-Cu: pela validade que você informou (30 dias após reconstituir), vence em 1 dia.');
+  assert.equal(expiryAlertBody({ daysLeft: 7, validDays: 30 }, 'GHK-Cu', tPt), 'GHK-Cu: pela validade que você informou (30 dias após a diluição), vence em 7 dias.');
+  assert.equal(expiryAlertBody({ daysLeft: 1, validDays: 30 }, 'GHK-Cu', tPt), 'GHK-Cu: pela validade que você informou (30 dias após a diluição), vence em 1 dia.');
   assert.equal(expiryAlertBody({ daysLeft: 7, validDays: null }, 'Testo', tPt), translations.pt.today_alert_vial_expiry_days.replace('{name}', 'Testo').replace('{n}', '7'));
   assert.equal(expiryAlertBody({ daysLeft: 0, validDays: 30 }, 'GHK-Cu', tPt), translations.pt.today_alert_vial_expired_one.replace('{name}', 'GHK-Cu'));
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {

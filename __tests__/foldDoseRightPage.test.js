@@ -111,7 +111,7 @@ test('A-115 FR-3: both notices in 6 languages, natural, never the English left i
   const keys = ['today_novial_title', 'today_novial_body', 'today_add_vial', 'today_nobottle_title', 'today_nobottle_body', 'today_add_bottle'];
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of keys) assert.ok(T[l][k], `${l} ${k}`);
   for (const l of ['es', 'pt', 'fr', 'de', 'it']) for (const k of keys) assert.notEqual(T[l][k], T.en[k], `${l} ${k} is translated`);
-  assert.equal(T.pt.today_novial_title, 'Nenhum frasco reconstituído agora');
+  assert.equal(T.pt.today_novial_title, 'Nenhum frasco em uso');
   assert.equal(T.en.today_nobottle_title, 'No bottle added yet');
   assert.equal(T.pt.today_nobottle_title, 'Nenhum frasco informado');
   // The bottle wording never mentions a syringe (tablets and capsules have none).

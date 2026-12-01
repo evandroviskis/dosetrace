@@ -139,7 +139,7 @@ test('OB-14: no two rows read the same; a name that is both injectable and oral 
   }
   const tl = (k) => translations.pt[k] || k;
   const mel = D.compoundChoices({ query: 'melaton', t: tl });
-  assert.deepEqual(mel.map((e) => e.label).sort(), ['Melatonina · Liofilizado', 'Melatonina · Oral']);
+  assert.deepEqual(mel.map((e) => e.label).sort(), ['Melatonina · Oral', 'Melatonina · Pó para diluir']);
   const oral = mel.find((e) => e.forms.oral);
   assert.equal(D.pickCompound({}, oral).name, 'Melatonina', 'the protocol keeps the plain name');
   assert.equal(D.compoundChoices({ query: 'tirzep', t: tl })[0].label, 'Tirzepatida', 'a name in one place keeps no suffix');
