@@ -31,7 +31,7 @@ import { getNickname } from '../lib/profileName';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Analytics } from '../lib/analytics';
 import { handledSlotIndexes, ymd } from '../lib/notificationPlan';
-import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
+import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
 import { blockedSheetStep, blockedSheet, NOTIF_BLOCKED_KEY } from '../lib/notifBlocked';
 import { combinedFixCount } from '../lib/reminderConversation';
 import { reminderChecks, scheduleState, shouldWarnToday, shouldWarnLate, shouldWarnStop, staleRefreshDays, shouldWarnSilent, reminderWarnings, shouldWarnBattery, shouldWarnWindow, windowAlertTitle } from '../lib/reminderHealth';
@@ -989,7 +989,10 @@ export default function TodayScreen() {
     fetchPageLogs(); // BK-19: the dose page follows every write and undo (book layout only)
   }
 
-  function afterPendingWrite() {
+  // slot ({ protocolId, dayKey, ti, slotMs }): the pending slot just answered — its delivered reminder
+  // leaves the notification shade (founder's phone 2026-12-01: the banners of done doses stayed).
+  function afterPendingWrite(slot) {
+    if (slot && slot.protocolId != null) dismissDeliveredSlotReminders(slot.protocolId, slot).catch(() => {});
     fetchPendingYesterday();
     fetchProtocols();
     fetchStreakData();
@@ -1029,7 +1032,7 @@ export default function TodayScreen() {
       const p = getProtocolById(protocolId);
       if (res.vialFinished && p && p.type === 'recon') queueVialPrompt(p, res.logId);
     }
-    afterPendingWrite();
+    afterPendingWrite({ protocolId, dayKey: write.dayKey, ti: write.ti, slotMs: write.slotMs });
   }
 
   // "Didn't take": one Skipped row at yesterday's slot time (never the tap time).
@@ -1041,8 +1044,12 @@ export default function TodayScreen() {
       const record = { logId: res.logId, flipped: false, protocolId: item.protocolId, pending: true, vialId: null, prevDosesTaken: null, oralPrevUnitsTaken: null, timer, fx: null, text: t('log_status_skipped') };
       setUndoData(record);
       keepUndo(record);
+    } else {
+      // Nothing written: that slot already has its row (a dose or a skip). Say so — never a silent tap.
+      const p = protocols.find((x) => x.id === item.protocolId) || getProtocolById(item.protocolId);
+      showTakeRefused(p || { id: item.protocolId }, { alreadyLogged: true });
     }
-    afterPendingWrite();
+    afterPendingWrite(item);
   }
 
   async function fetchTodayLogs() {
