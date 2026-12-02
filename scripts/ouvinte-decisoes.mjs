@@ -6,6 +6,7 @@
 //   "ouvinte ligado (<origem>)"                      once, when the channel is open
 //   "decisao <origem> nº <sort> <evento> <id> <hora>" each time the founder answers, writes, moves or finishes a card
 //   "aviso <origem> <hora>"                           when he presses "Avisar as sessões"
+//   "nina <origem> mensagem nina:<id> <hora>"          a message in Nina's inbox (Ads session, same channel)
 //   "decisao <origem>: mudou enquanto a conexão caiu" after a reconnect, when the signal moved meanwhile
 //   "ouvinte parado: <motivo>"                         when it cannot work (missing key file, key refused)
 // It never prints the key nor the channel name (the Monitor output enters the session's context).
@@ -41,6 +42,8 @@ export function lineFor(frame, label) {
   const p = frame.payload.payload || {};
   const o = clean(p.origem || label, 3) || clean(label, 3);
   if (p.event === 'aviso') return 'aviso ' + (clean(p.origem, 3) || 'todas') + ' ' + clean(p.at);
+  // Nina's inbox (Ads session, 2026-12-02) rides the ads channel with id "nina:<id>" and no card number.
+  if (p.event === 'nina' || /^nina:/.test(String(p.id || ''))) return 'nina ' + o + ' mensagem ' + clean(p.id, 60) + ' ' + clean(p.at);
   const ev = { resposta: 'resposta', mensagem: 'mensagem', feito: 'feito' }[p.event];
   if (!ev) return null;
   return 'decisao ' + o + ' nº ' + (Number.isFinite(Number(p.sort)) ? Number(p.sort) : '?') + ' ' + ev + ' ' + clean(p.id, 36) + ' ' + clean(p.at);

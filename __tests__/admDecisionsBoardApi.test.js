@@ -166,6 +166,9 @@ test('QD-7: the listener prints one line per notice, never the key or the channe
   assert.equal(L.lineFor(f({ id: id(1), sort: 7, origem: 'adm', event: 'mensagem', at: 'x' }), 'adm'), 'decisao adm nº 7 mensagem ' + id(1) + ' x');
   assert.equal(L.lineFor(f({ event: 'aviso', origem: null, at: 'x' }), 'adm'), 'aviso todas x');
   assert.equal(L.lineFor(f({ event: 'outra' }), 'adm'), null);
+  // Nina's inbox (Ads, 02/12) uses the ads channel with id "nina:<id>" and no sort: its own line, never "nº 0".
+  assert.equal(L.lineFor(f({ id: 'nina:42', sort: null, origem: 'ads', event: 'mensagem', at: 'x' }), 'ads'), 'nina ads mensagem nina:42 x');
+  assert.equal(L.lineFor(f({ id: 'nina:42', origem: 'ads', event: 'nina', at: 'x' }), 'ads'), 'nina ads mensagem nina:42 x');
   assert.equal(L.lineFor({ event: 'phx_reply', payload: {} }, 'adm'), null);
   assert.equal(L.lineFor(f({ id: '$(rm -rf)\n', sort: 'x', origem: 'adm', event: 'resposta', at: 'a\nb' }), 'adm').includes('\n'), false, 'no control characters reach the session');
   const src = read('scripts/ouvinte-decisoes.mjs');
