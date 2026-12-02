@@ -1,0 +1,305 @@
+<title>Quadro de decisões</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+<style>
+/* Design for docs/specs/decisoes-quadro.md (QD-1). Mock screens only, example cards taken from the real tab.
+   Page shell follows the viewer theme; every mock carries its own theme class (.noite / .dia) with the tokens of web/adm.html. */
+:root{
+  --s-bg:#F4F1EA; --s-card:#FBF9F4; --s-ink:#172D4D; --s-muted:#5B6577; --s-line:#DDD5C5; --s-goldfill:#A67C3A; --s-tile:#EEE9DE;
+  --f:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --s-bg:#122640; --s-card:#172D4D; --s-ink:#F4F1EA; --s-muted:#AEB6C2; --s-line:#2E4A73; --s-goldfill:#B58A45; --s-tile:#1D3659; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --s-bg:#122640; --s-card:#172D4D; --s-ink:#F4F1EA; --s-muted:#AEB6C2; --s-line:#2E4A73; --s-goldfill:#B58A45; --s-tile:#1D3659; color-scheme:dark}
+
+.noite{
+  --bg:#172D4D; --surface:#1D3659; --surface2:#24406A; --line:#2E4A73;
+  --ink:#F4F1EA; --muted:#AEB6C2; --accent:#D2AC6B; --accent-ink:#0F1F36; --good:#6CC7A1; --bad:#EE8F7D;
+  --top:#122640; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8;
+  --col:#152A48; --shadow:none; --lift:0 18px 40px rgba(0,0,0,.45); --scrim:rgba(8,16,28,.6);
+  --c-app:#7DBDF2; --c-ads:#F0A087; --c-adm:#D9B678;
+  --t-app:rgba(125,189,242,.16); --t-ads:rgba(240,160,135,.16); --t-adm:rgba(217,182,120,.16);
+}
+.dia{
+  --bg:#F4F1EA; --surface:#FBF9F4; --surface2:#EEE9DE; --line:#DDD5C5;
+  --ink:#172D4D; --muted:#5B6577; --accent:#806030; --accent-ink:#FFFFFF; --good:#2E7558; --bad:#A8432F;
+  --top:#172D4D; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8;
+  --col:#EBE6DA; --shadow:0 1px 2px rgba(23,45,77,.06); --lift:0 18px 40px rgba(23,45,77,.22); --scrim:rgba(23,45,77,.45);
+  --c-app:#1D669F; --c-ads:#A8482A; --c-adm:#7A5A26;
+  --t-app:rgba(29,102,159,.10); --t-ads:rgba(168,72,42,.10); --t-adm:rgba(122,90,38,.12);
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--s-bg);color:var(--s-ink);font:15px/1.55 var(--f);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
+h1,h2{margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.wrap > header p{color:var(--s-muted);max-width:70ch;margin:12px 0 0}
+.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.sec > h2{font-size:22px;font-weight:650}
+.sec > p{margin:0;color:var(--s-muted);max-width:72ch}
+.chg{margin:0;padding-left:20px;display:grid;gap:5px;max-width:80ch;font-size:14.5px}
+.chg b{font-weight:650}
+.fig{display:grid;gap:8px;min-width:0}
+.cap{font-size:13px;color:var(--s-muted)}
+.cap b{color:var(--s-ink);font-weight:600}
+.scroll{overflow-x:auto;border-radius:16px;border:1px solid var(--s-line)}
+.phones{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.phones .fig{justify-items:center;text-align:center;width:min(406px,100%)}
+.ask{background:var(--s-card);border:1px solid var(--s-line);border-radius:18px;padding:20px 22px;display:grid;gap:14px}
+.ask ol{margin:0;padding-left:20px;display:grid;gap:14px}
+.ask .rec{display:block;margin-top:6px;border-left:3px solid var(--s-goldfill);padding-left:12px;color:var(--s-muted)}
+.ask .rec b{color:var(--s-ink)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
+.flow div{background:var(--s-card);border:1px solid var(--s-line);border-radius:14px;padding:12px 14px;font-size:13.5px;position:relative}
+.flow div b{display:block;font-size:14px;margin-bottom:2px}
+.flow div span{color:var(--s-muted)}
+.flow div + div::before{content:"→";position:absolute;left:-10px;top:50%;transform:translate(-50%,-50%);color:var(--s-muted);font-size:14px}
+.out{background:var(--s-tile);border:1px solid var(--s-line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--s-muted)}
+.out b{color:var(--s-ink)}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow div + div::before{content:"↓";left:24px;top:-6px}}
+
+/* ---------- mocks ---------- */
+.m{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f);font-variant-numeric:tabular-nums;text-align:left}
+.m button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.m.desk{min-width:1140px}
+.m .top{display:flex;align-items:center;gap:16px;padding:10px 24px;background:var(--top);color:var(--top-ink)}
+.m .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;white-space:nowrap}
+.m .brand i{width:10px;height:10px;border-radius:50%;background:var(--top-brand)}
+.m .tabs{display:flex;gap:2px}
+.m .tabs button{color:var(--top-muted);font-weight:600;padding:9px 10px}
+.m .tabs button.on{color:var(--top-ink);box-shadow:inset 0 -2px 0 var(--top-ink)}
+.m .pill{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:800;margin-left:5px}
+.m .tabs .pill{background:#D2AC6B;color:#0F1F36}
+.m .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 24px 6px}
+.m .bar h2{font-size:20px;font-weight:750;margin:0 8px 0 0}
+.m .wait{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-ink);font-weight:750;border-radius:999px;padding:5px 12px;font-size:13px}
+.m .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600}
+.m .chip i{width:9px;height:9px;border-radius:50%}
+.m .chip.on{border-color:var(--ink)}
+.m .chip small{color:var(--muted);font-weight:600}
+.m .search{margin-left:auto;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--muted);font-size:13px;min-width:200px;background:var(--surface)}
+.m .ghost{border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;background:var(--surface)}
+.m .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.m .live i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+
+.m .board{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr .9fr;gap:12px;padding:10px 24px 26px;align-items:start}
+.m .col{background:var(--col);border-radius:14px;padding:10px;display:grid;gap:8px;min-width:0;align-content:start}
+.m .col.drop{outline:2px dashed var(--accent);outline-offset:-2px}
+.m .ch{display:flex;align-items:center;gap:8px;padding:2px 4px 4px;font-weight:750;font-size:13.5px}
+.m .ch small{color:var(--muted);font-weight:650}
+.m .ch em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);font-weight:500}
+.m .k{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 15px;box-shadow:var(--shadow);display:grid;gap:5px;overflow:hidden}
+.m .k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cc)}
+.m .k.app{--cc:var(--c-app);--tt:var(--t-app)} .m .k.ads{--cc:var(--c-ads);--tt:var(--t-ads)} .m .k.adm{--cc:var(--c-adm);--tt:var(--t-adm)}
+.m .kh{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.m .tag{font-weight:750;font-size:11px;letter-spacing:.03em;color:var(--cc);background:var(--tt);border-radius:999px;padding:1px 8px}
+.m .kh .n{margin-left:auto;font-weight:600}
+.m .kt{font-weight:650;font-size:13.5px;line-height:1.3}
+.m .kc{color:var(--muted);font-size:12.5px;line-height:1.35}
+.m .kf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.m .ans{color:var(--ink);background:var(--surface2);border-radius:7px;padding:2px 7px;font-weight:600}
+.m .stale{color:var(--bad);font-weight:650}
+.m .msg{display:inline-flex;align-items:center;gap:4px}
+.m .msg svg{width:13px;height:13px}
+.m .msg.new::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:2px}
+.m .ok{color:var(--good);font-weight:650}
+.m .yours{font-weight:700;color:var(--ink);border:1px dashed var(--muted);border-radius:999px;padding:0 7px}
+.m .drag{transform:rotate(-2.5deg);box-shadow:var(--lift);border-color:var(--accent)}
+.m .ghostcard{height:58px;border-radius:12px;border:1.5px dashed var(--line)}
+.m .more{font-size:12.5px;color:var(--muted);text-align:center;padding:4px}
+.m .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;white-space:nowrap;font-size:11.5px;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 9px;font-weight:600}
+
+/* phone */
+.phone{width:406px;max-width:100%;min-width:0;padding:8px;border-radius:46px;background:#0A1626}
+.m.scr{width:100%;min-width:0;border-radius:38px;height:800px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.m .sbar{display:flex;justify-content:space-between;padding:12px 26px 2px;font-size:12px;font-weight:700;background:var(--top);color:var(--top-ink)}
+.m .ah{display:flex;align-items:center;gap:10px;padding:8px 14px 12px;background:var(--top);color:var(--top-ink)}
+.m .ah .brand{font-size:17px}
+.m .ptabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 8px;scrollbar-width:none}
+.m .ptabs button{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:650;background:var(--surface);white-space:nowrap}
+.m .ptabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.m .ptabs b{font-weight:800;margin-left:3px}
+.m .pchips{display:flex;gap:6px;padding:0 12px 8px;overflow:hidden;min-width:0}
+.m .pchips .chip{flex:none}
+.m .pcont{flex:1;min-height:0;overflow:hidden;padding:2px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.m .pcont > *{flex:none}
+.m .mv{justify-self:start;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;background:var(--surface2)}
+.m .nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:8px 4px 18px;background:var(--surface);font-size:11px;color:var(--muted);font-weight:600}
+.m .nav span{display:grid;justify-items:center;gap:3px}
+.m .nav span i{width:20px;height:20px;border-radius:6px;background:var(--surface2)}
+.m .nav span.on{color:var(--ink)}
+.m .nav span.on i{background:var(--accent)}
+.m .sheet{position:absolute;inset:auto 0 0 0;top:118px;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.m .scrim{position:absolute;inset:0;background:var(--scrim)}
+.m .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 4px}
+.m .sh{padding:4px 16px 10px;display:grid;gap:6px;border-bottom:1px solid var(--line)}
+.m .sh .kt{font-size:16px}
+.m .sb{padding:10px 16px;display:grid;gap:10px;overflow:hidden;flex:1;min-height:0;align-content:start}
+.m .lbl{font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.m .opt{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.m .opt i{flex:none;width:16px;height:16px;border-radius:50%;border:1.6px solid var(--muted);margin-top:2px}
+.m .opt.on{border-color:var(--accent);background:var(--t-adm)}
+.m .opt.on i{border:5px solid var(--accent)}
+.m .opt small{display:block;color:var(--muted);font-size:12px}
+.m .btns{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.m .btn{border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-size:12.5px;font-weight:700;text-align:center;background:var(--surface2)}
+.m .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.m .thread{display:grid;gap:6px}
+.m .bub{max-width:86%;border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.35}
+.m .bub small{display:block;font-size:10.5px;color:var(--muted);font-weight:650;margin-bottom:2px}
+.m .bub.me{justify-self:end;background:var(--accent);color:var(--accent-ink)}
+.m .bub.me small{color:inherit;opacity:.75}
+.m .bub.ses{background:var(--surface2)}
+.m .comp{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 12px 22px}
+.m .comp .in{flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:13px;background:var(--bg)}
+.m .comp .mic{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.m .comp .mic svg{width:18px;height:18px}
+.m .tg{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Quadro de decisões</h1>
+  <p>Pedido do senhor em 02/12: a aba Decisões vira um quadro com colunas, uma cor por sessão, cartões que o senhor arrasta, aprova, recusa ou pede ajuste, e uma conversa em cada cartão. Quando o senhor salva, a sessão dona do cartão é avisada na hora. Desenho para aprovar; nada foi construído.</p>
+</header>
+
+<section class="sec">
+  <h2>1. O quadro no computador</h2>
+  <ul class="chg">
+    <li><b>Cinco colunas:</b> Aguarda o senhor · Decidido · Em execução · Feito · Guardado para depois.</li>
+    <li><b>Cor por sessão</b> na faixa e na etiqueta: <b>App</b> azul, <b>Ads</b> coral, <b>Painel</b> ouro. A etiqueta tem sempre o nome, não só a cor.</li>
+    <li><b>Arrastar:</b> de Aguarda para Decidido abre a escolha (não há aprovação sem opção). Para Depois e de volta, direto. Em execução e Feito são das sessões; só uma "Tarefa sua" o senhor leva para Feito.</li>
+    <li>Cartão parado há mais de 7 dias ganha a marca "parado". Ponto dourado = mensagem nova da sessão.</li>
+  </ul>
+  <div class="fig"><div class="cap"><b>Noite</b> · o senhor arrastando um cartão para Decidido</div><div class="scroll"><div class="m desk noite" data-desk="1"></div></div></div>
+  <div class="fig"><div class="cap"><b>Dia</b> · filtro "Ads" ligado</div><div class="scroll"><div class="m desk dia" data-desk="ads"></div></div></div>
+</section>
+
+<section class="sec">
+  <h2>2. No celular e no Fold fechado</h2>
+  <ul class="chg">
+    <li>As colunas viram <b>abas com contagem</b> no alto; os filtros por sessão logo abaixo.</li>
+    <li>Cada cartão tem o botão <b>Mover</b> (arrastar com o dedo também funciona, segurando o cartão).</li>
+    <li>Tocar abre o cartão: as opções, os botões <b>Aprovar · Recusar · Precisa ajustar</b> e a <b>conversa do cartão</b>. O campo de texto aceita o microfone do teclado, para responder dirigindo.</li>
+  </ul>
+  <div class="phones">
+    <div class="fig"><div class="cap"><b>Noite</b> · aba "Aguarda o senhor"</div><div class="phone"><div class="m scr noite" data-phone="list"></div></div></div>
+    <div class="fig"><div class="cap"><b>Noite</b> · cartão aberto com a conversa</div><div class="phone"><div class="m scr noite" data-phone="open"></div></div></div>
+    <div class="fig"><div class="cap"><b>Dia</b> · aba "Aguarda o senhor"</div><div class="phone"><div class="m scr dia" data-phone="list"></div></div></div>
+    <div class="fig"><div class="cap"><b>Dia</b> · cartão aberto com a conversa</div><div class="phone"><div class="m scr dia" data-phone="open"></div></div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>3. Como o aviso chega à sessão</h2>
+  <p>Uma sessão do Claude não recebe chamada de fora; o aviso precisa nascer dentro dela. Caminho proposto: o banco manda um sinal curto ao canal da sessão dona do cartão, e um ouvinte pequeno, ligado dentro de cada sessão aberta, acorda a sessão.</p>
+  <div class="flow">
+    <div><b>O senhor salva</b><span>escolha, mover ou mensagem, no painel ou no DT Admin</span></div>
+    <div><b>Banco grava</b><span>e manda um sinal só com o número do cartão, sem texto</span></div>
+    <div><b>Canal da sessão</b><span>só a sessão dona ouve (nome secreto, derivado da chave dela)</span></div>
+    <div><b>Sessão acorda</b><span>em menos de 5 segundos, sem esperar o senhor escrever</span></div>
+    <div><b>Lê e responde</b><span>executa e responde dentro do cartão</span></div>
+  </div>
+  <div class="out"><b>Sessão fechada</b> não ouve nada: ao abrir, ela lê tudo o que mudou (é a regra de hoje, que continua como rede de segurança). <b>Descartado:</b> um serviço permanente no Mac recebendo chamadas da internet: mais uma peça exposta e o mesmo resultado.</div>
+</section>
+
+<section class="ask">
+  <h2>O que o senhor decide (aba Decisões, nº 105)</h2>
+  <ol>
+    <li><b>Aprova o desenho do quadro</b> (colunas, cores, arrastar, conversa no cartão, celular)?</li>
+    <li><b>Aprova o caminho do aviso</b> (sinal do banco + ouvinte em cada sessão aberta, e a leitura ao abrir como rede)?
+      <span class="rec"><b>Recomendação: aprovar os dois.</b> Depois disso, peço o "pode" para criar a tabela da conversa dos cartões e publicar.</span></li>
+  </ol>
+</section>
+</div>
+
+<script>
+(function(){
+  var MSG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>';
+  var MIC='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg>';
+  var NAME={app:'App',ads:'Ads',adm:'Painel'};
+  var C={
+    aguarda:[
+      {o:'adm',n:105,t:'Quadro de decisões: aprova o desenho e o aviso na hora?',c:'Colunas, cores por sessão, conversa no cartão',f:'<span class="msg">'+MSG+'1</span>'},
+      {o:'app',n:200,t:'Revisão dos textos do app: 53 mudanças',c:'Página com cada mudança lado a lado'},
+      {o:'app',n:201,t:'Verbo para preparar o frasco',c:'Diluir, reconstituir ou misturar',f:'<span class="msg new">'+MSG+'2</span>'},
+      {o:'app',n:202,t:'Objetivos quase iguais em "Para que você usa"',c:'Juntar ou manter separados'},
+      {o:'ads',n:63,t:'Consulta com o advogado e o contador',c:'Antes de liberar pagamentos aos divulgadores',f:'<span class="stale">parado há 9 dias</span>'}
+    ],
+    decidido:[
+      {o:'ads',n:70,t:'Legenda dupla nos vídeos "Como fazer"',f:'<span class="ans">A) Refazer os 192 vídeos</span>'},
+      {o:'app',n:184,t:'Botão "Continuar com Apple" no Android',f:'<span class="ans">A) Arte oficial da Apple</span>'}
+    ],
+    exec:[
+      {o:'ads',n:71,t:'Vídeo 10: ajustes do Samsung no Fold',c:'Gravando nos aparelhos virtuais',f:'<span>começado hoje 15:10</span>'},
+      {o:'app',n:176,t:'Frequência "a cada quantos dias"',f:'<span>começado 01/12</span>'},
+      {o:'adm',n:89,t:'Cópia diária do plano de cada conta',c:'Falta conferir a primeira cópia gravada'}
+    ],
+    feito:[
+      {o:'adm',n:104,t:'Precisa de você: espera de 5 dias',f:'<span class="ok">no ar 01/12</span>'},
+      {o:'ads',n:69,t:'Texto do Android em inglês nos vídeos',f:'<span class="ok">feito 01/12</span>'},
+      {o:'adm',n:102,t:'Redesenho, parte 2: tabelas e publicação',f:'<span class="ok">no ar 30/11</span>'}
+    ],
+    depois:[
+      {o:'adm',n:80,t:'Teste guiado do plano vitalício no Fold',f:'<span class="yours">Tarefa sua</span>'},
+      {o:'adm',n:78,t:'Criar a chave do assistente de IA',f:'<span class="yours">Tarefa sua</span>'}
+    ]
+  };
+  var COLS=[['aguarda','Aguarda o senhor'],['decidido','Decidido'],['exec','Em execução'],['feito','Feito','14 dias'],['depois','Guardado para depois']];
+  function card(k,extra){
+    return '<div class="k '+k.o+(extra?' '+extra:'')+'"><div class="kh"><span class="tag">'+NAME[k.o]+'</span><span class="n">nº '+k.n+'</span></div>'+
+      '<div class="kt">'+k.t+'</div>'+(k.c?'<div class="kc">'+k.c+'</div>':'')+(k.f?'<div class="kf">'+k.f+'</div>':'')+'</div>';
+  }
+  function count(o){var n=0;for(var c in C)C[c].forEach(function(k){if(!o||k.o===o)n++});return n}
+  function top(){return '<div class="top"><span class="brand"><i></i>DoseTrace Admin</span><nav class="tabs"><button>Resumo</button><button>Contas</button><button>Divulgadores</button><button class="on">Decisões<span class="pill">5</span></button><button>Gestão</button></nav></div>'}
+  function chips(f){
+    return '<span class="chip'+(f?'':' on')+'">Todas <small>'+count()+'</small></span>'+
+      ['app','ads','adm'].map(function(o){return '<span class="chip'+(f===o?' on':'')+'"><i style="background:var(--c-'+o+')"></i>'+NAME[o]+' <small>'+count(o)+'</small></span>'}).join('');
+  }
+  document.querySelectorAll('[data-desk]').forEach(function(el){
+    var f=el.dataset.desk==='ads'?'ads':null, drag=el.dataset.desk==='1';
+    var h=top()+'<div class="bar"><h2>Decisões</h2><span class="wait">Aguarda o senhor · 5</span>'+chips(f)+
+      '<span class="search">Buscar pelo título</span><span class="live"><i></i>avisos ligados</span></div><div class="board">';
+    COLS.forEach(function(c){
+      var list=C[c[0]].filter(function(k){return !f||k.o===f});
+      var isDrop=drag&&c[0]==='decidido';
+      h+='<div class="col'+(isDrop?' drop':'')+'"><div class="ch">'+c[1]+' <small>'+list.length+'</small>'+(c[2]?'<em>'+c[2]+'</em>':'')+'</div>';
+      list.forEach(function(k){
+        if(drag&&k.n===201){h+='<div class="ghostcard"></div>';return}
+        h+=card(k);
+      });
+      if(isDrop)h+='<div style="position:relative">'+card(C.aguarda[2],'drag')+'<span class="hint">Solte para escolher a resposta</span></div><div style="height:30px"></div>';
+      if(c[0]==='feito')h+='<div class="more">Ver mais (31)</div>';
+      if(f&&!list.length)h+='<div class="more">Nada do Ads aqui</div>';
+      h+='</div>';
+    });
+    el.innerHTML=h+'</div>';
+  });
+  function phoneTop(){return '<div class="sbar"><span>16:42</span><span>5G</span></div><div class="ah"><span class="brand"><i></i>DoseTrace Admin</span></div>'}
+  function nav(){return '<div class="nav"><span><i></i>Resumo</span><span><i></i>Contas</span><span><i></i>Divulgadores</span><span class="on"><i></i>Decisões</span><span><i></i>Mais</span></div>'}
+  document.querySelectorAll('[data-phone]').forEach(function(el){
+    var h=phoneTop()+'<div class="ptabs"><button class="on">Aguarda<b>5</b></button><button>Decidido<b>2</b></button><button>Em execução<b>3</b></button><button>Feito</button><button>Depois<b>2</b></button></div>'+
+      '<div class="pchips">'+chips(null)+'</div><div class="pcont">';
+    C.aguarda.forEach(function(k){h+=card(Object.assign({},k,{f:(k.f||'')+'<button class="mv">Mover</button>'}))});
+    h+='</div>'+nav();
+    if(el.dataset.phone==='open'){
+      var k=C.aguarda[2];
+      h+='<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><div class="kh"><span class="tag" style="color:var(--c-app);background:var(--t-app)">App</span><span class="n">nº 201</span></div>'+
+        '<div class="kt">'+k.t+'</div><div class="kc">Na tela do frasco, o app pede para preparar o pó com água. Qual verbo usar nos 6 idiomas?</div></div>'+
+        '<div class="sb"><div class="lbl">Opções</div>'+
+        '<div class="opt on"><i></i><span>A) Reconstituir<small>Recomendação da sessão: termo da bula</small></span></div>'+
+        '<div class="opt"><i></i><span>B) Diluir</span></div><div class="opt"><i></i><span>C) Misturar</span></div>'+
+        '<div class="btns"><span class="btn pri">Aprovar A</span><span class="btn">Recusar</span><span class="btn">Ajustar</span></div>'+
+        '<div class="lbl">Conversa do cartão</div><div class="thread">'+
+        '<div class="bub ses"><small>App · ontem 18:20</small>Reconstituir é o termo da bula; "misturar" soa caseiro.</div>'+
+        '<div class="bub me"><small>O senhor · 16:40</small>Em inglês fica "reconstitute"?</div>'+
+        '<div class="bub ses"><small>App · 16:41</small>Sim, e em espanhol "reconstituir".</div></div></div>'+
+        '<div class="comp"><span class="in">Escrever para a sessão App…</span><span class="mic">'+MIC+'</span></div></div>';
+    }
+    el.innerHTML=h;
+  });
+})();
+</script>
