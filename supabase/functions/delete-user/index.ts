@@ -180,7 +180,7 @@ Deno.serve(async (req) => {
     }
 
     // AP9: the RevenueCat webhook ledger keeps events by app user id (text, no foreign key), so they
-    // never cascade; deleted by both ids. The creator’s totals were already counted when the event came.
+    // never cascade; deleted by both ids (spec AP9). Months already closed stay in creator_payouts.
     const { error: rcError } = await adminClient
       .from('rc_events')
       .delete()
