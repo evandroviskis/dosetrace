@@ -10,6 +10,7 @@ import {
   Linking,
   BackHandler,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { useWindowSize } from '../lib/windowSize';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
@@ -322,7 +323,7 @@ export default function PaywallScreen({ navigation, route }) {
             <View style={s.unavailable}>
               <Text style={s.unavailableText}>{t('paywall_unavailable')}</Text>
               <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
-                <Text style={s.legalLink}>{t('pw_try_again')}</Text>
+                <DecoratedText style={s.legalLink}>{t('pw_try_again')}</DecoratedText>
               </TouchableOpacity>
             </View>
           ) : view === 'plans' ? (
@@ -396,7 +397,7 @@ export default function PaywallScreen({ navigation, route }) {
             {restoring ? (
               <ActivityIndicator size="small" color={colors.ink2} />
             ) : (
-              <Text style={s.restoreText}>{t('paywall_restore')}</Text>
+              <DecoratedText style={s.restoreText}>{t('paywall_restore')}</DecoratedText>
             )}
           </TouchableOpacity>
 
@@ -407,10 +408,10 @@ export default function PaywallScreen({ navigation, route }) {
               onPress={() => (terms.kind === 'url' ? Linking.openURL(terms.url).catch(() => {}) : setShowTerms(true))}
               accessibilityRole="link"
             >
-              <Text style={s.legalLink}>{t(terms.labelKey)}</Text>
+              <DecoratedText style={s.legalLink}>{t(terms.labelKey)}</DecoratedText>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtn} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} accessibilityRole="link">
-              <Text style={s.legalLink}>{t('settings_privacy_policy')}</Text>
+              <DecoratedText style={s.legalLink}>{t('settings_privacy_policy')}</DecoratedText>
             </TouchableOpacity>
           </View>
         </View>

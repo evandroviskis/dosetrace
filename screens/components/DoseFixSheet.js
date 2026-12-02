@@ -7,6 +7,7 @@
 // wrong doses are corrected one by one in the Dose log (link). Cancel saves nothing. Theme tokens only.
 import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -66,9 +67,9 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
                         <TouchableOpacity key={r.id} disabled={!r.atOld} onPress={() => setFromId(r.id)}
                           style={[s.row, lit(r, i) ? s.rowLit : null]} accessibilityRole="button" accessibilityState={{ disabled: !r.atOld, selected: lit(r, i) }}>
                           <Text style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>{r.date}</Text>
-                          <Text style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>
+                          <DecoratedText style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>
                             {lit(r, i) ? <Text style={s.strike}>{r.amount}</Text> : r.amount}{lit(r, i) ? `  ${ask.newDose}` : ''}
-                          </Text>
+                          </DecoratedText>
                         </TouchableOpacity>
                       ))}
                       {!all && ask.rows.length > SHOW_FIRST ? (

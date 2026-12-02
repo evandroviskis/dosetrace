@@ -20,6 +20,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
@@ -138,7 +139,7 @@ export default function ResetPasswordScreen({ recovery, onDone }) {
           {/* A way out (Gate B re-review): drop this link and go on — the account the app is
               signed in to (if any) was never touched. */}
           <TouchableOpacity style={s.linkBtn} onPress={notNow} disabled={loading} accessibilityRole="button">
-            <Text style={s.linkText}>{t('ob_not_now')}</Text>
+            <DecoratedText style={s.linkText}>{t('ob_not_now')}</DecoratedText>
           </TouchableOpacity>
           {kb.spacer}
         </ScrollView>

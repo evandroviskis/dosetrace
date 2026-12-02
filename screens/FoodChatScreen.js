@@ -17,6 +17,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, FlatList, Linking, ScrollView,
   KeyboardAvoidingView, Keyboard, AppState, AccessibilityInfo, Platform, PanResponder,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { startsHeaderSwipe, closesOnRelease } from '../lib/headerSwipe';
 import Modal from '../components/PresenceModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -679,7 +680,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             {/* "See how it works" sits under the first message (journey-dashboard #20). */}
             <TouchableOpacity style={s.seeHow} onPress={() => { touch(); setShowDemo(true); }} accessibilityRole="button">
               <FeatureIcon name="ai_spark" size={15} color={colors.ink} />
-              <Text style={s.seeHowText}>{t('nutri_how')}</Text>
+              <DecoratedText style={s.seeHowText}>{t('nutri_how')}</DecoratedText>
             </TouchableOpacity>
           </View>
         );
@@ -802,7 +803,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             {/* FR-11: the quick answers, the typed answer and Skip — no "That's all for today" here. */}
             <View style={s.fuFoot}>
               <TouchableOpacity onPress={() => skipFollowup(x)} disabled={fuBusy} style={s.linkHit} accessibilityRole="button">
-                <Text style={s.link}>{t('nutri_ask_skip')}</Text>
+                <DecoratedText style={s.link}>{t('nutri_ask_skip')}</DecoratedText>
               </TouchableOpacity>
             </View>
           </AppBubble>
@@ -947,7 +948,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
               <View style={s.toast} accessibilityLiveRegion="polite">
                 <Text style={s.toastText} numberOfLines={2}>{t('nutri_recent_logged').replace('{meal}', undo.label)}</Text>
                 <TouchableOpacity onPress={undoRepeat} style={s.toastHit} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button">
-                  <Text style={s.toastUndo}>{t('nutri_undo')}</Text>
+                  <DecoratedText style={s.toastUndo}>{t('nutri_undo')}</DecoratedText>
                 </TouchableOpacity>
               </View>
             </View>

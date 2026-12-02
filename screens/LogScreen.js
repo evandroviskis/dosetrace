@@ -13,6 +13,7 @@ import {
   Keyboard,
   AppState,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { useWindowSize } from '../lib/windowSize';
 import useKeyboardLift from '../components/useKeyboardLift';
 import Modal from '../components/PresenceModal';
@@ -808,7 +809,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
           <Text style={s.unsyncBody}>{t(pluralKey('log_unsynced_count', unsync.count, language)).replace('{n}', String(unsync.count))}</Text>
           {unsync.old ? <Text style={s.unsyncBody}>{t('log_unsynced_old')}</Text> : null}
           <TouchableOpacity onPress={syncNow} disabled={syncing} style={s.syncBtn} accessibilityRole="button" accessibilityState={{ busy: syncing, disabled: syncing }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={s.syncBtnText}>{t('sync_now')}</Text>
+            <DecoratedText style={s.syncBtnText}>{t('sync_now')}</DecoratedText>
             {syncing ? <ActivityIndicator size="small" color={colors.ink2} /> : null}
           </TouchableOpacity>
         </View>
@@ -824,7 +825,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
             </View>
             <Text style={s.unsyncBody}>{ct.body}</Text>
             <TouchableOpacity onPress={answerUnrecorded} style={s.syncBtn} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Text style={s.syncBtnText}>{ct.action}</Text>
+              <DecoratedText style={s.syncBtnText}>{ct.action}</DecoratedText>
             </TouchableOpacity>
           </View>
         );

@@ -23,7 +23,7 @@ test('A-208 Evolução: the Dose accumulation tile opens the animated preview (s
 test('A-208 Evolução › Progresso: the locked estimate opens the reality preview', () => {
   const src = read('screens/components/CalculatorSection.js');
   assert.doesNotMatch(src, /onPress=\{\(\) => navigation\.navigate\('Paywall'\)\}/);
-  assert.match(src, /<TouchableOpacity onPress=\{\(\) => setRcExplain\(true\)\} activeOpacity=\{0\.7\} accessibilityRole="button">\s*<Text style=\{s\.linkU\}>\{t\('cal_tgt_locked_eta'\)\}/);
+  assert.match(src, /<TouchableOpacity onPress=\{\(\) => setRcExplain\(true\)\} activeOpacity=\{0\.7\} accessibilityRole="button">\s*<DecoratedText style=\{s\.linkU\}>\{t\('cal_tgt_locked_eta'\)\}/);
 });
 
 test('A-208 Meu corpo: the lab journal Premium card and PDF export open their animated previews', () => {

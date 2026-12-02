@@ -4,6 +4,7 @@
 // finished (UP-15). docs/specs/unrecorded-period.md UP-15, UP-17, UP-20, UP-22, UP-24.
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import UnrecordedSheet from './UnrecordedSheet';
 import { saveUnrecordedAnswer, undoUnrecordedAnswer } from '../../lib/doseActions';
 import { getActiveVials } from '../../lib/database';
@@ -118,7 +119,7 @@ const UnrecordedHost = forwardRef(function UnrecordedHost({ onOpenChange, onAnsw
         <View style={s.bar} accessibilityLiveRegion="polite">
           <Text style={s.barText} numberOfLines={2}>{bar.text}</Text>
           <TouchableOpacity onPress={undo} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Text style={s.barAction}>{bar.action}</Text>
+            <DecoratedText style={s.barAction}>{bar.action}</DecoratedText>
           </TouchableOpacity>
         </View>
       ) : null}

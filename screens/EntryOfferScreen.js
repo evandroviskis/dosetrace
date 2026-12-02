@@ -10,6 +10,7 @@ import {
   Linking,
   BackHandler,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
@@ -217,7 +218,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
         {/* Apple 3.1.2: the billed amount is the biggest price; the struck one is smaller, beside it. */}
         <View style={s.planPriceRow}>
           <Text style={s.planPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{p.price}</Text>
-          {p.struck ? <Text style={s.planStruck} numberOfLines={1}>{p.struck}</Text> : null}
+          {p.struck ? <DecoratedText style={s.planStruck} numberOfLines={1}>{p.struck}</DecoratedText> : null}
         </View>
         <Text style={s.planLine}>{p.line1}</Text>
         {p.line2 ? <Text style={s.planLine}>{p.line2}</Text> : null}
@@ -273,7 +274,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
             <View style={s.card}>
               <Text style={s.unavailableText}>{t('paywall_unavailable')}</Text>
               <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
-                <Text style={s.link}>{t('pw_try_again')}</Text>
+                <DecoratedText style={s.link}>{t('pw_try_again')}</DecoratedText>
               </TouchableOpacity>
             </View>
           ) : (
@@ -283,7 +284,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                 <Text style={s.heroTitle}>{hero.title}</Text>
                 <View style={s.heroPriceRow}>
                   <Text style={s.heroPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{hero.price}</Text>
-                  {hero.struck ? <Text style={s.heroStruck} numberOfLines={1}>{hero.struck}</Text> : null}
+                  {hero.struck ? <DecoratedText style={s.heroStruck} numberOfLines={1}>{hero.struck}</DecoratedText> : null}
                   {hero.per ? <Text style={s.heroPer}>{hero.per}</Text> : null}
                 </View>
                 {hero.normal ? <Text style={s.foot}>{hero.normal}</Text> : null}
@@ -354,7 +355,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
 
           <View style={s.links}>
             <TouchableOpacity style={s.linkBtn} onPress={openCompare} accessibilityRole="button">
-              <Text style={s.link}>{t('eo_free_link')}</Text>
+              <DecoratedText style={s.link}>{t('eo_free_link')}</DecoratedText>
             </TouchableOpacity>
             <View style={s.legalRow}>
               {/* Apple 3.1.2: Terms of Use (EULA) and Privacy Policy in the purchase flow. */}
@@ -363,10 +364,10 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                 onPress={() => (terms.kind === 'url' ? Linking.openURL(terms.url).catch(() => {}) : setShowTerms(true))}
                 accessibilityRole="link"
               >
-                <Text style={s.link}>{t('eo_terms')}</Text>
+                <DecoratedText style={s.link}>{t('eo_terms')}</DecoratedText>
               </TouchableOpacity>
               <TouchableOpacity style={s.linkBtn} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} accessibilityRole="link">
-                <Text style={s.link}>{t('eo_privacy')}</Text>
+                <DecoratedText style={s.link}>{t('eo_privacy')}</DecoratedText>
               </TouchableOpacity>
             </View>
           </View>
@@ -464,10 +465,10 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
                 onPress={() => (terms.kind === 'url' ? Linking.openURL(terms.url).catch(() => {}) : setSheetTerms(true))}
                 accessibilityRole="link"
               >
-                <Text style={s.link}>{t('eo_terms')}</Text>
+                <DecoratedText style={s.link}>{t('eo_terms')}</DecoratedText>
               </TouchableOpacity>
               <TouchableOpacity style={s.linkBtn} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} accessibilityRole="link">
-                <Text style={s.link}>{t('eo_privacy')}</Text>
+                <DecoratedText style={s.link}>{t('eo_privacy')}</DecoratedText>
               </TouchableOpacity>
             </View>
           ) : null}

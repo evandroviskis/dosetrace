@@ -161,5 +161,5 @@ test('A-115 "A": Today sends the focus target; My Protocols passes it to Edit, c
 
 test('A-115 "C": the left card keeps its underlined + Add vial link (unchanged)', () => {
   assert.match(styleLine(TODAY, 'addVialText'), /textDecorationLine: 'underline', textDecorationColor: c\.tick/);
-  assert.match(TODAY, /<Text style=\{s\.addVialText\}>\{t\('today_add_vial'\)\}<\/Text>/);
+  assert.match(TODAY, /<DecoratedText style=\{s\.addVialText\}>\{t\('today_add_vial'\)\}<\/DecoratedText>/);
 });

@@ -12,6 +12,7 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
@@ -192,7 +193,7 @@ export default function AgeConfirmScreen({ session }) {
             {spin('delete') || <Text style={[s.btnText, s.btnTextDanger]}>{t('settings_delete')}</Text>}
           </TouchableOpacity>
           <TouchableOpacity style={s.link} onPress={askSignOut} disabled={!!busy} accessibilityRole="button">
-            {spin('signout') || <Text style={s.linkText}>{t('settings_signout')}</Text>}
+            {spin('signout') || <DecoratedText style={s.linkText}>{t('settings_signout')}</DecoratedText>}
           </TouchableOpacity>
           <Text style={s.note}>{t('age_gate_note')}</Text>
         </View>

@@ -49,6 +49,7 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useWindowSize } from '../../lib/windowSize';
 import Svg, { Ellipse, Circle, Path } from 'react-native-svg';
@@ -461,12 +462,12 @@ export default function BodyMapModal({
           </View>
           {hasSavedSite && (
             <TouchableOpacity style={s.btnLink} onPress={handleRemove} accessibilityRole="button">
-              <Text style={s.btnRemoveText}>{t('bodymap_remove_site')}</Text>
+              <DecoratedText style={s.btnRemoveText}>{t('bodymap_remove_site')}</DecoratedText>
             </TouchableOpacity>
           )}
           {onSkip && (
             <TouchableOpacity style={s.btnLink} onPress={onSkip} accessibilityRole="button">
-              <Text style={s.btnSkipText}>{t('today_pick_site_skip')}</Text>
+              <DecoratedText style={s.btnSkipText}>{t('today_pick_site_skip')}</DecoratedText>
             </TouchableOpacity>
           )}
         </View>

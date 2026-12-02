@@ -7,6 +7,7 @@
 // protocol is grouped by week. The look of DoseFixSheet ("Desde quando você usa…?"). Theme tokens only.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/theme';
@@ -106,7 +107,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
           <View style={[s.toast, { top: 12 + insets.top }]} accessibilityLiveRegion="polite">
             <Text style={s.toastText} numberOfLines={2}>{toast.text}</Text>
             <TouchableOpacity onPress={toast.onPress} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Text style={s.toastAction}>{toast.action}</Text>
+              <DecoratedText style={s.toastAction}>{toast.action}</DecoratedText>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -126,7 +127,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
                 </View>
                 <TouchableOpacity onPress={() => setChoice('unknown')} accessibilityRole="radio" accessibilityState={{ selected: choice === 'unknown' }}
                   hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}>
-                  <Text style={[s.link, choice === 'unknown' ? s.linkOn : null]}>{t('unrec_unknown')}</Text>
+                  <DecoratedText style={[s.link, choice === 'unknown' ? s.linkOn : null]}>{t('unrec_unknown')}</DecoratedText>
                 </TouchableOpacity>
               </>
             ) : (

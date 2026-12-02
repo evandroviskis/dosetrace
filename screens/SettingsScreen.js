@@ -16,6 +16,7 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import Svg, { Path } from 'react-native-svg';
 import Animated from 'react-native-reanimated';
@@ -1788,7 +1789,7 @@ export default function SettingsScreen({ navigation }) {
                 <View style={s.reportUnsyncCol}>
                   <Text style={s.reportUnsyncText}>{reportUnsync.never ? t('settings_report_unsynced_never') : fillDate(t('settings_report_unsynced'), formatDate(new Date(reportUnsync.sinceMs), language, 'dayMonth'))}</Text>
                   <TouchableOpacity onPress={reportSyncNow} disabled={reportSyncing} style={s.reportSyncBtn} accessibilityRole="button" accessibilityState={{ busy: reportSyncing, disabled: reportSyncing }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    <Text style={s.reportSyncBtnText}>{t('sync_now')}</Text>
+                    <DecoratedText style={s.reportSyncBtnText}>{t('sync_now')}</DecoratedText>
                     {reportSyncing ? <ActivityIndicator size="small" color={colors.ink2} /> : null}
                   </TouchableOpacity>
                 </View>

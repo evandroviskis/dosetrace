@@ -8,6 +8,7 @@ import {
   AppState,
   Platform,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import { readCheckNow } from '../lib/realityCheckNow';
 import { loadAlertInputs } from '../lib/todayAlertsLoad';
@@ -2509,7 +2510,7 @@ export default function TodayScreen() {
               </Text>
               {pastWindow && (
                 <TouchableOpacity style={s.newVialBtn} onPress={() => showVialPromptFor(p)} accessibilityRole="button">
-                  <Text style={s.addVialText}>{t('today_new_vial')}</Text>
+                  <DecoratedText style={s.addVialText}>{t('today_new_vial')}</DecoratedText>
                 </TouchableOpacity>
               )}
             </View>
@@ -2517,7 +2518,7 @@ export default function TodayScreen() {
         })()}
         {p.type === 'recon' && !vial && (
           <TouchableOpacity style={s.vialRow} onPress={() => showVialPromptFor(p)} accessibilityRole="button">
-            <Text style={s.addVialText}>{t('today_add_vial')}</Text>
+            <DecoratedText style={s.addVialText}>{t('today_add_vial')}</DecoratedText>
           </TouchableOpacity>
         )}
         {cp.next && (
@@ -3000,7 +3001,7 @@ export default function TodayScreen() {
           <Text style={s.undoBarText} numberOfLines={2}>{undoData.text || t('today_dose_logged')}</Text>
           <View style={s.undoBarActions}>
             <TouchableOpacity onPress={undoTake}>
-              <Text style={s.undoBarAction}>{t('today_undo')}</Text>
+              <DecoratedText style={s.undoBarAction}>{t('today_undo')}</DecoratedText>
             </TouchableOpacity>
           </View>
         </View>

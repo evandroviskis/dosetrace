@@ -8,6 +8,7 @@
 // - The emergency line is fixed: from the phone's region only, never from the text; it names no symptom.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Linking, StyleSheet } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import * as Localization from 'expo-localization';
 import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -97,7 +98,7 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
         )}
         <TouchableOpacity style={s.sos} onPress={() => { Linking.openURL(sos.tel).catch(() => {}); }} accessibilityRole="link" accessibilityLabel={`${sos.question} ${sos.call}`}>
           <View style={s.sosIcon}><FeatureIcon name="warning" size={14} color={colors.risk} /></View>
-          <Text style={s.sosText}>{sos.question} <Text style={s.sosCall}>{sos.call}</Text></Text>
+          <DecoratedText style={s.sosText}>{sos.question} <Text style={s.sosCall}>{sos.call}</Text></DecoratedText>
         </TouchableOpacity>
       </View>
 

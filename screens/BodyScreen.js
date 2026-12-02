@@ -10,6 +10,7 @@ import {
   Linking,
   Platform,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { useWindowSize } from '../lib/windowSize';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
@@ -1237,7 +1238,7 @@ export default function BodyScreen({ navigation, route }) {
             if (!ll) return null;
             return (
               <TouchableOpacity onPress={openMissedLog} accessibilityRole="link" accessibilityLabel={ll.a11y} hitSlop={{ top: 8, bottom: 8 }}>
-                <Text style={s.sec}>{ll.line} · <Text style={s.labMissedLink}>{ll.link}</Text></Text>
+                <DecoratedText style={s.sec}>{ll.line} · <Text style={s.labMissedLink}>{ll.link}</Text></DecoratedText>
               </TouchableOpacity>
             );
           })()}
@@ -1806,7 +1807,7 @@ export default function BodyScreen({ navigation, route }) {
             <View style={s.exportSecHead}>
               <Text style={s.head}>{t('export_labs')}</Text>
               <TouchableOpacity onPress={() => setSelMarkers(selMarkers.size === exportMarkers.length ? new Set() : new Set(exportMarkers.map(m => m.key)))} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Text style={s.linkText}>{selMarkers.size === exportMarkers.length ? t('export_none') : t('export_all')}</Text>
+                <DecoratedText style={s.linkText}>{selMarkers.size === exportMarkers.length ? t('export_none') : t('export_all')}</DecoratedText>
               </TouchableOpacity>
             </View>
             {exportMarkers.map((m, i) => (
@@ -1834,7 +1835,7 @@ export default function BodyScreen({ navigation, route }) {
             <View style={s.exportSecHead}>
               <Text style={s.head}>{t('body_section_vaccines')}</Text>
               <TouchableOpacity onPress={() => setSelVaccines(selVaccines.size === vaccineList.length ? new Set() : new Set(vaccineList.map(v => v.id)))} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Text style={s.linkText}>{selVaccines.size === vaccineList.length ? t('export_none') : t('export_all')}</Text>
+                <DecoratedText style={s.linkText}>{selVaccines.size === vaccineList.length ? t('export_none') : t('export_all')}</DecoratedText>
               </TouchableOpacity>
             </View>
             {vaccineList.map((v, i) => (

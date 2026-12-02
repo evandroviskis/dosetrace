@@ -32,6 +32,7 @@ import { numbersWeight, afterWeighInDelete } from '../../lib/numbersWeight';
 import { weightTrend } from '../../lib/weightTrend';
 import { bodyComposition, measuredBurn, resultMathPatch, resultMath } from '../../lib/bodyFatBurn';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useWindowSize } from '../../lib/windowSize';
 import Svg, { Path, Rect, Line, Text as SvgText } from 'react-native-svg';
@@ -1417,7 +1418,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         ) : (
           // Free: no measured pace — teaser to Premium.
           <TouchableOpacity onPress={() => setRcExplain(true)} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.linkU}>{t('cal_tgt_locked_eta')}</Text>
+            <DecoratedText style={s.linkU}>{t('cal_tgt_locked_eta')}</DecoratedText>
           </TouchableOpacity>
         )}
         {showEta && !belowRange && proj.state === 'eta' && rateInfo ? (
@@ -1527,12 +1528,12 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         ) : null}
         {(plan || scoreCheck) && !burnGate.complete ? (
           <TouchableOpacity onPress={() => setNumbersOpen(true)} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.linkU}>{t('cal_complete_numbers')}</Text>
+            <DecoratedText style={s.linkU}>{t('cal_complete_numbers')}</DecoratedText>
           </TouchableOpacity>
         ) : null}
         {heroWeight != null ? (
           <TouchableOpacity onPress={openWeightFaq} style={s.linkHit} activeOpacity={0.7} accessibilityRole="link">
-            <Text style={s.linkU}>{t('cal_weight_faq_link')}</Text>
+            <DecoratedText style={s.linkU}>{t('cal_weight_faq_link')}</DecoratedText>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -1549,7 +1550,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <View style={s.rowCenter}>
         <Text style={[s.head, s.grow]}>{t('cal_tgt_title')}</Text>
         <TouchableOpacity onPress={beginEditTarget} activeOpacity={0.7} style={s.linkHit} accessibilityRole="button">
-          <Text style={s.linkU}>{target ? t('cal_tgt_edit') : t('hy_set_target')}</Text>
+          <DecoratedText style={s.linkU}>{target ? t('cal_tgt_edit') : t('hy_set_target')}</DecoratedText>
         </TouchableOpacity>
       </View>
       {target && weightProj ? renderTargetMetric('weight', weightProj, currentWeightKg, target.target_weight_kg, usableWeightRate, premium) : null}
@@ -1755,7 +1756,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   );
   const stopLink = (
     <TouchableOpacity onPress={stopRealityCheck} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
-      <Text style={s.linkRisk}>{t('cal_rc_stop')}</Text>
+      <DecoratedText style={s.linkRisk}>{t('cal_rc_stop')}</DecoratedText>
     </TouchableOpacity>
   );
   // In progress: the status line, the start weigh-in, the 7-day rule (or the outcome note).
@@ -1842,7 +1843,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           {rcStatusLines}
           {premium ? (
             <TouchableOpacity onPress={openTypedKcal} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
-              <Text style={s.linkU}>{typedKcal != null ? t('cal_rc_kcal_change') : t('cal_rc_kcal_link')}</Text>
+              <DecoratedText style={s.linkU}>{typedKcal != null ? t('cal_rc_kcal_change') : t('cal_rc_kcal_link')}</DecoratedText>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity style={s.foldRow} activeOpacity={0.7} onPress={() => setSoFarOpen(o => !o)} accessibilityRole="button" accessibilityState={{ expanded: soFarOpen }}>
@@ -1873,7 +1874,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           <FoodReminderRow />
           <View style={s.linkRow}>
             <TouchableOpacity onPress={confirmResetRealityCheck} style={s.linkHit} accessibilityRole="button">
-              <Text style={s.linkU}>{t('cal_rc_reset')}</Text>
+              <DecoratedText style={s.linkU}>{t('cal_rc_reset')}</DecoratedText>
             </TouchableOpacity>
             {stopLink}
           </View>
@@ -1978,11 +1979,11 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           {/* Backfill a past weigh-in — for someone who started before installing. */}
           <View style={s.rowCenter}>
             <TouchableOpacity onPress={() => setBfOpen(true)} activeOpacity={0.7} style={[s.linkHit, s.grow]} accessibilityRole="button">
-              <Text style={s.linkU}>{t('cal_tgt_backfill_add')}</Text>
+              <DecoratedText style={s.linkU}>{t('cal_tgt_backfill_add')}</DecoratedText>
             </TouchableOpacity>
             {histAll.length > 5 ? (
               <TouchableOpacity onPress={() => setShowAllW(v => !v)} activeOpacity={0.7} style={s.linkHit} accessibilityRole="button">
-                <Text style={s.linkU}>{t(showAllW ? 'cal_show_less' : 'cal_show_all')}</Text>
+                <DecoratedText style={s.linkU}>{t(showAllW ? 'cal_show_less' : 'cal_show_all')}</DecoratedText>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -2117,7 +2118,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         </TouchableOpacity>
         {typedKcal != null ? (
           <TouchableOpacity onPress={() => saveTypedKcal(null)} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.linkU}>{t('cal_rc_kcal_clear')}</Text>
+            <DecoratedText style={s.linkU}>{t('cal_rc_kcal_clear')}</DecoratedText>
           </TouchableOpacity>
         ) : null}
       </SheetModal>
@@ -2249,7 +2250,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           </TouchableOpacity>
           {tgtDate ? (
             <TouchableOpacity onPress={() => setTgtDate(null)} activeOpacity={0.7} style={s.linkHitSm} accessibilityRole="button">
-              <Text style={[s.linkU, s.linkSm]}>{t('cal_tgt_remove_date')}</Text>
+              <DecoratedText style={[s.linkU, s.linkSm]}>{t('cal_tgt_remove_date')}</DecoratedText>
             </TouchableOpacity>
           ) : null}
         </View>

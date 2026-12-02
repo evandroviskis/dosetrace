@@ -3,6 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, ScrollView, Image,
   StyleSheet, BackHandler, Linking, Platform,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, Easing, useReducedMotion,
@@ -667,10 +668,10 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                   Privacy policy. */}
               <View style={s.linkRow}>
                 <TouchableOpacity onPress={() => setLegal(true)} style={s.linkBtn} accessibilityRole="link">
-                  <Text style={s.linkText}>{t('settings_terms')}</Text>
+                  <DecoratedText style={s.linkText}>{t('settings_terms')}</DecoratedText>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} style={s.linkBtn} accessibilityRole="link">
-                  <Text style={s.linkText}>{t('settings_privacy_policy')}</Text>
+                  <DecoratedText style={s.linkText}>{t('settings_privacy_policy')}</DecoratedText>
                 </TouchableOpacity>
               </View>
             </>
@@ -706,7 +707,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
               <Text style={s.primaryBtnText}>{t('ob_get_started')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtn} onPress={() => toAuth('signin')} accessibilityRole="button">
-              <Text style={s.linkText}>{t('onboarding_already_have_account')}</Text>
+              <DecoratedText style={s.linkText}>{t('onboarding_already_have_account')}</DecoratedText>
             </TouchableOpacity>
           </>
         )}
@@ -716,7 +717,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
               <Text style={s.primaryBtnText}>{t('ob_enable_notifs')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtn} onPress={() => toAuth('create')} accessibilityRole="button">
-              <Text style={s.linkText}>{t('ob_not_now')}</Text>
+              <DecoratedText style={s.linkText}>{t('ob_not_now')}</DecoratedText>
             </TouchableOpacity>
           </>
         )}
@@ -739,7 +740,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         {/* OB-20: every protocol screen has "Montar depois" (the builder's own exit is "Agora não"). */}
         {isProtocolStep && !builder && (
           <TouchableOpacity style={s.linkBtn} onPress={skip} accessibilityRole="button">
-            <Text style={s.linkText}>{t('ob_build_later')}</Text>
+            <DecoratedText style={s.linkText}>{t('ob_build_later')}</DecoratedText>
           </TouchableOpacity>
         )}
       </View>

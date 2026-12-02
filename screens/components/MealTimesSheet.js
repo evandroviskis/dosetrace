@@ -6,6 +6,7 @@
 // key — the metadata merge keeps every other key), never on the phone alone. Theme tokens only.
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useFocusEffect } from '@react-navigation/native';
 import { supabase, getCachedUser } from '../../lib/supabase';
@@ -134,7 +135,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
                 ))}
                 {custom.length < MAX_MEALS ? (
                   <TouchableOpacity onPress={addMeal} style={s.link} accessibilityRole="button">
-                    <Text style={s.linkText}>{t('meal_add')}</Text>
+                    <DecoratedText style={s.linkText}>{t('meal_add')}</DecoratedText>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -142,7 +143,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
             <TouchableOpacity style={[s.btn, saving && s.btnDim]} onPress={save} disabled={saving} accessibilityRole="button">
               <Text style={s.btnText}>{t('meal_continue')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={s.link} onPress={onClose} accessibilityRole="button"><Text style={s.linkText}>{t('meal_not_now')}</Text></TouchableOpacity>
+            <TouchableOpacity style={s.link} onPress={onClose} accessibilityRole="button"><DecoratedText style={s.linkText}>{t('meal_not_now')}</DecoratedText></TouchableOpacity>
           </ScrollView>
         </View>
       </View>

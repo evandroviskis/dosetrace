@@ -13,6 +13,7 @@
 // Theme tokens only (lib/theme), both themes.
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from 'react-native';
+import DecoratedText from './DecoratedText';
 import { ClipboardPasteButton } from 'expo-clipboard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
@@ -162,7 +163,7 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
     return (
       <View style={s.linkRow}>
         <TouchableOpacity style={s.linkBtn} onPress={() => { focusOnOpen.current = true; setOpened(true); }} disabled={busy} accessibilityRole="button">
-          <Text style={s.link}>{t('ref_paywall_link')}</Text>
+          <DecoratedText style={s.link}>{t('ref_paywall_link')}</DecoratedText>
         </TouchableOpacity>
       </View>
     );
@@ -188,7 +189,7 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
             <Text style={s.couponTitle}>{t(card.appliedKey).replace('{code}', refCode)}</Text>
             {card.showRemove ? (
               <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy || removing} accessibilityRole="button" accessibilityState={{ busy: removing }}>
-                {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.link}>{t('eo_ref_remove')}</Text>}
+                {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <DecoratedText style={s.link}>{t('eo_ref_remove')}</DecoratedText>}
               </TouchableOpacity>
             ) : null}
           </View>

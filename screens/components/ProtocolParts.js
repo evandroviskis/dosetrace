@@ -4,6 +4,7 @@
 // per dose, remaining in data) and the enlarged syringe ruler. Theme tokens only.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, StyleSheet, Platform, ScrollView, ActivityIndicator, TextInput, KeyboardAvoidingView } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import Svg, { Rect, Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
@@ -124,7 +125,7 @@ export function DTSheet({ config, onClose, maxHeight }) {
       {shown.hint ? <Text style={s.hint}>{shown.hint}</Text> : null}
       {shown.link ? (
         <TouchableOpacity style={s.link} onPress={() => { const fn = shown.link.onPress; if (!shown.link.keepOpen) onClose(); if (fn) fn(); }} accessibilityRole="link">
-          <Text style={s.linkText}>{shown.link.label}</Text>
+          <DecoratedText style={s.linkText}>{shown.link.label}</DecoratedText>
         </TouchableOpacity>
       ) : null}
     </>
@@ -367,7 +368,7 @@ export function EndDateStep({ title, name, body, iso, minKey, monthLabels, onCha
       <DTWheel columns={dateColumns(iso, now, monthLabels, opts)} onChange={(col, i) => onChange(dateAfter(iso, now, col, i, opts))} />
       {onClear ? (
         <TouchableOpacity style={s.link} onPress={onClear} accessibilityRole="button">
-          <Text style={s.linkText}>{clearLabel}</Text>
+          <DecoratedText style={s.linkText}>{clearLabel}</DecoratedText>
         </TouchableOpacity>
       ) : null}
       <View style={s.btnStack}>

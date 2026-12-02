@@ -8,6 +8,7 @@
 // goals, the injection-site figure; the Dose accumulation curve does not use it (decision 2026-09-09).
 import { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import DecoratedText from './DecoratedText';
 import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -35,7 +36,7 @@ export function SexWhy({ style }) {
         accessibilityState={{ expanded: open }}
         hitSlop={{ top: 4, bottom: 4, left: 4, right: 8 }}
       >
-        <Text style={s.linkText}>{t('sex_why_link')}</Text>
+        <DecoratedText style={s.linkText}>{t('sex_why_link')}</DecoratedText>
         <SmallChevron up={open} color={c.ink2} />
       </TouchableOpacity>
       {open ? (

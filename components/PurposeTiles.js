@@ -6,6 +6,7 @@
 // purposeOrder; value: the selected keys (protocols.goal split); onToggle(key).
 import { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import DecoratedText from './DecoratedText';
 import { useTheme } from '../lib/theme';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
@@ -35,7 +36,7 @@ export default function PurposeTiles({ name, ordered, value, onToggle, t, limit 
       </View>
       {v.hidden > 0 ? (
         <TouchableOpacity style={s.more} onPress={() => setExpanded(true)} accessibilityRole="button">
-          <Text style={s.moreText}>{t('ob_goal_see_all').replace('{n}', String(v.total))}</Text>
+          <DecoratedText style={s.moreText}>{t('ob_goal_see_all').replace('{n}', String(v.total))}</DecoratedText>
         </TouchableOpacity>
       ) : null}
     </View>

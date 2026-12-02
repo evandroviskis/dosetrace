@@ -8,6 +8,7 @@
 // and no network here (OB-21): the compound list is the catalog, a typed name is kept as written.
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, useReducedMotion, withDelay } from 'react-native-reanimated';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
@@ -131,7 +132,7 @@ function CompoundStep({ s, c, p, setP, tracking, t, kb }) {
             <Text style={s.chosenName} numberOfLines={2}>{chosen}</Text>
           </View>
           <TouchableOpacity onPress={() => setChanging(true)} accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Text style={s.chosenChange}>{t('ob_cmp_change')}</Text>
+            <DecoratedText style={s.chosenChange}>{t('ob_cmp_change')}</DecoratedText>
           </TouchableOpacity>
         </View>
       ) : (
@@ -240,7 +241,7 @@ function VialStep({ s, c, p, patch, t, language, kb }) {
       <TouchableOpacity style={[s.linkBtn, p.vialUnknown && s.linkOn]} onPress={() => patch({ vialUnknown: !p.vialUnknown })} accessibilityRole="checkbox" accessibilityState={{ checked: !!p.vialUnknown }}>
         <View style={s.inline}>
           {p.vialUnknown ? <CheckMark size={18} color={c.ink} /> : null}
-          <Text style={s.linkText}>{t('ob_vial_unknown')}</Text>
+          <DecoratedText style={s.linkText}>{t('ob_vial_unknown')}</DecoratedText>
         </View>
       </TouchableOpacity>
     </View>

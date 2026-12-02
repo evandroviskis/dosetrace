@@ -167,7 +167,7 @@ test('NV-1: "+ New vial" shows on Today\'s card only when a reconstituted vial i
   const ctl = today.slice(today.lastIndexOf('<TouchableOpacity', at), at + 40);
   assert.match(ctl, /vialPastWindow\(p, vial, new Date\(\)\)|style=\{s\.newVialBtn\}/);
   assert.match(ctl, /onPress=\{\(\) => showVialPromptFor\(p\)\}/);
-  assert.match(ctl, /<Text style=\{s\.addVialText\}>\{t\('today_new_vial'\)\}<\/Text>/, 'same type as "+ Add vial" (one set)');
+  assert.match(ctl, /<DecoratedText style=\{s\.addVialText\}>\{t\('today_new_vial'\)\}<\/DecoratedText>/, 'same type as "+ Add vial" (one set)');
   assert.match(today, /\{pastWindow && \(\s*<TouchableOpacity style=\{s\.newVialBtn\}/);
   assert.match(today, /const pastWindow = vialPastWindow\(p, vial, new Date\(\)\);/);
   assert.match(today, /newVialBtn: \{ flexBasis: '100%', minHeight: 32, justifyContent: 'center' \}/);
@@ -282,7 +282,7 @@ test('NV-9: the window and the new controls use theme tokens only (both palettes
 test('NV-10: "+ New vial" is the "+ Add vial" type — the phone font below 22 pt (lib/fonts.js), one set', () => {
   const today = read('screens/TodayScreen.js');
   assert.match(today, /addVialText: \{ fontSize: 17, color: c\.ink, textDecorationLine: 'underline', textDecorationColor: c\.tick/);
-  assert.equal((today.match(/<Text style=\{s\.addVialText\}>\{t\('today_(add|new)_vial'\)\}<\/Text>/g) || []).length, 2, 'both controls, one style');
+  assert.equal((today.match(/<DecoratedText style=\{s\.addVialText\}>\{t\('today_(add|new)_vial'\)\}<\/DecoratedText>/g) || []).length, 2, 'both controls, one style');
   assert.doesNotMatch(today.slice(at0(today), at0(today) + 120), /fontFamily/, 'no font of its own');
   function at0(src) { return src.indexOf('  addVialText: {'); }
 });

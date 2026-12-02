@@ -12,6 +12,7 @@ import {
   Linking,
   ActivityIndicator,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
 import { MONO } from '../lib/fonts';
@@ -2984,15 +2985,15 @@ export default function ProtocolsScreen() {
         <>
           {!trashSel ? (
             <TouchableOpacity onPress={() => setTrashSel(T.start())} style={s.delHeadBtn} accessibilityRole="button">
-              <Text style={s.delHeadLink}>{t('protocols_select')}</Text>
+              <DecoratedText style={s.delHeadLink}>{t('protocols_select')}</DecoratedText>
             </TouchableOpacity>
           ) : (
             <>
               <TouchableOpacity onPress={() => setTrashSel(T.toggleAll(trashSel, deletedIds))} style={s.delHeadBtn} accessibilityRole="button">
-                <Text style={s.delHeadLink}>{t(T.allLabelKey(trashSel, deletedIds))}</Text>
+                <DecoratedText style={s.delHeadLink}>{t(T.allLabelKey(trashSel, deletedIds))}</DecoratedText>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setTrashSel(null)} style={s.delHeadBtn} accessibilityRole="button">
-                <Text style={s.delHeadLink}>{t('cancel')}</Text>
+                <DecoratedText style={s.delHeadLink}>{t('cancel')}</DecoratedText>
               </TouchableOpacity>
             </>
           )}
@@ -3796,9 +3797,9 @@ export default function ProtocolsScreen() {
                       <Pressable style={[s.warnbox, s.warnboxRisk]} onPress={() => setExplainerOpen(true)} accessibilityRole="button">
                         <Text style={[s.warnText, s.warnTextRisk]}>{drawExceedsMsg}</Text>
                         <View style={s.warnLinks}>
-                          <View style={s.warnLinkRow}><Text style={s.warnLink}>{t('ap_why')}</Text><RowChevron color={colors.risk} /></View>
+                          <View style={s.warnLinkRow}><DecoratedText style={s.warnLink}>{t('ap_why')}</DecoratedText><RowChevron color={colors.risk} /></View>
                           <TouchableOpacity style={s.warnLinkRow} onPress={() => openAssistant('fit')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }}>
-                            <Text style={s.warnLink}>{t('ap_door_fit')}</Text><RowChevron color={colors.risk} />
+                            <DecoratedText style={s.warnLink}>{t('ap_door_fit')}</DecoratedText><RowChevron color={colors.risk} />
                           </TouchableOpacity>
                         </View>
                       </Pressable>
@@ -4029,14 +4030,14 @@ export default function ProtocolsScreen() {
                     </Fld>
                     {diluentChoice === 'bacteriostatic_water' ? <InfoBox s={s} text={t('protocols_bac_info')} /> : null}
                     <TouchableOpacity style={s.linkBtn} onPress={() => setSkipVial(true)} accessibilityRole="button">
-                      <Text style={s.linkText}>{t('protocols_skip_vial')}</Text>
+                      <DecoratedText style={s.linkText}>{t('protocols_skip_vial')}</DecoratedText>
                     </TouchableOpacity>
                   </>
                 ) : (
                   <>
                     <InfoBox s={s} text={t('protocols_skipped_msg')} />
                     <TouchableOpacity style={s.linkBtn} onPress={() => setSkipVial(false)} accessibilityRole="button">
-                      <Text style={s.linkText}>{t('protocols_add_date').replace(/^←\s*/, '')}</Text>
+                      <DecoratedText style={s.linkText}>{t('protocols_add_date').replace(/^←\s*/, '')}</DecoratedText>
                     </TouchableOpacity>
                   </>
                 )}

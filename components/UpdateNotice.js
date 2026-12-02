@@ -14,6 +14,7 @@
 //                          foi baixada." · "Reiniciar", above the tab bar.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, StyleSheet, ScrollView, BackHandler, Platform } from 'react-native';
+import DecoratedText from './DecoratedText';
 import Modal from './PresenceModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
@@ -129,7 +130,7 @@ export function UpdateReadyBar({ visible, onRestart }) {
     <View style={[s.bar, { bottom: above }]} accessibilityLiveRegion="polite">
       <Text style={s.text} numberOfLines={2}>{t('upd_downloaded')}</Text>
       <TouchableOpacity onPress={onRestart} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
-        <Text style={s.action}>{t('upd_restart')}</Text>
+        <DecoratedText style={s.action}>{t('upd_restart')}</DecoratedText>
       </TouchableOpacity>
     </View>
   );

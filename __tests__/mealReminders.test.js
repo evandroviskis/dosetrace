@@ -71,7 +71,7 @@ test('MR-3: the sheet opens right after a Reality check starts, only when nothin
   assert.equal(shouldAskMeals({ food_reminders: false }), false, 'reminders off: nothing to set');
   // "Not now" only closes.
   assert.match(sheet, /t\('meal_not_now'\)/);
-  assert.match(sheet, /onPress=\{onClose\}[^>]*>\s*<Text style=\{s\.linkText\}>\{t\('meal_not_now'\)\}/);
+  assert.match(sheet, /onPress=\{onClose\}[^>]*>\s*<DecoratedText style=\{s\.linkText\}>\{t\('meal_not_now'\)\}/);
 });
 
 // The sheet's pure helper, read without React Native.

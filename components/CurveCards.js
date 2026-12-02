@@ -8,6 +8,7 @@
 // Concepts only — never what the person should do. Theme tokens only, both themes.
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Platform } from 'react-native';
+import DecoratedText from './DecoratedText';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Modal from './PresenceModal';
@@ -74,7 +75,7 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
               </View>
               {b.more ? (
                 <TouchableOpacity style={s.more} onPress={onLearnMore} accessibilityRole="link" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-                  <Text style={s.moreText}>{t('curve_cards_more')}</Text>
+                  <DecoratedText style={s.moreText}>{t('curve_cards_more')}</DecoratedText>
                 </TouchableOpacity>
               ) : null}
             </ScrollView>

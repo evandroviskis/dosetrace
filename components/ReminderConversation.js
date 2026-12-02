@@ -7,6 +7,7 @@
 // sentence is a fixed app text: no AI, no network. Theme tokens only.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, AppState, AccessibilityInfo, Platform } from 'react-native';
+import DecoratedText from './DecoratedText';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
 import { MONO } from '../lib/fonts';
@@ -207,7 +208,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
               </View>
               {openFix ? (
                 <TouchableOpacity onPress={() => { openReminderFix(openFix).catch(() => {}); }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={`${t('rc_fix_open')}: ${title}`}>
-                  <Text style={s.link}>{t('rc_fix_open')}</Text>
+                  <DecoratedText style={s.link}>{t('rc_fix_open')}</DecoratedText>
                 </TouchableOpacity>
               ) : null}
             </View>

@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
   Platform, StatusBar, Linking, BackHandler,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase, signInWithGoogle, signInWithApple, sendPasswordReset, emailConfirmRedirectUrl } from '../lib/supabase';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -376,7 +377,7 @@ export default function AuthScreen({ onBack, initialMode }) {
               <Text style={s.secondaryBtnText}>{t('onboarding_go_signin')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtnCenter} onPress={() => { setSignupDone(false); switchMode('create'); }} accessibilityRole="button">
-              <Text style={s.linkText}>{t('signup_wrong_email')}</Text>
+              <DecoratedText style={s.linkText}>{t('signup_wrong_email')}</DecoratedText>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -443,7 +444,7 @@ export default function AuthScreen({ onBack, initialMode }) {
 
         {isSignIn && (
           <TouchableOpacity style={s.forgotBtn} onPress={handleForgotPassword} accessibilityRole="button">
-            <Text style={s.linkText}>{t('forgot_password')}</Text>
+            <DecoratedText style={s.linkText}>{t('forgot_password')}</DecoratedText>
           </TouchableOpacity>
         )}
 
@@ -453,7 +454,7 @@ export default function AuthScreen({ onBack, initialMode }) {
             <View style={[s.checkbox, consentGiven && s.checkboxOn]}>
               {consentGiven && <CheckMark size={16} color={colors.onInk} />}
             </View>
-            <Text style={s.consentText}>
+            <DecoratedText style={s.consentText}>
               {consentParts(t('auth_agree_terms_privacy')).map((p, i) => (
                 p.link === 'terms' ? (
                   <Text key={i} style={s.consentLink} accessibilityRole="link" onPress={() => setShowTerms(true)}>{t('settings_terms')}</Text>
@@ -463,7 +464,7 @@ export default function AuthScreen({ onBack, initialMode }) {
                   <Text key={i}>{p.text}</Text>
                 )
               ))}
-            </Text>
+            </DecoratedText>
           </TouchableOpacity>
         )}
 
@@ -474,9 +475,9 @@ export default function AuthScreen({ onBack, initialMode }) {
         </TouchableOpacity>
 
         <TouchableOpacity style={s.linkBtnCenter} onPress={() => switchMode(isSignIn ? 'create' : 'signin')} accessibilityRole="button">
-          <Text style={s.linkText}>
+          <DecoratedText style={s.linkText}>
             {isSignIn ? t('onboarding_create_account') : t('onboarding_already_have_account')}
-          </Text>
+          </DecoratedText>
         </TouchableOpacity>
 
         <View style={{ height: 32 }} />

@@ -9,6 +9,7 @@ import {
   Linking,
   Platform,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import Svg, { Path } from 'react-native-svg';
@@ -183,7 +184,7 @@ export default function FAQScreen({ navigation, route }) {
             accessibilityRole="link"
             style={s.footerLink}
           >
-            <Text style={s.footerEmail}>hello@dosetrace.io</Text>
+            <DecoratedText style={s.footerEmail}>hello@dosetrace.io</DecoratedText>
           </TouchableOpacity>
         </View>
 

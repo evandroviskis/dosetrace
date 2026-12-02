@@ -9,6 +9,7 @@ import {
   PixelRatio,
   Platform,
 } from 'react-native';
+import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import { axisLabels } from '../lib/curveAxis';
 import { useWindowSize } from '../lib/windowSize';
@@ -1037,7 +1038,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                 accessibilityRole="button"
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Text style={s.noticeBtnText}>{t('curve_logged_notice_ok')}</Text>
+                <DecoratedText style={s.noticeBtnText}>{t('curve_logged_notice_ok')}</DecoratedText>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -1500,7 +1501,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                       hitSlop={{ top: 8, bottom: 8 }}
                       style={s.linkBtn}
                     >
-                      <View style={s.linkRow}><Text style={s.link}>{t('curve_source_label')}</Text><FoldChevron open={open} color={colors.ink2} /></View>
+                      <View style={s.linkRow}><DecoratedText style={s.link}>{t('curve_source_label')}</DecoratedText><FoldChevron open={open} color={colors.ink2} /></View>
                     </TouchableOpacity>
                   </View>
                 );

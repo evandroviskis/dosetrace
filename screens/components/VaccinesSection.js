@@ -20,6 +20,7 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import {
   View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Linking,
 } from 'react-native';
+import DecoratedText from '../../components/DecoratedText';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -486,7 +487,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
             <Text style={[s.fieldLabel, s.grow]}>{t('vax_next_due_opt')}</Text>
             {nextDue ? (
               <TouchableOpacity onPress={() => setNextDue('')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
-                <Text style={s.clearLink}>{t('vax_clear')}</Text>
+                <DecoratedText style={s.clearLink}>{t('vax_clear')}</DecoratedText>
               </TouchableOpacity>
             ) : null}
           </View>
