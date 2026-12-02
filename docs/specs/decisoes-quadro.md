@@ -63,6 +63,12 @@ Uma sessão do Claude Code não recebe chamada de fora. O aviso tem de nascer de
    - Cada aviso vira uma linha, e a linha acorda a sessão.
    - A sessão então lê o cartão inteiro pelo SQL, como hoje.
    - Quando a conexão cai, o ouvinte reconecta e consulta `founder_decisions_signal`, para não perder um aviso dado nesse meio-tempo.
+   - **A chave nunca aparece:** o ouvinte lê a chave do arquivo da sessão (`codigo/segredos/painel-sinal-<origem>.key`) e nunca a imprime, porque a saída do Monitor entra no contexto da sessão. Pedido da sessão app, 02/12.
+   - **Por que o canal é público com nome secreto:** um canal privado exigiria um login de usuário (JWT) para cada sessão, que elas não têm.
+     - Num canal público, quem não sabe o nome não assina nada. O nome é `fd-` mais 64 caracteres hexadecimais: sha256 de "fd-topic:" mais o hash da chave, cerca de 256 bits.
+     - Se o nome vazar, a pessoa vê só o número do cartão e a hora, nenhum texto.
+     - Trocar a chave de sinal troca o canal.
+     - Na construção, prova QD-6: um assinante sem o nome não recebe nada, e o canal de uma sessão não recebe os avisos das outras.
 3. **Rede de segurança (c):** o hook por mensagem continua. Sessão fechada não ouve nada, e ao abrir lê tudo pelo hook.
 
 **Por que não (b)** (gatilho pg_net para um endpoint, mais um serviço launchd no Mac): seria mais uma peça pública na internet, um serviço permanente no Mac e um caminho de entrega até a sessão que não existe pronto. Ganha o mesmo que (a), com mais risco.
@@ -73,6 +79,14 @@ Uma sessão do Claude Code não recebe chamada de fora. O aviso tem de nascer de
 - **Antes de perguntar:** a sessão lê `founder_decisions` de TODAS as origens. A regra 21 do app já existe; Ads e Painel adotam a mesma.
 - **Resposta no chat:** quando o senhor decide no chat, a sessão grava no cartão no mesmo turno: status, escolha e "no chat: palavras dele". O cartão vai para Decidido.
 - **Mesmo assunto em duas sessões:** um cartão só. A segunda sessão escreve na conversa do cartão em vez de abrir outro.
+- **Assunto que já tem um cartão em cada sessão** (pedido da Ads, 02/12; exemplo: vídeos "Como fazer", app 208 e ads 72):
+  1. Antes, ver se é mesmo a mesma pergunta. A app 208 ("subir os 204 vídeos ao servidor", feita) e a ads 72 ("onde publicar", pendente) são perguntas diferentes do mesmo assunto, então as duas ficam. Na conversa de cada uma vai uma linha apontando para a outra.
+  2. Se for a mesma pergunta, continua o cartão da sessão que executa o trabalho, pela divisão de 24/11: mudança no app é da sessão app, divulgação é da Ads, painel é do Painel.
+  3. O outro cartão fecha: `executed_at` com a nota "unido ao cartão <origem> nº N".
+     - A conversa dele é copiada para o cartão que continua.
+     - A resposta que o senhor já deu vale no cartão que continua.
+  4. Se o senhor deu respostas diferentes nos dois, vale a mais nova. O cartão que continua volta para Aguarda o senhor com as duas respostas escritas, para ele confirmar.
+  5. Quem percebe a duplicação avisa a outra sessão. A sessão dona do cartão que fecha é quem fecha.
 - **Cartão aberto por mais de 7 dias sem resposta:** ganha a marca "parado". Nenhum aviso novo é mandado ao senhor.
 
 ## 4. Dados (migração nova, só com o "pode")
