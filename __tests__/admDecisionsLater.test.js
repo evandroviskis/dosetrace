@@ -195,63 +195,6 @@ test('DA2 SQL: notices table and the session signal — RLS on, no policy, no wr
 });
 
 // ------------------------------------------------------------------ DL3 / DA3: the page
-function loadInBox() {
-  const win = {}, doc = { getElementById: () => null, querySelectorAll: () => [], body: { contains: () => false }, head: { appendChild() {} }, createElement: () => ({}), addEventListener() {}, documentElement: {} };
-  new Function('window', 'document', read('web/adm-decisions.js'))(win, doc);
-  return win;
-}
-test('DL3: the page — four groups (Pendentes · Vou fazer depois · Alteração em andamento · Decididas), "Vou fazer depois" under the three answers on a pending card, "Voltar para Pendentes" plus the three answers on a kept card with the "kept since" banner, "Tarefa sua" label', () => {
-  const win = loadInBox(); const T = win.DC_T, st = win.DCTab._state;
-  assert.equal(T.pt.g_depois, 'Vou fazer depois'); assert.equal(T.pt.later, 'Vou fazer depois'); assert.equal(T.pt.back_pending, 'Voltar para Pendentes'); assert.equal(T.pt.k_tarefa, 'Tarefa sua'); assert.equal(T.pt.st_depois, 'Para depois');
-  assert.equal(win.DCTab._group({ status: 'depois' }), 'depois');
-  st.data = { items: [{ id: '1', origem: 'adm', status: 'pendente', group: 'pendentes', area: 'painel', kind: 'tarefa', title: 'T', question: 'Q' }, { id: '2', origem: 'adm', status: 'depois', group: 'depois', area: 'painel', kind: 'outro', title: 'U', question: 'Q', later_at: '2026-11-24T23:52:00Z', note: 'Faço depois.' }],
-    counts: { pendentes: 1, depois: 1, alterando: 0, decididas: 0, executadas: 0, total: 2 }, by_origem: {} };
-  st.group = 'pendentes'; st.origem = '';
-  let h = win.DCTab._list();
-  const seg = h.match(/<div class="dc-seg"[\s\S]*?<\/div>/)[0];
-  assert.deepEqual([...seg.matchAll(/data-v="([a-z]+)"/g)].map((m) => m[1]), ['pendentes', 'depois', 'alterando', 'decididas']);
-  assert.ok(h.includes('dc-tag task') && h.includes('Task for you'), 'Tarefa sua label on the card');
-  st.group = 'depois'; h = win.DCTab._list();
-  assert.ok(h.includes('Faço depois.'), 'kept card shows his note');
-  const P = { id: '1', area: 'painel', kind: 'tarefa', title: 'T', question: 'Q', options: [], links: [], images: [], status: 'pendente', created_at: '2026-11-24T10:00:00Z' };
-  st.det = P; st.draft = { status: null, choice: null, note: '' };
-  let d = win.DCTab._detail();
-  assert.deepEqual([...d.matchAll(/data-a="status" data-v="([a-z]+)"/g)].map((m) => m[1]), ['aprovado', 'recusado', 'ajustar', 'depois']);
-  assert.ok(d.indexOf('data-v="depois"') > d.indexOf('data-v="ajustar"'), 'set apart below the three');
-  st.det = Object.assign({}, P, { status: 'depois', later_at: '2026-11-24T23:52:00Z', note: 'Faço depois.' }); st.draft = { status: null, choice: null, note: '' };
-  d = win.DCTab._detail();
-  assert.deepEqual([...d.matchAll(/data-a="status" data-v="([a-z]+)"/g)].map((m) => m[1]), ['aprovado', 'recusado', 'ajustar', 'pendente']);
-  assert.ok(d.includes('dc-banner later') && d.includes('Faço depois.'), 'kept-since banner with his note');
-  assert.equal(win.DCTab._readOnly(), false, 'he can decide from a kept card');
-  st.data = null; st.det = null; st.draft = null; st.group = 'pendentes';
-});
-
-test('DA3: the page — "Atualizar" and "Avisar as sessões" at the top (the notice follows the chosen session and shows how many answers wait), the times under them, "Novidades" = what the sessions did since the last look', () => {
-  const win = loadInBox(); const T = win.DC_T, st = win.DCTab._state;
-  assert.equal(T.pt.refresh, 'Atualizar'); assert.equal(T.pt.ping_all, 'Avisar as sessões'); assert.equal(T.pt.ping_one, 'Avisar {s}'); assert.equal(T.pt.news_h, 'Novidades desde {d}');
-  const items = [
-    { id: 'a', origem: 'adm', status: 'aprovado', group: 'decididas', decided_at: '2026-11-24T23:00:00Z', executed_at: null, title: 'A', question: 'Q', area: 'painel', kind: 'outro' },
-    { id: 'b', origem: 'app', status: 'ajustar', group: 'decididas', decided_at: '2026-11-24T23:00:00Z', executed_at: null, title: 'B', question: 'Q', area: 'app', kind: 'outro' },
-    { id: 'c', origem: 'adm', status: 'aprovado', group: 'decididas', decided_at: '2026-11-24T20:00:00Z', executed_at: '2026-11-25T00:10:00Z', executed_note: 'Registrado.', title: 'C', question: 'Q', area: 'painel', kind: 'outro', created_at: '2026-11-24T10:00:00Z', updated_at: '2026-11-25T00:10:00Z' },
-    { id: 'd', origem: 'app', status: 'alterando', group: 'alterando', decided_at: '2026-11-24T20:00:00Z', rework_at: '2026-11-25T00:21:00Z', title: 'D', question: 'Q', area: 'app', kind: 'outro', created_at: '2026-11-24T10:00:00Z', updated_at: '2026-11-25T00:21:00Z' },
-    { id: 'e', origem: 'adm', status: 'pendente', group: 'pendentes', title: 'E', question: 'Q', area: 'painel', kind: 'outro', created_at: '2026-11-25T00:30:00Z', updated_at: '2026-11-25T00:30:00Z' },
-    { id: 'f', origem: 'adm', status: 'pendente', group: 'pendentes', title: 'F', question: 'Q', area: 'painel', kind: 'outro', created_at: '2026-11-24T10:00:00Z', updated_at: '2026-11-25T00:31:00Z' },
-    { id: 'g', origem: 'adm', status: 'pendente', group: 'pendentes', title: 'G', question: 'Q', area: 'painel', kind: 'outro', created_at: '2026-11-24T10:00:00Z', updated_at: '2026-11-24T11:00:00Z' },
-  ];
-  const n = win.DCTab._news(items, '2026-11-25T00:00:00Z');
-  assert.deepEqual(n.map((x) => x.id + ':' + x.what), ['f:version', 'e:new', 'd:rework', 'c:executed'], 'newest first; nothing he did himself, nothing older');
-  assert.deepEqual(win.DCTab._news(items, null), [], 'first look ever: no box');
-  st.data = { items, counts: { pendentes: 3, depois: 0, alterando: 1, decididas: 3, executadas: 1, total: 7 }, by_origem: {}, last_ping_at: '2026-11-25T00:43:00Z' };
-  st.group = 'pendentes'; st.origem = '';
-  let h = win.DCTab._list();
-  assert.ok(h.includes('data-a="refresh"') && h.includes('data-a="ping"'));
-  assert.ok(h.indexOf('data-a="ping"') < h.indexOf('<div class="dc-orig-seg"'), 'above the session selector');
-  assert.match(h, /Notify the sessions · 2</, 'answers waiting, all sessions');
-  st.origem = 'adm'; h = win.DCTab._list();
-  assert.match(h, /Notify Admin panel · 1</, 'follows the chosen session');
-  assert.equal(win.DCTab._pingOrigem(), 'adm');
-  st.origem = ''; assert.equal(win.DCTab._pingOrigem(), null);
-  st.news = n; h = win.DCTab._list();
-  assert.ok(h.includes('class="dc-new"') && h.includes('Registrado.'), 'what changed, with the session note');
-  st.data = null; st.news = null;
-});
+// The list became a board on 2026-12-02 (aba nº 105, docs/specs/decisoes-quadro.md). The page tests DL3 ("Tarefa sua",
+// keep for later / back to waiting) and DA3 (Atualizar, Avisar as sessões following the chosen session, Novidades)
+// live in __tests__/admDecisionsBoard.test.js.

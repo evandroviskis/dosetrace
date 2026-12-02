@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC board harness</title>
+</head>
+<body>
+<div id="shell"></div>
+<script>
+// Render harness for docs/evidence/decisoes-quadro: the real panel CSS (taken from /adm.html at run time), the real
+// web/adm-decisions.js, a fake DTADM bridge with example cards (no network, no login). Query: theme=light|dark,
+// ver=app|ads|adm, open=<nº>, move=<nº>, pcol=<column>, scroll=<px of the open card body>.
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  try { localStorage.clear(); if (q.get('ver')) localStorage.setItem('dt_adm_dc_ver', q.get('ver')); } catch (e) {}
+  var NOW = Date.now(), H = 3600e3, D = 24 * H;
+  function iso(ago) { return new Date(NOW - ago).toISOString(); }
+  var n = 0;
+  function id(s) { return 'cccccccc-cccc-4ccc-8ccc-' + String(s).padStart(12, '0'); }
+  function c(sort, x) {
+    return Object.assign({ id: id(sort), sort: sort, origem: 'app', area: 'app', kind: 'texto', title: '', question: null, context: null, founder_said: null, recommendation: null, options: [], links: [], images: [],
+      status: 'pendente', choice: null, note: null, decided_at: null, later_at: null, rework_at: null, executed_at: null, executed_note: null, started_at: null, position: null,
+      created_at: iso(D), updated_at: iso(D), messages_count: 0, unread: 0, stale: false, source: 'sessão ' + (x.origem || 'app') }, x);
+  }
+  var rows = [
+    c(105, { origem: 'adm', area: 'painel', title: 'Quadro de decisões: aprova o desenho e o aviso na hora?', question: 'Colunas, cores por sessão, conversa no cartão. Aprova o desenho e o caminho do aviso?', options: ['A) Aprovar os dois', 'B) Só o quadro', 'C) Refazer o desenho'], messages_count: 1, created_at: iso(3 * H) }),
+    c(200, { title: 'Revisão dos textos do app: 53 mudanças', question: 'Página com cada mudança lado a lado', created_at: iso(2 * D) }),
+    c(201, { title: 'Verbo para preparar o frasco', question: 'Na tela do frasco, o app pede para preparar o pó com água. Qual verbo usar nos 6 idiomas?', context: 'Hoje o app diz "misturar" em português e "mix" em inglês. A bula usa "reconstituir".', recommendation: 'A) Reconstituir: é o termo da bula e o mesmo nos 6 idiomas.', options: ['A) Reconstituir', 'B) Diluir', 'C) Misturar'], links: [{ label: 'Página com as telas', url: 'https://dosetrace.io/x' }], messages_count: 3, unread: 1, created_at: iso(D) }),
+    c(202, { title: 'Objetivos quase iguais em "Para que você usa"', question: 'Juntar ou manter separados', created_at: iso(3 * D) }),
+    c(63, { origem: 'ads', area: 'divulgacao', title: 'Consulta com o advogado e o contador', question: 'Antes de liberar pagamentos aos divulgadores', created_at: iso(9 * D), stale: true }),
+    c(70, { origem: 'ads', area: 'divulgacao', title: 'Legenda dupla nos vídeos "Como fazer"', status: 'aprovado', choice: 'A) Refazer os 192 vídeos', options: ['A) Refazer os 192 vídeos', 'B) Manter'], decided_at: iso(5 * H) }),
+    c(184, { title: 'Botão "Continuar com Apple" no Android', status: 'aprovado', choice: 'A) Arte oficial da Apple', options: ['A) Arte oficial da Apple', 'B) Botão próprio'], decided_at: iso(D) }),
+    c(71, { origem: 'ads', area: 'divulgacao', title: 'Vídeo 10: ajustes do Samsung no Fold', question: 'Gravando nos aparelhos virtuais', status: 'aprovado', decided_at: iso(D), started_at: iso(2 * H) }),
+    c(176, { title: 'Frequência "a cada quantos dias"', status: 'aprovado', decided_at: iso(3 * D), started_at: iso(D) }),
+    c(89, { origem: 'adm', area: 'painel', title: 'Cópia diária do plano de cada conta', question: 'Falta conferir a primeira cópia gravada', status: 'alterando', decided_at: iso(3 * D), rework_at: iso(5 * H) }),
+    c(104, { origem: 'adm', area: 'painel', title: 'Precisa de você: espera de 5 dias', status: 'aprovado', decided_at: iso(3 * D), executed_at: iso(D), executed_note: 'No ar.' }),
+    c(69, { origem: 'ads', title: 'Texto do Android em inglês nos vídeos', status: 'aprovado', decided_at: iso(3 * D), executed_at: iso(D + 2 * H), executed_note: 'Corrigido nos 12 vídeos.' }),
+    c(102, { origem: 'adm', area: 'painel', title: 'Redesenho, parte 2: tabelas e publicação', status: 'aprovado', decided_at: iso(5 * D), executed_at: iso(2 * D), executed_note: 'Publicado.' }),
+    c(80, { origem: 'adm', area: 'painel', kind: 'tarefa', title: 'Teste guiado do plano vitalício no Fold', status: 'depois', later_at: iso(2 * D), note: 'Faço quando estiver com o Fold.' }),
+    c(78, { origem: 'adm', area: 'painel', kind: 'tarefa', title: 'Criar a chave do assistente de IA', status: 'depois', later_at: iso(4 * D) }),
+  ];
+  for (var i = 0; i < 31; i++) rows.push(c(300 + i, { origem: ['app', 'ads', 'adm'][i % 3], title: 'Antigo ' + i, status: 'aprovado', decided_at: iso(40 * D), executed_at: iso((15 + i) * D) }));
+  var msgs = {};
+  msgs[id(201)] = [
+    { id: 'm1', at: iso(22 * H), author: 'app', body: 'Reconstituir é o termo da bula; "misturar" soa caseiro.' },
+    { id: 'm2', at: iso(20 * 60e3), author: 'evandro', body: 'Em inglês fica "reconstitute"?' },
+    { id: 'm3', at: iso(19 * 60e3), author: 'app', body: 'Sim, e em espanhol "reconstituir". Em alemão, "rekonstituieren".' },
+  ];
+  msgs[id(105)] = [{ id: 'm4', at: iso(2 * H), author: 'adm', body: 'Desenho publicado na aba, com as duas perguntas.' }];
+  function col(r) { return r.executed_at ? 'feito' : r.status === 'pendente' ? 'aguarda' : r.status === 'depois' ? 'depois' : r.status === 'alterando' || r.started_at ? 'execucao' : 'decidido'; }
+  function list() {
+    var z = function () { return { aguarda: 0, decidido: 0, execucao: 0, feito: 0, depois: 0 }; }, b = z(), bo = { app: z(), adm: z(), ads: z() };
+    var items = rows.map(function (r) { var x = Object.assign({}, r, { column: col(r) }); b[x.column]++; bo[x.origem][x.column]++; return x; });
+    return { items: items, counts: {}, by_origem: {}, board: b, board_by_origem: bo, last_ping_at: iso(40 * 60e3), generated_at: new Date(NOW).toISOString() };
+  }
+  function ok(j) { return Promise.resolve({ status: 200, j: j }); }
+  window.DTADM = {
+    api: function (m, b, p) {
+      var mm = /\?id=([^&]+)/.exec(p || '');
+      if (m === 'GET' && mm) { var r = rows.filter(function (x) { return x.id === decodeURIComponent(mm[1]); })[0]; return ok({ item: Object.assign({}, r, { column: col(r) }), messages: msgs[r.id] || [] }); }
+      if (m === 'GET') return ok(list());
+      return ok({ ok: true, state: 'saved' });
+    },
+    needsStepUp: function () { return false; }, openStepUp: function (f) { f(); }, toast: function () {}, lang: function () { return 'pt'; },
+    isMobile: function () { return window.innerWidth <= 699; }, openExternal: function () {}, expired: function () {}, noauth: function () {},
+  };
+  var mobile = window.innerWidth <= 699;
+  fetch('/adm.html').then(function (r) { return r.text(); }).then(function (t) {
+    var css = t.match(/<style>([\s\S]*?)<\/style>/)[1];
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var sh = document.getElementById('shell');
+    if (mobile) {
+      sh.innerHTML = '<div class="wrap"><div class="mobtop"><div class="mobtitle"><div class="brand"><span class="dot"></span>DoseTrace Admin</div></div></div><div class="mob"><div id="dc-root"></div></div>'
+        + '<nav class="mobbar">' + [['Resumo'], ['Contas'], ['Divulgadores'], ['Decisões', 1], ['Mais']].map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '"><i></i>' + x[0] + (x[1] ? '<span class="dc-badge" hidden></span>' : '') + '</button>'; }).join('') + '</nav></div>';
+    } else {
+      sh.innerHTML = '<div class="wrap"><header class="top"><div class="brand"><span class="dot"></span>DoseTrace Admin</div><div class="tabs">' + [['Resumo'], ['Detalhes'], ['Contas'], ['Divulgadores'], ['Decisões', 1]].map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '">' + x[0] + (x[1] ? '<span class="dc-badge" hidden></span>' : '') + '</button>'; }).join('') + '</div><div class="controls"><span class="meta">Atualizado 17:42</span><button>Atualizar</button><button>Sair</button></div></header><section id="decisions"><div id="dc-root"></div></section></div>';
+    }
+    var s = document.createElement('script'); s.src = '/adm-decisions.js';
+    s.onload = function () {
+      var D = window.DCTab;
+      if (q.get('pcol')) D._state.pcol = q.get('pcol');
+      D.mount(document.getElementById('dc-root'));
+      setTimeout(function () {
+        if (q.get('open')) D._open(id(q.get('open')));
+        if (q.get('move')) D._click('move', id(q.get('move')));
+        setTimeout(function () {
+          var sb = document.querySelector('.dc-sb'); if (sb && q.get('scroll')) sb.scrollTop = Number(q.get('scroll'));
+          if (q.get('choice') != null) D._click('choice', q.get('choice'));
+          document.body.setAttribute('data-ready', '1');
+        }, 150);
+      }, 150);
+    };
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

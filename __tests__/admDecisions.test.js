@@ -12,7 +12,6 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const API = path.join(ROOT, 'api/adm-decisions.js');
 const dec = () => require(API);
 const LANGS = ['en', 'es', 'pt', 'fr', 'de', 'it'];
-const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
 
 const D1 = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1';
 const D2 = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2';
@@ -295,85 +294,10 @@ test('DC6 SQL: "Alteração em andamento" in its own migration on top of the app
   assert.ok(!/alterando/.test(first), 'the applied migration stays as committed in 210e1e0a');
 });
 
-// ------------------------------------------------------------------ DC5: the page
-function loadInBox(file) {
-  const win = {}, doc = { getElementById: () => null, querySelectorAll: () => [], body: { contains: () => false }, head: { appendChild() {} }, createElement: () => ({}), addEventListener() {}, documentElement: {} };
-  new Function('window', 'document', read(file))(win, doc);
-  return win;
-}
-test('DC5: the tab — labels in 6 languages (same keys), no emoji, formal Portuguese ("o senhor"), styles from the panel tokens only, big touch targets', () => {
-  const win = loadInBox('web/adm-decisions.js');
-  const T = win.DC_T;
-  assert.deepEqual(Object.keys(T).sort(), LANGS.slice().sort());
-  const en = Object.keys(T.en).sort();
-  for (const l of LANGS) { assert.deepEqual(Object.keys(T[l]).sort(), en, l + ' parity'); for (const [k, v] of Object.entries(T[l])) { assert.ok(typeof v === 'string' && v.length, l + ' ' + k); assert.ok(!EMOJI.test(v), 'emoji ' + l + ' ' + k); } }
-  for (const k of ['h_question', 'h_context', 'h_said', 'h_rec', 'approve', 'refuse', 'adjust', 'save', 'saved_at', 'executed_at', 'g_pendentes', 'g_alterando', 'g_decididas', 'sub_executadas', 'reworking_since', 'last_note'])
-    assert.ok(T.pt[k], k);
-  assert.equal(T.pt.h_question, 'O que decidir'); assert.equal(T.pt.h_context, 'Contexto'); assert.equal(T.pt.h_said, 'O que o senhor disse');
-  assert.equal(T.pt.h_rec, 'Recomendação do Claude'); assert.equal(T.pt.g_alterando, 'Alteração em andamento'); assert.equal(T.pt.reworking_since, 'Em alteração pelo Claude desde {d}'); assert.equal(T.pt.approve, 'Aprovo'); assert.equal(T.pt.refuse, 'Não aprovo'); assert.equal(T.pt.adjust, 'Precisa ajustar'); assert.equal(T.pt.save, 'Salvar');
-  assert.ok(!/\b(você|a gente|dá para|deu para)\b/i.test(JSON.stringify(T.pt)), 'formal Portuguese');
-  const src = read('web/adm-decisions.js');
-  const style = src.match(/var STYLE = ([\s\S]*?);\n/)[1];
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(|:\s*(white|black)\b/.test(style), 'no literal colour in the tab styles');
-  assert.match(style, /\.dc-act button\{[^}]*min-height:56px/, 'decision buttons at least 56 px high');
-  assert.match(style, /\.dc-body\{[^}]*font-size:17px/, 'reading text 17 px');
-  assert.match(style, /white-space:pre-wrap/, 'line breaks kept');
-  assert.ok(!/innerHTML\s*=\s*[^;]*\b(context|founder_said|recommendation|note)\b(?![^;]*esc\()/.test(src), 'long texts always escaped');
-});
-
-test('DC5: grouping and the safe link rule match the server', () => {
-  const win = loadInBox('web/adm-decisions.js');
-  const g = win.DCTab._group;
-  assert.equal(g({ status: 'pendente' }), 'pendentes');
-  assert.equal(g({ status: 'ajustar', decided_at: 'x' }), 'decididas');
-  assert.equal(g({ status: 'aprovado', decided_at: 'x', executed_at: 'y' }), 'decididas');
-  assert.equal(g({ status: 'alterando', decided_at: 'x', rework_at: 'y' }), 'alterando');
-  const st = win.DCTab._state; st.det = { status: 'alterando' }; assert.equal(win.DCTab._readOnly(), true); st.det = { status: 'ajustar' }; assert.equal(win.DCTab._readOnly(), false); st.det = { status: 'aprovado', executed_at: 'x' }; assert.equal(win.DCTab._readOnly(), true); st.det = null;
-  const safe = win.DCTab._safeUrl;
-  assert.equal(safe('https://claude.ai/x'), 'https://claude.ai/x');
-  assert.equal(safe('javascript:alert(1)'), null); assert.equal(safe('http://x.y'), null); assert.equal(safe('data:text/html,1'), null);
-});
-
-test('DC6: a decision being changed opens read only — the "being changed since" banner (never "carried out"), his last answer, no options, no decision buttons, no note box, no Save', () => {
-  const win = loadInBox('web/adm-decisions.js');
-  const st = win.DCTab._state;
-  st.det = { id: D5, area: 'app', kind: 'visual', title: 'T', question: 'Q', options: ['A', 'B'], links: [], images: [], status: 'alterando', choice: 'B', note: 'Mais contraste.', created_at: '2026-11-24T10:00:00Z', decided_at: '2026-11-24T12:00:00Z', rework_at: '2026-11-24T13:00:00Z', executed_at: null };
-  st.draft = { status: null, choice: null, note: '' };
-  const h = win.DCTab._detail();
-  assert.ok(h.includes('dc-banner acc'), 'being-changed banner');
-  assert.ok(!h.includes('dc-banner good'), 'never the carried-out banner');
-  assert.ok(h.includes('Mais contraste.') && h.includes('Option chosen: B'), 'his last answer');
-  for (const k of ['data-a="status"', 'data-a="choice"', 'id="dc-note"', 'data-a="save"']) assert.ok(!h.includes(k), 'no ' + k);
-  st.det = Object.assign({}, st.det, { status: 'ajustar', rework_at: null });
-  const open = win.DCTab._detail();
-  for (const k of ['data-a="status"', 'data-a="choice"', 'id="dc-note"', 'data-a="save"']) assert.ok(open.includes(k), 'editable again: ' + k);
-  st.det = null; st.draft = null;
-});
-
-test('DC7: segmented by the session that posted it — "Todas · App · Painel admin · Publicidade" with the pending count of each, group counts follow the chosen origin, a small origin label on every card; the badge stays the total pending', () => {
-  const win = loadInBox('web/adm-decisions.js');
-  const T = win.DC_T;
-  assert.equal(T.pt.o_all, 'Todas'); assert.equal(T.pt.o_app, 'App'); assert.equal(T.pt.o_adm, 'Painel admin'); assert.equal(T.pt.o_ads, 'Publicidade');
-  const st = win.DCTab._state;
-  const it = (id, origem, status, group) => ({ id, origem, status, group, area: 'app', kind: 'visual', title: 'T ' + id, question: 'Q', decided_at: status === 'pendente' ? null : 'x' });
-  st.data = { items: [it('1', 'app', 'pendente', 'pendentes'), it('2', 'app', 'pendente', 'pendentes'), it('3', 'ads', 'pendente', 'pendentes'), it('4', 'adm', 'aprovado', 'decididas')],
-    counts: { pendentes: 3, alterando: 0, decididas: 1, executadas: 0, total: 4 },
-    by_origem: { app: { pendentes: 2, alterando: 0, decididas: 0, executadas: 0, total: 2 }, adm: { pendentes: 0, alterando: 0, decididas: 1, executadas: 0, total: 1 }, ads: { pendentes: 1, alterando: 0, decididas: 0, executadas: 0, total: 1 } } };
-  st.group = 'pendentes'; st.origem = '';
-  let h = win.DCTab._list();
-  const seg = h.match(/<div class="dc-orig-seg"[\s\S]*?<\/div>/)[0];
-  assert.deepEqual([...seg.matchAll(/data-a="origem" data-v="([a-z]*)"/g)].map((m) => m[1]), ['', 'app', 'adm', 'ads']);
-  assert.deepEqual([...seg.matchAll(/<b>(\d+)<\/b>/g)].map((m) => m[1]), ['3', '2', '0', '1'], 'pending per origin');
-  assert.ok(h.indexOf('<div class="dc-orig-seg"') < h.indexOf('<div class="dc-seg"'), 'origin control at the top');
-  assert.equal((h.match(/class="dc-orig"/g) || []).length, 3, 'origin label on each card');
-  st.origem = 'app';
-  h = win.DCTab._list();
-  assert.equal((h.match(/data-a="open"/g) || []).length, 2, 'only the app session');
-  const gseg = h.match(/<div class="dc-seg"[\s\S]*?<\/div>/)[0];
-  assert.deepEqual([...gseg.matchAll(/<b>(\d+)<\/b>/g)].map((m) => m[1]), ['2', '0', '0', '0'], 'group counts of the chosen origin (Pendentes · Vou fazer depois · Alteração · Decididas, founder 2026-11-24)');
-  assert.equal(win.DCTab.pending(), 3, 'badge = total pending, whatever the filter');
-  st.data = null; st.origem = '';
-});
+// ------------------------------------------------------------------ DC5 / DC6 / DC7: the page
+// The list became a board on 2026-12-02 (aba nº 105, docs/specs/decisoes-quadro.md). The page tests DC5 (labels in
+// 6 languages, no emoji, formal Portuguese, panel tokens, escaped texts, https links only), DC6 (read only while
+// being changed) and DC7 (segmented by session, now the "Ver" switch) live in __tests__/admDecisionsBoard.test.js.
 
 test('DC7 SQL: the origem migration records what is live (applied 2026-11-24), idempotent', () => {
   const sql = read('supabase/migrations/20261124020000_founder_decisions_origem.sql');
