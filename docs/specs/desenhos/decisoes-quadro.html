@@ -80,6 +80,15 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
 .m .chip i{width:9px;height:9px;border-radius:50%}
 .m .chip.on{border-color:var(--ink)}
 .m .chip small{color:var(--muted);font-weight:600}
+.m .seg{display:inline-flex;align-items:center;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.m .seg .sl{font-size:11px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 8px 0 6px}
+.m .seg button{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:5px 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
+.m .seg button i{width:9px;height:9px;border-radius:50%}
+.m .seg button b{font-weight:800;min-width:18px;height:18px;border-radius:999px;display:inline-grid;place-items:center;font-size:11px;background:var(--bg);padding:0 5px}
+.m .seg button.on{background:var(--surface);box-shadow:0 0 0 1.5px var(--ink)}
+.m .seg button.on b{background:var(--accent);color:var(--accent-ink)}
+.m .pchips .seg{width:100%;justify-content:space-between}
+.m .pchips .seg button{padding:5px 8px}
 .m .search{margin-left:auto;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--muted);font-size:13px;min-width:200px;background:var(--surface)}
 .m .ghost{border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:600;background:var(--surface)}
 .m .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
@@ -172,16 +181,17 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
     <li><b>Cinco colunas:</b> Aguarda o senhor · Decidido · Em execução · Feito · Guardado para depois.</li>
     <li><b>Cor por sessão</b> na faixa e na etiqueta: <b>App</b> azul, <b>Ads</b> coral, <b>Painel</b> ouro. A etiqueta tem sempre o nome, não só a cor.</li>
     <li><b>Arrastar:</b> de Aguarda para Decidido abre a escolha (não há aprovação sem opção). Para Depois e de volta, direto. Em execução e Feito são das sessões; só uma "Tarefa sua" o senhor leva para Feito.</li>
+    <li><b>Chave "Ver":</b> Tudo · App (sessão principal) · Ads · Painel. Cada posição mostra quanto o senhor deve àquela sessão; "Tudo" junta as três. O painel lembra a última escolha neste aparelho.</li>
     <li>Cartão parado há mais de 7 dias ganha a marca "parado". Ponto dourado = mensagem nova da sessão.</li>
   </ul>
-  <div class="fig"><div class="cap"><b>Noite</b> · o senhor arrastando um cartão para Decidido</div><div class="scroll"><div class="m desk noite" data-desk="1"></div></div></div>
-  <div class="fig"><div class="cap"><b>Dia</b> · filtro "Ads" ligado</div><div class="scroll"><div class="m desk dia" data-desk="ads"></div></div></div>
+  <div class="fig"><div class="cap"><b>Noite</b> · chave em "Tudo", o senhor arrastando um cartão para Decidido</div><div class="scroll"><div class="m desk noite" data-desk="1"></div></div></div>
+  <div class="fig"><div class="cap"><b>Dia</b> · chave em "Ads": só o que o senhor deve à sessão Ads</div><div class="scroll"><div class="m desk dia" data-desk="ads"></div></div></div>
 </section>
 
 <section class="sec">
   <h2>2. No celular e no Fold fechado</h2>
   <ul class="chg">
-    <li>As colunas viram <b>abas com contagem</b> no alto; os filtros por sessão logo abaixo.</li>
+    <li>As colunas viram <b>abas com contagem</b> no alto; logo abaixo, a mesma <b>chave Tudo · App · Ads · Painel</b>, com o que o senhor deve a cada uma.</li>
     <li>Cada cartão tem o botão <b>Mover</b> (arrastar com o dedo também funciona, segurando o cartão).</li>
     <li>Tocar abre o cartão: as opções, os botões <b>Aprovar · Recusar · Precisa ajustar</b> e a <b>conversa do cartão</b>. O campo de texto aceita o microfone do teclado, para responder dirigindo.</li>
   </ul>
@@ -255,13 +265,14 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
   }
   function count(o){var n=0;for(var c in C)C[c].forEach(function(k){if(!o||k.o===o)n++});return n}
   function top(){return '<div class="top"><span class="brand"><i></i>DoseTrace Admin</span><nav class="tabs"><button>Resumo</button><button>Contas</button><button>Divulgadores</button><button class="on">Decisões<span class="pill">5</span></button><button>Gestão</button></nav></div>'}
-  function chips(f){
-    return '<span class="chip'+(f?'':' on')+'">Todas <small>'+count()+'</small></span>'+
-      ['app','ads','adm'].map(function(o){return '<span class="chip'+(f===o?' on':'')+'"><i style="background:var(--c-'+o+')"></i>'+NAME[o]+' <small>'+count(o)+'</small></span>'}).join('');
+  function owed(o){return C.aguarda.filter(function(k){return !o||k.o===o}).length}
+  function chips(f,phone){
+    return '<span class="seg">'+(phone?'':'<span class="sl">Ver</span>')+'<button class="'+(f?'':'on')+'">Tudo <b>'+owed()+'</b></button>'+
+      ['app','ads','adm'].map(function(o){return '<button class="'+(f===o?'on':'')+'"><i style="background:var(--c-'+o+')"></i>'+NAME[o]+' <b>'+owed(o)+'</b></button>'}).join('')+'</span>';
   }
   document.querySelectorAll('[data-desk]').forEach(function(el){
     var f=el.dataset.desk==='ads'?'ads':null, drag=el.dataset.desk==='1';
-    var h=top()+'<div class="bar"><h2>Decisões</h2><span class="wait">Aguarda o senhor · 5</span>'+chips(f)+
+    var h=top()+'<div class="bar"><h2>Decisões</h2><span class="wait">Aguarda o senhor · '+owed(f)+'</span>'+chips(f)+
       '<span class="search">Buscar pelo título</span><span class="live"><i></i>avisos ligados</span></div><div class="board">';
     COLS.forEach(function(c){
       var list=C[c[0]].filter(function(k){return !f||k.o===f});
@@ -282,7 +293,7 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
   function nav(){return '<div class="nav"><span><i></i>Resumo</span><span><i></i>Contas</span><span><i></i>Divulgadores</span><span class="on"><i></i>Decisões</span><span><i></i>Mais</span></div>'}
   document.querySelectorAll('[data-phone]').forEach(function(el){
     var h=phoneTop()+'<div class="ptabs"><button class="on">Aguarda<b>5</b></button><button>Decidido<b>2</b></button><button>Em execução<b>3</b></button><button>Feito</button><button>Depois<b>2</b></button></div>'+
-      '<div class="pchips">'+chips(null)+'</div><div class="pcont">';
+      '<div class="pchips">'+chips(null,true)+'</div><div class="pcont">';
     C.aguarda.forEach(function(k){h+=card(Object.assign({},k,{f:(k.f||'')+'<button class="mv">Mover</button>'}))});
     h+='</div>'+nav();
     if(el.dataset.phone==='open'){

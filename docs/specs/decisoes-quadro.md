@@ -40,7 +40,14 @@ Base que já existe: `founder_decisions` (origem app/ads/adm; status pendente, a
 - botões Aprovar, Recusar, Precisa ajustar e Depois;
 - a conversa do cartão: as mensagens do senhor e da sessão em ordem, com campo de texto (o microfone do teclado funciona nele).
 
-**Filtros no topo:** por sessão, como etiquetas com contagem que se combinam. Busca pelo título.
+**Chave "Ver" no topo** (Evandro, 02/12: "quero poder olhar o que eu estou devendo só para o Ads, só para o painel, só para a sessão principal, ou visualizar tudo junto... tem uma chave que seleciona"): Tudo · App (sessão principal) · Ads · Painel.
+- Cada posição mostra quanto o senhor deve àquela sessão, os cartões em Aguarda o senhor.
+- "Tudo" junta as três.
+- O quadro inteiro segue a escolha: colunas, contagens e o selo "Aguarda o senhor".
+- O painel lembra a última escolha naquele aparelho.
+- No celular, a chave fica logo abaixo das abas das colunas.
+
+**Busca:** pelo título.
 
 **Contagem no topo:** "Aguarda o senhor N" sempre visível. Fica no selo da aba e no Resumo.
 
@@ -85,6 +92,7 @@ Uma sessão do Claude Code não recebe chamada de fora. O aviso tem de nascer de
 | QD-1 | Desenho aprovado: quadro no computador e no celular, cartão aberto com a conversa, cores das sessões, dois temas | "aprovo" do Evandro |
 | QD-2 | As 5 colunas mostram os cartões certos para cada status; Feito traz só 14 dias, com "Ver mais" | teste |
 | QD-3 | Arrastar: de Aguarda para Decidido abre a escolha; Depois e de volta movem direto; Em execução e Feito recusados para o senhor, menos Tarefa sua | teste + foto |
+| QD-11 | Chave Ver: Tudo, App, Ads e Painel; contagem do que ele deve a cada uma; o quadro inteiro segue; lembra a escolha no aparelho | teste + fotos |
 | QD-4 | Celular: abas com contagem, botão Mover, cartão aberto; nenhuma função falta (regra de 02/11) | teste + fotos 390 e Fold |
 | QD-5 | Conversa do cartão: o senhor escreve pelo painel e a sessão pelo SQL; ordem certa; ponto de nova mensagem; 4000 caracteres no máximo | teste |
 | QD-6 | Aviso: cada mudança do senhor chega ao canal da sessão dona em menos de 5 s; o conteúdo não leva texto; outra sessão não recebe | teste no banco + prova ao vivo com as 3 sessões |
