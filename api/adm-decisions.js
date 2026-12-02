@@ -29,6 +29,15 @@
  *   founder_decisions_signal (numbers and times only), never through this API.
  * Migration: supabase/migrations/20261125000000_founder_decisions_depois_avisos.sql. Groups: Pendentes · Vou fazer
  *   depois (status depois; not decided, never executed) · Alteração em andamento · Decididas.
+ * Board (founder 2026-12-02, aba 105 "105 A, pode construir e publicar"; docs/specs/decisoes-quadro.md; migration
+ *   supabase/migrations/20261202000000_founder_decisions_quadro.sql): every item also carries column (aguarda ·
+ *   decidido · execucao · feito · depois), started_at, position, stale (Aguarda for more than 7 days), messages_count
+ *   and unread (session messages he has not opened); the list adds board / board_by_origem counts. Options are always
+ *   strings ({key, label} → "key) label"). GET ?id= also returns messages [{id, at, author, body}] and marks the
+ *   sessions' messages seen. POST { action: 'message', id, body } (1..4000 characters, founder_decision_message_add),
+ *   { action: 'done', id } ("Tarefa sua" finished by him, founder_decision_done) and { action: 'order', id, position }
+ *   (founder_decision_order) follow the same write rule as a save. Every write of his also notifies the owning
+ *   session's channel inside the database (founder_decision_notify).
  * Nothing here logs; the service key never leaves the server.
  */
 const { checkAdmin } = require('./_admAuth.js');
@@ -44,7 +53,10 @@ const ORIGENS = ['app', 'adm', 'ads'];
 const GROUPS = ['pendentes', 'depois', 'alterando', 'decididas', 'executadas'];
 const STATUSES = ['aprovado', 'recusado', 'ajustar', 'depois', 'pendente'];
 const WRITABLE = ['id', 'status', 'choice', 'note'];
-const COLS = 'id,created_at,updated_at,area,kind,title,question,context,founder_said,recommendation,options,links,images,status,choice,note,decided_at,later_at,rework_at,executed_at,executed_note,source,sort,origem';
+const COLS = 'id,created_at,updated_at,area,kind,title,question,context,founder_said,recommendation,options,links,images,status,choice,note,decided_at,later_at,rework_at,executed_at,executed_note,source,sort,origem,started_at,position';
+const COLUMNS = ['aguarda', 'decidido', 'execucao', 'feito', 'depois'];
+const STALE_DAYS = 7;
+const MAX_MESSAGE = 4000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PATH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,250}$/;
 // Control characters other than tab and line break never come from a typed note.
@@ -83,6 +95,20 @@ async function readBody(req) {
   });
 }
 
+// Board column (spec §1): Aguarda o senhor · Decidido · Em execução · Feito · Guardado para depois.
+function columnOf(r) {
+  if (r.executed_at) return 'feito';
+  if (r.status === 'pendente') return 'aguarda';
+  if (r.status === 'depois') return 'depois';
+  if (r.status === 'alterando' || r.started_at) return 'execucao';
+  return 'decidido';
+}
+// Options as the page shows and the save accepts them: strings; the app session writes {key, label}.
+function optionText(o) {
+  if (typeof o === 'string') return o;
+  if (o && typeof o === 'object' && typeof o.label === 'string') return (typeof o.key === 'string' && o.key ? o.key + ') ' : '') + o.label;
+  return null;
+}
 function groupOf(r) { return r.status === 'pendente' ? 'pendentes' : r.status === 'depois' ? 'depois' : r.status === 'alterando' ? 'alterando' : 'decididas'; }
 function inFilter(x, f) { return !f || (f === 'executadas' ? x.executed : x.group === f); }
 function safeUrl(u) { const s = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(s) ? s : null; }
@@ -92,8 +118,8 @@ function kindOf(p) { return /\.html?$/i.test(p) ? 'html' : 'image'; }
 function shape(r) {
   const links = (Array.isArray(r.links) ? r.links : []).map((l) => ({ label: String((l && l.label) || '').slice(0, 200), url: safeUrl(l && l.url) })).filter((l) => l.url);
   const images = (Array.isArray(r.images) ? r.images : []).map((i) => ({ label: String((i && i.label) || '').slice(0, 200), path: safePath(i && i.path) })).filter((i) => i.path).map((i) => Object.assign(i, { kind: kindOf(i.path) }));
-  const options = (Array.isArray(r.options) ? r.options : []).filter((o) => typeof o === 'string');
-  return Object.assign({}, r, { links, images, options, group: groupOf(r), executed: !!r.executed_at, origem: ORIGENS.indexOf(r.origem) >= 0 ? r.origem : 'app' });
+  const options = (Array.isArray(r.options) ? r.options : []).map(optionText).filter((o) => o != null);
+  return Object.assign({}, r, { links, images, options, group: groupOf(r), column: columnOf(r), started_at: r.started_at || null, position: typeof r.position === 'number' ? r.position : null, executed: !!r.executed_at, origem: ORIGENS.indexOf(r.origem) >= 0 ? r.origem : 'app' });
 }
 function missing(r) { return r.status === 404 || (r.j && (r.j.code === 'PGRST205' || r.j.code === '42P01' || r.j.code === 'PGRST202')); }
 
@@ -126,6 +152,37 @@ function validate(b) {
   return { id: b.id.toLowerCase(), status: b.status, choice, note };
 }
 
+// Board writes (spec §1, §4): a message on a card, "Tarefa sua" done, order inside a column. Same auth as a save.
+const BOARD_KEYS = { message: ['action', 'id', 'body'], done: ['action', 'id'], order: ['action', 'id', 'position'] };
+async function boardWrite(res, sb, auth, b) {
+  for (const k of Object.keys(b)) if (BOARD_KEYS[b.action].indexOf(k) < 0) return json(res, 400, bad(k));
+  if (typeof b.id !== 'string' || !UUID_RE.test(b.id)) return json(res, 400, bad('id'));
+  const idv = b.id.toLowerCase();
+  let fn, args;
+  if (b.action === 'message') {
+    if (typeof b.body !== 'string') return json(res, 400, bad('body'));
+    const v = b.body.replace(/\r\n?/g, '\n').trim();
+    if (!v || chars(v) > MAX_MESSAGE || CTRL_RE.test(v)) return json(res, 400, bad('body'));
+    fn = 'founder_decision_message_add'; args = { p_id: idv, p_actor: auth.user.id, p_body: v };
+  } else if (b.action === 'done') {
+    fn = 'founder_decision_done'; args = { p_id: idv, p_actor: auth.user.id };
+  } else {
+    if (typeof b.position !== 'number' || !Number.isFinite(b.position) || Math.abs(b.position) > 1e9) return json(res, 400, bad('position'));
+    fn = 'founder_decision_order'; args = { p_id: idv, p_actor: auth.user.id, p_position: b.position };
+  }
+  const r = await call(sb, '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) return json(res, 503, { error: missing(r) ? 'not_configured' : 'store' });
+  const st = r.j && r.j.state;
+  if (st === 'saved') return json(res, 200, Object.assign({ state: 'saved' }, r.j.at ? { id: r.j.id, at: r.j.at } : {}, r.j.executed_at ? { executed_at: r.j.executed_at } : {}));
+  if (st === 'unknown') return json(res, 404, { error: 'unknown' });
+  if (st === 'bad_transition') return json(res, 409, { error: 'transition' });
+  if (st === 'executed') return json(res, 409, { error: 'executed', executed_at: r.j.executed_at });
+  if (st === 'limited') return json(res, 429, { error: 'rate', retry_after: r.j.retry_after });
+  if (st === 'bad_body') return json(res, 400, bad('body'));
+  if (st === 'bad_position') return json(res, 400, bad('position'));
+  return json(res, 503, { error: 'store' });
+}
+
 async function handler(req, res, opts) {
   const auth = await checkAdmin(req, opts);
   if (!auth.ok) return json(res, auth.status, auth.body);
@@ -145,7 +202,10 @@ async function handler(req, res, opts) {
         if (!row) return json(res, 404, { error: 'unknown' });
         const item = shape(row);
         item.images = await sign(sb, item.images);
-        return json(res, 200, { item, generated_at: new Date(now).toISOString() });
+        const m = await call(sb, '/rest/v1/founder_decision_messages?select=id,at,author,body&decision_id=eq.' + encodeURIComponent(item.id) + '&order=at.asc,id.asc&limit=500');
+        const messages = m.ok && Array.isArray(m.j) ? m.j.map((x) => ({ id: x.id, at: x.at, author: x.author, body: x.body })) : [];
+        if (messages.some((x) => x.author !== 'evandro')) await call(sb, '/rest/v1/rpc/founder_decision_messages_seen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: item.id }) });
+        return json(res, 200, { item, messages, generated_at: new Date(now).toISOString() });
       }
       const status = q.get('status'), area = q.get('area'), origem = q.get('origem');
       if (origem != null && ORIGENS.indexOf(origem) < 0) return json(res, 400, bad('origem'));
@@ -158,11 +218,22 @@ async function handler(req, res, opts) {
       const zero = () => ({ pendentes: 0, depois: 0, alterando: 0, decididas: 0, executadas: 0, total: 0 });
       const counts = zero(), by_origem = { app: zero(), adm: zero(), ads: zero() };
       for (const x of all) for (const c of [counts, by_origem[x.origem]]) { c[x.group]++; if (x.executed) c.executadas++; c.total++; }
+      // Conversation summary per card (the table may not exist yet: then 0).
+      const ms = await call(sb, '/rest/v1/founder_decision_messages?select=decision_id,author,read_at&limit=20000');
+      const mc = {}, mu = {};
+      if (ms.ok && Array.isArray(ms.j)) for (const m of ms.j) { mc[m.decision_id] = (mc[m.decision_id] || 0) + 1; if (m.author !== 'evandro' && !m.read_at) mu[m.decision_id] = (mu[m.decision_id] || 0) + 1; }
+      const zb = () => ({ aguarda: 0, decidido: 0, execucao: 0, feito: 0, depois: 0 });
+      const board = zb(), board_by_origem = { app: zb(), adm: zb(), ads: zb() };
+      for (const x of all) {
+        x.messages_count = mc[x.id] || 0; x.unread = mu[x.id] || 0;
+        x.stale = x.column === 'aguarda' && (now - Date.parse(x.created_at)) > STALE_DAYS * 864e5;
+        board[x.column]++; board_by_origem[x.origem][x.column]++;
+      }
       const items = all.filter((x) => inFilter(x, status) && (!area || x.area === area) && (!origem || x.origem === origem));
       // When the last "Avisar as sessões" went out (null before the notices table exists or with none yet).
       const p = await call(sb, '/rest/v1/founder_decision_pings?select=at,origem&order=at.desc&limit=1');
       const last_ping_at = p.ok && Array.isArray(p.j) && p.j[0] ? p.j[0].at : null;
-      return json(res, 200, { items, counts, by_origem, last_ping_at, generated_at: new Date(now).toISOString() });
+      return json(res, 200, { items, counts, by_origem, board, board_by_origem, last_ping_at, generated_at: new Date(now).toISOString() });
     }
     if (method !== 'PATCH' && method !== 'POST') return json(res, 405, { error: 'method' });
     const body = await readBody(req);
@@ -170,6 +241,7 @@ async function handler(req, res, opts) {
     if (method === 'POST') {
       const b = body.v;
       if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, bad('body'));
+      if (b.action === 'message' || b.action === 'done' || b.action === 'order') return boardWrite(res, sb, auth, b);
       for (const k of Object.keys(b)) if (k !== 'action' && k !== 'origem') return json(res, 400, bad(k));
       if (b.action !== 'ping') return json(res, 400, bad('action'));
       if (b.origem != null && ORIGENS.indexOf(b.origem) < 0) return json(res, 400, bad('origem'));
@@ -203,4 +275,6 @@ async function handler(req, res, opts) {
 
 module.exports = handler;
 module.exports.groupOf = groupOf;
+module.exports.columnOf = columnOf;
+module.exports.optionText = optionText;
 module.exports.safeUrl = safeUrl;
