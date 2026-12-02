@@ -36,7 +36,7 @@ test('OB-28: an account created on or after the cutoff gets 1; one created befor
   assert.equal(FP.freeProtocolLimit(at(cut - 1)), 3, 'a millisecond before = existing');
   assert.equal(FP.freeProtocolLimit({ id: 'u', created_at: '2026-09-01T12:00:00Z' }), 3);
   // Supabase's own format (microseconds, +00:00) reads the same.
-  assert.equal(FP.freeProtocolLimit({ id: 'u', created_at: '2027-01-05T10:11:12.123456+00:00' }), 1);
+  assert.equal(FP.freeProtocolLimit({ id: 'u', created_at: new Date(cut + 3600e3).toISOString().replace('Z', '123+00:00') }), 1);
   for (const u of [null, undefined, {}, { created_at: null }, { created_at: '' }, { created_at: 'garbage' }]) {
     assert.equal(FP.freeProtocolLimit(u), 3, `never restrict on a maybe: ${JSON.stringify(u)}`);
     assert.equal(FP.isNewFreePlanAccount(u), false);
