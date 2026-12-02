@@ -7,12 +7,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LIVE_USER_TABLES = ['account_devices', 'admin_actions_log', 'admin_users', 'ai_assistant_usage', 'ai_food_usage', 'ai_scan_usage',
+// 2026-12-02 (sessão app, conferência do próximo build): the creators program added creator_attributions
+// (user_id) and rc_events (RevenueCat webhook ledger, app_user_id / original_app_user_id); spec
+// creators-app-side.md AP9 says delete-user removes both. admin_devices and admin_plan_days are the
+// admin panel’s own records (exempt, like admin_users).
+const LIVE_USER_TABLES = ['account_devices', 'creator_attributions', 'admin_actions_log', 'admin_users', 'ai_assistant_usage', 'ai_food_usage', 'ai_scan_usage',
   'analytics_events', 'app_release_pushes', 'apple_tokens', 'biomarkers', 'calc_inputs', 'calc_snapshots', 'calc_targets', 'dose_logs',
   'food_logs', 'lab_prefs', 'protocols', 'push_tokens', 'reality_check_open', 'reality_checks', 'referral_codes', 'reminders',
   'team_messages', 'user_devices', 'vaccines', 'vials'];
 // Admin-side records, not the person's own data (kept as the admin audit trail; never synced to the app).
-const EXEMPT = ['admin_actions_log', 'admin_users'];
+const EXEMPT = ['admin_actions_log', 'admin_users', 'admin_devices', 'admin_plan_days'];
 // Profile synced (docs/specs/profile-synced.md): migration written, NOT applied yet — listed ahead of it
 // (delete-user tolerates a missing table, tableMissing); it moves to LIVE_USER_TABLES once applied.
 const NOT_YET_APPLIED = ['account_profile'];
@@ -31,4 +35,8 @@ test('DV-011: every live user table is deleted by name (or exempt), and nothing 
   assert.deepEqual(absent, []);
   assert.match(src, /\.from\('profiles'\)\s*\.delete\(\)\s*\.eq\('id', user\.id\)/);
   assert.match(src, /\.from\('referrals'\)/);
+});
+
+test('AP9: the RevenueCat event ledger rows of the account are deleted (app_user_id and original_app_user_id)', () => {
+  assert.match(src, /\.from\('rc_events'\)\s*\.delete\(\)\s*\.or\(`app_user_id\.eq\.\$\{user\.id\},original_app_user_id\.eq\.\$\{user\.id\}`\)/);
 });

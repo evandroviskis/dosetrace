@@ -160,6 +160,9 @@ Deno.serve(async (req) => {
       // A-163 messages from the DoseTrace team; cascades too (user_id → auth.users), listed
       // for the same provable-erasure reason. Tolerated if the table doesn't exist yet.
       'team_messages',
+      // Creators program (spec creators-app-side.md AP9): the account’s referral-code record (first touch).
+      // It cascades with the auth user; listed for the same provable-erasure reason.
+      'creator_attributions',
     ];
     // A-119: the account's devices (which one is active, each one's last send) are removed AFTER the
     // auth user (below): until then the active-device guard keeps refusing a replaced phone (Gate B).
@@ -174,6 +177,20 @@ Deno.serve(async (req) => {
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
+    }
+
+    // AP9: the RevenueCat webhook ledger keeps events by app user id (text, no foreign key), so they
+    // never cascade; deleted by both ids. The creator’s totals were already counted when the event came.
+    const { error: rcError } = await adminClient
+      .from('rc_events')
+      .delete()
+      .or(`app_user_id.eq.${user.id},original_app_user_id.eq.${user.id}`);
+    if (rcError && !tableMissing(rcError)) {
+      console.error('[delete-user] failed on rc_events:', rcError.code, rcError.message);
+      return new Response(
+        JSON.stringify({ error: `Failed to delete rc_events: ${rcError.message}` }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
     }
 
     // referrals uses referrer_id/referred_id instead of user_id
