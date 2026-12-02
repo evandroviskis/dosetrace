@@ -15,7 +15,9 @@ const path = require('path');
 const C = require('../lib/referralCard');
 
 const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
-const SRC = read('screens', 'EntryOfferScreen.js');
+// Since decision 209 (2026-12-02) the referral card is one shared component (components/ReferralCodeCard)
+// that the entry offer renders; the screen's source here is the screen plus that card.
+const SRC = read('screens', 'EntryOfferScreen.js') + '\n' + read('components', 'ReferralCodeCard.js');
 const T = (() => { const m = require('../i18n/translations.js'); return m.translations || m.default || m; })();
 const LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it'];
 const base = { code: null, source: null, benefitText: null, platform: 'ios', pasteOffered: false, text: '', checking: false };
@@ -115,7 +117,8 @@ test('RC-10: the app never reads the clipboard by itself (only the system Paste 
 });
 
 test('RC-11: theme tokens only in the card (no literal colors)', () => {
-  const card = SRC.slice(SRC.indexOf('{/* The referral code'), SRC.indexOf('{model.renewal'));
+  const CARD = read('components', 'ReferralCodeCard.js');
+  const card = CARD.slice(CARD.indexOf('{/* The referral code'), CARD.indexOf('const makeStyles'));
   assert.ok(card.length > 200, 'card block found');
   assert.doesNotMatch(card, /#[0-9a-fA-F]{3,8}\b|'white'|'black'|rgba?\(/);
 });

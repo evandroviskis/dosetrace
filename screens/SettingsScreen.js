@@ -49,6 +49,8 @@ import { usePremiumUpdates } from '../lib/usePremium';
 import { restorePurchases } from '../lib/purchases';
 import { restoreOutcome, outcomeSheet } from '../lib/paywallPlans';
 import { subscriptionCard } from '../lib/subscriptionStatus';
+import { loadReferralCode } from '../lib/referralSync';
+import { referralRowSubtitle } from '../lib/referralCard';
 import CompoundPills from '../components/CompoundPills';
 import { toggleKey } from '../lib/trackingTypes';
 import { isEnded, reportProtocols } from '../lib/protocolEnd';
@@ -277,6 +279,14 @@ export default function SettingsScreen({ navigation }) {
   usePremiumUpdates(setPremium);
   // DV-112 (AD-101): the subscription's plan and state from the store (null = not known: no line).
   const [subStatus, setSubStatus] = useState(null);
+  // Decision 209: the referral row's subtitle (the applied code or "Nenhum"), read on every visit
+  // (the code may have changed on its screen, the entry offer or the paywall).
+  const [refRec, setRefRec] = useState(null);
+  useFocusEffect(useCallback(() => {
+    let live = true;
+    loadReferralCode().then((rec) => { if (live) setRefRec(rec || null); }).catch(() => {});
+    return () => { live = false; };
+  }, []));
   const [restoring, setRestoring] = useState(false);
   const restoringRef = useRef(false);
   useEffect(() => {
@@ -1227,6 +1237,27 @@ export default function SettingsScreen({ navigation }) {
     );
   }
 
+  // Decision 209 (docs/design/codigo-indicacao-paywall-ajustes.html): "Código de indicação" right under
+  // the Premium card (free) or the subscription card (subscriber); the subtitle is the applied code or
+  // "Nenhum"; it opens the screen with the same card (screens/ReferralCodeScreen).
+  function renderReferralRow() {
+    const sub = referralRowSubtitle(refRec, t);
+    return (
+      <View style={s.subCard}>
+        <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={() => navigation.navigate('ReferralCode')} accessibilityRole="button">
+          <View style={s.rowLeft}>
+            <FeatureIcon name="star" size={28} color={colors.ink} />
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={s.rowLabel}>{t('settings_referral_code')}</Text>
+              <Text style={[s.rowSub, sub.isCode && s.refCodeSub]}>{sub.text}</Text>
+            </View>
+          </View>
+          <RowChevron color={colors.tick} />
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   function renderVersionFooter() {
     return (
       <Text style={s.version}>
@@ -1645,6 +1676,7 @@ export default function SettingsScreen({ navigation }) {
         <ScrollView ref={phoneScrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
           {renderProfileCard()}
           {renderPremiumCard()}
+          {renderReferralRow()}
 
           <View style={s.setCards} onLayout={(e) => { landY.current.cards = e.nativeEvent.layout.y; }}>
             {SETTINGS_GROUPS.map(g => renderGroupCard(g))}
@@ -1676,6 +1708,7 @@ export default function SettingsScreen({ navigation }) {
         <ScrollView ref={bookLeftRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
           {renderProfileCard()}
           {renderPremiumCard()}
+          {renderReferralRow()}
           <View style={s.bookNav}>
             {SETTINGS_GROUPS.map(g => {
               const on = !searchOn && g.key === open;
@@ -2163,6 +2196,8 @@ const settingsGraduated = (c) => ({
   // DV-112: the subscriber's card (raised, like the group cards), plan name in semibold.
   subCard: { marginHorizontal: 16, marginBottom: 8, backgroundColor: c.raised, borderRadius: 22, overflow: 'hidden' },
   subPlan: { fontWeight: '600' },
+  // Decision 209: the applied code under "Código de indicação" (picture .ssub.code).
+  refCodeSub: { color: c.ink, fontWeight: '600' },
   group: { marginHorizontal: 16, backgroundColor: c.raised, borderRadius: 22, overflow: 'hidden' },
   // Prototype .list (padding 0 16) + .li: rows and their 1 pt dividers sit inside the card margin.
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginHorizontal: 16, paddingHorizontal: 0, minHeight: 60, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: c.line },

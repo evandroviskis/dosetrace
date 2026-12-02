@@ -201,7 +201,8 @@ test('RR-11: the app runs the GET after sign-in only when nothing was pending, n
 });
 
 test('RR-12: the entry offer shows the account\'s real code: it re-reads the stored code after the sign-in sync and after Apply', () => {
-  const src = read('screens', 'EntryOfferScreen.js');
+  assert.match(read('screens', 'EntryOfferScreen.js'), /<ReferralCodeCard\b/, 'the entry offer renders the shared card (decision 209)');
+  const src = read('components', 'ReferralCodeCard.js');
   assert.match(src, /accountReferralSynced\(\)\.then\(\(\) => (refreshCode|loadReferralCode)\(\)/, 'after the sign-in sync');
   const apply = src.slice(src.indexOf('async function applyCode'), src.indexOf('async function removeCode'));
   assert.match(apply, /flushPendingAttribution\(\)\.then\(/, 'after the POST answered (recorded_code may replace it)');

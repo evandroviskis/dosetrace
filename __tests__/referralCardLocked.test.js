@@ -11,7 +11,9 @@ const fs = require('fs');
 const path = require('path');
 const C = require('../lib/referralCard');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'screens', 'EntryOfferScreen.js'), 'utf8');
+// Since decision 209 (2026-12-02) the referral card is one shared component (components/ReferralCodeCard)
+// that the entry offer renders; the screen's source here is the screen plus that card.
+const SRC = ['screens/EntryOfferScreen.js', 'components/ReferralCodeCard.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
 const T = (() => { const m = require('../i18n/translations.js'); return m.translations || m.default || m; })();
 const LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it'];
 const base = { code: null, source: null, benefitText: null, platform: 'ios', pasteOffered: true, text: '', checking: false };

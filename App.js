@@ -145,6 +145,7 @@ import AuthScreen from './screens/AuthScreen';
 import OnboardingFlowScreen from './screens/OnboardingFlowScreen';
 import FAQScreen from './screens/FAQScreen';
 import TeamMessagesScreen from './screens/TeamMessagesScreen';
+import ReferralCodeScreen from './screens/ReferralCodeScreen';
 import ReminderCheckScreen from './screens/ReminderCheckScreen';
 import BodyScreen from './screens/BodyScreen';
 import JourneyScreen from './screens/JourneyScreen';
@@ -342,6 +343,7 @@ function MainStack() {
       <Stack.Screen name="Progress" component={ProgressScreen} />
       <Stack.Screen name="FAQ" component={FAQScreen} />
       <Stack.Screen name="TeamMessages" component={TeamMessagesScreen} />
+      <Stack.Screen name="ReferralCode" component={ReferralCodeScreen} />
       <Stack.Screen name="ReminderCheck" component={ReminderCheckScreen} />
       <Stack.Screen name="Paywall" component={PaywallScreen} />
       {/* The entry offer right after the account (docs/design/onboarding-offer.html); its end opens

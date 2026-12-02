@@ -9,7 +9,9 @@ const fs = require('fs');
 const path = require('path');
 
 const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
-const SRC = read('screens', 'EntryOfferScreen.js');
+// Since decision 209 (2026-12-02) the referral card is one shared component (components/ReferralCodeCard)
+// that the entry offer renders; the screen's source here is the screen plus that card.
+const SRC = read('screens', 'EntryOfferScreen.js') + '\n' + read('components', 'ReferralCodeCard.js');
 const i18n = read('i18n', 'translations.js');
 const valuesOf = (key) => [...i18n.matchAll(new RegExp(`(?:\\n\\s+|, )${key}: (['"])((?:\\\\.|(?!\\1).)*)\\1`, 'g'))].map((m) => m[2]);
 const eoKeys = [...new Set([...i18n.matchAll(/\n\s+(eo_[a-z0-9_]+):/g)].map((m) => m[1]))];

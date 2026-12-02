@@ -41,6 +41,9 @@ import LegalModal from '../components/LegalModal';
 import { Analytics } from '../lib/analytics';
 import CheckMark from '../components/CheckMark';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import ReferralCodeCard from '../components/ReferralCodeCard';
+import useKeyboardLift from '../components/useKeyboardLift';
+import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
 
 const PAYWALL_VIEWS_KEY = 'dosetrace_paywall_views';
 const PAYWALL_ANIM_VARIANT = 'hero_b'; // bump when the paywall hero animation changes
@@ -68,6 +71,7 @@ export default function PaywallScreen({ navigation, route }) {
   // The hero card is the content width (screen gutter 16) — its curve is 28 narrower.
   const heroW = Math.min(CONTENT_MAX_WIDTH, winW) - 32 - 28;
   const scrollRef = useRef(null);
+  const kb = useKeyboardLift(scrollRef); // the referral field (decision 209) stays above the keyboard (A-152)
   const plansY = useRef(0);
   const mounted = useRef(true);
   const busyRef = useRef(false); // one store action at a time (two taps in one frame start one)
@@ -178,6 +182,10 @@ export default function PaywallScreen({ navigation, route }) {
     let result = null;
     let premiumNow = false;
     try {
+      // creators AP4: a referral code applied here (decision 209) is on the RevenueCat customer before
+      // the purchase; the server record too (AP5), without holding the purchase on the network.
+      flushPendingAttribution();
+      await syncReferralAttributes();
       result = await purchasePackage(pkg);
       // Refresh the ONE entitlement helper (it also writes the offline cache at once).
       if (result && result.success) premiumNow = !!(await getEntitlement().catch(() => ({ premium: false }))).premium;
@@ -272,7 +280,7 @@ export default function PaywallScreen({ navigation, route }) {
         <View style={s.navSide} />
       </View>
 
-      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
+      <ScrollView {...kb.scrollProps} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
 
         <View style={s.hero}>
           {/* Show the moat, don't describe it: the dose-accumulation curve draws itself at the
@@ -325,6 +333,10 @@ export default function PaywallScreen({ navigation, route }) {
                   {monthlyPkg && renderPlan('monthly', monthlyPkg)}
                 </View>
               )}
+
+              {/* Decision 209 (docs/design/codigo-indicacao-paywall-ajustes.html): "Tenho um código de
+                  indicação" under the plans, above the buy buttons; it opens the same card in place. */}
+              <ReferralCodeCard kb={kb} busy={purchasing || restoring} collapsible />
 
               {lifetimePkg && (
                 <View style={s.lifetime}>
@@ -440,6 +452,7 @@ export default function PaywallScreen({ navigation, route }) {
         </View>
 
         <View style={{ height: 40 }} />
+        {kb.spacer}
       </ScrollView>
 
       <FeaturePreviewSheet featureKey={previewKey} onClose={() => setPreviewKey(null)} onUnlock={unlockFromPreview} />
