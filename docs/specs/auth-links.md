@@ -17,7 +17,7 @@ Escrita em 2026-12-03 pela sessão do painel, que cuida do site. RASCUNHO: o des
 ## 1. O que muda
 1. **/auth/reset?token_hash=…&type=recovery**, em 3 passos:
    - **Passo 1:** a página abre com "Trocar a senha do DoseTrace" e um botão **Continuar**. Nada é gasto só por abrir, porque leitores de e-mail e antivírus abrem links sozinhos.
-   - **Passo 2:** ao tocar em Continuar, a página confirma o link no Supabase (`POST /auth/v1/verify` com `{ type: 'recovery', token_hash }`, a mesma coisa que `verifyOtp`). Então mostra o formulário: senha nova, repetir senha, botão para mostrar a senha e as regras.
+   - **Passo 2:** ao tocar em Continuar, a página confirma o link no Supabase (`POST /auth/v1/verify` com `{ type: 'recovery', token_hash }`, a mesma coisa que `verifyOtp`). Então mostra o formulário: senha nova, repetir senha, botão para mostrar a senha e as regras. Mínimo de 6 caracteres, o mesmo do app (lib/authFlow.js MIN_PASSWORD = 6) e do Supabase; a frase de senha curta é a do app (auth_password_too_short, nos 6 idiomas).
    - **Passo 3:** ao salvar (`PUT /auth/v1/user` com a sessão recebida), aparece "Senha alterada. Abra o DoseTrace e entre com a senha nova." Junto vêm o botão "Abrir o DoseTrace" (no celular) e os botões das lojas. A sessão do navegador é encerrada em seguida (`POST /auth/v1/logout`) e nada fica guardado no navegador.
    - Funciona em qualquer aparelho e em qualquer navegador. Não há o limite de 5 minutos do PKCE; vale o prazo do link do Supabase.
 2. **/auth/confirm?token_hash=…&type=email** (aceita também `signup`): botão **Confirmar meu e-mail** → "E-mail confirmado. Abra o DoseTrace e entre." Depois vêm os mesmos botões, e a sessão também é encerrada.
