@@ -162,8 +162,7 @@
           }
         }
       ],
-      "expo-video",
-      "./plugins/withFragmentPin"
+      "expo-video"
     ],
     "extra": {
       "eas": {
