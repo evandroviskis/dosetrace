@@ -40,6 +40,8 @@ test('DV-011: every live user table is deleted by name (or exempt), and nothing 
   for (const t of NOT_YET_APPLIED) assert.ok(named.has(t), t + ' must be deleted by name (no foreign key to the account)');
 });
 
-test('AP9: the RevenueCat event ledger rows of the account are deleted (app_user_id and original_app_user_id)', () => {
-  assert.match(src, /\.from\('rc_events'\)\s*\.delete\(\)\s*\.or\(`app_user_id\.eq\.\$\{user\.id\},original_app_user_id\.eq\.\$\{user\.id\}`\)/);
+// Council 1.3.2 (regulatory, 2026-12-03): an anonymous purchase followed by sign-in leaves the account id only in
+// aliases (text[]), so those rows are deleted too.
+test('AP9: the RevenueCat event ledger rows of the account are deleted (app_user_id, original_app_user_id and aliases)', () => {
+  assert.match(src, /\.from\('rc_events'\)\s*\.delete\(\)\s*\.or\(`app_user_id\.eq\.\$\{user\.id\},original_app_user_id\.eq\.\$\{user\.id\},aliases\.cs\.\{\$\{user\.id\}\}`\)/);
 });
