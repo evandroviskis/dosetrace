@@ -1,0 +1,16 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with "Link expirado" open after xcrun simctl openurl dosetrace://reset-password?code=invalid-<n> (reset, address unknown, keyboard up). Lines are type | label | value | frame (pt) | hittable. iOS keyboard elements left out. XCUITest also lists the screen under the sheet; the card is accessibilityViewIsModal, so VoiceOver stays inside it. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+
+BEFORE (JS 1269a91, DTSheet scrim and card as plain Pressables): the whole sheet was ONE element, out of reach piece by piece:
+Button | Link expirado, Este link expirou ou já foi usado. Digite seu e-mail para receber um novo., E-mail, Use o e-mail mais recente, neste celular., Enviar novo link, Agora não |  | 0,0,440,611 | hittable
+Fixed test first (__tests__/dtSheetA11y.test.js DSA-1): scrim and card accessible={false}, the card keeps accessibilityViewIsModal and closes on the VoiceOver escape gesture.
+
+AFTER (JS 1269a91 + the DTSheet fix):
+StaticText | Link expirado |  | 36,191,368,28 | hittable
+StaticText | Este link expirou ou já foi usado. Digite seu e-mail para receber um novo. |  | 36,233,368,44 | hittable
+TextField | E-mail | voce@exemplo.com | 37,293,366,46 | hittable
+StaticText | Use o e-mail mais recente, neste celular. |  | 36,354,368,18 | hittable
+Button | Enviar novo link |  | 36,386,368,44 | not hittable (off: field empty)
+Button | Agora não |  | 36,438,368,44 | hittable
+
+Reading order: title, body, the field "E-mail" (placeholder voce@exemplo.com as its value), the hint, Enviar novo link (off until an address is typed), Agora não. The same sheet on the dt1 Android emulator (uiautomator dump): separate elements, Enviar novo link enabled=false while the field is empty and enabled=true after typing.
