@@ -63,6 +63,7 @@ import { clearDraft, getDraft } from '../lib/draftStore';
 import DoseObservation from './components/DoseObservation';
 import { canObserveDose, markLabel, noteDraftKey, noteToSave, cleanNote, repeatOnFields, REPEAT_OFF, repeatAllowed } from '../lib/doseObservation';
 import WholeWordText from '../components/WholeWordText';
+import { tabUnder, TAB_KEYS } from '../lib/navBack';
 
 // The draft store key of one dose's unsaved site choice in the site editor (A-77 / BK-14).
 export function siteDraftKey(logId) {
@@ -1100,16 +1101,12 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   );
 }
 
-// The back row names the screen it returns to (prototype navrow), else "Back".
-const TAB_LABEL = { Today: 'tab_today', Protocols: 'tab_protocols', Journey: 'tab_journey', Body: 'tab_body', Settings: 'tab_settings' };
+// The back row names the screen it returns to (prototype navrow), else "Back". The tab under the stack is
+// read by lib/navBack tabUnder (right after the start it said "‹ Voltar" over Today, Fold 2026-12-03).
 function backLabelFor(navigation, t) {
   try {
-    const st = navigation.getState();
-    const prev = st && st.routes[st.index - 1];
-    if (prev && prev.name === 'MainTabs' && prev.state && prev.state.routes) {
-      const tab = prev.state.routes[prev.state.index || 0];
-      if (tab && TAB_LABEL[tab.name]) return t(TAB_LABEL[tab.name]);
-    }
+    const tab = tabUnder(navigation.getState());
+    if (tab) return t(TAB_KEYS[tab]);
   } catch { /* fall through */ }
   return t('back');
 }

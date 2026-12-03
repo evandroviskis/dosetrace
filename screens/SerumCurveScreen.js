@@ -69,6 +69,7 @@ import HelpMark from '../components/HelpMark';
 import { CurveCardsSheet } from '../components/CurveCards';
 import { takeFirstOpen, learnMoreRoute } from '../lib/curveCards';
 import WholeWordText from '../components/WholeWordText';
+import { tabUnder, TAB_KEYS } from '../lib/navBack';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ALine = Animated.createAnimatedComponent(Line);
@@ -297,17 +298,15 @@ function halfLifeParts(hours, language = 'en', du = 'd') {
   return { num: decimalText(hours, language), unit: 'h' };
 }
 
-// The back row names the screen it returns to (prototype navrow), else "Back".
-const TAB_LABEL = { Today: 'tab_today', Protocols: 'tab_protocols', Journey: 'tab_journey', Body: 'tab_body', Settings: 'tab_settings' };
+// The back row names the screen it returns to (prototype navrow), else "Back". The tab under the stack is
+// read by lib/navBack tabUnder (right after the start it said "‹ Voltar" over Today, Fold 2026-12-03).
 function backLabelFor(navigation, t) {
   try {
     const st = navigation.getState();
     const prev = st && st.routes[st.index - 1];
     if (prev && prev.name === 'Log') return t('log_title');
-    if (prev && prev.name === 'MainTabs' && prev.state && prev.state.routes) {
-      const tab = prev.state.routes[prev.state.index || 0];
-      if (tab && TAB_LABEL[tab.name]) return t(TAB_LABEL[tab.name]);
-    }
+    const tab = tabUnder(st);
+    if (tab) return t(TAB_KEYS[tab]);
   } catch { /* fall through */ }
   return t('back');
 }

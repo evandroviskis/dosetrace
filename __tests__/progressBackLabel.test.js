@@ -18,9 +18,13 @@ test('the back label is the tab Progress returns to', () => {
   assert.equal(backTabKey(stack('Settings')), 'tab_settings');
 });
 
-test('nothing known (no state, a tab without nested state) → Journey, the screen\'s home', () => {
+test('nothing known (no state, no MainTabs below) → Journey, the screen\'s home', () => {
   assert.equal(backTabKey(null), 'tab_journey');
-  assert.equal(backTabKey({ index: 1, routes: [{ name: 'MainTabs' }, { name: 'Progress' }] }), 'tab_journey');
+  assert.equal(backTabKey({ index: 1, routes: [{ name: 'Paywall' }, { name: 'Progress' }] }), 'tab_journey');
+});
+
+test('a MainTabs without nested state yet (right after the start) is on its first tab, Today (Fold 2026-12-03, backLabelColdStart.test.js)', () => {
+  assert.equal(backTabKey({ index: 1, routes: [{ name: 'MainTabs' }, { name: 'Progress' }] }), 'tab_today');
 });
 
 test('Progress uses it for its back row', () => {
