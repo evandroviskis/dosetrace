@@ -1,0 +1,18 @@
+Enlarged syringe sheet (screens/ProtocolsScreen.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with the sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet (XCUITest also lists the screen under it; the card or scrim is accessibilityViewIsModal, so VoiceOver stays in the sheet). Empty duplicate text nodes (the inner text of WholeWordText) left out. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit e06939f8 (test first: __tests__/dtSheetA11y.test.js DSA-2, DSA-3), the same fix as DTSheet in dcc292db: scrim and card accessible={false}, the sheet closes on the VoiceOver escape gesture like a tap outside.
+
+How it was opened: Protocolos > Composto 1 > Puxar até ... Toque para ampliar. Closed with Concluído.
+
+BEFORE (JS 974300d4, scrim and card as plain Pressables): the whole sheet was ONE element covering the screen, nothing inside reachable on its own:
+Other | Composto 1, Puxar até 28,0u · 0,28 ml*, Barra de rolagem vertical, 1 página, * Volume = 1,4 mg ÷ 5 mg/ml = 0,28 ml, ou 28,0 unidades (100 unidades por ml)., Concluído |  | 0,0,440,956 | hittable
+
+AFTER (JS e06939f8): every text, field and button is its own element:
+StaticText | Composto 1 |  | 36,322,368,29 | hittable
+StaticText | Puxar até 28,0u · 0,28 ml* |  | 36,365,368,20 | hittable
+ScrollView |  |  | 36,399,368,118 | hittable
+Other | Barra de rolagem vertical, 1 página | 0% | 371,399,30,118 | hittable
+StaticText | * Volume = 1,4 mg ÷ 5 mg/ml = 0,28 ml, ou 28,0 unidades (100 unidades por ml). |  | 36,531,368,36 | hittable
+Button | Concluído |  | 36,582,368,52 | hittable

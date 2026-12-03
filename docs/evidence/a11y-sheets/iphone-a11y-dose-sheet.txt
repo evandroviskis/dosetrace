@@ -1,0 +1,38 @@
+Dose sheet of the Dose log (screens/LogScreen.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with the sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet (XCUITest also lists the screen under it; the card or scrim is accessibilityViewIsModal, so VoiceOver stays in the sheet). Empty duplicate text nodes (the inner text of WholeWordText) left out. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit e06939f8 (test first: __tests__/dtSheetA11y.test.js DSA-2, DSA-3), the same fix as DTSheet in dcc292db: scrim and card accessible={false}, the sheet closes on the VoiceOver escape gesture like a tap outside.
+
+How it was opened: Hoje > Ver histórico > Concluídas > Composto 2, Dose concluída (26 de nov.). Closed with Concluído, nothing changed.
+
+BEFORE (JS 974300d4, scrim and card as plain Pressables): the whole sheet was ONE element covering the screen, nothing inside reachable on its own:
+Button | Concluído |  | 0,0,440,956 | hittable
+(The scrim carried the label Concluído, so VoiceOver had one button over the whole screen reading only that word: the title, the fields, Alterar horário, Alterar dose and Excluir esta dose were out of reach.)
+
+AFTER (JS e06939f8): every text, field and button is its own element:
+StaticText | Composto 2 |  | 18,126,312,29 | hittable
+Button | Concluído |  | 342,130,80,20 | hittable
+ScrollView |  |  | 18,174,404,726 | hittable
+StaticText | Status |  | 18,187,44,18 | hittable
+StaticText | Dose concluída |  | 314,187,108,18 | hittable
+StaticText | Dose |  | 18,231,35,18 | hittable
+StaticText | 1,4 mg |  | 375,231,47,18 | hittable
+StaticText | Quando |  | 18,275,54,18 | hittable
+StaticText | 26 de nov., 09:00 |  | 298,275,124,18 | hittable
+StaticText | Jejum ou refeição |  | 18,318,124,18 | hittable
+StaticText | Opcional |  | 368,320,54,16 | hittable
+Button | Em jejum |  | 18,344,89,36 | hittable
+Button | Com refeição |  | 115,344,116,36 | hittable
+StaticText | Observação |  | 18,392,84,18 | hittable
+StaticText | Opcional |  | 368,394,54,16 | hittable
+TextView | Observação Escreva o que quiser: quando tomou (antes da yoga, antes de dormir) ou como se sentiu depois. Fica no seu histórico e no relatório para o seu médico. |  | 20,420,401,108 | hittable
+Other | Barra de rolagem vertical, 1 página | 0% | 388,420,30,108 | hittable
+Other | Barra de rolagem horizontal, 1 página | 0% | 20,495,401,30 | hittable
+Link | Não está se sentindo bem depois da dose? Em uma emergência, ligue para o 192 (SAMU). |  | 18,538,404,56 | hittable
+Button | Trocar local |  | 18,606,404,48 | hittable
+Button | Alterar horário |  | 18,666,404,48 | hittable
+Button | Alterar dose |  | 18,726,404,48 | hittable
+Button | Concluído |  | 18,786,404,52 | hittable
+Button | Excluir esta dose |  | 18,850,404,50 | hittable
+Other | Barra de rolagem horizontal, 1 página | 0% | 24,867,392,30 | hittable

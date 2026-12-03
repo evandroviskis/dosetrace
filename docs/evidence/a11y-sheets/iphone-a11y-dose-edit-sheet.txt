@@ -1,0 +1,21 @@
+Alterar horário sheet (screens/components/DoseEditSheet.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with the sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet (XCUITest also lists the screen under it; the card or scrim is accessibilityViewIsModal, so VoiceOver stays in the sheet). Empty duplicate text nodes (the inner text of WholeWordText) left out. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit e06939f8 (test first: __tests__/dtSheetA11y.test.js DSA-2, DSA-3), the same fix as DTSheet in dcc292db: scrim and card accessible={false}, the sheet closes on the VoiceOver escape gesture like a tap outside.
+
+How it was opened: dose sheet above > Alterar horário. Closed with Cancelar, nothing saved (the dose still reads 26 de nov., 09:00).
+
+AFTER (JS e06939f8): every text, field and button is its own element:
+StaticText | Alterar horário |  | 18,500,404,29 | hittable
+StaticText | Composto 2 · 1,4 mg |  | 18,541,404,17 | hittable
+Picker |  |  | 18,570,244,216 | hittable
+PickerWheel |  | 26 | 22,532,49,291 | hittable
+PickerWheel |  | novembro | 76,532,112,291 | hittable
+PickerWheel |  | 2026 | 193,532,65,291 | hittable
+Picker |  |  | 270,570,152,216 | hittable
+PickerWheel |  | 09 horas | 290,532,59,291 | hittable
+PickerWheel |  | 00 minuto | 354,532,50,291 | hittable
+StaticText | Use a hora em que a dose foi realmente aplicada. A curva passa a usar este horário. Não pode ser depois de agora. |  | 18,798,404,36 | hittable
+Button | Cancelar |  | 18,850,197,50 | hittable
+Button | Salvar |  | 225,850,197,50 | hittable

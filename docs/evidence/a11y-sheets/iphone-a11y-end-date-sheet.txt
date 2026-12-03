@@ -1,0 +1,19 @@
+End-date sheet, EndDateSheet (screens/components/ProtocolParts.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with the sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet (XCUITest also lists the screen under it; the card or scrim is accessibilityViewIsModal, so VoiceOver stays in the sheet). Empty duplicate text nodes (the inner text of WholeWordText) left out. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit e06939f8 (test first: __tests__/dtSheetA11y.test.js DSA-2, DSA-3), the same fix as DTSheet in dcc292db: scrim and card accessible={false}, the sheet closes on the VoiceOver escape gesture like a tap outside.
+
+How it was opened: Protocolos > Composto 1 > Termina em, Sem data. Closed with Voltar, nothing saved.
+
+AFTER (JS e06939f8): every text, field and button is its own element:
+StaticText | Até quando? |  | 36,241,368,28 | hittable
+StaticText | Composto 1 |  | 36,283,368,20 | hittable
+StaticText | Até essa data o app não pergunta se o protocolo terminou. No dia, pergunta se é para encerrar. |  | 36,317,368,66 | hittable
+Other | jan., fev., mar., abr., mai., jun., jul., ago., set., out., nov., dez., Barra de rolagem horizontal, 1 página | jan. | 36,402,120,200 | hittable
+Other | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, Barra de rolagem horizontal, 1 página | 3 | 160,402,120,200 | hittable
+Other | 2026, 2027, 2028, 2029, 2030, 2031, Barra de rolagem horizontal, 1 página | 2027 | 284,402,120,200 | hittable
+Button | Salvar data de fim |  | 36,620,368,44 | hittable
+Button | Voltar |  | 36,672,368,44 | hittable
+
+Note (not part of this fix, reported separately): each wheel column (WheelColumn in ProtocolParts.js) is one adjustable element with no label of its own, so iOS reads every value of the column as its label; the value (the chosen row) is right.

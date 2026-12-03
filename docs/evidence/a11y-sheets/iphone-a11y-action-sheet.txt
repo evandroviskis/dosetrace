@@ -1,0 +1,18 @@
+Action sheet, DTActionSheet (screens/components/ProtocolParts.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of feat/referral-link swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot (XCUITest) of the running app with the sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet (XCUITest also lists the screen under it; the card or scrim is accessibilityViewIsModal, so VoiceOver stays in the sheet). Empty duplicate text nodes (the inner text of WholeWordText) left out. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit e06939f8 (test first: __tests__/dtSheetA11y.test.js DSA-2, DSA-3), the same fix as DTSheet in dcc292db: scrim and card accessible={false}, the sheet closes on the VoiceOver escape gesture like a tap outside.
+
+How it was opened: Meu corpo > Diário de exames > Enviar exame de sangue. Closed with Cancelar.
+
+BEFORE (JS 974300d4, scrim and card as plain Pressables): the whole sheet was ONE element covering the screen, nothing inside reachable on its own:
+Other | Adicionar um exame, Tire uma foto, escolha uma imagem ou um PDF — qualquer laboratório, qualquer idioma., Tirar uma foto, Escolher uma foto, Arquivo PDF, Cancelar |  | 0,0,440,956 | hittable
+
+AFTER (JS e06939f8): every text, field and button is its own element:
+StaticText | Adicionar um exame |  | 26,623,388,18 | hittable
+StaticText | Tire uma foto, escolha uma imagem ou um PDF — qualquer laboratório, qualquer idioma. |  | 26,644,388,36 | hittable
+Button | Tirar uma foto |  | 8,694,424,56 | hittable
+Button | Escolher uma foto |  | 8,750,424,56 | hittable
+Button | Arquivo PDF |  | 8,806,424,56 | hittable
+Button | Cancelar |  | 8,870,424,56 | hittable
