@@ -6,7 +6,8 @@
 // OWN measured interior palette (prototype .inv; theme.js slabInv, Today redesign part 3).
 // Ring math: lib/adherenceRings.js (doses, not days; never above 100%).
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, PixelRatio } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useWindowSize } from '../../lib/windowSize';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
 import { ringPct } from '../../lib/adherenceRings';
@@ -98,7 +99,7 @@ export default function TodayTracker({ rings, weekDots = [], streak = 0, streakD
   // A-135 council (5): the two rows share one label size and one count size — the narrower
   // measured text column and the longer text decide for both (lib/trackerFit sideTextSize).
   const [cols, setCols] = useState([0, 0]);
-  const fontScale = PixelRatio.getFontScale();
+  const { fontScale } = useWindowSize(); // draws again when the system text size changes (sim 2026-12-03)
   const [wdW, setWdW] = useState(0);
   const [wdWords, setWdWords] = useState({});
   const onWd = (i) => (w) => setWdWords((m) => (m[i] === w ? m : { ...m, [i]: w }));

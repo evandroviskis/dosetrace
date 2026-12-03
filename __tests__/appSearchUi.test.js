@@ -194,13 +194,13 @@ test('AS-22 (sim 2026-11-04, Einste-llungen at the largest size): a tab title st
   assert.equal(titleScale({ pageWidth: 440, wordWidth: 380 }), 1);
   assert.ok(Math.abs(titleScale({ pageWidth: 440, wordWidth: 500 }) - 0.98 * 400 / 500) < 1e-9);
   assert.match(code('components/SearchCorner.js'), /const scale = stacked \? titleScale\(\{ pageWidth, wordWidth \}\) : 1;/);
-  assert.match(code('components/SearchCorner.js'), /fontScale: PixelRatio\.getFontScale\(\)|Math\.max\(1 \/ PixelRatio\.getFontScale\(\), scale\)/, 'never under the default size');
+  assert.match(code('components/SearchCorner.js'), /Math\.max\(1 \/ \(fontScale \|\| 1\), scale\)/, 'never under the default size');
   assert.match(code('components/SearchCorner.js'), /fontFamily: fontFamilyFor\(f\.fontWeight\), fontWeight: undefined/, 'a capped title keeps its Geist face (lib/fonts maps only 22 pt and up)');
   assert.match(code(TAB_ROOTS.Today), /<Text style=\{titleFit\.cap\(s\.title\)\}>\{t\('tab_today'\)\}/);
   assert.match(code(TAB_ROOTS.Journey), /<Text style=\{titleFit\.cap\(s\.title\)\}>\{t\('tab_journey'\)\}/);
   assert.equal((code(TAB_ROOTS.Body).match(/<Text style=\{titleFit\.cap\(s\.hubGreeting\)\}>\{t\('tab_body'\)\}/g) || []).length, 2);
   const pr = code(TAB_ROOTS.Protocols);
-  assert.match(pr, /const titleCap = titleCapStyle\(\{ stacked: titleStacked, pageWidth: titlePage, wordWidth: titleWordW, base: s\.headerTitle \}\);/);
+  assert.match(pr, /const titleCap = titleCapStyle\(\{ stacked: titleStacked, pageWidth: titlePage, wordWidth: titleWordW, base: s\.headerTitle, fontScale \}\);/);
   assert.equal((pr.match(/<Text style=\{titleCap\}[^>]*>\{t\('protocols_title'\)\}/g) || []).length, 2, 'Protocols: both headers capped');
   assert.match(pr, /const titleMeasure = <WordsMeasure title=\{t\('protocols_title'\)\} style=\{s\.headerTitle\} onWords=\{onTitleWords\} \/>;/, 'Protocols measures the uncapped title with the shared element');
   assert.doesNotMatch(pr, /titleMeasureBox/, 'its own box (359 pt for a 580 pt word) is gone');
@@ -430,7 +430,7 @@ test('AS-22 (sim 2026-12-03, largest size, German): "+ Hinzufügen" and the magn
   assert.ok(leadingCap({ pageWidth: 440, labelWidth: 332, labelHeight: 64, fontScale: 3.12 }) <= hcap, 'the smaller of the two caps');
   const p = code(TAB_ROOTS.Protocols);
   assert.match(p, /<Text style=\{s\.addBtnText\} maxFontSizeMultiplier=\{addCap\}>\{t\('protocols_add'\)\}<\/Text>/, 'the add label is capped');
-  assert.match(p, /const addCap = leadingCap\(\{ pageWidth: titlePage, labelWidth: addLabel && addLabel\.w, labelHeight: addLabel && addLabel\.h, fontScale: PixelRatio\.getFontScale\(\) \}\)/);
+  assert.match(p, /const addCap = leadingCap\(\{ pageWidth: titlePage, labelWidth: addLabel && addLabel\.w, labelHeight: addLabel && addLabel\.h, fontScale \}\)/);
   assert.match(p, /const addMeasure = <LineMeasure text=\{t\('protocols_add'\)\} style=\{s\.addBtnText\} onWidth=\{onAddLabel\} \/>;/, 'the label is measured uncapped, out of the flow');
   assert.equal((p.match(/\{addMeasure\}/g) || []).length, 2, 'phone and book headers');
   assert.match(code('components/SearchCorner.js'), /export function LineMeasure\(\{ text, style, onWidth \}\)[\s\S]*?onWidth\(w, h\)/);

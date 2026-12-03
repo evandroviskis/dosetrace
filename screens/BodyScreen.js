@@ -1120,7 +1120,9 @@ export default function BodyScreen({ navigation, route }) {
   function renderHubItems(inBook) {
     return (
       <>
-        <View style={[s.duo, fontScale >= 1.3 && s.duoStack]}>
+        {/* Mounted again when it flips (key): the tiles (flex: 1) kept the basis Yoga gave them stacked and ran
+            past the edge after the largest text size → large without a relaunch (sim 2026-12-03). */}
+        <View key={fontScale >= 1.3 ? 'duo-stack' : 'duo-row'} style={[s.duo, fontScale >= 1.3 && s.duoStack]}>
           {renderLabTile()}
           {renderVaxTile()}
         </View>

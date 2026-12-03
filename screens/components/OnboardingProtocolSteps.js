@@ -30,7 +30,7 @@ import {
   pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor,
 } from '../../lib/onboardingDraft';
 import { purposeFromProfile } from '../../lib/protocolPurpose';
-import WholeWordText from '../../components/WholeWordText';
+import WholeWordText, { useCapGroup } from '../../components/WholeWordText';
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday first (the picture's S T Q Q S S D)
 const todayKey = () => { const d = new Date(); return localISO(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); };
@@ -260,6 +260,9 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
     formatTime('21:00', language, '12h').replace(/\d{1,2}[:.]\d{2}/, '').trim() || 'PM',
   ];
   const letters = WEEKDAYS_SHORT[language] || WEEKDAYS_SHORT.en;
+  // One text size for the four tiles' names and one for their lines: the smallest any needs (sim 2026-12-03).
+  const tileGroup = useCapGroup();
+  const subGroup = useCapGroup();
   const setTime = (d) => patch({ time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
   return (
     <View style={s.gap16}>
@@ -268,8 +271,8 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
           const on = p.freq === f.key;
           return (
             <TouchableOpacity key={f.key} style={[s.tile, on && s.tileOn]} onPress={() => patch({ freq: f.key })} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-              <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{t(f.tKey)}</WholeWordText>
-              <WholeWordText style={s.tileSub}>{t(f.subKey)}</WholeWordText>
+              <WholeWordText style={[s.tileText, on && s.tileTextOn]} measureStyle={[s.tileText, s.tileTextOn]} group={tileGroup}>{t(f.tKey)}</WholeWordText>
+              <WholeWordText style={s.tileSub} group={subGroup}>{t(f.subKey)}</WholeWordText>
               {on ? <View style={s.tileCheck}><CheckMark size={18} color={c.ink} /></View> : null}
             </TouchableOpacity>
           );

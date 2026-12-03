@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   Pressable,
-  PixelRatio,
   Platform,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
@@ -327,7 +326,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
-  const { width: rawWindowWidth } = useWindowSize();
+  const { width: rawWindowWidth, fontScale } = useWindowSize();
   const [axisW, setAxisW] = useState(0);
   const [axisNowW, setAxisNowW] = useState(0);
   const [axisLeftW, setAxisLeftW] = useState(0);
@@ -909,7 +908,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   };
   const backLabel = embedded ? null : backLabelFor(navigation, t);
   // AnimatedNumber is a fixed-width field: size it to the settled value so it never clips.
-  const fontScale = PixelRatio.getFontScale();
+  // fontScale: from useWindowSize above, so the numbers re-fit when the system text size changes.
   const numW = (str) => numberWidth(str, 34, fontScale);
   // Part 18: the Est. level field is as wide as the number actually drawn (measured from a
   // hidden copy), so its unit sits right next to the digits as in the prototype ("0.4 mg").

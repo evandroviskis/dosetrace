@@ -35,9 +35,9 @@ test('My Protocols cards: the card titles keep their words whole (WholeWordText 
   assert.match(p, /<WholeWordText style=\{s\.heroTitle\}>\{t\('log_title'\)\}<\/WholeWordText>/);
   const w = code('components/WholeWordText.js');
   assert.match(w, /wordCap\(\{ boxWidth, wordWidth, fontScale \}\)/);
-  assert.match(w, /maxFontSizeMultiplier=\{cap \|\| maxScale\}/);
-  assert.match(w, /<WordsMeasure title=\{text\} style=\{style\} onWords=\{onWords\} maxScale=\{maxScale\} \/>/);
-  assert.match(w, /cap == null \? w !== boxWidth : w > boxWidth/, 'a box that hugs its text never spirals the cap down');
+  assert.match(w, /maxFontSizeMultiplier=\{shownCap \|\| maxScale\}/); // the cap, or its group's (fontScaleChange)
+  assert.match(w, /<WordsMeasure key=\{`w\$\{fontScale\}`\} title=\{text\} style=\{measured\} onWords=\{onWords\} maxScale=\{maxScale\} \/>/);
+  assert.match(w, /shownCap == null \? w !== boxWidth : w > boxWidth/, 'a box that hugs its text never spirals the cap down');
   const { wordCap } = require('../lib/searchCorner');
   assert.equal(wordCap({ boxWidth: 300, wordWidth: 200, fontScale: 3 }), null, 'fits: no cap');
   assert.equal(wordCap({ boxWidth: 300, wordWidth: null, fontScale: 3 }), null, 'not measured yet');

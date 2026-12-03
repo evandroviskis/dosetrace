@@ -11,17 +11,19 @@ import { useTheme } from '../lib/theme';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
 import { purposeTiles } from '../lib/protocolPurpose';
-import WholeWordText from './WholeWordText';
+import WholeWordText, { useCapGroup } from './WholeWordText';
 
 export default function PurposeTiles({ name, ordered, value, onToggle, t, limit = 6 }) {
   const { colors } = useTheme();
   const s = useMemo(() => StyleSheet.create({ ...tileStyles(colors), ...styles(colors) }), [colors]);
   const [expanded, setExpanded] = useState(false);
+  // One text size for all the tiles: the smallest any of them needs (each shrank on its own, sim 2026-12-03).
+  const tileGroup = useCapGroup();
   const list = Array.isArray(value) ? value : [];
   const v = purposeTiles(ordered, list, { expanded, limit });
   const tile = (key, on) => (
     <TouchableOpacity key={key} style={[s.tile, on && s.tileOn]} onPress={() => onToggle(key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{t(key) || key}</WholeWordText>
+      <WholeWordText style={[s.tileText, on && s.tileTextOn]} measureStyle={[s.tileText, s.tileTextOn]} group={tileGroup}>{t(key) || key}</WholeWordText>
       {on ? <View style={s.tileCheck}><CheckMark size={18} color={colors.ink} /></View> : null}
     </TouchableOpacity>
   );

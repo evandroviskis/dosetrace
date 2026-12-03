@@ -166,7 +166,7 @@ test('Today tracker: "Dosisprotokoll ansehen" wraps beside its arrow, the arrow 
 test('My Protocols log card: Taken / Skipped / Missed stop growing at one size where the widest fits beside its dot ("Erledigt" ran into "Ausgelassen", which was smaller, sim 2026-12-03)', () => {
   const p = fs.readFileSync(path.join(ROOT, 'screens/ProtocolsScreen.js'), 'utf8');
   assert.match(p, /const TRIO_DOT = 7 \+ 6;/);
-  assert.match(p, /tabLabelCap\(\{ tabWidth: trioW - TRIO_DOT, labelWidth: w, fontScale: PixelRatio\.getFontScale\(\) \}\)/);
+  assert.match(p, /tabLabelCap\(\{ tabWidth: trioW - TRIO_DOT, labelWidth: w, fontScale \}\)/); // fontScale from useWindowSize (fontScaleChange)
   assert.match(p, /const trioCap = trioCaps\.length \? Math\.min\(\.\.\.trioCaps\) : undefined;/);
   assert.match(p, /<Text style=\{s\.trioLabel\} maxFontSizeMultiplier=\{trioCap\}>\{t\(key\)\}<\/Text>/);
   assert.match(p, /<LineMeasure text=\{t\(key\)\} style=\{s\.trioLabel\} onWidth=\{onTrioWord\(k\)\} \/>/);
@@ -195,17 +195,17 @@ test('WholeWordText measures its longest word again at the capped size: the syst
   const w = fs.readFileSync(path.join(ROOT, 'components/WholeWordText.js'), 'utf8');
   assert.match(w, /const first = scaled \? wordCap\(\{ boxWidth, wordWidth, fontScale \}\) : null;/);
   assert.match(w, /refineCap\(\{ cap: first, boxWidth, wordWidth: atCap && atCap\.k === first \? atCap\.w : null \}\)/);
-  assert.match(w, /\{first \? <WordsMeasure title=\{text\} style=\{style\} onWords=\{onCapWords\} maxScale=\{first\} \/> : null\}/);
+  assert.match(w, /\{first \? <WordsMeasure key=\{`c\$\{fontScale\}`\} title=\{text\} style=\{measured\} onWords=\{onCapWords\} maxScale=\{first\} \/> : null\}/);
 });
 
 test('a number and its unit never wrap apart ("35 / g" at the largest text size, sim 2026-12-03): a no-break space joins them, display only', () => {
   const { joinUnits } = require('../lib/textBreaks');
   const NB = '\u00A0';
-  assert.equal(joinUnits('35 g Kohlenhydrate · 20 g Protein'), `35${NB}g Kohlenhydrate · 20${NB}g Protein`);
+  assert.equal(joinUnits('35 g Kohlenhydrate · 20 g Protein'), `35${NB}g Kohlenhydrate${NB}· 20${NB}g Protein`); // "·" stays on the item before it (fontScaleChange)
   assert.equal(joinUnits('1.400 de 2.200 kcal'), `1.400 de 2.200${NB}kcal`);
   assert.equal(joinUnits('~350 kcal'), `~350${NB}kcal`);
   assert.equal(joinUnits('plano 120 g/dia'), `plano 120${NB}g/dia`);
-  assert.equal(joinUnits('0,5 mg · 10 IU · 28 u · 2 ml · 82,5 kg · 15 %'), `0,5${NB}mg · 10${NB}IU · 28${NB}u · 2${NB}ml · 82,5${NB}kg · 15${NB}%`);
+  assert.equal(joinUnits('0,5 mg · 10 IU · 28 u · 2 ml · 82,5 kg · 15 %'), `0,5${NB}mg${NB}· 10${NB}IU${NB}· 28${NB}u${NB}· 2${NB}ml${NB}· 82,5${NB}kg${NB}· 15${NB}%`);
   assert.equal(joinUnits('faltam 35 g'), `faltam 35${NB}g`);
   // a unit-looking start of a word is a word: untouched
   assert.equal(joinUnits('2 gramas'), '2 gramas');

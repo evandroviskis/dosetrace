@@ -5,7 +5,7 @@
 // search opens as this tab's right page and the magnifier is outlined as the chosen item (BK-8).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearSelection } from '../lib/bookSelection';
-import { View, Text, TouchableOpacity, StyleSheet, AccessibilityInfo, findNodeHandle, PixelRatio } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, AccessibilityInfo, findNodeHandle } from 'react-native';
 import { useWindowSize } from '../lib/windowSize';
 import { fontFamilyFor } from '../lib/fonts';
 import { pageWidth as pageWidthOf } from '../lib/bookLayout';
@@ -26,9 +26,10 @@ export const SEARCH_PAGE = 'search'; // the right-page item of the search on the
 // title goes under it at full width, in its own font.
 // AS-22: the cap factor (1 = untouched): stacked and the longest word still wider than the full width
 // → the size where it fits; never under the default size (k >= 1 / font scale).
-function capFactor({ stacked, pageWidth, wordWidth }) {
+// fontScale: read through a hook by the caller (useWindowSize), so the title draws again when it changes.
+function capFactor({ stacked, pageWidth, wordWidth, fontScale }) {
   const scale = stacked ? titleScale({ pageWidth, wordWidth }) : 1;
-  return scale < 1 ? Math.max(1 / PixelRatio.getFontScale(), scale) : 1;
+  return scale < 1 ? Math.max(1 / (fontScale || 1), scale) : 1;
 }
 
 // The title style capped by k. lib/fonts gives Geist only from 22 pt up: the capped title keeps its
@@ -40,12 +41,12 @@ function capWith(style, k) {
 }
 
 // The same cap for a screen that measures its own title (My Protocols).
-export function titleCapStyle({ stacked, pageWidth, wordWidth, base }) {
-  return capWith(base, capFactor({ stacked, pageWidth, wordWidth }));
+export function titleCapStyle({ stacked, pageWidth, wordWidth, base, fontScale }) {
+  return capWith(base, capFactor({ stacked, pageWidth, wordWidth, fontScale }));
 }
 
 export function useTitleFit(title) {
-  const { width } = useWindowSize();
+  const { width, fontScale } = useWindowSize();
   const book = useBook();
   const [wordW, setWordW] = useState(null);
   const [slotW, setSlotW] = useState(null);
@@ -60,7 +61,7 @@ export function useTitleFit(title) {
   };
   // The words are always measured in the uncapped style (measure gets the screen's own title style),
   // so the cap never feeds back into the measure. Never under the default size (scale >= 1 / font scale).
-  const k = capFactor({ stacked, pageWidth, wordWidth: wordW });
+  const k = capFactor({ stacked, pageWidth, wordWidth: wordW, fontScale });
   const cap = (style) => capWith(style, k);
   const onSlotLayout = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== slotW) setSlotW(w); };
   const measure = (style) => <WordsMeasure title={title} style={style} onWords={onWords} />;

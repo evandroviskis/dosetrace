@@ -6,7 +6,8 @@
 // never blue. It takes its own room in the layout (lib/tabBarStyle glassBarRoom), so no screen ends
 // behind it. Colours: theme tokens glass* only (lib/theme).
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet, PixelRatio } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useWindowSize } from '../lib/windowSize';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../lib/theme';
@@ -63,7 +64,9 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
   const x = useSharedValue(0);
   const sx = useSharedValue(1);
   const blurTarget = useRef(null);
-  const fontScale = PixelRatio.getFontScale();
+  // Through a hook: the bar draws again when the system text size changes while the app runs ("Pro…",
+  // "Ev…" after large → largest without a relaunch, sim 2026-12-03).
+  const { fontScale } = useWindowSize();
   const [labelSize, setLabelSize] = useState({});
   const onLabel = (key) => (w, h) => setLabelSize((m) => (m[key] && m[key].w === w && m[key].h === h ? m : { ...m, [key]: { w, h } }));
 

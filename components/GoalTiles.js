@@ -11,17 +11,19 @@ import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
 import { goalSections, legacyGoals } from '../lib/goalCategories';
-import WholeWordText from './WholeWordText';
+import WholeWordText, { useCapGroup } from './WholeWordText';
 
 export default function GoalTiles({ value, onToggle, t }) {
   const { colors } = useTheme();
   const s = useMemo(() => StyleSheet.create({ ...tileStyles(colors), ...styles(colors) }), [colors]);
+  // One text size for all the tiles: the smallest any of them needs (each shrank on its own, sim 2026-12-03).
+  const tileGroup = useCapGroup();
   const list = Array.isArray(value) ? value : [];
   const v = goalSections(t);
   const legacy = legacyGoals(list);
   const tile = (key, label, on) => (
     <TouchableOpacity key={key} style={[s.tile, on && s.tileOn]} onPress={() => onToggle(key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{label}</WholeWordText>
+      <WholeWordText style={[s.tileText, on && s.tileTextOn]} measureStyle={[s.tileText, s.tileTextOn]} group={tileGroup}>{label}</WholeWordText>
       {on ? <View style={s.tileCheck}><CheckMark size={18} color={colors.ink} /></View> : null}
     </TouchableOpacity>
   );

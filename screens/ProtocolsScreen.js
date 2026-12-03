@@ -11,7 +11,6 @@ import {
   Keyboard,
   Linking,
   ActivityIndicator,
-  PixelRatio,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
@@ -1088,7 +1087,7 @@ export default function ProtocolsScreen() {
   // App search B2 (AS-1b, sim 2026-11-04): the title's longest word is measured in the title's own
   // style; when it cannot fit beside the corner ("+ Hinzufügen" + magnifier), the title goes under
   // the corner at full width — it may wrap at a word, never be cut or shrunk (lib/searchCorner).
-  const { width: titleWinW } = useWindowSize();
+  const { width: titleWinW, fontScale } = useWindowSize();
   const titleBook = useBook();
   const titleInsets = useSafeAreaInsets();
   const [titleWordW, setTitleWordW] = useState(null);
@@ -1099,7 +1098,7 @@ export default function ProtocolsScreen() {
     const b = makeStyles(colors);
     return titleStacked ? { ...b, header: [b.header, b.headerStacked], headerEnd: [b.headerEnd, b.headerRowAgain] } : b;
   }, [colors, titleStacked]);
-  const titleCap = titleCapStyle({ stacked: titleStacked, pageWidth: titlePage, wordWidth: titleWordW, base: s.headerTitle });
+  const titleCap = titleCapStyle({ stacked: titleStacked, pageWidth: titlePage, wordWidth: titleWordW, base: s.headerTitle, fontScale });
   const onTitleWords = (e) => {
     const w = Math.max(0, ...((e.nativeEvent && e.nativeEvent.lines) || []).map((l) => l.width || 0));
     if (w > 0 && w !== titleWordW) setTitleWordW(w);
@@ -1116,9 +1115,9 @@ export default function ProtocolsScreen() {
   const [trioWords, setTrioWords] = useState({});
   const onTrioLayout = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== trioW) setTrioW(w); };
   const onTrioWord = (k) => (w) => setTrioWords((m) => (m[k] === w ? m : { ...m, [k]: w }));
-  const trioCaps = PixelRatio.getFontScale() > 1 && trioW > 0 ? Object.values(trioWords).map((w) => tabLabelCap({ tabWidth: trioW - TRIO_DOT, labelWidth: w, fontScale: PixelRatio.getFontScale() })).filter((k) => k != null) : [];
+  const trioCaps = fontScale > 1 && trioW > 0 ? Object.values(trioWords).map((w) => tabLabelCap({ tabWidth: trioW - TRIO_DOT, labelWidth: w, fontScale })).filter((k) => k != null) : [];
   const trioCap = trioCaps.length ? Math.min(...trioCaps) : undefined;
-  const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabel && addLabel.w, labelHeight: addLabel && addLabel.h, fontScale: PixelRatio.getFontScale() }) || undefined;
+  const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabel && addLabel.w, labelHeight: addLabel && addLabel.h, fontScale }) || undefined;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const route = useRoute();
@@ -3269,7 +3268,7 @@ export default function ProtocolsScreen() {
                       <View style={s.trioLabelRow}>
                         <View style={[s.heroDotSm, { backgroundColor: col }]} />
                         <Text style={s.trioLabel} maxFontSizeMultiplier={trioCap}>{t(key)}</Text>
-                        {PixelRatio.getFontScale() > 1 ? <LineMeasure text={t(key)} style={s.trioLabel} onWidth={onTrioWord(k)} /> : null}
+                        {fontScale > 1 ? <LineMeasure text={t(key)} style={s.trioLabel} onWidth={onTrioWord(k)} /> : null}
                       </View>
                     </View>
                   ))}
