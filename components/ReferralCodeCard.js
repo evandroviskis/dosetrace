@@ -17,8 +17,8 @@ import DecoratedText from './DecoratedText';
 import { ClipboardPasteButton } from 'expo-clipboard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
-import { applyReferralCode, removeReferralCode, loadReferralCode, flushPendingAttribution, accountReferralSynced, applyPastedReferralCode, shouldOfferPaste } from '../lib/referralSync';
-import { referralCardModel, removeErrorKey, pastedFieldText, referralEntryView, pendingReferralText, referralBlocksPurchase } from '../lib/referralCard';
+import { applyReferralCode, removeReferralCode, loadReferralCode, flushPendingAttribution, accountReferralSynced, applyPastedReferralCode, shouldOfferPaste, deferReferralCode } from '../lib/referralSync';
+import { referralCardModel, removeErrorKey, pastedFieldText, referralEntryView, pendingReferralText, referralBlocksPurchase, referralDeferred, PURCHASE_WAIT_MS } from '../lib/referralCard';
 import { hasEverPurchased } from '../lib/entitlement';
 import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
@@ -27,11 +27,12 @@ import WholeWordText from './WholeWordText';
 // The message for each way Aplicar can fail (lib/referralCode applyReferralCode reasons).
 // 'locked' is not here: it turns the card locked (frame 5), never a generic error line.
 const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed' };
-const PURCHASE_WAIT_MS = 4000; // the paywall link waits at most this long for the store's answer
 
 // ref: { applyPending() } for the entry offer and the paywall (council 1.3.2): before buying, a code typed
-// but not applied is applied the same way as Aplicar; resolves false when that failed (except locked), so
-// the screen does not start the purchase and the card shows its error line (lib/referralCard referralReadyToBuy).
+// but not applied is applied the same way as Aplicar; resolves false only when the server said the code is
+// bad (shape, unknown, ended), so the screen does not start the purchase and the card shows its error line.
+// Gate B: an outage (offline / save) buys and keeps the typed code unchecked, checked later by
+// flushPendingAttribution; the screens wait at most PURCHASE_WAIT_MS (lib/referralCard referralReadyToBuy).
 export default forwardRef(function ReferralCodeCard({ kb, busy = false, showTitle = true, collapsible = false }, ref) {
   const { t } = useLanguage();
   const { colors } = useTheme();
@@ -117,7 +118,12 @@ export default forwardRef(function ReferralCodeCard({ kb, busy = false, showTitl
   }
 
   useImperativeHandle(ref, () => ({
-    applyPending: async () => !referralBlocksPurchase(await applyCode()),
+    applyPending: async () => {
+      const typed = pendingReferralText({ text: refText, code: refCode, locked: card.locked });
+      const r = await applyCode();
+      if (typed && referralDeferred(r)) await deferReferralCode(typed);
+      return !referralBlocksPurchase(r);
+    },
   }));
 
   // Remover asks the server first (lib/referralCode removeReferralCode). Only a removal that worked

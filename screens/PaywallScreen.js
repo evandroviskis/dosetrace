@@ -191,8 +191,9 @@ export default function PaywallScreen({ navigation, route }) {
     let premiumNow = false;
     let codeOk = true;
     try {
-      // A code typed but not applied is applied first, as Aplicar does (council 1.3.2); when that failed
-      // (except locked) nothing is bought and the card shows its error line.
+      // A code typed but not applied is applied first, as Aplicar does (council 1.3.2); only a code the
+      // server said is bad stops the purchase (the card shows its error line). An outage never does: the
+      // code is kept unchecked for later, and a slow check is waited at most PURCHASE_WAIT_MS (Gate B).
       codeOk = await referralReadyToBuy(referralCard.current);
       if (codeOk) {
         // creators AP4: a referral code applied here (decision 209) is on the RevenueCat customer before
