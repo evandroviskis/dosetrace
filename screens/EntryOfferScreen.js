@@ -28,6 +28,7 @@ import { offerModel, benefitRows, freePremiumRows, offerProductIds } from '../li
 import useFreeProtocolLimit from '../lib/useFreeProtocolLimit'; // OB-28: the account's free protocol count
 import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
 import ReferralCodeCard from '../components/ReferralCodeCard';
+import { referralReadyToBuy } from '../lib/referralCard';
 import { PRIVACY_URL, termsTarget } from '../lib/legalLinks';
 import { Analytics } from '../lib/analytics';
 import FeatureIcon from '../components/FeatureIcon';
@@ -62,6 +63,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
   const freeProtocols = route?.params?.freeProtocols ?? knownFree;
   const mounted = useRef(true);
   const busyRef = useRef(false); // one store action at a time
+  const referralCard = useRef(null); // the card: a code typed but not applied is applied before buying
   useEffect(() => () => { mounted.current = false; }, []);
 
   const [packages, setPackages] = useState([]);
@@ -186,16 +188,23 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     setPurchasing(true);
     let result = null;
     let premiumNow = false;
+    let codeOk = true;
     try {
-      // creators AP4: the code must be on the RevenueCat customer before the purchase.
-      // The server record too (creators AP5), without holding the purchase on the network.
-      flushPendingAttribution();
-      await syncReferralAttributes();
-      result = await purchasePackage(pkg);
-      if (result && result.success) premiumNow = !!(await getEntitlement().catch(() => ({ premium: false }))).premium;
+      // A code typed but not applied is applied first, as Aplicar does (council 1.3.2); when that failed
+      // (except locked) nothing is bought and the card shows its error line.
+      codeOk = await referralReadyToBuy(referralCard.current);
+      if (codeOk) {
+        // creators AP4: the code must be on the RevenueCat customer before the purchase.
+        // The server record too (creators AP5), without holding the purchase on the network.
+        flushPendingAttribution();
+        await syncReferralAttributes();
+        result = await purchasePackage(pkg);
+        if (result && result.success) premiumNow = !!(await getEntitlement().catch(() => ({ premium: false }))).premium;
+      }
     } finally {
       busyRef.current = false;
     }
+    if (!codeOk) { if (mounted.current) setPurchasing(false); return; }
     const outcome = purchaseOutcome(result, premiumNow);
     if (outcome === 'premium') Analytics.purchaseCompleted({ plan: model.selected, source: 'entry_offer' });
     if (!mounted.current) { if (outcome === 'premium' && onFinish) onFinish('purchased'); return; }
@@ -358,7 +367,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           </TouchableOpacity>
 
           {/* The referral code: the one shared card (components/ReferralCodeCard), always open here. */}
-          <ReferralCodeCard kb={kb} busy={busy} />
+          <ReferralCodeCard ref={referralCard} kb={kb} busy={busy} />
 
           {model.renewal ? <WholeWordText style={s.renewal}>{model.renewal}</WholeWordText> : null}
           {model.cta ? (

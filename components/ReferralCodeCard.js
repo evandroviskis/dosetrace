@@ -11,14 +11,14 @@
 // Locked (frame 5, AP3): the stored record says locked, or the store knows a purchase (lib/entitlement
 // hasEverPurchased): with a code, the code fixed; without one, "Nenhum" and the line saying why.
 // Theme tokens only (lib/theme), both themes.
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, forwardRef, useImperativeHandle } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Platform, AppState } from 'react-native';
 import DecoratedText from './DecoratedText';
 import { ClipboardPasteButton } from 'expo-clipboard';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useTheme } from '../lib/theme';
 import { applyReferralCode, removeReferralCode, loadReferralCode, flushPendingAttribution, accountReferralSynced, applyPastedReferralCode, shouldOfferPaste } from '../lib/referralSync';
-import { referralCardModel, removeErrorKey, pastedFieldText, referralEntryView } from '../lib/referralCard';
+import { referralCardModel, removeErrorKey, pastedFieldText, referralEntryView, pendingReferralText, referralBlocksPurchase } from '../lib/referralCard';
 import { hasEverPurchased } from '../lib/entitlement';
 import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
@@ -29,7 +29,10 @@ import WholeWordText from './WholeWordText';
 const REF_ERROR = { shape: 'eo_ref_invalid', unknown: 'eo_ref_unknown', ended: 'eo_ref_ended', offline: 'eo_ref_offline', save: 'eo_ref_save_failed' };
 const PURCHASE_WAIT_MS = 4000; // the paywall link waits at most this long for the store's answer
 
-export default function ReferralCodeCard({ kb, busy = false, showTitle = true, collapsible = false }) {
+// ref: { applyPending() } for the entry offer and the paywall (council 1.3.2): before buying, a code typed
+// but not applied is applied the same way as Aplicar; resolves false when that failed (except locked), so
+// the screen does not start the purchase and the card shows its error line (lib/referralCard referralReadyToBuy).
+export default forwardRef(function ReferralCodeCard({ kb, busy = false, showTitle = true, collapsible = false }, ref) {
   const { t } = useLanguage();
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
@@ -81,12 +84,20 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
 
   // Aplicar asks the server (lib/referralCode checkReferralCode). Only a code it says is valid is
   // applied; unknown / ended / could not check keep what she typed so she can fix it or try again.
+  // One run at a time: Aplicar and a purchase (applyPending) share it; resolves the server answer, or
+  // null when nothing was pending.
+  const applyRun = useRef(null);
   async function applyCode() {
-    if (refChecking || !refText.trim() || refText.trim().toUpperCase() === refCode) return;
+    if (applyRun.current) return applyRun.current;
+    if (!pendingReferralText({ text: refText, code: refCode, locked: card.locked })) return null;
+    applyRun.current = runApply(refText).finally(() => { applyRun.current = null; });
+    return applyRun.current;
+  }
+  async function runApply(text) {
     setRefChecking(true);
     setRefError(null);
-    const r = await applyReferralCode(refText);
-    if (!mounted.current) return;
+    const r = await applyReferralCode(text);
+    if (!mounted.current) return r;
     setRefChecking(false);
     if (r.ok) {
       setRefCode(r.code);
@@ -96,13 +107,18 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
       // RevenueCat + the server record (AP4, AP5); pending if offline. The answer may bring the
       // account's first code back (recorded_code): then that one is shown.
       flushPendingAttribution().then(() => refreshCode()).catch(() => {});
-      return;
+      return r;
     }
     // Locked (after the first purchase): no error line, the stored record is read again and the card
     // turns into frame 5 (the code fixed, with the line saying why).
-    if (r.reason === 'locked') { refreshCode(); return; }
+    if (r.reason === 'locked') { refreshCode(); return r; }
     setRefError(t(REF_ERROR[r.reason] || 'eo_ref_save_failed'));
+    return r;
   }
+
+  useImperativeHandle(ref, () => ({
+    applyPending: async () => !referralBlocksPurchase(await applyCode()),
+  }));
 
   // Remover asks the server first (lib/referralCode removeReferralCode). Only a removal that worked
   // clears the row; locked (after the first purchase) shows the account's code again; offline keeps it.
@@ -234,7 +250,7 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
       </View>
     </>
   );
-}
+});
 
 const makeStyles = (c) => StyleSheet.create({
   coupon: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.tick, backgroundColor: c.raised },

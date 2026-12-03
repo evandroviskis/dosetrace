@@ -276,7 +276,7 @@ test('RK-16: the entry offer does not crash on the new reasons: locked turns the
   assert.match(read('screens', 'EntryOfferScreen.js'), /<ReferralCodeCard\b/, 'the entry offer renders the shared card (decision 209)');
   const src = read('components', 'ReferralCodeCard.js');
   const apply = src.slice(src.indexOf('async function applyCode'), src.indexOf('async function removeCode'));
-  assert.match(apply, /r\.reason === 'locked'\) \{ refreshCode\(\); return; \}/);
+  assert.match(apply, /r\.reason === 'locked'\) \{ refreshCode\(\); return(?: r)?; \}/);
   const rm = src.slice(src.indexOf('async function removeCode'), src.indexOf('async function pasteCode'));
   assert.match(rm, /const r = await removeReferralCode\(\)/);
   assert.match(rm, /r && r\.ok/);

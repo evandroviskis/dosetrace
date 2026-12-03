@@ -43,6 +43,7 @@ import { Analytics } from '../lib/analytics';
 import CheckMark from '../components/CheckMark';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReferralCodeCard from '../components/ReferralCodeCard';
+import { referralReadyToBuy } from '../lib/referralCard';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
 import WholeWordText from '../components/WholeWordText';
@@ -81,6 +82,7 @@ export default function PaywallScreen({ navigation, route }) {
   const plansY = useRef(0);
   const mounted = useRef(true);
   const busyRef = useRef(false); // one store action at a time (two taps in one frame start one)
+  const referralCard = useRef(null); // the card: a code typed but not applied is applied before buying
   useEffect(() => () => { mounted.current = false; }, []);
   // Which entry point sent the user here (serum card, PDF wall, settings, protocol limit,
   // preview sheet, …) — for per-source conversion.
@@ -187,17 +189,24 @@ export default function PaywallScreen({ navigation, route }) {
     setPurchasing(true);
     let result = null;
     let premiumNow = false;
+    let codeOk = true;
     try {
-      // creators AP4: a referral code applied here (decision 209) is on the RevenueCat customer before
-      // the purchase; the server record too (AP5), without holding the purchase on the network.
-      flushPendingAttribution();
-      await syncReferralAttributes();
-      result = await purchasePackage(pkg);
-      // Refresh the ONE entitlement helper (it also writes the offline cache at once).
-      if (result && result.success) premiumNow = !!(await getEntitlement().catch(() => ({ premium: false }))).premium;
+      // A code typed but not applied is applied first, as Aplicar does (council 1.3.2); when that failed
+      // (except locked) nothing is bought and the card shows its error line.
+      codeOk = await referralReadyToBuy(referralCard.current);
+      if (codeOk) {
+        // creators AP4: a referral code applied here (decision 209) is on the RevenueCat customer before
+        // the purchase; the server record too (AP5), without holding the purchase on the network.
+        flushPendingAttribution();
+        await syncReferralAttributes();
+        result = await purchasePackage(pkg);
+        // Refresh the ONE entitlement helper (it also writes the offline cache at once).
+        if (result && result.success) premiumNow = !!(await getEntitlement().catch(() => ({ premium: false }))).premium;
+      }
     } finally {
       busyRef.current = false;
     }
+    if (!codeOk) { if (mounted.current) setPurchasing(false); return; }
     const outcome = purchaseOutcome(result, premiumNow);
     // A real purchase is counted and reported back even if the screen has closed meanwhile.
     if (outcome === 'premium') {
@@ -342,7 +351,7 @@ export default function PaywallScreen({ navigation, route }) {
 
               {/* Decision 209 (docs/design/codigo-indicacao-paywall-ajustes.html): "Tenho um código de
                   indicação" under the plans, above the buy buttons; it opens the same card in place. */}
-              <ReferralCodeCard kb={kb} busy={purchasing || restoring} collapsible />
+              <ReferralCodeCard ref={referralCard} kb={kb} busy={purchasing || restoring} collapsible />
 
               {lifetimePkg && (
                 <View style={s.lifetime}>

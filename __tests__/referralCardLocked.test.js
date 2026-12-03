@@ -80,7 +80,7 @@ test('RCL-5: the screen keeps the record\'s locked flag and draws the locked car
 test('RCL-6: Aplicar or Remover answering locked switch to the locked card, never the generic error', () => {
   assert.doesNotMatch(SRC, /locked: 'eo_ref_save_failed'/, 'locked is no longer mapped to "could not save"');
   const apply = SRC.slice(SRC.indexOf('async function applyCode'), SRC.indexOf('async function removeCode'));
-  assert.match(apply, /r\.reason === 'locked'\) \{ refreshCode\(\); return; \}/);
+  assert.match(apply, /r\.reason === 'locked'\) \{ refreshCode\(\); return(?: r)?; \}/);
   assert.equal(C.removeErrorKey({ ok: false, reason: 'locked', code: 'ANA-IG' }), null);
   const remove = SRC.slice(SRC.indexOf('async function removeCode'), SRC.indexOf('async function pasteCode'));
   assert.match(remove, /refreshCode\(\)/, 'Remover locked reads the record again (now locked: true)');
