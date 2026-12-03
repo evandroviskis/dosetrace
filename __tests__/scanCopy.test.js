@@ -75,12 +75,15 @@ test('S-24: cloud backup / sync is never sold as Premium (it is free for everyon
 test('S-24: the paywall scans row names the one pool and the free side says 3 / month (6 languages)', () => {
   const row = valuesOf('pw_scans_row');
   assert.equal(row.length, 6, 'pw_scans_row exists in 6 languages');
-  for (const s of row) assert.match(s, /\(.+,.+,.+\)/, 'labs, vaccines, vials: ' + s);
+  // since pick B (panel 220, 2026-12-03) the three kinds sit on the detail line under the short name
+  const detail = valuesOf('pw_scans_row_detail');
+  assert.equal(detail.length, 6, 'pw_scans_row_detail exists in 6 languages');
+  for (const s of detail) assert.match(s, /^[^()]+,[^()]+,[^()]+$/, 'labs, vaccines, vials: ' + s);
   const per = valuesOf('pw_per_month');
   assert.equal(per.length, 6);
   for (const s of per) assert.match(s, /^\{n\} \/ /);
   const { comparisonRows, FREE_SCANS_PER_MONTH } = require('../lib/paywallPlans');
   assert.equal(FREE_SCANS_PER_MONTH, 3);
   const rows = comparisonRows((k) => ({ pw_per_month: '{n} / month', pw_free_days: '{n} days' }[k] || k), { freeFoodDays: 7 });
-  assert.deepEqual(rows.find((r) => r.label === 'pw_scans_row'), { label: 'pw_scans_row', free: '3 / month' });
+  assert.deepEqual(rows.find((r) => r.label === 'pw_scans_row'), { label: 'pw_scans_row', detail: 'pw_scans_row_detail', free: '3 / month' });
 });

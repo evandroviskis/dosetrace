@@ -420,12 +420,24 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
     : v === false
       ? <Text style={s.cmpNo}>—</Text>
       : <WholeWordText style={[s.cmpAmount, premium && s.cmpPremiumText]}>{v}</WholeWordText>);
+  // A row with a detail (AI scans, founder pick B, panel 220, 2026-12-03): the short name at the normal
+  // size and the detail under it, smaller, in ink3; neither shrinks, the detail may wrap (de).
   const row = (r) => (
     <View key={r.label} style={s.cmpRow}>
-      <View style={[s.cmpLabelCol, s.cmpLabelWrap]}>
-        <FeatureIcon name={r.icon} size={18} color={colors.ink2} />
-        <Text style={s.cmpLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{r.label}</Text>
-      </View>
+      {r.detail ? (
+        <View style={[s.cmpLabelCol, s.cmpLabelWrap, s.cmpLabelTop]}>
+          <FeatureIcon name={r.icon} size={18} color={colors.ink2} />
+          <View style={s.cmpLabelStack}>
+            <WholeWordText style={s.cmpLabel}>{r.label}</WholeWordText>
+            <WholeWordText style={s.cmpDetail}>{r.detail}</WholeWordText>
+          </View>
+        </View>
+      ) : (
+        <View style={[s.cmpLabelCol, s.cmpLabelWrap]}>
+          <FeatureIcon name={r.icon} size={18} color={colors.ink2} />
+          <Text style={s.cmpLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{r.label}</Text>
+        </View>
+      )}
       <View style={s.cmpFree}>{cell(r.free, false)}</View>
       <View style={s.cmpCell}>{cell(r.premium, true)}</View>
     </View>
@@ -595,6 +607,9 @@ const makeStyles = (c) => StyleSheet.create({
   cmpGroup: { fontSize: 13, lineHeight: 18, color: c.ink3, paddingTop: 6, paddingBottom: 0 },
   cmpSep: { height: StyleSheet.hairlineWidth, backgroundColor: c.line, marginTop: 4, marginRight: 96 },
   cmpLabel: { flexShrink: 1, fontSize: 14, lineHeight: 18, color: c.ink },
+  cmpLabelTop: { alignItems: 'flex-start' },
+  cmpLabelStack: { flex: 1, minWidth: 0 },
+  cmpDetail: { fontSize: 12, lineHeight: 16, color: c.ink3 },
   cmpNo: { fontSize: 15, fontWeight: '600', color: c.ink3 },
   cmpAmount: { fontSize: 13, lineHeight: 16, color: c.ink2, textAlign: 'center', fontVariant: ['tabular-nums'] },
   cmpPremiumText: { color: c.data, fontWeight: '700' },

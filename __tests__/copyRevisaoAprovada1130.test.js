@@ -51,7 +51,9 @@ test('1: approved wording, a sample of each area (pt)', () => {
 test('1: one name for the same thing in every language', () => {
   for (const l of L6) {
     for (const k of ['nutri_locked_cta', 'nutri_grace_cta', 'preview_unlock_cta']) assert.equal(T[l][k], T[l].ob_limit_premium, `${l} ${k}`);
+    // the AI-scans row is a name + a detail line since pick B (panel 220, 2026-12-03): both equal on both screens
     assert.equal(T[l].eo_cmp_ai_reads, T[l].pw_scans_row, l);
+    assert.equal(T[l].eo_cmp_ai_reads_detail, T[l].pw_scans_row_detail, l);
     assert.equal(T[l].paywall_free_feat_1, T[l].eo_cmp_syringe, l);
     assert.equal(T[l].protocols_vial_past, T[l].vials_expired, l);
   }

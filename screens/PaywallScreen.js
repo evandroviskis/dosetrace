@@ -427,7 +427,15 @@ export default function PaywallScreen({ navigation, route }) {
             </View>
             {rows.map((r, i) => (
               <View key={i} style={[s.cmpRow, s.rowSep]}>
-                <WholeWordText style={[s.cmpLabel, s.cmpLabelCol]}>{r.label}</WholeWordText>
+                {/* AI scans: the same name and detail as the Grátis e Premium sheet (panel 220, 2026-12-03) */}
+                {r.detail ? (
+                  <View style={s.cmpLabelCol}>
+                    <WholeWordText style={s.cmpLabel}>{r.label}</WholeWordText>
+                    <WholeWordText style={s.cmpDetail}>{r.detail}</WholeWordText>
+                  </View>
+                ) : (
+                  <WholeWordText style={[s.cmpLabel, s.cmpLabelCol]}>{r.label}</WholeWordText>
+                )}
                 <View style={s.cmpCell}>
                   {r.free === true
                     ? <CheckMark size={18} color={colors.ink} />
@@ -545,6 +553,7 @@ const makeStyles = (c) => StyleSheet.create({
   cmpHead: { fontSize: 12, lineHeight: 16, fontWeight: '500', color: c.ink2 },
   cmpHeadPremium: { color: c.data, fontWeight: '700' },
   cmpLabel: { fontSize: 15, lineHeight: 20, color: c.ink },
+  cmpDetail: { fontSize: 13, lineHeight: 18, color: c.ink3 },
   cmpNo: { fontSize: 15, fontWeight: '600', color: c.ink3 },
   cmpAmount: { fontSize: 12, lineHeight: 16, color: c.ink, textAlign: 'center', fontVariant: ['tabular-nums'] },
 
