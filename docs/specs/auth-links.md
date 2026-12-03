@@ -14,17 +14,17 @@ Escrita em 2026-12-03 pela sessão do painel, que cuida do site. RASCUNHO: o des
    - `https://dosetrace.io/auth/reset?token_hash={{ .TokenHash }}&type=recovery`
    - `https://dosetrace.io/auth/confirm?token_hash={{ .TokenHash }}&type=email`
 
-**Linguagem (Evandro, 03/12, na sessão app):** "Padronizar com o que é visto por aí. O link expirou ao invés de o link não vale mais." As frases seguem o padrão dos apps (Link expirado, Criar nova senha, Redefinir senha, Senha alterada, Confirme seu e-mail, E-mail confirmado) e, na construção, a tabela comum da sessão app (`docs/design/textos-links-padrao.md`, branch feat/referral-link), para o site e o app usarem as mesmas palavras.
+**Linguagem (Evandro, 03/12, na sessão app):** "Padronizar com o que é visto por aí. O link expirou ao invés de o link não vale mais." As frases seguem o padrão dos apps (Link expirado, Criar nova senha, Redefinir senha, Senha alterada, Confirme seu e-mail, E-mail confirmado) alinhadas palavra por palavra à tabela comum da sessão app (`docs/design/textos-links-padrao.md`, feat/referral-link, commit cb8026e2): "Crie uma nova senha", "Nova senha", "Confirmar senha", "Salvar nova senha", "Senha atualizada", "As senhas não coincidem.", "A senha deve ter pelo menos 6 caracteres.", "Link expirado", "Enviar novo link", "Verifique seu e-mail", "Usar outro e-mail", "E-mail confirmado"; os outros 5 idiomas saem da mesma tabela.
 
 ## 1. O que muda
 1. **/auth/reset?token_hash=…&type=recovery**, em 3 passos:
    - **Passo 1:** a página abre com "Redefinir senha" e um botão **Continuar**. Nada é gasto só por abrir, porque leitores de e-mail e antivírus abrem links sozinhos.
    - **Passo 2:** ao tocar em Continuar, a página confirma o link no Supabase (`POST /auth/v1/verify` com `{ type: 'recovery', token_hash }`, a mesma coisa que `verifyOtp`). Então mostra o formulário: senha nova, repetir senha, botão para mostrar a senha e as regras. Mínimo de 6 caracteres, o mesmo do app (lib/authFlow.js MIN_PASSWORD = 6) e do Supabase; a frase de senha curta é a do app (auth_password_too_short, nos 6 idiomas).
-   - **Passo 3:** ao salvar (`PUT /auth/v1/user` com a sessão recebida), aparece "Senha alterada" / "Sua senha foi alterada com sucesso. Abra o DoseTrace e entre com a nova senha." Junto vêm o botão "Abrir o DoseTrace" (no celular) e os botões das lojas. A sessão do navegador é encerrada em seguida (`POST /auth/v1/logout`) e nada fica guardado no navegador.
+   - **Passo 3:** ao salvar (`PUT /auth/v1/user` com a sessão recebida), aparece "Senha atualizada" / "Abra o DoseTrace e entre com seu e-mail e a nova senha." Junto vêm o botão "Abrir o DoseTrace" (no celular) e os botões das lojas. A sessão do navegador é encerrada em seguida (`POST /auth/v1/logout`) e nada fica guardado no navegador.
    - Funciona em qualquer aparelho e em qualquer navegador. Não há o limite de 5 minutos do PKCE; vale o prazo do link do Supabase.
-2. **/auth/confirm?token_hash=…&type=email** (aceita também `signup`): botão **Confirmar e-mail** → "E-mail confirmado" / "Seu e-mail foi confirmado com sucesso. Abra o DoseTrace e entre na sua conta." Depois vêm os mesmos botões, e a sessão também é encerrada.
+2. **/auth/confirm?token_hash=…&type=email** (aceita também `signup`): botão **Confirmar e-mail** → "E-mail confirmado" / "Seu e-mail foi confirmado. Abra o DoseTrace e entre." Depois vêm os mesmos botões, e a sessão também é encerrada.
 3. **Erros, com texto claro e o caminho seguinte:**
-   - link vencido ou já usado: "Link expirado" / "Este link expirou ou já foi usado. Para receber um novo, abra o app e toque em Entrar → Esqueceu a senha?";
+   - link vencido ou já usado: "Link expirado". No reset: "Este link expirou ou já foi usado. Digite seu e-mail para receber um novo.", campo de e-mail e botão **Enviar novo link** (`POST /auth/v1/recover`, chave pública), depois "Verifique seu e-mail" / "Se houver uma conta com {email}, enviamos um novo link." (o servidor responde igual exista a conta ou não) e o botão "Usar outro e-mail". Na confirmação: "Este link expirou ou já foi usado. Se você já confirmou seu e-mail, basta entrar.";
    - sem internet: tentar de novo;
    - senha recusada pelo servidor (curta ou fraca): mostrar o motivo;
    - as duas senhas diferentes.
