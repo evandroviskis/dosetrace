@@ -166,3 +166,32 @@ test('GB-L1: confirmLinkIsolated gives up after the ceiling with a transient tim
   assert.match(fn, /await withLinkCeiling\(temp\.auth\.verifyOtp\(/);
   assert.match(src, /import \{[^}]*withLinkCeiling[^}]*\} from '\.\/recoveryFlow'/);
 });
+
+// Gate B (c7cde9db, LOW): the isolated verify of a confirm link left a live throwaway session on the
+// server. After it worked, the temp client signs out (scope local), best effort and not awaited; never
+// the main client, never after a failed verify.
+test('GB-L2: after a confirm link worked, the throwaway session is signed out on the temp client only, not awaited', async () => {
+  const server = fakeServer('CONF');
+  const signOuts = [];
+  const gc = client(server);
+  gc.signOut = (o) => { signOuts.push(o); return new Promise(() => {}); }; // never answers: not awaited
+  const mainCalls = [];
+  const confirm = loadFn('lib/recoveryLink.js', 'export async function confirmLinkIsolated(', 'confirmLinkIsolated', {
+    parseAuthLink: R.parseAuthLink,
+    isolatedClient: () => ({ auth: gc }),
+    withLinkCeiling: R.withLinkCeiling,
+    supabase: { auth: new Proxy({}, { get: (_, k) => { mainCalls.push(k); return () => ({}); } }) },
+  });
+  assert.deepEqual(await confirm('dosetrace://confirm-email?token_hash=CONF&type=signup'), { ok: true });
+  assert.deepEqual(signOuts, [{ scope: 'local' }]);
+  // A failed verify: no session, nothing to sign out.
+  assert.ok((await confirm('dosetrace://confirm-email?token_hash=OLD&type=signup')).error);
+  assert.equal(signOuts.length, 1);
+  // A sign-out that fails (rejects or throws) changes nothing.
+  gc.signOut = () => Promise.reject(new Error('net'));
+  assert.deepEqual(await confirm('dosetrace://confirm-email?token_hash=CONF&type=signup'), { ok: true });
+  gc.signOut = () => { throw new Error('sync'); };
+  assert.deepEqual(await confirm('dosetrace://confirm-email?token_hash=CONF&type=signup'), { ok: true });
+  assert.deepEqual(mainCalls, [], 'the main client is never touched');
+  await new Promise((r) => setImmediate(r)); // an unhandled rejection would fail the run
+});

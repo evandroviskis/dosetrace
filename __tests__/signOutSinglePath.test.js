@@ -77,6 +77,8 @@ test('a second tap while signing out does nothing', async () => {
 const ALLOWED_SIGNOUT = {
   // The Apple revoke listener signs out locally WITHOUT the intent flag (no wipe: not a deletion).
   'App.js': 'Apple credential revoked: plain local sign-out, no intent flag, data kept',
+  // Gate B (c7cde9db): the throwaway session of an isolated confirm-link verify, on the temp client only.
+  'lib/recoveryLink.js': 'isolated client only (temp.auth.signOut), never the main client',
 };
 function files(dir) {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
@@ -95,4 +97,7 @@ test('guard: nothing outside lib/signOutCore and lib/authIntent arms the flag or
   }
   const app = fs.readFileSync(path.join(ROOT, 'App.js'), 'utf8');
   assert.equal((app.match(/auth\.signOut\(/g) || []).length, 2, 'only the Apple revoke listener (and its fallback)');
+  const rl = fs.readFileSync(path.join(ROOT, 'lib/recoveryLink.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
+  const calls = rl.match(/[\w.]*auth\.signOut\(/g) || [];
+  assert.deepEqual(calls, ['temp.auth.signOut('], 'recoveryLink signs out only its isolated temp client');
 });
