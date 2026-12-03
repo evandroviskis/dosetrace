@@ -1,0 +1,4 @@
+{
+  "webcredentials": { "apps": ["A4X4HHAKG7.io.outcom.dosetrace"] },
+  "applinks": { "details": [ { "appIDs": ["A4X4HHAKG7.io.outcom.dosetrace"], "components": [ { "/": "/auth/reset*" }, { "/": "/auth/confirm*" } ] } ] }
+}
