@@ -286,7 +286,9 @@ const SHOWN = 5;
 // 'dragStart', 'momentumStart', 'settled' (every rest), 'tap' (a row tap or a VoiceOver adjust).
 // A touch that ends on the same row still counts (the reminder-time wheel enables Done on it, so
 // 12:00 itself can be chosen, MF-15), and Done waits while the column moves (MF-16).
-function WheelColumn({ values, index, onPick, onInteract, s }) {
+// label: what the column holds (Mês, Dia, Ano, Hora, Minuto, AM/PM): without it VoiceOver read every value of
+// the column as its label ("jan., fev., …, dez."). The chosen row is the value; swipe up / down turns it.
+function WheelColumn({ values, index, onPick, onInteract, label, s }) {
   const ref = useRef(null);
   const [live, setLive] = useState(index);
   const lastSent = useRef(index);
@@ -309,6 +311,7 @@ function WheelColumn({ values, index, onPick, onInteract, s }) {
       style={s.wheelCol}
       accessible
       accessibilityRole="adjustable"
+      accessibilityLabel={label}
       accessibilityValue={{ text: values[live] }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
@@ -343,12 +346,13 @@ function WheelColumn({ values, index, onPick, onInteract, s }) {
 }
 export function DTWheel({ columns, onChange, onInteract }) {
   const { colors: c } = useTheme();
+  const { t } = useLanguage();
   const s = useMemo(() => sheetStyles(c), [c]);
   return (
     <View style={s.wheel}>
       <View style={s.wheelBand} pointerEvents="none" />
       {columns.map((col, ci) => (
-        <WheelColumn key={ci} values={col.values} index={col.index} onPick={(i) => onChange(ci, i)} onInteract={onInteract ? (ev) => onInteract(ev, ci) : undefined} s={s} />
+        <WheelColumn key={ci} values={col.values} index={col.index} label={col.kind ? t(`wheel_${col.kind}`) : undefined} onPick={(i) => onChange(ci, i)} onInteract={onInteract ? (ev) => onInteract(ev, ci) : undefined} s={s} />
       ))}
     </View>
   );

@@ -216,7 +216,7 @@ export default function FoodLogHero({ variant = 'journey', onChanged, onReady, p
       {checkLine && <WholeWordText style={s.check}>{checkLine}</WholeWordText>}
       {locked && <View style={s.cta}><WholeWordText style={s.ctaText}>{t('nutri_locked_cta')}</WholeWordText></View>}
       {emph && (
-        <TouchableOpacity style={s.emphCta} onPress={openFood} activeOpacity={0.8} accessibilityRole="button">
+        <TouchableOpacity style={s.emphCta} onPress={openFood} activeOpacity={0.8} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <WholeWordText style={s.emphCtaText}>{t('nutri_hero_cta')}</WholeWordText>
         </TouchableOpacity>
       )}

@@ -102,6 +102,7 @@ import FeatureExplainerGate from '../components/FeatureExplainerGate';
 import SyringeScale from './components/SyringeScale';
 import { DTSheet, DTActionSheet, DTPickerSheet, DTWheel, VialCells, SyringeRuler, StepGlyph, RULER, rulerX, EndDateSheet, SystemPicker } from './components/ProtocolParts';
 import { dateColumns, dateAfter, timeColumns, timeAfter, WHEEL_IDLE, wheelMotion } from '../lib/wheelPick';
+import { rowButtonA11y } from '../lib/a11yRow';
 import RowChevron from '../components/RowChevron';
 import FoldChevron from '../components/FoldChevron';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -764,14 +765,20 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
   const showDays = vialDaysLeft != null && !past;
   const sz = sizeLabel(p, vial, t, language);
 
+  // With Concluir on the card (A-42) the card is a container for the screen reader: its words are the card's own
+  // button (rowButtonA11y) and Concluir is its own button beside it; before, VoiceOver read "…, Pó para diluir,
+  // Concluir" as one button and never reached Concluir (2026-12-03). The finger's taps are unchanged.
+  const open = () => onOpen(p.id);
   return (
     <TouchableOpacity
       style={book ? [s.pcard, s.pcardBook, selected && s.pcardSel] : s.pcard}
       activeOpacity={0.75}
-      onPress={() => onOpen(p.id)}
+      onPress={open}
+      accessible={!onTake}
       accessibilityRole="button"
       accessibilityState={book ? { selected } : undefined}
     >
+      <View style={s.pcardBody} {...(onTake ? rowButtonA11y(open, Platform.OS, { accessibilityState: book ? { selected } : undefined }) : {})}>
       <View style={s.pcardTop}>
         <View style={[s.pdot, { backgroundColor: displayColor(p.color) || c.data }]} />
         <View style={s.pcardInfo}>
@@ -819,9 +826,10 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
           <View key={g} style={s.otag}><WholeWordText style={s.otagText}>{t(g) || g}</WholeWordText></View>
         )) : null}
       </View>
+      </View>
       {/* A-42: only when Today would show this dose as actionable; Today runs the take. */}
       {onTake ? (
-        <TouchableOpacity style={s.ptake} onPress={onTake} accessibilityRole="button">
+        <TouchableOpacity style={s.ptake} onPress={onTake} accessibilityRole="button" accessibilityLabel={`${t('today_mark_taken')}, ${p.compound_id ? t(p.compound_id) : p.name}`}>
           <WholeWordText style={s.ptakeText} numberOfLines={1}>{t('today_mark_taken')}</WholeWordText>
         </TouchableOpacity>
       ) : null}
@@ -4279,6 +4287,8 @@ const protocolsGraduated = (c) => ({
   pcardBook: { borderWidth: 2, borderColor: 'transparent' },
   pcardSel: { borderColor: c.ink },
   pcardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  // The card's words (name, supply, tags) as one block: the card's gap between them, so nothing moves.
+  pcardBody: { gap: 10 },
   pdot: { width: 10, height: 10, borderRadius: 5, marginTop: 7 },
   pcardInfo: { flex: 1, minWidth: 0, gap: 3 },
   pname: { fontSize: 18, fontWeight: '700', color: c.ink, lineHeight: 23 },

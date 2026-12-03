@@ -76,6 +76,7 @@ import { errorSheet, errorTitle } from '../lib/errorSheet';
 import { invokeAI, AI_DOC_WAIT_MS } from '../lib/aiWait';
 import { scanResult, parseLabInput, labValueText, labNumberText, labInputText, chartPoints, isWordResult } from '../lib/labValue';
 import { todayLocal, wheelColumns, wheelAfter } from '../lib/bodyDates';
+import { rowButtonA11y } from '../lib/a11yRow';
 import { fetchScanUsage, scanUsageLine, scanUsageShown } from '../lib/scanUsage';
 import { movedCardKey, applyLabelMoves } from '../lib/labDateMove';
 import CollapsibleSection from '../components/CollapsibleSection';
@@ -1511,22 +1512,27 @@ export default function BodyScreen({ navigation, route }) {
 
             {viewMode === 'marker' && markerSeries.length > 0 && (
               <View style={s.list}>
+                {/* The row is a container for the screen reader (2026-12-03: the star inside it was out of
+                    VoiceOver's reach): the star is its own button, the rest of the row is the row's button
+                    (rowButtonA11y, same action as the row). The finger's taps are unchanged. */}
                 {markerSeries.map((mk, i) => (
                   <TouchableOpacity
                     key={mk.key}
                     style={[s.li, i > 0 && s.liLine]}
                     onPress={() => (inBook ? selectMarker(mk.key) : openMarker(mk.key))}
+                    accessible={false}
                   >
                     <TouchableOpacity
                       style={s.starBtn}
                       onPress={() => toggleFavorite(mk.marker)}
                       hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                       accessibilityRole="button"
-                      accessibilityLabel={t('blood_favorites')}
+                      accessibilityLabel={`${t('blood_favorites')}, ${markerLabel(mk.marker, language)}`}
                       accessibilityState={{ selected: mk.isFav }}
                     >
                       <StarGlyph color={mk.isFav ? colors.ink : colors.ink3} filled={mk.isFav} size={20} />
                     </TouchableOpacity>
+                    <View style={s.liBody} {...rowButtonA11y(() => (inBook ? selectMarker(mk.key) : openMarker(mk.key)), Platform.OS)}>
                     <View style={[s.grow, s.col2]}>
                       <WholeWordText style={s.head}>{markerLabel(mk.marker, language)}</WholeWordText>
                       <WholeWordText style={[s.foot, s.tnum]}>
@@ -1535,6 +1541,7 @@ export default function BodyScreen({ navigation, route }) {
                     </View>
                     <WholeWordText style={isWordResult(mk.latest) ? s.valueWords : s.value}>{labValueText(mk.latest, language)}</WholeWordText>
                     <Chevron color={colors.tick} />
+                    </View>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -2049,6 +2056,8 @@ const labsGraduated = (c) => ({
   list: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 16 },
   foldList: { paddingHorizontal: 16 },
   li: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10 },
+  // The marker row beside its star: the row's own gap and alignment, so nothing moves.
+  liBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   liLine: { borderTopWidth: 1, borderTopColor: c.line },
   starBtn: { width: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -6, marginRight: -4 },
 

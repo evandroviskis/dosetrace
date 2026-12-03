@@ -200,7 +200,7 @@ export default function AgeConfirmScreen({ session }) {
         </View>
       </ScrollView>
       <DTPickerSheet visible={wheelOpen} title={t('profile_birth_year')} doneLabel={t('done')} onDone={() => { setYear(years[wheelIndex]); setWheelOpen(false); }}>
-        <DTWheel columns={[{ values: years.map(String), index: wheelIndex }]} onChange={(_c, i) => setWheelIndex(i)} />
+        <DTWheel columns={[{ kind: 'year', values: years.map(String), index: wheelIndex }]} onChange={(_c, i) => setWheelIndex(i)} />
       </DTPickerSheet>
       <DTSheet config={sheet} onClose={closeSheet} />
     </SafeAreaView>
