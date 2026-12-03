@@ -552,13 +552,9 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
             // exists and stashes it locally. onDone marks it seen and drops the
             // user onto AuthScreen; applyPendingProfile writes the stash to the
             // account right after SIGNED_IN.
-            <>
             <Stack.Screen name="OnboardingFlow">
               {() => <OnboardingFlowScreen onDone={onFinishOnboarding} />}
             </Stack.Screen>
-            <Stack.Screen name="EntryOffer">{(props) => <EntryOfferScreen {...props} onFinish={() => {}} />}</Stack.Screen>
-            <Stack.Screen name="Paywall" component={PaywallScreen} />
-            </>
           )
         ) : accountHeld ? (
           // DV-242: the local data still belongs to another account — an empty screen (the boot
@@ -930,9 +926,6 @@ export default function App() {
       if (target) nav.navigate('Main', target);
     }
     flushPendingNav();
-    if (!global.__evidenceJump) { global.__evidenceJump = true;
-    setTimeout(() => { try { navigationRef.current.navigate('EntryOffer', { freeProtocols: 1 }); } catch (e) {} }, 2500);
-    setTimeout(() => { try { navigationRef.current.navigate('Paywall', { source: 'evidence' }); } catch (e) {} }, 4500); }
   }, [flushPendingNav]);
   // Each tap is routed once, whether it comes from the running listener or the
   // launch path (persisted, so a relaunch never replays an old tap). A-171: no age limit on
