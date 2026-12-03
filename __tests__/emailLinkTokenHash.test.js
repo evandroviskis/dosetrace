@@ -120,6 +120,7 @@ test('a token-hash confirm link while signed in is verified in an isolated clien
   const confirm = loadFn('lib/recoveryLink.js', 'export async function confirmLinkIsolated(', 'confirmLinkIsolated', {
     parseAuthLink: R.parseAuthLink,
     isolatedClient: () => ({ auth: client(server) }),
+    withLinkCeiling: R.withLinkCeiling,
     supabase: { auth: new Proxy({}, { get: (_, k) => { mainCalls.push(k); return () => ({}); } }) },
   });
   assert.deepEqual(await confirm('dosetrace://confirm-email?token_hash=CONF&type=signup'), { ok: true });
@@ -137,4 +138,31 @@ test('a token-hash confirm link while signed in is verified in an isolated clien
   const app = fs.readFileSync(path.join(__dirname, '..', 'App.js'), 'utf8');
   const branch = app.slice(app.indexOf('if (isConfirm) {'), app.indexOf('const { ok, error } = await exchangeAuthCodeFromUrl(u);'));
   assert.match(branch, /if \(hasSession\) \{[\s\S]*await confirmLinkIsolated\(u\)/);
+});
+
+// Gate B (c7cde9db, LOW): the isolated verify of a confirm link had no ceiling; a network that is up but
+// carries nothing held it forever and the link could not be tapped again. verifyOtp now races 10 s and
+// answers { error: { message: 'timeout' } }, which isTransientLinkError lets be tapped again.
+test('GB-L1: confirmLinkIsolated gives up after the ceiling with a transient timeout error', async () => {
+  assert.equal(R.LINK_CEILING_MS, 10000);
+  assert.equal(R.isTransientLinkError({ message: 'timeout' }), true, 'the link can be tapped again');
+  // withLinkCeiling: the answer when it comes in time, the timeout error otherwise.
+  assert.deepEqual(await R.withLinkCeiling(Promise.resolve({ data: 1 }), 50), { data: 1 });
+  assert.deepEqual(await R.withLinkCeiling(new Promise(() => {}), 10), { error: { message: 'timeout' } });
+  const hang = { auth: { verifyOtp: () => new Promise(() => {}), signOut: async () => ({}) } };
+  const confirm = loadFn('lib/recoveryLink.js', 'export async function confirmLinkIsolated(', 'confirmLinkIsolated', {
+    parseAuthLink: R.parseAuthLink,
+    isolatedClient: () => hang,
+    withLinkCeiling: (p) => R.withLinkCeiling(p, 20),
+    supabase: {},
+  });
+  const t0 = Date.now();
+  const r = await confirm('dosetrace://confirm-email?token_hash=SLOW&type=signup');
+  assert.deepEqual(r, { error: { message: 'timeout' } });
+  assert.ok(Date.now() - t0 < 1000);
+  assert.equal(R.isTransientLinkError(r.error), true);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'lib', 'recoveryLink.js'), 'utf8');
+  const fn = src.slice(src.indexOf('export async function confirmLinkIsolated('), src.indexOf('async function writePending('));
+  assert.match(fn, /await withLinkCeiling\(temp\.auth\.verifyOtp\(/);
+  assert.match(src, /import \{[^}]*withLinkCeiling[^}]*\} from '\.\/recoveryFlow'/);
 });
