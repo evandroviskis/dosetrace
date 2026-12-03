@@ -414,6 +414,7 @@ p { margin: 0; }
 .footer .f-col h4 { font-family: var(--font-head); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 14px; }
 .footer .f-col a { display: block; color: var(--ink-soft); font-size: 14.5px; padding: 5px 0; transition: color .18s; }
 .footer .f-col a:hover { color: var(--accent); }
+.footer .f-col .f-text { display: block; color: var(--ink-soft); font-size: 14.5px; padding: 5px 0; }
 .footer-bottom { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
 
 /* ---------- Scroll reveal ---------- */
