@@ -49,7 +49,7 @@ import {
   introStart, introNext, introBack, introSkip, introReduce, navShown, controls,
 } from '../lib/obIntro';
 import {
-  SYRINGE_EXAMPLE, syringeUnits, syringeMl, BODY_EXAMPLE, bodyColumns, bodySeries, bodyLimit, LAB_EXAMPLE, LAB_MONTHS, REMINDER_EXAMPLE, OBS_EXAMPLE,
+  SYRINGE_EXAMPLE, syringeUnits, syringeMl, BODY_EXAMPLE, bodyColumns, bodySeries, bodyLimit, bodyTrough, LAB_EXAMPLE, LAB_MONTHS, REMINDER_EXAMPLE, OBS_EXAMPLE,
 } from '../lib/obFeatures';
 import { onboardingFunnel } from '../lib/onboardingFunnelStore';
 
@@ -313,6 +313,7 @@ function BodyScene({ clock, c, s, t }) {
   const ex = BODY_EXAMPLE;
   const cols = useMemo(() => bodySeries(), []);
   const limit = useMemo(() => bodyLimit(), []);
+  const trough = useMemo(() => bodyTrough(), []);
   const totals = useMemo(() => cols.map((g) => g.total), [cols]);
   // part 1 geometry (P = 0): the value labels, the sums, the length of the first stroke
   const part1 = useMemo(() => {
@@ -324,6 +325,7 @@ function BodyScene({ clock, c, s, t }) {
   const name = t('obi_ex_compound1');
   const dose = `${ex.dose}${NB}${ex.unit}`;
   const total = `${Math.round(limit)}${NB}${ex.unit}`;
+  const low = `${Math.round(trough)}${NB}${ex.unit}`;
   const gy = BASE - limit * MG2;
   const legend = (rows) => rows.map(([col, label]) => (
     <View key={label} style={s.legendRow}>
@@ -401,7 +403,7 @@ function BodyScene({ clock, c, s, t }) {
         </LeaveAt>
       </Enter>
       <Enter clock={clock} at={B.caption} style={[s.textBlock, { top: y(650) }]}>
-        <Tx style={s.foot} numberOfLines={5} adjustsFontSizeToFit minimumFontScale={0.85}>{`${fill(t('obi_body_trend'), { dose, total })} ${fill(t('obi_body_example'), { name, days: ex.halfLifeDays })}`}</Tx>
+        <Tx style={s.foot} numberOfLines={5} adjustsFontSizeToFit minimumFontScale={0.85}>{`${fill(t('obi_body_trend'), { dose, total, low })} ${fill(t('obi_body_example'), { name, days: ex.halfLifeDays })}`}</Tx>
       </Enter>
     </Scene>
   );
@@ -664,7 +666,7 @@ function sceneLabel(i, { t, language, timeFormat }) {
     const ex = BODY_EXAMPLE, dose = `${ex.dose}${NB}${ex.unit}`;
     const weeks = bodySeries().map((g) => `${fill(t('obi_body_day'), { n: g.day })}: ${Math.round(g.total)}${NB}${ex.unit}`).join(', ');
     return [t('obi_body_title'), t('obi_body_sub'), t('obi_body_axis'), ...cols, weeks, fill(t('obi_body_leg_applied'), { dose }), t('obi_body_leg_left'),
-      fill(t('obi_body_trend'), { dose, total: `${Math.round(bodyLimit())}${NB}${ex.unit}` }), fill(t('obi_body_example'), { name: t('obi_ex_compound1'), days: ex.halfLifeDays })].join('. ');
+      fill(t('obi_body_trend'), { dose, total: `${Math.round(bodyLimit())}${NB}${ex.unit}`, low: `${Math.round(bodyTrough())}${NB}${ex.unit}` }), fill(t('obi_body_example'), { name: t('obi_ex_compound1'), days: ex.halfLifeDays })].join('. ');
   }
   if (key === 'reminders') {
     const ex = REMINDER_EXAMPLE;

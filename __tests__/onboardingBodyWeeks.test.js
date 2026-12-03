@@ -32,6 +32,38 @@ test('the 8-week series comes from remaining(): 100, 150, 175, 188, 194, 197, 19
   assert.equal(F.BODY_EXAMPLE.weeks, 8);
 });
 
+// Founder 2026-12-03 (panel 226): "perto de {total}" is true only right after a dose; just before the
+// next one the estimate is about total - dose. bodyTrough() is that level, checked against the series.
+test('bodyTrough: the steady level just before the next dose = bodyLimit - dose (100 mg), as the series itself', () => {
+  const ex = F.BODY_EXAMPLE;
+  assert.equal(typeof F.bodyTrough, 'function');
+  assert.equal(F.bodyTrough(), F.bodyLimit() - ex.dose);
+  assert.ok(Math.abs(F.bodyTrough() - F.bodyLimit() * Math.pow(0.5, ex.interval / ex.halfLifeDays)) < 1e-9);
+  assert.equal(Math.round(F.bodyTrough()), 100);
+  // the model's own series, long enough to settle: right after the last dose ~ bodyLimit; one interval later,
+  // just before the next dose (every segment aged one more interval) ~ bodyTrough
+  const last = F.bodySeries(ex, 80).pop();
+  assert.ok(Math.abs(last.total - F.bodyLimit()) < 1e-6);
+  const before = last.segments.reduce((sum, x) => sum + F.remaining(ex.dose, ex.halfLifeDays, x.age + ex.interval), 0);
+  assert.ok(Math.abs(before - F.bodyTrough()) < 1e-6);
+  // another example too: dose 50 every 3,5 days, half-life 5 days
+  const ex2 = { ...ex, dose: 50, interval: 3.5, halfLifeDays: 5 };
+  const l2 = F.bodySeries(ex2, 200).pop();
+  const b2 = l2.segments.reduce((sum, x) => sum + F.remaining(ex2.dose, ex2.halfLifeDays, x.age + ex2.interval), 0);
+  assert.ok(Math.abs(b2 - F.bodyTrough(ex2)) < 1e-6);
+  assert.equal(F.bodyTrough(ex2), F.bodyLimit(ex2) - ex2.dose);
+});
+
+test('both call sites of obi_body_trend pass {low} (rounded like total, unit after a no-break space)', () => {
+  const s = code('components/OnboardingIntro.js');
+  const calls = s.split('\n').filter((l) => l.includes("fill(t('obi_body_trend')"));
+  assert.equal(calls.length, 2, 'the caption and the spoken description');
+  for (const c of calls) assert.match(c, /fill\(t\('obi_body_trend'\), \{ dose, total(: `[^`]*`)?, low\b/, c);
+  assert.match(s, /const low = `\$\{Math\.round\(trough\)\}\$\{NB\}\$\{ex\.unit\}`/);
+  assert.match(s, /low: `\$\{Math\.round\(bodyTrough\(\)\)\}\$\{NB\}\$\{ex\.unit\}`/);
+  for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it']) for (const k of ['{dose}', '{total}', '{low}']) assert.ok(tr[l].obi_body_trend.includes(k), `${l} ${k}`);
+});
+
 test('timeline: the body scene is 11,8 s (hold 11,2 s), everything after it shifts, with and without the observation scene', () => {
   const W = I.makeIntro(true), N = I.makeIntro(false);
   assert.deepEqual(W.SCENES.map((s) => [s.key, s.start, s.end, s.hold]), [
@@ -65,12 +97,12 @@ test('component: axis title, narrowing columns, the new legend, the dashed guide
 
 test('copy: the five new body keys in 6 languages, as the picture', () => {
   const want = {
-    pt: ['Estimativa no corpo, em mg', 'Dose aplicada, toda semana: {dose}', 'O que ainda resta das doses anteriores', 'Você aplica {dose} por semana. O que ainda resta de cada dose se soma à próxima: depois de algumas semanas, a estimativa no corpo chega perto de {total}.', 'Exemplo estimado: {name}, meia-vida de {days} dias.'],
-    en: ['Estimated amount in the body, mg', 'Dose taken, every week: {dose}', 'What is still left of the earlier doses', 'You take {dose} every week. What is left of each dose adds to the next one: after a few weeks, the estimate in the body gets close to {total}.', 'Estimated example: {name}, half-life of {days} days.'],
-    es: ['Estimación en el cuerpo, en mg', 'Dosis aplicada, cada semana: {dose}', 'Lo que todavía queda de las dosis anteriores', 'Te aplicas {dose} cada semana. Lo que queda de cada dosis se suma a la siguiente: después de algunas semanas, la estimación en el cuerpo se acerca a {total}.', 'Ejemplo estimado: {name}, vida media de {days} días.'],
-    fr: ['Estimation dans le corps, en mg', 'Dose prise, chaque semaine : {dose}', 'Ce qui reste des doses précédentes', 'Vous prenez {dose} chaque semaine. Ce qui reste de chaque dose s’ajoute à la suivante : après quelques semaines, l’estimation dans le corps approche {total}.', 'Exemple estimé : {name}, demi-vie de {days} jours.'],
-    de: ['Geschätzte Menge im Körper, in mg', 'Genommene Dosis, jede Woche: {dose}', 'Was von den früheren Dosen noch übrig ist', 'Du nimmst jede Woche {dose}. Was von jeder Dosis übrig ist, kommt zur nächsten dazu: Nach einigen Wochen liegt die Schätzung im Körper nahe bei {total}.', 'Geschätztes Beispiel: {name}, Halbwertszeit {days} Tage.'],
-    it: ['Stima nel corpo, in mg', 'Dose assunta, ogni settimana: {dose}', 'Ciò che resta ancora delle dosi precedenti', 'Assumi {dose} ogni settimana. Ciò che resta di ogni dose si somma alla successiva: dopo alcune settimane, la stima nel corpo si avvicina a {total}.', 'Esempio stimato: {name}, emivita di {days} giorni.'],
+    pt: ['Estimativa no corpo, em mg', 'Dose aplicada, toda semana: {dose}', 'O que ainda resta das doses anteriores', 'Você aplica {dose} por semana. O que ainda resta de cada dose se soma à próxima: depois de algumas semanas, a estimativa no corpo fica perto de {total} logo após cada dose e perto de {low} antes da seguinte.', 'Exemplo estimado: {name}, meia-vida de {days} dias.'],
+    en: ['Estimated amount in the body, mg', 'Dose taken, every week: {dose}', 'What is still left of the earlier doses', 'You take {dose} every week. What is left of each dose adds to the next one: after a few weeks, the estimate in the body is close to {total} right after each dose and close to {low} just before the next one.', 'Estimated example: {name}, half-life of {days} days.'],
+    es: ['Estimación en el cuerpo, en mg', 'Dosis aplicada, cada semana: {dose}', 'Lo que todavía queda de las dosis anteriores', 'Te aplicas {dose} cada semana. Lo que queda de cada dosis se suma a la siguiente: después de algunas semanas, la estimación en el cuerpo ronda los {total} justo después de cada dosis y los {low} antes de la siguiente.', 'Ejemplo estimado: {name}, vida media de {days} días.'],
+    fr: ['Estimation dans le corps, en mg', 'Dose prise, chaque semaine : {dose}', 'Ce qui reste des doses précédentes', 'Vous prenez {dose} chaque semaine. Ce qui reste de chaque dose s’ajoute à la suivante : après quelques semaines, l’estimation dans le corps approche {total} juste après chaque dose et {low} juste avant la suivante.', 'Exemple estimé : {name}, demi-vie de {days} jours.'],
+    de: ['Geschätzte Menge im Körper, in mg', 'Genommene Dosis, jede Woche: {dose}', 'Was von den früheren Dosen noch übrig ist', 'Du nimmst jede Woche {dose}. Was von jeder Dosis übrig ist, kommt zur nächsten dazu: Nach einigen Wochen liegt die Schätzung im Körper direkt nach jeder Dosis nahe bei {total} und kurz vor der nächsten nahe bei {low}.', 'Geschätztes Beispiel: {name}, Halbwertszeit {days} Tage.'],
+    it: ['Stima nel corpo, in mg', 'Dose assunta, ogni settimana: {dose}', 'Ciò che resta ancora delle dosi precedenti', 'Assumi {dose} ogni settimana. Ciò che resta di ogni dose si somma alla successiva: dopo alcune settimane, la stima nel corpo è vicina a {total} subito dopo ogni dose e a {low} poco prima della successiva.', 'Esempio stimato: {name}, emivita di {days} giorni.'],
   };
   for (const [l, v] of Object.entries(want)) {
     assert.deepEqual(['obi_body_axis', 'obi_body_leg_applied', 'obi_body_leg_left', 'obi_body_trend', 'obi_body_example'].map((k) => tr[l][k]), v, l);
