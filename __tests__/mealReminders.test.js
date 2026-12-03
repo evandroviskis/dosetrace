@@ -253,7 +253,7 @@ test('MR-11: Log (and a tap) on a meal reminder opens the chat asking for that m
   assert.equal(M.mealChatAsk(tFor('pt'), { at: '12:30', kind: 'lunch' }, 'pt'), 'O que você comeu no almoço?');
   assert.equal(M.mealChatAsk(tFor('en'), { at: '16:00', kind: 'snack' }, 'en', '24h'), 'What did you eat at 16:00?');
   const chat = read('screens/FoodChatScreen.js');
-  assert.match(chat, /routeParams\?\.meal/);
+  assert.match(chat, /foodChatIntent\(routeParams, localISO\(\)\)/); // the meal params, read through one rule (mealTapNoEveningQuestion.test.js)
   assert.match(chat, /case 'mealAsk':/);
   assert.match(chat, /mealChatAsk\(t, x\.meal, language, timeFormat\)/);
 });

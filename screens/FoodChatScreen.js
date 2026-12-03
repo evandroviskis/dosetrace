@@ -45,6 +45,7 @@ import FoodGraceNote from './components/FoodGraceNote';
 import { DTSheet } from './components/ProtocolParts';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { localISO, localDaysAgoISO } from '../lib/localDate';
+import { foodChatIntent } from '../lib/notificationPlan';
 import { formatTime } from '../lib/timeFormat';
 import { syncAllNotifications, closeFoodDay, notificationsGranted } from '../lib/notifications';
 import FeatureIcon from '../components/FeatureIcon';
@@ -204,29 +205,24 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
     return () => { unsub && unsub(); clearTimeout(retryTimer.current); };
   }, [language]);
 
-  // Route params: the 8 PM question (FL-18/40) or "Log it".
+  // Route params: the 8 PM question (FL-18/40), its "Log it", or a meal reminder (MR-11,
+  // docs/specs/meal-reminders.md). One rule (lib/notificationPlan foodChatIntent): a meal reminder asks
+  // only for that meal (never the 8 PM three-button question; Fold 2026-12-02), the 8 PM "Log it" opens
+  // the composer on the question's day, the 8 PM body tap asks the three-button question.
   const eveningParam = routeParams?.eveningDay;
   const eveningNonce = routeParams?.nonce;
   const logItNonce = routeParams?.logIt;
   useEffect(() => {
-    if (eveningNonce == null && eveningParam == null) return;
-    setEvening(/^\d{4}-\d{2}-\d{2}$/.test(String(eveningParam || '')) ? eveningParam : localISO());
-  }, [eveningParam, eveningNonce]);
-  useEffect(() => {
-    if (!logItNonce) return;
+    const intent = foodChatIntent(routeParams, localISO());
+    if (!intent) return undefined;
+    if (intent.evening) { setEvening(intent.evening); return undefined; }
+    setEvening(null);
+    setMealAsk(intent.meal ? { meal: intent.meal, day: intent.day, since: new Date().toISOString() } : null);
+    setLogDay(intent.logDay);
+    if (!intent.focus) return undefined;
     const id = setTimeout(() => inputRef.current?.focus?.(), 450);
     return () => clearTimeout(id);
-  }, [logItNonce]);
-  // MR-11 (docs/specs/meal-reminders.md): "Log" on a meal reminder opens the chat asking for that
-  // meal; an earlier day's reminder logs onto that day (as the 8 PM question's Log does).
-  const mealParam = routeParams?.meal;
-  const mealDayParam = routeParams?.mealDay;
-  useEffect(() => {
-    if (!logItNonce || !mealParam || !mealParam.at) return;
-    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(mealDayParam || '')) ? mealDayParam : localISO();
-    setMealAsk({ meal: { at: mealParam.at, kind: mealParam.kind }, day, since: new Date().toISOString() });
-    setLogDay(day === localISO() ? null : day);
-  }, [logItNonce]);
+  }, [eveningParam, eveningNonce, logItNonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Draft (FL-36) ──────────────────────────────────────────────
   function saveDraftNow(v) {

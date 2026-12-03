@@ -194,7 +194,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
     return (
       <View key={key} style={s.sum}>
         {rows.map((c, i) => {
-          const title = t(rowTitleKey(c.id, health.manufacturer) || C.ROW[c.id].title);
+          const title = t(rowTitleKey(c.id, health.manufacturer, health.androidApi) || C.ROW[c.id].title);
           const ok = c.state === 'ok';
           const openFix = latest ? C.rowOpenFix(c) : null;
           return (

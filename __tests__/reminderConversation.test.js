@@ -344,7 +344,7 @@ test('RS-9: the summary rows keep every state the list showed (block in risk, wa
   const src = read('components/ReminderConversation.js');
   assert.match(src, /c\.state === 'block'\) return colors\.risk/);
   assert.match(src, /c\.state === 'warn'\) return colors\.attention/);
-  assert.match(src, /rowTitleKey\(c\.id, health\.manufacturer\)/);
+  assert.match(src, /rowTitleKey\(c\.id, health\.manufacturer, health\.androidApi\)/);
   // The ROW table of the list moved here (DV-098 categories, A-106 alarms, RG-7 names).
   const ROW = C.ROW;
   assert.deepEqual(ROW.alarms, { icon: 'clock', title: 'rc_alarms', ok: 'rc_alarms_ok', warn: 'rc_alarms_warn', open: 'rc_alarms_sub' });

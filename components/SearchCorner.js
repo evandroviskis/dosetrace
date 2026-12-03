@@ -15,7 +15,7 @@ import FeatureIcon from './FeatureIcon';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useBook, useBookSelection } from './BookPanes';
-import { CORNER, slotMarginTop, titleFits, titleScale } from '../lib/searchCorner';
+import { CORNER, slotMarginTop, titleFits, titleScale, foldMovesSearch } from '../lib/searchCorner';
 import { takeFocusBack, clearQuery } from '../lib/appSearchStore';
 
 export const SEARCH_PAGE = 'search'; // the right-page item of the search on the Fold
@@ -103,15 +103,15 @@ export default function SearchCorner({ tab, leading = null, offsetTop = CORNER.t
     if (node) setTimeout(() => { try { AccessibilityInfo.setAccessibilityFocus(node); } catch { /* not available */ } }, 400);
   }, [tab]));
   // BK-10 / BK-14: folding with the search open on the right page moves it to the phone's search
-  // screen, with the typed text (lib/appSearchStore keeps it in memory).
-  const wasBook = useRef(book);
+  // screen, with the typed text (lib/appSearchStore keeps it in memory). Read from the state (one
+  // column + the search as the right page), so a corner mounted by the fold itself (Ajustes, Meus
+  // protocolos, Corpo draw a second header when folded) moves it too (Fold 2026-12-02).
   useEffect(() => {
-    if (wasBook.current && !book && sel === SEARCH_PAGE) {
+    if (foldMovesSearch({ book, sel })) {
       clearSelection(tab);
       if (navigation.isFocused()) navigation.navigate('AppSearch', { from: tab, keep: true });
     }
-    wasBook.current = book;
-  }, [book]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [book, sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = () => {
     if (book) { if (!on) { clearQuery(); select(SEARCH_PAGE); } return; }
     clearQuery();

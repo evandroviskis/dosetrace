@@ -369,7 +369,7 @@ test('AS-18: on the Fold the search is the right page of the tab it was opened f
   const corner = code('components/SearchCorner.js');
   assert.match(corner, /if \(book\) \{ if \(!on\) \{ clearQuery\(\); select\(SEARCH_PAGE\); \} return; \}/);
   assert.match(corner, /on && \{ borderColor: colors\.ink \}/, 'BK-8 outline');
-  assert.match(corner, /wasBook\.current && !book && sel === SEARCH_PAGE[\s\S]*navigate\('AppSearch', \{ from: tab, keep: true \}\)/);
+  assert.match(corner, /if \(foldMovesSearch\(\{ book, sel \}\)\) \{[\s\S]*navigate\('AppSearch', \{ from: tab, keep: true \}\)/); // searchFoldRemount.test.js
   for (const [tab, f] of Object.entries(TAB_ROOTS)) assert.match(code(f), new RegExp(`<AppSearchScreen embedded tab="${tab}" />`), `${tab} right page`);
   const s = code('screens/AppSearchScreen.js');
   assert.match(s, /useState\(\(\) => getQuery\(\)\)/);

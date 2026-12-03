@@ -881,6 +881,7 @@ export const translations = {
     rc_setup_progress_one: '{n} of {total} ready',
     rc_hibernation: "Pause app activity if unused",
     rc_hibernation_samsung: "Manage app if unused",
+    rc_hibernation_a15: "Manage app if unused", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Off: Android never pauses DoseTrace",
     rc_hibernation_warn: "On: after months without opening the app, Android can stop the reminders",
     rc_hibernation_open: "Must be off so Android never pauses DoseTrace. The app can't read it, so check it there.",
@@ -954,6 +955,9 @@ export const translations = {
     rcv_where_channel: "There, turn this category on.",
     rcv_where_alarms: "There, turn on the switch for DoseTrace.",
     rcv_where_battery: "There, tap {battery} and choose {unrestricted}.",
+    rcv_where_battery_a15: "There, tap {page}, then {background}, and choose {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "App battery usage",
+    rc_battery_background_a15: "Allow background usage",
     rcv_where_hibernation: "There, turn off \"{name}\".",
     today_alert_reminders_title: "Your reminders are blocked",
     today_alert_reminders_body: "Dose reminders can't reach you. Tap to see why.",
@@ -4455,6 +4459,7 @@ export const translations = {
     rc_setup_progress_one: '{n} de {total} listo',
     rc_hibernation: "Pausar actividad en la app si no se usa",
     rc_hibernation_samsung: "Administrar aplicación no usada",
+    rc_hibernation_a15: "Administrar la app si no se usa", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Desactivado: Android nunca pausa DoseTrace",
     rc_hibernation_warn: "Activado: tras meses sin abrir la app, Android puede detener los recordatorios",
     rc_hibernation_open: "Debe estar desactivado para que Android nunca pause DoseTrace. La app no puede leerlo: compruébalo ahí.",
@@ -4528,6 +4533,9 @@ export const translations = {
     rcv_where_channel: "Allí, activa esta categoría.",
     rcv_where_alarms: "Allí, activa el interruptor de DoseTrace.",
     rcv_where_battery: "Allí, toca {battery} y elige {unrestricted}.",
+    rcv_where_battery_a15: "Allí, toca {page}, luego {background} y elige {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "Uso de batería en la app",
+    rc_battery_background_a15: "Permitir uso en segundo plano",
     rcv_where_hibernation: "Allí, desactiva «{name}».",
     today_alert_reminders_title: "Tus recordatorios están bloqueados",
     today_alert_reminders_body: 'Los recordatorios de dosis no te pueden llegar. Toca para ver por qué.',
@@ -8029,6 +8037,7 @@ export const translations = {
     rc_setup_progress_one: '{n} de {total} pronto',
     rc_hibernation: "Pausar atividade no app se não estiver em uso",
     rc_hibernation_samsung: "Gerenciar aplicativo não usado",
+    rc_hibernation_a15: "Gerenciar o app fora de uso", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Desligado: o Android não pausa o DoseTrace",
     rc_hibernation_warn: "Ligado: depois de meses sem abrir o app, o Android pode parar os lembretes",
     rc_hibernation_open: "Precisa estar desligado para o Android nunca pausar o DoseTrace. O app não consegue ler isso: confira lá.",
@@ -8102,6 +8111,9 @@ export const translations = {
     rcv_where_channel: "Lá, ligue esta categoria.",
     rcv_where_alarms: "Lá, ligue a chave do DoseTrace.",
     rcv_where_battery: "Lá, toque em {battery} e escolha {unrestricted}.",
+    rcv_where_battery_a15: "Lá, toque em {page}, depois em {background} e escolha {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "Uso da bateria pelo app",
+    rc_battery_background_a15: "Permitir o uso em segundo plano",
     rcv_where_hibernation: "Lá, desligue \"{name}\".",
     today_alert_reminders_title: "Seus lembretes estão bloqueados",
     today_alert_reminders_body: 'Os lembretes de dose não conseguem chegar até você. Toque para ver por quê.',
@@ -11602,6 +11614,7 @@ export const translations = {
     rc_setup_progress_one: '{n} sur {total} prêt',
     rc_hibernation: "Suspendre l'activité de l'appli si inutilisée",
     rc_hibernation_samsung: "Gérer l'appli si inutilisée",
+    rc_hibernation_a15: "Gérer l'appli si inutilisée", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Désactivé : Android ne met jamais DoseTrace en pause",
     rc_hibernation_warn: "Activé : après des mois sans ouvrir l'app, Android peut arrêter les rappels",
     rc_hibernation_open: "Doit être désactivé pour qu'Android ne mette jamais DoseTrace en pause. L'app ne peut pas le lire : vérifiez-le là-bas.",
@@ -11675,6 +11688,9 @@ export const translations = {
     rcv_where_channel: "Là, activez cette catégorie.",
     rcv_where_alarms: "Là, activez l'interrupteur de DoseTrace.",
     rcv_where_battery: "Là, touchez {battery} et choisissez {unrestricted}.",
+    rcv_where_battery_a15: "Là, touchez {page}, puis {background}, et choisissez {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "Utilisation de la batterie par l'appli",
+    rc_battery_background_a15: "Autoriser l'utilisation en arrière-plan",
     rcv_where_hibernation: "Là, désactivez « {name} ».",
     today_alert_reminders_title: "Vos rappels sont bloqués",
     today_alert_reminders_body: "Les rappels de dose ne peuvent pas vous parvenir. Touchez pour voir pourquoi.",
@@ -15175,6 +15191,7 @@ export const translations = {
     rc_setup_progress_one: '{n} von {total} bereit',
     rc_hibernation: "App-Aktivität pausieren, wenn nicht verwendet",
     rc_hibernation_samsung: "App verwalten, wenn ungenutzt",
+    rc_hibernation_a15: "App bei Nichtnutzung pausieren", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Aus: Android pausiert DoseTrace nie",
     rc_hibernation_warn: 'An: Nach Monaten ohne Öffnen kann Android die Erinnerungen stoppen',
     rc_hibernation_open: 'Muss aus sein, damit Android DoseTrace nie pausiert. Die App kann das nicht lesen – prüfe es dort.',
@@ -15248,6 +15265,9 @@ export const translations = {
     rcv_where_channel: "Schalte dort diese Kategorie ein.",
     rcv_where_alarms: "Schalte dort den Schalter für DoseTrace ein.",
     rcv_where_battery: "Tippe dort auf {battery} und wähle {unrestricted}.",
+    rcv_where_battery_a15: "Tippe dort auf {page}, dann auf {background} und wähle {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "Akkunutzung der App",
+    rc_battery_background_a15: "Hintergrundnutzung zulassen",
     rcv_where_hibernation: "Schalte dort „{name}“ aus.",
     today_alert_reminders_title: "Deine Erinnerungen sind blockiert",
     today_alert_reminders_body: "Dosis-Erinnerungen können dich nicht erreichen. Tippe, um zu sehen, warum.",
@@ -18749,6 +18769,7 @@ export const translations = {
     rc_setup_progress_one: '{n} di {total} pronto',
     rc_hibernation: "Sospendi attività app se non utilizzata",
     rc_hibernation_samsung: "Gestisci app se non utilizzate",
+    rc_hibernation_a15: "Gestisci l'app se inutilizzata", // stock Android 15+ (AOSP unused_apps_switch_v2)
     rc_hibernation_ok: "Disattivato: Android non mette mai in pausa DoseTrace",
     rc_hibernation_warn: "Attivo: dopo mesi senza aprire l'app, Android può fermare i promemoria",
     rc_hibernation_open: "Deve essere disattivato perché Android non metta mai in pausa DoseTrace. L'app non può leggerlo: controllalo lì.",
@@ -18822,6 +18843,9 @@ export const translations = {
     rcv_where_channel: "Lì, attiva questa categoria.",
     rcv_where_alarms: "Lì, attiva l'interruttore di DoseTrace.",
     rcv_where_battery: "Lì, tocca {battery} e scegli {unrestricted}.",
+    rcv_where_battery_a15: "Lì, tocca {page}, poi {background} e scegli {unrestricted}.", // stock Android 15+ (AOSP Settings names)
+    rc_battery_page_a15: "Utilizzo della batteria per le app",
+    rc_battery_background_a15: "Consenti l'utilizzo in background",
     rcv_where_hibernation: "Lì, disattiva «{name}».",
     today_alert_reminders_title: "I tuoi promemoria sono bloccati",
     today_alert_reminders_body: "I promemoria delle dosi non possono raggiungerti. Tocca per vedere perché.",
