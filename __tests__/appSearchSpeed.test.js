@@ -49,8 +49,8 @@ const PHRASES = {
 };
 const prefixes = (s) => Array.from({ length: s.length }, (_, k) => s.slice(0, k + 1));
 
-// The generated set is ~18,000 queries a language; the suite runs a fixed spread of 600 of them a language plus
-// every prefix of the typed phrases (DT_AS15_FULL=1 runs all of them: 2026-12-03, 109,000+ queries, no difference).
+// The generated set is about 21,000 queries a language; the suite runs a fixed spread of 600 of them a language plus
+// every prefix of the typed phrases (DT_AS15_FULL=1 runs all of them, 127,740: 0 differences on 2026-12-03, about 45 min a language because of the old matcher).
 const FULL = process.env.DT_AS15_FULL === '1';
 test('AS-15: the fast place matcher returns exactly the rows of the old matcher (all six languages, generated queries)', () => {
   let n = 0;
@@ -139,14 +139,15 @@ test('AS-15: the fast text search returns exactly the hits of the old one (all s
         if (w.length > 7) qs.push(w.slice(0, 2) + w.charAt(3) + w.charAt(2) + w.slice(4), w.slice(0, 5));
       });
       Object.values(PHRASES).forEach((list) => list.forEach((ph) => prefixes(ph).forEach((p) => qs.push(p))));
-      const step = FULL ? 1 : Math.max(1, Math.floor(qs.length / 400));
+      // DT_AS15_FULL=1: about 4,000 a language and platform (all of them, about 71,000 old searches, ran over an hour and a half without ending, 2026-12-03).
+      const step = Math.max(1, Math.floor(qs.length / (FULL ? 4000 : 400)));
       qs.filter((_, i) => i % step === 0).forEach((q) => {
         assert.deepEqual(fast(q), old(q), `${l} ${os}: "${q}"`);
         n++;
       });
     }
   }
-  assert.ok(n > 4000, `only ${n} queries`);
+  assert.ok(n > (FULL ? 40000 : 4000), `only ${n} queries`);
 });
 
 // Timed without the JIT (node --jitless, an interpreter like Hermes on the phone; with the JIT the old search is
