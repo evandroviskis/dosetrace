@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Link vencido, link novo</title>
+<title>Link expirado, novo link</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
-/* Panel nº 217 (founder 2026-12-03). Picture only: nothing is built in the app.
+/* Panel nº 219 (founder 2026-12-03, "ajustar": standard wording, "O link expirou" and not "o link não vale mais").
+   Picture only: nothing is built in the app.
    One row per theme, six phones: app today | proposal (reset, address known) | proposal (reset, address
    unknown) | app today (confirm) | proposal (confirm) | after the tap.
    The sheet is the app's DTSheet (screens/components/ProtocolParts.js sheetStyles) at 0.8 scale:
@@ -39,6 +40,12 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 .notes{max-width:78ch;margin-top:28px;font-size:14px;line-height:1.55;color:var(--pmut)}
 .notes b{color:var(--pfg);font-weight:600}
 .notes li{margin-bottom:6px}
+.en{margin-top:28px;max-width:100ch;border-collapse:collapse;font-size:14px;line-height:1.45}
+.en caption{text-align:left;font-size:14px;font-weight:600;color:var(--pmut);padding-bottom:10px}
+.en th,.en td{text-align:left;vertical-align:top;padding:7px 18px 7px 0;border-bottom:1px solid var(--pline)}
+.en th{font-size:12px;font-weight:600;color:var(--pmut)}
+.en td:first-child{color:var(--pmut);font-size:13px;white-space:nowrap}
+@media (max-width:640px){.en td:first-child{white-space:normal}}
 
 /* phone */
 .ph{position:relative;width:300px;max-width:100%;height:640px;background:var(--g);border-radius:30px;border:1px solid var(--pline);
@@ -69,8 +76,8 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 </style>
 </head>
 <body>
-<h1>Link que não funcionou: mandar um link novo</h1>
-<p class="lead">Painel nº 217. Quando o link de nova senha ou de confirmação do e-mail não funciona, o aplicativo hoje só explica e fecha. A proposta usa a mesma janela do aplicativo, explica em uma frase por que isso acontece e traz um botão para mandar um link novo na hora, para o e-mail daquela tentativa.</p>
+<h1>Link expirado: enviar novo link</h1>
+<p class="lead">Painel nº 219, refeito com as palavras que as pessoas já conhecem de outros aplicativos (Google, Apple, bancos): "Link expirado", "Enviar novo link", "Verifique seu e-mail". Quando o link de nova senha ou de confirmação do e-mail não funciona, o aplicativo hoje só explica e fecha. A proposta usa a mesma janela do aplicativo, diz em frases curtas o que aconteceu e traz um botão para enviar um novo link na hora, para o e-mail daquela tentativa.</p>
 <p class="lead">Só imagem: nada foi construído no aplicativo. Cores reais do aplicativo (claro e escuro), sem emoji.</p>
 
 <h2>Tema claro</h2>
@@ -78,11 +85,30 @@ h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 12px}
 <h2>Tema escuro</h2>
 <div class="row dk" id="dark"></div>
 
+<table class="en">
+  <caption>As frases principais em inglês (os outros quatro idiomas seguem o mesmo padrão: es "Enlace caducado" / "Enviar nuevo enlace", fr "Lien expiré" / "Envoyer un nouveau lien", de "Link abgelaufen" / "Neuen Link senden", it "Link scaduto" / "Invia nuovo link")</caption>
+  <thead><tr><th>Onde</th><th>Português</th><th>English</th></tr></thead>
+  <tbody>
+    <tr><td>Título</td><td>Link expirado</td><td>Link expired</td></tr>
+    <tr><td>Texto, 1ª frase</td><td>Este link expirou ou já foi usado.</td><td>This link has expired or has already been used.</td></tr>
+    <tr><td>Texto, nova senha</td><td>Por segurança, cada link vale por pouco tempo.</td><td>For security, each link is only valid for a short time.</td></tr>
+    <tr><td>Texto, sem e-mail</td><td>Digite seu e-mail para receber um novo.</td><td>Enter your email to get a new one.</td></tr>
+    <tr><td>Texto, confirmação</td><td>Se você já confirmou seu e-mail, basta entrar.</td><td>If you've already confirmed your email, just sign in.</td></tr>
+    <tr><td>Dica</td><td>Use sempre o e-mail mais recente.</td><td>Always use the most recent email.</td></tr>
+    <tr><td>Botão principal</td><td>Enviar novo link</td><td>Send new link</td></tr>
+    <tr><td>Outro botão</td><td>Agora não / Entrar</td><td>Not now / Sign in</td></tr>
+    <tr><td>Depois do toque</td><td>Verifique seu e-mail</td><td>Check your email</td></tr>
+    <tr><td>Texto depois do toque</td><td>Enviamos um novo link para {email}.</td><td>We sent a new link to {email}.</td></tr>
+  </tbody>
+</table>
+
 <ul class="notes">
   <li><b>De onde vem o e-mail.</b> Se a pessoa digitou o e-mail neste celular agora há pouco (tela Entrar ou Criar conta), o campo já vem preenchido. Se o e-mail do Supabase passar a levar o endereço no próprio link (decisão do Painel, que monta as páginas /auth/reset e /auth/confirm), ele também vem preenchido. Se não houver nenhum dos dois, o campo vem vazio e o botão só acende depois de digitar.</li>
-  <li><b>O que o botão faz.</b> Nova senha: o mesmo envio de "Esqueceu a senha?" (resetPasswordForEmail) e, depois, a janela que já existe "Confira seu e-mail". Confirmação: o mesmo "Reenviar link" do cadastro (resend do tipo signup) e, depois, a janela que já existe "Link de confirmação reenviado". Se o envio falhar, a janela de erro que já existe: "Não foi possível enviar o link".</li>
-  <li><b>Dica "Abra sempre o e-mail mais recente".</b> Enquanto os e-mails ainda usarem o link atual, que só funciona no celular que pediu, a dica vira "Abra o e-mail mais recente neste celular."</li>
-  <li><b>Idiomas.</b> Os textos novos entram nos seis idiomas quando a mudança for construída, escritos de forma natural em cada um.</li>
+  <li><b>O que o botão faz.</b> Nova senha: o mesmo envio de "Esqueceu a senha?" (resetPasswordForEmail). Confirmação: o mesmo "Reenviar link" do cadastro (resend do tipo signup). Nos dois casos, depois, a janela "Verifique seu e-mail". Se o envio falhar, a janela de erro que já existe: "Não foi possível enviar o link".</li>
+  <li><b>E-mail digitado na hora.</b> Quando a pessoa digita um endereço que o aplicativo não conhece, o servidor responde igual exista a conta ou não. Nesse caso o texto continua honesto, como já é hoje em "Esqueceu a senha?": "Se houver uma conta com {email}, enviamos um novo link."</li>
+  <li><b>Título "Verifique seu e-mail".</b> Hoje "Esqueceu a senha?" mostra "Confira seu e-mail", título escolhido em 20/10 (A-147, opção C). As duas formas são comuns; usar "Verifique" aqui pede trocar também aquele título, para o aplicativo falar de um jeito só.</li>
+  <li><b>Dica "Use sempre o e-mail mais recente".</b> Enquanto os e-mails ainda usarem o link atual, que só funciona no celular que pediu, a dica vira "Use o e-mail mais recente, neste celular."</li>
+  <li><b>Idiomas.</b> Os textos novos entram nos seis idiomas quando a mudança for construída, escritos de forma natural em cada um. A lista completa das frases de entrar, criar conta, confirmar e-mail e nova senha está em docs/design/textos-links-padrao.md.</li>
 </ul>
 
 <script>
@@ -91,31 +117,33 @@ const ICON = {
   check: '<svg viewBox="0 0 1024 1024"><path d="M262 534 L432 704 L770 330" fill="none" stroke="currentColor" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const EMAIL = 'ana.souza@email.com';
-const TITLE = 'Este link não funcionou';
-const BODY_RESET = 'Por segurança, cada link vale por pouco tempo e deixa de funcionar quando um mais novo é pedido. Mande um link novo para o seu e-mail.';
+const TODAY = 'Este link não funcionou';
+const TITLE = 'Link expirado';
+const BODY = 'Este link expirou ou já foi usado. Por segurança, cada link vale por pouco tempo.';
+const HINT = 'Use sempre o e-mail mais recente.';
 const SHEETS = [
-  { tag: 'App hoje', cap: '<b>Link de nova senha.</b> Explica três causas e manda a pessoa procurar o e-mail sozinha. Só tem OK.',
-    icon: 'warning', title: TITLE,
+  { tag: 'App hoje', cap: '<b>Link de nova senha.</b> Explica três causas numa frase longa e manda a pessoa procurar o e-mail sozinha. Só tem OK.',
+    icon: 'warning', title: TODAY,
     body: 'Ele pode ter expirado, já ter sido usado ou ter sido aberto em um celular diferente daquele em que foi pedido. Abra o e-mail mais recente neste celular ou peça um link novo.',
     btns: [['OK', 'primary']] },
-  { tag: 'Proposta', isNew: true, cap: '<b>Nova senha, e-mail conhecido.</b> Uma frase de explicação, o e-mail já preenchido e um toque para receber outro link.',
-    icon: 'warning', title: TITLE, body: BODY_RESET, input: EMAIL, hint: 'Abra sempre o e-mail mais recente.',
-    btns: [['Mandar um link novo', 'primary'], ['Agora não', 'secondary']] },
+  { tag: 'Proposta', isNew: true, cap: '<b>Nova senha, e-mail conhecido.</b> "Link expirado", duas frases curtas, o e-mail já preenchido e "Enviar novo link".',
+    icon: 'warning', title: TITLE, body: BODY, input: EMAIL, hint: HINT,
+    btns: [['Enviar novo link', 'primary'], ['Agora não', 'secondary']] },
   { tag: 'Proposta', isNew: true, cap: '<b>Nova senha, e-mail desconhecido.</b> O campo vem vazio, com o teclado de e-mail; o botão acende quando há texto.',
-    icon: 'warning', title: TITLE, body: 'Por segurança, cada link vale por pouco tempo e deixa de funcionar quando um mais novo é pedido. Digite seu e-mail para receber um link novo.',
-    input: '', hint: 'Abra sempre o e-mail mais recente.',
-    btns: [['Mandar um link novo', 'primary off'], ['Agora não', 'secondary']] },
+    icon: 'warning', title: TITLE, body: 'Este link expirou ou já foi usado. Digite seu e-mail para receber um novo.',
+    input: '', hint: HINT,
+    btns: [['Enviar novo link', 'primary off'], ['Agora não', 'secondary']] },
   { tag: 'App hoje', cap: '<b>Link de confirmação.</b> Diz só que o e-mail talvez já esteja confirmado. Só tem OK.',
-    icon: 'warning', title: TITLE, body: 'Seu e-mail talvez já esteja confirmado. Entre com seu e-mail e sua senha.',
+    icon: 'warning', title: TODAY, body: 'Seu e-mail talvez já esteja confirmado. Entre com seu e-mail e sua senha.',
     btns: [['OK', 'primary']] },
-  { tag: 'Proposta', isNew: true, cap: '<b>Confirmação.</b> Explica, oferece um link novo para o mesmo e-mail e mantém o caminho de quem já confirmou: Entrar.',
+  { tag: 'Proposta', isNew: true, cap: '<b>Confirmação.</b> "Link expirado", oferece um novo link para o mesmo e-mail e mantém o caminho de quem já confirmou: Entrar.',
     icon: 'warning', title: TITLE,
-    body: 'Por segurança, cada link de confirmação vale por pouco tempo e deixa de funcionar quando um mais novo é pedido. Se o seu e-mail já estiver confirmado, basta entrar.',
-    input: EMAIL, hint: 'Abra sempre o e-mail mais recente.',
-    btns: [['Mandar um link novo', 'primary'], ['Entrar', 'secondary']] },
-  { tag: 'Depois do toque', cap: '<b>Nova senha, link enviado.</b> A janela que o aplicativo já mostra em "Esqueceu a senha?", sem texto novo. Na confirmação, a que já existe: "Link de confirmação reenviado".',
-    icon: 'check', title: 'Confira seu e-mail',
-    body: 'Se existir uma conta com ' + EMAIL + ', enviamos um link de redefinição para ele. Abra-o neste celular — a nova senha é definida dentro do DoseTrace.',
+    body: 'Este link expirou ou já foi usado. Se você já confirmou seu e-mail, basta entrar.',
+    input: EMAIL, hint: HINT,
+    btns: [['Enviar novo link', 'primary'], ['Entrar', 'secondary']] },
+  { tag: 'Depois do toque', cap: '<b>Novo link enviado.</b> A mesma janela para nova senha e para confirmação: "Verifique seu e-mail", uma frase e OK.',
+    icon: 'check', title: 'Verifique seu e-mail',
+    body: 'Enviamos um novo link para ' + EMAIL + '.',
     btns: [['OK', 'primary']] },
 ];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
