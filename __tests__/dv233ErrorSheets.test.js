@@ -79,7 +79,7 @@ test('DV-233: the eight approved pt titles, word for word', () => {
     plan: 'Plano indisponível no momento',
     file: 'Não foi possível gerar o arquivo',
     signin: 'Não foi possível entrar',
-    session: 'Sua sessão terminou',
+    session: 'Sua sessão expirou', // standard wording, founder 2026-12-03 (textos-links-padrao.md row 11)
     age: 'Não foi possível salvar sua idade',
   };
   for (const [k, v] of Object.entries(want)) assert.equal(E.errorTitle(t, k), v, k);

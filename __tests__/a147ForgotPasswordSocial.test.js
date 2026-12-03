@@ -23,9 +23,11 @@ const tFor = (lang) => (k) => (tr[lang][k] == null ? k : tr[lang][k]);
 const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
 const AUTH = read('screens', 'AuthScreen.js');
 
-test('FP-1: the title is "Confira seu e-mail" (option C), never "Link enviado"', () => {
+// Founder 2026-12-03 (standard wording, Panel 219; docs/design/textos-links-padrao.md row 5): the title is
+// the "Verifique seu e-mail" every app uses, the same as after "Enviar novo link" (one wording in the app).
+test('FP-1: the title is "Verifique seu e-mail" (standard wording, was option C), never "Link enviado"', () => {
   const pt = forgotPasswordSheet({ t: tFor('pt'), email: 'voce@gmail.com', appleShown: true });
-  assert.equal(pt.title, 'Confira seu e-mail');
+  assert.equal(pt.title, 'Verifique seu e-mail');
   assert.equal(forgotPasswordSheet({ t: tFor('en'), email: 'a@b.co', appleShown: true }).title, 'Check your email');
   for (const l of LANGS) {
     const sh = forgotPasswordSheet({ t: tFor(l), email: 'a@b.co', appleShown: true });
@@ -38,7 +40,8 @@ test('FP-1: the title is "Confira seu e-mail" (option C), never "Link enviado"',
 
 test('FP-2: option A, the drawn text as a second paragraph under the existing one (pt + en exact)', () => {
   const pt = forgotPasswordSheet({ t: tFor('pt'), email: 'voce@gmail.com', appleShown: true });
-  assert.equal(pt.body, 'Se existir uma conta com voce@gmail.com, enviamos um link de redefinição para ele. Abra-o neste celular — a nova senha é definida dentro do DoseTrace.');
+  // Founder 2026-12-03 (textos-links-padrao.md row 6): the same honest "if" and "this phone", standard words.
+  assert.equal(pt.body, 'Se houver uma conta com voce@gmail.com, enviamos um link para redefinir a senha. Abra o link neste celular para criar a nova senha no DoseTrace.');
   assert.equal(pt.body2, 'Criou a conta com o Google ou com a Apple? Ela não tem senha no DoseTrace, então não há o que redefinir: entre por Continuar com o Google ou Continuar com a Apple.');
   const en = forgotPasswordSheet({ t: tFor('en'), email: 'you@gmail.com', appleShown: true });
   // Review 2026-10-26: the button names in quotes, in each language's usual marks (the app's English
