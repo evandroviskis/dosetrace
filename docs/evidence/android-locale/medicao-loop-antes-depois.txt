@@ -1,0 +1,13 @@
+B1 Android locale loop, Fold emulator fold7 (Android 15, API 35), phone en-US, app pt (per-app locale pt-BR), +qa4, 2026-12-02.
+
+Before (release APK 8f50be9b, idle on Hoje):
+  system_server "PackageConfigPersister: App-specific configuration not found" lines in 10 s: 570
+  app CPU (top): 42.3%
+
+After (release APK of b3ff5031 working tree, then again on 0956cf20, idle on Hoje):
+  same log lines in 30 s: 0 (both APKs)
+  app CPU (top): 3.8% then 0.0%
+  cmd locale get-app-locales io.outcom.dosetrace -> [pt-BR] (kept)
+  one fold (wm size 1080x2520) and unfold: configuration seq settled at once (s.4334 -> s.4395 during the resize, unchanged over the next 10 s and over 30 s idle), 0 locale writes
+  date picker (Editar protocolo > Quando comecou): Novembro de 2026, D S T Q Q S S, CANCELAR / OK -> fold-aberto-seletor-de-data-portugues-claro.png
+  FAQ "Como funciona o calculo da seringa?" > Ver o video: plays with its picture -> fold-aberto-video-faq-com-imagem-claro.png
