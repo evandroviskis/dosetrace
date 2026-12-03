@@ -2,11 +2,15 @@
 apple_name: "DoseTrace : journal de santé"
 apple_subtitle: "Doses, analyses et rappels"
 apple_keywords: "peptide,TRT,GLP-1,injectable,vitamines,analyses,vaccin,journal,rappel,dose,complément,protéine"
-apple_promo: "Vos doses, analyses et chiffres du corps dans un journal privé. Des rappels qui arrivent, un historique honnête et des rapports pour votre médecin, en six langues."
+apple_promo: "Suivi des injections et des doses, calcul de seringue à partir de vos chiffres, alertes de flacon et analyses. Ne conseille aucune dose, n'interprète aucune analyse."
 play_title: "DoseTrace : journal de santé"
-play_short: "Journal privé de ce que vous prenez, analyses, vaccins. Rappels. Aucun conseil."
+play_short: "Suivi des injections et des doses, flacons, analyses. Aucune dose conseillée."
 ---
-DoseTrace est un journal de santé privé pour les routines que vous suivez déjà — médicaments, injectables, vitamines et compléments — ainsi que pour vos analyses, vos vaccins et les chiffres de votre corps. Vous saisissez ou importez tout ; DoseTrace l'organise, vous rappelle à l'heure et en fait des graphiques et des rapports clairs à montrer à votre médecin. Il n'interprète jamais vos données et ne vous dit jamais quoi prendre.
+Suivi des injections et journal des doses pour tout ce que vous prenez : médicaments, injectables, vitamines et compléments.
+
+Notez chaque dose avec des rappels, faites le calcul de la reconstitution et de la seringue à partir de vos propres chiffres, recevez une alerte quand un flacon touche à sa fin et gardez vos résultats d'analyses dans le temps.
+
+DoseTrace est conçu pour seulement noter et calculer. Il ne conseille jamais de dose, de fréquence ni de traitement, et n'interprète jamais vos analyses. Ces décisions restent les vôtres et celles de votre professionnel de santé.
 
 AUJOURD'HUI, EN UN COUP D'ŒIL
 • Toutes les doses du jour : un geste pour les marquer comme effectuées, les sauter ou annuler

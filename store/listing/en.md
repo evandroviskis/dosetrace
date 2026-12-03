@@ -2,11 +2,15 @@
 apple_name: "DoseTrace: Health Journal"
 apple_subtitle: "Doses, labs and reminders"
 apple_keywords: "peptide,TRT,GLP-1,injectable,vitamins,bloodwork,labs,vaccine,journal,tracker,reminder,dose,BMR"
-apple_promo: "Your doses, labs and body numbers in one private journal. Reminders that arrive, an honest history and reports for your doctor — in six languages."
+apple_promo: "Injection tracker and dose log with syringe math from your own numbers, vial alerts and your lab results. It never recommends a dose or interprets labs."
 play_title: "DoseTrace: Health Journal"
-play_short: "Private journal for whatever you take, labs and vaccines. Reminders. No advice."
+play_short: "Injection tracker & dose log, vial math, lab results. Never recommends a dose."
 ---
-DoseTrace is a private health journal for the routines you already follow — medications, injectables, vitamins and supplements — plus your lab results, vaccines and body numbers. You enter or upload everything; DoseTrace keeps it organized, reminds you on time and turns it into clear charts and reports you can hand to your doctor. It never interprets your data or tells you what to take.
+Injection tracker and dose log for whatever you take: medications, injectables, vitamins and supplements.
+
+Log every dose with reminders, do reconstitution and syringe math from your own numbers, get an alert when a vial is running low, and keep your blood test results over time.
+
+By design, DoseTrace only logs and calculates. It never recommends a dose, frequency or treatment, and never interprets your lab results. Those decisions stay with you and your health professional.
 
 TODAY, AT A GLANCE
 • Every dose due today, with one tap to mark it complete, skip it or undo it

@@ -2,11 +2,15 @@
 apple_name: "DoseTrace: Diário de Saúde"
 apple_subtitle: "Doses, exames e lembretes"
 apple_keywords: "peptídeo,TRT,GLP-1,injetável,vitaminas,exames,vacina,diário,lembrete,dose,suplemento,proteína"
-apple_promo: "Suas doses, exames e números do corpo num diário privado. Lembretes que chegam, um histórico honesto e relatórios para o seu médico — em seis idiomas."
+apple_promo: "Registro de injeções e doses com a conta da seringa a partir dos seus números, alerta de frasco acabando e seus exames. Nunca recomenda dose nem interpreta exames."
 play_title: "DoseTrace: Diário de Saúde"
-play_short: "Diário privado do que você usa, exames e vacinas. Lembretes. Sem conselhos."
+play_short: "Registro de injeções e doses, conta do frasco, exames. Nunca recomenda dose."
 ---
-DoseTrace é um diário de saúde privado para as rotinas que você já segue — medicamentos, injetáveis, vitaminas e suplementos — e também para seus exames, vacinas e números do corpo. Você anota ou envia tudo; o DoseTrace organiza, lembra na hora certa e transforma isso em gráficos e relatórios claros para levar ao seu médico. Ele nunca interpreta seus dados nem diz o que você deve tomar.
+Registro de injeções e doses para tudo o que você usa: medicamentos, injetáveis, vitaminas e suplementos.
+
+Registre cada dose com lembretes, faça a conta da reconstituição e da seringa com os seus próprios números, receba um alerta quando o frasco estiver acabando e guarde os resultados dos seus exames ao longo do tempo.
+
+O DoseTrace foi feito para apenas registrar e calcular. Ele nunca recomenda dose, frequência ou tratamento e nunca interpreta os seus exames. Essas decisões ficam com você e com o seu profissional de saúde.
 
 HOJE, NUM RELANCE
 • Todas as doses do dia, com um toque para marcar como concluída, pular ou desfazer

@@ -2,11 +2,15 @@
 apple_name: "DoseTrace: Gesundheitstagebuch"
 apple_subtitle: "Dosen, Laborwerte, Erinnerung"
 apple_keywords: "Peptid,TRT,GLP-1,Injektion,Vitamine,Blutwerte,Labor,Impfung,Tagebuch,Erinnerung,Dosis,Protein"
-apple_promo: "Deine Dosen, Laborwerte und Körperzahlen in einem privaten Tagebuch. Erinnerungen, die ankommen, ein ehrlicher Verlauf und Berichte für deine Ärztin – in sechs Sprachen."
+apple_promo: "Injektions- und Dosis-Tagebuch mit Spritzenrechnung aus deinen eigenen Zahlen, Fläschchen-Hinweisen und deinen Laborwerten. Empfiehlt nie eine Dosis, deutet keine Werte."
 play_title: "DoseTrace: Gesundheitstagebuch"
-play_short: "Privates Tagebuch für alles, was du nimmst: Laborwerte, Impfungen. Kein Rat."
+play_short: "Injektionen und Dosen im Blick, Fläschchen, Laborwerte. Empfiehlt keine Dosis."
 ---
-DoseTrace ist ein privates Gesundheitstagebuch für die Routinen, denen du schon folgst – Medikamente, Injektionen, Vitamine und Nahrungsergänzung – und für deine Laborwerte, Impfungen und Körperzahlen. Du trägst alles ein oder lädst es hoch; DoseTrace ordnet es, erinnert dich pünktlich und macht daraus klare Diagramme und Berichte für deinen Arzt oder deine Ärztin. Es deutet deine Daten nie und sagt dir nie, was du nehmen sollst.
+Injektions- und Dosis-Tagebuch für alles, was du nimmst: Medikamente, Injektionen, Vitamine und Nahrungsergänzung.
+
+Trage jede Dosis mit Erinnerungen ein, rechne Rekonstitution und Spritze mit deinen eigenen Zahlen aus, erhalte einen Hinweis, wenn ein Fläschchen knapp wird, und behalte deine Laborwerte über die Zeit im Blick.
+
+DoseTrace ist so gebaut, dass es nur festhält und rechnet. Es empfiehlt nie eine Dosis, Häufigkeit oder Behandlung und deutet nie deine Laborwerte. Diese Entscheidungen bleiben bei dir und deiner Ärztin oder deinem Arzt.
 
 HEUTE AUF EINEN BLICK
 • Alle fälligen Dosen des Tages – mit einem Tipp als erledigt markieren, auslassen oder rückgängig machen

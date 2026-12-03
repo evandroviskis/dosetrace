@@ -2,11 +2,15 @@
 apple_name: "DoseTrace: diario di salute"
 apple_subtitle: "Dosi, esami e promemoria"
 apple_keywords: "peptide,TRT,GLP-1,iniettabile,vitamine,esami,analisi,vaccino,diario,promemoria,dose,integratore"
-apple_promo: "Le tue dosi, i tuoi esami e i numeri del corpo in un diario privato. Promemoria che arrivano, una cronologia onesta e report per il tuo medico, in sei lingue."
+apple_promo: "Registro di iniezioni e dosi con il calcolo della siringa dai tuoi numeri, avvisi sul flacone e i tuoi esami. Non consiglia mai una dose e non interpreta gli esami."
 play_title: "DoseTrace: diario di salute"
-play_short: "Diario privato di ciò che prendi, esami e vaccini. Promemoria. Nessun consiglio."
+play_short: "Registro di iniezioni e dosi, flaconi, esami. Non consiglia mai una dose."
 ---
-DoseTrace è un diario di salute privato per le routine che segui già — farmaci, iniettabili, vitamine e integratori — e anche per i tuoi esami, i vaccini e i numeri del corpo. Inserisci o carichi tutto tu; DoseTrace lo mette in ordine, ti ricorda le dosi all'ora giusta e lo trasforma in grafici e report chiari da portare al tuo medico. Non interpreta mai i tuoi dati e non ti dice mai cosa prendere.
+Registro di iniezioni e dosi per tutto ciò che prendi: farmaci, iniettabili, vitamine e integratori.
+
+Registra ogni dose con i promemoria, fai il calcolo della ricostituzione e della siringa con i tuoi numeri, ricevi un avviso quando un flacone sta per finire e conserva i risultati dei tuoi esami nel tempo.
+
+DoseTrace è fatto per registrare e calcolare, nient'altro. Non consiglia mai dosi, frequenze o trattamenti e non interpreta mai i tuoi esami. Queste decisioni restano a te e al tuo professionista sanitario.
 
 OGGI, A COLPO D'OCCHIO
 • Tutte le dosi del giorno, con un tocco per segnarle come completate, saltarle o annullare
