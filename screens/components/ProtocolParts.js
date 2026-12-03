@@ -118,9 +118,10 @@ export function DTSheet({ config, onClose, maxHeight }) {
           autoCorrect={false}
           autoComplete={shown.input.autoComplete}
           textContentType={shown.input.textContentType}
-          autoFocus
+          keyboardType={shown.input.keyboardType}
+          autoFocus={shown.input.autoFocus !== false}
           returnKeyType="done"
-          accessibilityLabel={shown.title}
+          accessibilityLabel={shown.input.accessibilityLabel || shown.title}
         />
       ) : null}
       {shown.hint ? <WholeWordText style={s.hint}>{shown.hint}</WholeWordText> : null}

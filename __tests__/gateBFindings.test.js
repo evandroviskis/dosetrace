@@ -44,7 +44,9 @@ test('GB-3 (major): an email link that was already handled, or arrives while sig
   assert.match(app, /dosetrace_links_handled/, 'handled links are remembered');
   assert.match(app, /if \(handled\.includes\(key\)\) return;/);
   assert.match(app, /isConfirm[\s\S]{0,300}if \(hasSession\) \{ rememberLink\(key\); return; \}/, 'a confirm link while signed in is silent');
-  assert.match(app, /auth_confirm_link_failed_msg/);
+  // Panel 219 (2026-12-03): the confirm body is in the "Link expirado" sheet App opens on a failed confirm link.
+  assert.match(app, /linkExpiredSheet\(\{ t, kind: linkFailed,/);
+  assert.match(read('lib', 'linkExpired.js'), /t\('auth_confirm_link_failed_msg'\)/);
   const i18n = read('i18n', 'translations.js');
   assert.equal((i18n.match(/\n\s+auth_confirm_link_failed_msg: /g) || []).length, 6);
 });

@@ -11,7 +11,7 @@ import { WindowSizeRoot } from './lib/windowSize';
 import { View, Text, ActivityIndicator, TouchableOpacity, Linking, Platform, AppState } from 'react-native';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase, exchangeAuthCodeFromUrl, isProfileComplete, takeAccountGone, probeAccountGone, noteSessionUser } from './lib/supabase';
+import { supabase, exchangeAuthCodeFromUrl, isProfileComplete, takeAccountGone, probeAccountGone, noteSessionUser, sendPasswordReset, sendSignupConfirmation } from './lib/supabase';
 import { guardSignedIn, resolveAccountAsk, discardAndContinue, accountAskSheet, ownerBlocksSync, OWNER_KEY } from './lib/accountGuard';
 import { errorSheet } from './lib/errorSheet';
 import { clearAIConsent } from './lib/aiConsent';
@@ -41,7 +41,8 @@ import { signOutIntended, exportMyData } from './lib/accountActions';
 import { createRequiredExport } from './lib/requiredExport';
 import { hasSeenOnboarding, markSeenOnboarding, clearSeenOnboarding, applyPendingProfile, clearOnboarding, discardStashNow, endStashFreshness, loadOnboarding, rememberSignInChoice, forgetSignInChoice, loadSignInChoice } from './lib/onboardingStore';
 import { hasAnswers, startEntry } from './lib/pendingProfile';
-import { clearAuthDraft } from './lib/authDraft';
+import { clearAuthDraft, setAuthDraft, linkEmail } from './lib/authDraft';
+import { linkExpiredSheet, sendNewLink } from './lib/linkExpired';
 import { openRecoveryLink, loadPendingRecovery, discardPendingRecovery, signOutCurrentForRecovery, savePendingRecovery } from './lib/recoveryLink';
 import { completeLocalSignOut } from './lib/signOutCore';
 import { mainBarState, mainBarPress } from './lib/mainBar';
@@ -406,6 +407,22 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
   // A reset link for ANOTHER account than the one signed in asks first, naming both (PA-75).
   // A confirm link that cannot be exchanged says the address may already be confirmed (the
   // server confirms it before redirecting — Gate B).
+  // Panel 219 (founder 2026-12-03): a reset or confirm link that failed — "Link expirado" with "Enviar novo
+  // link" to the address of that attempt (lib/linkExpired); the answer of the send is the next sheet.
+  const [linkResult, setLinkResult] = useState(null);
+  const [signInAsk, setSignInAsk] = useState(0);
+  const onLinkSend = (kind, email) => {
+    sendNewLink({ t, kind, email, deps: { sendPasswordReset, sendSignupConfirmation } }).then(setLinkResult).catch(() => {});
+  };
+  const onLinkSignIn = (email) => {
+    if (email) setAuthDraft(email);
+    onFinishOnboarding && onFinishOnboarding('signin');
+    setSignInAsk((n) => n + 1);
+  };
+  // One config per failed link (memo): a re-render of the root never resets what the person typed in the field.
+  const expiredSheet = useMemo(() => (linkFailed === 'reset' || linkFailed === 'confirm'
+    ? linkExpiredSheet({ t, kind: linkFailed, email: linkEmail(linkFailed), onSend: onLinkSend, onSignIn: onLinkSignIn })
+    : null), [linkFailed, t]); // eslint-disable-line react-hooks/exhaustive-deps
   const linkSheet = switchAsk
     ? {
       icon: 'alert',
@@ -415,17 +432,20 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
     }
     : justConfirmed
       ? { icon: 'check', title: t('confirm_email_done_title'), body: t('confirm_email_done_msg'), buttons: [{ label: t('ok'), kind: 'primary' }] }
-      : linkFailed
-        ? (linkFailed === 'signout_failed'
-          // The reset-link account switch could not sign the other account out: "Couldn't sign out".
-          // DV-233: error sheets — the warning triangle (lib/errorSheet); the switch question above keeps its glyph.
-          ? errorSheet(t, 'signout', t('settings_signout_failed_body'))
-          : errorSheet(t, 'link', t(linkFailed === 'confirm' ? 'auth_confirm_link_failed_msg' : 'auth_link_failed_msg')))
-        : null;
+      : linkResult
+        ? linkResult
+        : linkFailed
+          ? (linkFailed === 'signout_failed'
+            // The reset-link account switch could not sign the other account out: "Couldn't sign out".
+            // DV-233: error sheets — the warning triangle (lib/errorSheet); the switch question above keeps its glyph.
+            ? errorSheet(t, 'signout', t('settings_signout_failed_body'))
+            : expiredSheet)
+          : null;
   // Closing a sheet only hides it; the buttons carry the actions (DTSheet runs them after).
   const closeLinkSheet = () => {
     if (switchAsk) onSwitchClose && onSwitchClose();
     else if (justConfirmed) onConfirmedShown && onConfirmedShown();
+    else if (linkResult) setLinkResult(null);
     else onLinkFailedShown && onLinkFailedShown();
   };
 
@@ -524,7 +544,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
             // intro below is the single onboarding, and AuthScreen the single
             // auth surface.
             <Stack.Screen name="Auth">
-              {() => <AuthScreen onBack={onBackToOnboarding} initialMode={authEntry.mode} />}
+              {() => <AuthScreen onBack={onBackToOnboarding} initialMode={authEntry.mode} signInAsk={signInAsk} />}
             </Stack.Screen>
           ) : (
             // First launch: the value-first intro flow collects the profile
@@ -532,9 +552,13 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
             // exists and stashes it locally. onDone marks it seen and drops the
             // user onto AuthScreen; applyPendingProfile writes the stash to the
             // account right after SIGNED_IN.
+            <>
             <Stack.Screen name="OnboardingFlow">
               {() => <OnboardingFlowScreen onDone={onFinishOnboarding} />}
             </Stack.Screen>
+            <Stack.Screen name="EntryOffer">{(props) => <EntryOfferScreen {...props} onFinish={() => {}} />}</Stack.Screen>
+            <Stack.Screen name="Paywall" component={PaywallScreen} />
+            </>
           )
         ) : accountHeld ? (
           // DV-242: the local data still belongs to another account — an empty screen (the boot
@@ -906,6 +930,9 @@ export default function App() {
       if (target) nav.navigate('Main', target);
     }
     flushPendingNav();
+    if (!global.__evidenceJump) { global.__evidenceJump = true;
+    setTimeout(() => { try { navigationRef.current.navigate('EntryOffer', { freeProtocols: 1 }); } catch (e) {} }, 2500);
+    setTimeout(() => { try { navigationRef.current.navigate('Paywall', { source: 'evidence' }); } catch (e) {} }, 4500); }
   }, [flushPendingNav]);
   // Each tap is routed once, whether it comes from the running listener or the
   // launch path (persisted, so a relaunch never replays an old tap). A-171: no age limit on

@@ -166,7 +166,7 @@ test('PA-30 / PA-40: the 8 steps; both buttons of "Never miss a dose" go to Crea
   assert.doesNotMatch(ONB, /ob_ready_sub|ob_create_account/, 'the "You\'re all set" step is gone');
   assert.ok(!require('../lib/onboardingSteps').STEPS.includes('finish'), 'pre-account ends on the reminders (ready is now the protocol summary, OB-19)');
   assert.match(APP, /setAuthEntry\(\{ mode: mode === 'signin' \? 'signin' : 'create' \}\)/);
-  assert.match(APP, /initialMode=\{authEntry\.mode\} \/>/);
+  assert.match(APP, /initialMode=\{authEntry\.mode\}( signInAsk=\{signInAsk\})? \/>/); // + Panel 219's Entrar
 });
 
 test('PA-31: the welcome screen shows the droplet app icon near the top (prototype position), not the blue square', () => {

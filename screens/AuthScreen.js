@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { supabase, signInWithGoogle, signInWithApple, sendPasswordReset, emailConfirmRedirectUrl } from '../lib/supabase';
+import { supabase, signInWithGoogle, signInWithApple, sendPasswordReset, sendSignupConfirmation, emailConfirmRedirectUrl } from '../lib/supabase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { fillStoreText } from '../lib/storeText';
 import { useTheme } from '../lib/theme';
@@ -16,7 +16,7 @@ import { signupMetadata } from '../lib/pendingProfile';
 import { PRIVACY_URL } from '../lib/legalLinks';
 import { GOOGLE_SANS_MEDIUM } from '../lib/fonts';
 import { useFonts } from 'expo-font';
-import { getAuthDraft, setAuthDraft } from '../lib/authDraft';
+import { getAuthDraft, setAuthDraft, rememberLinkEmail } from '../lib/authDraft';
 import { appleWebAvailable } from '../lib/appleWeb';
 import { normalizeActivityLevel } from '../lib/activityLevels';
 import { beginExplicitSignIn, endExplicitSignIn } from '../lib/explicitSignIn';
@@ -124,7 +124,7 @@ function AppleSignInButton({ onPress, isDark, style, appleWeb, label, s, busy })
  * confirmations in this run (lib/onboardingStore isStashFresh; prototype obcreate). Every
  * message is a DoseTrace sheet.
  */
-export default function AuthScreen({ onBack, initialMode }) {
+export default function AuthScreen({ onBack, initialMode, signInAsk }) {
   const { t, language } = useLanguage();
   const { colors, isDark } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
@@ -167,6 +167,18 @@ export default function AuthScreen({ onBack, initialMode }) {
   const [resendCooldown, setResendCooldown] = useState(0); // seconds until resend allowed again
   const [sheet, setSheet] = useState(null);
   const [showTerms, setShowTerms] = useState(false);
+  // Panel 219: "Entrar" on an expired confirm link opens Sign in (from Account created too), with the
+  // address of the sheet's field (App put it in the draft). Only a new ask: a screen mounted later (after
+  // a sign-out, or from the onboarding's Create account) opens as its own entry says.
+  const signInAskSeen = useRef(signInAsk);
+  useEffect(() => {
+    if (!signInAsk || signInAsk === signInAskSeen.current) return;
+    signInAskSeen.current = signInAsk;
+    setSignupDone(false);
+    setMode('signin');
+    setPassword('');
+    setEmailState(getAuthDraft());
+  }, [signInAsk]);
 
   // Stash-derived signup payload (never rendered as fields — the intro collected it).
   const [stash, setStash] = useState(null);
@@ -243,7 +255,7 @@ export default function AuthScreen({ onBack, initialMode }) {
   async function handleResend() {
     if (resendCooldown > 0) return;
     const addr = email.trim();
-    const { error } = await supabase.auth.resend({ type: 'signup', email: addr, options: { emailRedirectTo: emailConfirmRedirectUrl() } });
+    const { error } = await sendSignupConfirmation(addr);
     if (error) { errorSheet(authErrorMessage(error, t, 'signup'), 'sendLink'); return; }
     setSheet({ icon: 'check', title: t('signup_resent'), body: t('onboarding_confirm_msg').replace('{email}', addr), buttons: [{ label: t('ok'), kind: 'primary' }] });
     setResendCooldown(30);
@@ -312,6 +324,7 @@ export default function AuthScreen({ onBack, initialMode }) {
     // Auto-confirm returns a session and App.js signs the user straight in — no
     // "check your email" screen in that case.
     if (next === 'signed_in') return;
+    rememberLinkEmail('confirm', email.trim()); // Panel 219: an expired confirm link offers a new one to it
     setSignupDone(true);
   }
 
