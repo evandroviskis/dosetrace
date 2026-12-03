@@ -60,6 +60,7 @@ import Svg, { Path } from 'react-native-svg';
 import { MONO } from '../lib/fonts';
 import { SexWhy, SexChangeNote } from '../components/SexAtBirthWhy';
 import { isSex, sexChangeNoteShown } from '../lib/sexAtBirth';
+import WholeWordText from '../components/WholeWordText';
 
 // One progress segment: fills (or empties) as you move through the steps.
 function ProgressDash({ on, s }) {
@@ -418,11 +419,11 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {builder ? (
             // OB-26: shown once, with "Agora não".
             <TouchableOpacity onPress={() => onBuilderDone && onBuilderDone(null)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} style={s.signOutBtn} accessibilityRole="button">
-              <Text style={s.signOutLink}>{t('ob_builder_close')}</Text>
+              <WholeWordText style={s.signOutLink}>{t('ob_builder_close')}</WholeWordText>
             </TouchableOpacity>
           ) : signedIn ? (
             <TouchableOpacity onPress={handleSignOut} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} style={s.signOutBtn} accessibilityRole="button">
-              <Text style={s.signOutLink}>{t('settings_signout')}</Text>
+              <WholeWordText style={s.signOutLink}>{t('settings_signout')}</WholeWordText>
             </TouchableOpacity>
           ) : (
             <View style={{ width: 24 }} />
@@ -445,22 +446,22 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
               <View style={s.splashHead}>
                 {/* The droplet app icon (founder 2026-09-07, Q1 = B) — its own artwork, fixed brand colours. */}
                 <Image source={require('../assets/adaptive-icon.png')} style={s.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
-                <Text style={s.brand}>DoseTrace</Text>
-                <Text style={s.phrase}>{t('ob_phrase')}</Text>
+                <WholeWordText style={s.brand}>DoseTrace</WholeWordText>
+                <WholeWordText style={s.phrase}>{t('ob_phrase')}</WholeWordText>
               </View>
               {/* Founder 2026-11-24 (option B): the six languages, each in its own language, one tap
                   switches — someone who does not read English finds "Português" without reading a word. */}
               <View style={s.langChips} accessibilityRole="radiogroup" accessibilityLabel={t('settings_language')}>
                 <View style={s.langChipHead}>
                   <FeatureIcon name="globe" size={18} color={colors.ink2} />
-                  <Text style={s.langChipHeadText}>{t('settings_language')}</Text>
+                  <WholeWordText style={s.langChipHeadText}>{t('settings_language')}</WholeWordText>
                 </View>
                 <View style={s.langChipList}>
                   {(LANGUAGES || []).map((l) => {
                     const on = language === l.code;
                     return (
                       <TouchableOpacity key={l.code} style={[s.langChip, on && s.langChipOn]} onPress={() => setLanguage(l.code)} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={l.native}>
-                        <Text style={[s.langChipText, on && s.langChipTextOn]}>{l.native}</Text>
+                        <WholeWordText style={[s.langChipText, on && s.langChipTextOn]}>{l.native}</WholeWordText>
                       </TouchableOpacity>
                     );
                   })}
@@ -472,8 +473,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'help' && (
             <>
               <View style={s.stepHead}>
-                <Text style={s.title}>{t('ob_help_title')}</Text>
-                <Text style={s.sub}>{t('ob_help_sub')}</Text>
+                <WholeWordText style={s.title}>{t('ob_help_title')}</WholeWordText>
+                <WholeWordText style={s.sub}>{t('ob_help_sub')}</WholeWordText>
               </View>
               <View style={s.helpList}>
                 {HELP_OPTIONS.map((h) => {
@@ -481,7 +482,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                   return (
                     <TouchableOpacity key={h.key} style={[s.helpRow, on && s.helpRowOn]} onPress={() => setHelp((p) => toggleHelp(p, h.key))} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
                       <FeatureIcon name={h.icon} size={26} color={on ? colors.ink : colors.ink2} />
-                      <Text style={[s.helpText, on && s.helpTextOn]}>{t(h.tKey)}</Text>
+                      <WholeWordText style={[s.helpText, on && s.helpTextOn]}>{t(h.tKey)}</WholeWordText>
                       {on ? <CheckMark size={22} color={colors.ink} /> : null}
                     </TouchableOpacity>
                   );
@@ -493,8 +494,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'goal' && (
             <>
               <View style={s.stepHead}>
-                <Text style={s.title}>{t('ob_goal_title')}</Text>
-                <Text style={s.sub}>{t('ob_goal_pick')}</Text>
+                <WholeWordText style={s.title}>{t('ob_goal_title')}</WholeWordText>
+                <WholeWordText style={s.sub}>{t('ob_goal_pick')}</WholeWordText>
               </View>
               {/* OB-10 / OB-11: the one goals component, shared with Edit profile (DV-113). */}
               <GoalTiles value={d.goals} onToggle={(key) => set('goals', (p) => toggleKey(p, key))} t={t} />
@@ -504,8 +505,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'tracking' && (
             <>
               <View style={s.stepHead}>
-                <Text style={s.title}>{t('onboarding_compound_title')}</Text>
-                <Text style={s.sub}>{t('onboarding_compound_sub')}</Text>
+                <WholeWordText style={s.title}>{t('onboarding_compound_title')}</WholeWordText>
+                <WholeWordText style={s.sub}>{t('onboarding_compound_sub')}</WholeWordText>
               </View>
               {/* DV-113: the one component, shared with Edit profile. */}
               <CompoundPills value={d.tracking} onToggle={(key) => set('tracking', (p) => toggleKey(p, key))} t={t} />
@@ -515,8 +516,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {isProtocolStep && (
             <>
               <View style={s.stepHead}>
-                {cur === 'compound' && <Text style={s.kicker}>{t('ob_cmp_kicker')}</Text>}
-                <Text style={s.title}>{stepTitle(cur, protocol, { t, tracking: d.tracking })}</Text>
+                {cur === 'compound' && <WholeWordText style={s.kicker}>{t('ob_cmp_kicker')}</WholeWordText>}
+                <WholeWordText style={s.title}>{stepTitle(cur, protocol, { t, tracking: d.tracking })}</WholeWordText>
               </View>
               <OnboardingProtocolSteps step={cur} p={protocol} setP={setProtocol} tracking={builder ? meta.tracking_types : d.tracking} t={t} language={language} timeFormat={timeFormat} mode={mode} kb={kb} profileGoals={builder ? meta.primary_goal : d.goals} />
             </>
@@ -525,13 +526,13 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'about' && (
             <>
               <View style={s.stepHead}>
-                <Text style={s.title}>{t('profile_step_title')}</Text>
-                <Text style={s.sub}>{t('profile_step_sub_required')}</Text>
+                <WholeWordText style={s.title}>{t('profile_step_title')}</WholeWordText>
+                <WholeWordText style={s.sub}>{t('profile_step_sub_required')}</WholeWordText>
               </View>
-              <Text style={s.hint}>{t('profile_required_legend')}</Text>
+              <WholeWordText style={s.hint}>{t('profile_required_legend')}</WholeWordText>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_report_name')}</Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_report_name')}</WholeWordText>
                 <TextInput
                   {...kb.fieldProps('reportName', { next: 'name' })}
                   style={s.input}
@@ -540,11 +541,11 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                   value={d.reportName || ''} onChangeText={onFullName} autoCapitalize="words" autoCorrect={false}
                   textContentType="name" autoComplete="name" accessibilityLabel={t('profile_report_name')}
                 />
-                <Text style={[s.hint, s.hintUnder]}>{t('profile_report_name_hint')}</Text>
+                <WholeWordText style={[s.hint, s.hintUnder]}>{t('profile_report_name_hint')}</WholeWordText>
               </View>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_nickname')}<Text style={s.req}> *</Text></Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_nickname')}<Text style={s.req}> *</Text></WholeWordText>
                 <TextInput
                   {...kb.fieldProps('name', { next: 'birthYear' })}
                   style={s.input}
@@ -552,23 +553,23 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                   value={d.name} onChangeText={onNickname} autoCapitalize="words" autoCorrect={false}
                   accessibilityLabel={t('profile_nickname')}
                 />
-                <Text style={[s.hint, s.hintUnder]}>{nickAuto ? t('profile_nickname_autofill') : t('profile_nickname_hint')}</Text>
+                <WholeWordText style={[s.hint, s.hintUnder]}>{nickAuto ? t('profile_nickname_autofill') : t('profile_nickname_hint')}</WholeWordText>
               </View>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_birth_month')}<Text style={s.req}> *</Text></Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_birth_month')}<Text style={s.req}> *</Text></WholeWordText>
                 {/* Month as a full 4-across grid (all 12 visible), year typed. */}
                 <View style={s.mGrid}>
                   {MONTH_KEYS.map((mk, idx) => (
                     <TouchableOpacity key={mk} style={[s.pill, s.mChip, d.birthMonth === idx && s.pillOn]} onPress={() => set('birthMonth', idx)} accessibilityRole="radio" accessibilityState={{ selected: d.birthMonth === idx }}>
-                      <Text style={[s.pillText, d.birthMonth === idx && s.pillTextOn]}>{t(mk)}</Text>
+                      <WholeWordText style={[s.pillText, d.birthMonth === idx && s.pillTextOn]}>{t(mk)}</WholeWordText>
                     </TouchableOpacity>
                   ))}
                 </View>
               </View>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_birth_year')}<Text style={s.req}> *</Text></Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_birth_year')}<Text style={s.req}> *</Text></WholeWordText>
                 <TextInput
                   {...kb.fieldProps('birthYear')}
                   style={s.input}
@@ -580,32 +581,32 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                   maxLength={4}
                 />
                 {/* Adults only (18+): say why Continue stays dim — never a silent refusal. */}
-                {year.note ? <Text style={s.note}>{t('ob_adult_note').replace('{max}', String(year.max))}</Text> : null}
+                {year.note ? <WholeWordText style={s.note}>{t('ob_adult_note').replace('{max}', String(year.max))}</WholeWordText> : null}
               </View>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_sex')}<Text style={s.req}> *</Text></Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_sex')}<Text style={s.req}> *</Text></WholeWordText>
                 <SegmentedBar accessibilityLabel={t('profile_sex')} items={SEXES} value={d.gender} onChange={(v) => set('gender', v)} />
                 {/* A-139 C: only a signed-in account with a saved value that is being changed. */}
                 {sexChangeNoteShown(savedGender, d.gender) ? <SexChangeNote style={s.sexNote} /> : null}
-                <Text style={s.help}>{t('profile_sex_help')}</Text>
+                <WholeWordText style={s.help}>{t('profile_sex_help')}</WholeWordText>
                 {/* A-139 B: the link opens why the app asks. */}
                 <SexWhy style={s.sexWhy} />
               </View>
 
               <View style={s.field}>
-                <Text style={s.fieldLabel}>{t('profile_country')}<Text style={s.req}> *</Text></Text>
+                <WholeWordText style={s.fieldLabel}>{t('profile_country')}<Text style={s.req}> *</Text></WholeWordText>
                 <TouchableOpacity style={s.selectBtn} onPress={() => { setCountrySearch(''); setShowCountry(true); }} accessibilityRole="button">
-                  <Text style={[s.selectText, !d.country && s.selectTextEmpty]}>
+                  <WholeWordText style={[s.selectText, !d.country && s.selectTextEmpty]}>
                     {d.country ? countryLabel(d.country, language) : t('profile_country_placeholder')}
-                  </Text>
+                  </WholeWordText>
                   <Chevron dir="right" color={colors.ink3} />
                 </TouchableOpacity>
               </View>
 
               {/* OP-1 (founder 2026-11-20): the routine is on the same screen as About you. */}
               <View style={s.field}>
-                <Text style={s.fieldHead}>{t('profile_activity')}</Text>
+                <WholeWordText style={s.fieldHead}>{t('profile_activity')}</WholeWordText>
                 {/* One activity scale everywhere: the calculator's 5 levels, title + sub-line. */}
                 <View style={s.actList}>
                   {PROFILE_ACTIVITY.map((a, i) => {
@@ -617,8 +618,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                         {i > 0 && <View style={[s.actDiv, (on || prevOn) && s.actDivHidden]} />}
                         <TouchableOpacity style={[s.actRow, on && s.actRowOn]} onPress={() => set('activity', a.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}>
                           <View style={s.actTexts}>
-                            <Text style={s.actText}>{parts[0]}</Text>
-                            {parts[1] ? <Text style={s.actSub}>{parts[1]}</Text> : null}
+                            <WholeWordText style={s.actText}>{parts[0]}</WholeWordText>
+                            {parts[1] ? <WholeWordText style={s.actSub}>{parts[1]}</WholeWordText> : null}
                           </View>
                           {on && <CheckMark size={22} color={colors.ink} />}
                         </TouchableOpacity>
@@ -628,7 +629,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                 </View>
               </View>
               <View style={s.field}>
-                <Text style={s.fieldHead}>{t('profile_provider')}</Text>
+                <WholeWordText style={s.fieldHead}>{t('profile_provider')}</WholeWordText>
                 <SegmentedBar accessibilityLabel={t('profile_provider')} items={PROVIDERS} value={d.provider} onChange={(v) => set('provider', v)} />
               </View>
             </>
@@ -637,8 +638,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'consent' && (
             <>
               <View style={s.stepHead}>
-                <Text style={s.title}>{t('ob_terms_title')}</Text>
-                <Text style={s.sub}>{t('ob_terms_sub')}</Text>
+                <WholeWordText style={s.title}>{t('ob_terms_title')}</WholeWordText>
+                <WholeWordText style={s.sub}>{t('ob_terms_sub')}</WholeWordText>
               </View>
               <View style={s.termList}>
                 {TERMS.map((x, i) => {
@@ -656,8 +657,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                         {on && <CheckMark size={16} color={colors.onInk} />}
                       </View>
                       <View style={s.termText}>
-                        <Text style={s.termTitle}>{x.t}</Text>
-                        <Text style={s.termDesc}>{x.d}</Text>
+                        <WholeWordText style={s.termTitle}>{x.t}</WholeWordText>
+                        <WholeWordText style={s.termDesc}>{x.d}</WholeWordText>
                       </View>
                     </TouchableOpacity>
                   );
@@ -680,17 +681,17 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           {cur === 'reminders' && !showSetup && (
             <View style={s.centerStep}>
               <FeatureIcon name="bell" size={76} color={colors.data} />
-              <Text style={[s.title, s.textCenter]}>{t(builtProtocol ? 'ob_reminders_title_dose' : 'ob_reminders_title')}</Text>
+              <WholeWordText style={[s.title, s.textCenter]}>{t(builtProtocol ? 'ob_reminders_title_dose' : 'ob_reminders_title')}</WholeWordText>
               {/* OB-24: names her dose — "Toda segunda-feira às 08:00, para a Tirzepatida." */}
-              <Text style={[s.sub, s.textCenter]}>{remindersSub}</Text>
+              <WholeWordText style={[s.sub, s.textCenter]}>{remindersSub}</WholeWordText>
             </View>
           )}
 
           {cur === 'finish' && (
             <View style={s.centerStep}>
               <Image source={require('../assets/adaptive-icon.png')} style={s.logoSm} resizeMode="contain" accessibilityIgnoresInvertColors />
-              <Text style={[s.title, s.textCenter]}>{t('ob_ready_title')}</Text>
-              <Text style={[s.sub, s.textCenter]}>{t('ob_finish_sub')}</Text>
+              <WholeWordText style={[s.title, s.textCenter]}>{t('ob_ready_title')}</WholeWordText>
+              <WholeWordText style={[s.sub, s.textCenter]}>{t('ob_finish_sub')}</WholeWordText>
             </View>
           )}
 
@@ -704,7 +705,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         {cur === 'splash' && (
           <>
             <TouchableOpacity style={s.primaryBtn} onPress={next} accessibilityRole="button">
-              <Text style={s.primaryBtnText}>{t('ob_get_started')}</Text>
+              <WholeWordText style={s.primaryBtnText}>{t('ob_get_started')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtn} onPress={() => toAuth('signin')} accessibilityRole="button">
               <DecoratedText style={s.linkText}>{t('onboarding_already_have_account')}</DecoratedText>
@@ -714,7 +715,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         {cur === 'reminders' && !showSetup && (
           <>
             <TouchableOpacity style={s.primaryBtn} onPress={enableNotifications} accessibilityRole="button">
-              <Text style={s.primaryBtnText}>{t('ob_enable_notifs')}</Text>
+              <WholeWordText style={s.primaryBtnText}>{t('ob_enable_notifs')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtn} onPress={() => toAuth('create')} accessibilityRole="button">
               <DecoratedText style={s.linkText}>{t('ob_not_now')}</DecoratedText>
@@ -723,7 +724,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         )}
         {cur === 'finish' && (
           <TouchableOpacity style={[s.primaryBtn, saving && s.primaryBtnDim]} onPress={finish} disabled={saving} accessibilityRole="button">
-            <Text style={s.primaryBtnText}>{t('ob_finish_setup')}</Text>
+            <WholeWordText style={s.primaryBtnText}>{t('ob_finish_setup')}</WholeWordText>
           </TouchableOpacity>
         )}
         {!['splash', 'reminders', 'finish'].includes(cur) && (
@@ -734,7 +735,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
             accessibilityRole="button"
             accessibilityState={{ disabled: !canContinue() }}
           >
-            <Text style={s.primaryBtnText}>{builder && cur === 'ready' ? t('ob_builder_save') : t('ob_continue')}</Text>
+            <WholeWordText style={s.primaryBtnText}>{builder && cur === 'ready' ? t('ob_builder_save') : t('ob_continue')}</WholeWordText>
           </TouchableOpacity>
         )}
         {/* OB-20: every protocol screen has "Montar depois" (the builder's own exit is "Agora não"). */}
@@ -751,12 +752,12 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         <TouchableOpacity style={[s.langBackdrop, { paddingBottom: langGap }]} activeOpacity={1} onPress={() => setShowLang(false)}>
           <View style={s.langSheet}>
             <View style={s.sheetHead}>
-              <Text style={s.sheetTitle}>{t('settings_language')}</Text>
+              <WholeWordText style={s.sheetTitle}>{t('settings_language')}</WholeWordText>
               <TouchableOpacity onPress={() => setShowLang(false)} style={s.sheetDone}>
-                <Text style={s.sheetDoneText}>{t('done')}</Text>
+                <WholeWordText style={s.sheetDoneText}>{t('done')}</WholeWordText>
               </TouchableOpacity>
             </View>
-            <Text style={s.sheetSub}>{t('settings_language_sub')}</Text>
+            <WholeWordText style={s.sheetSub}>{t('settings_language_sub')}</WholeWordText>
             <View>
               {(LANGUAGES || []).map((l, i) => {
                 const on = language === l.code;
@@ -769,10 +770,10 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                     accessibilityState={{ selected: on }}
                   >
                     {/* `native` = the localized language name (the objects have no `label`). */}
-                    <View style={s.langCode}><Text style={s.langCodeText}>{String(l.code).toUpperCase()}</Text></View>
+                    <View style={s.langCode}><WholeWordText style={s.langCodeText}>{String(l.code).toUpperCase()}</WholeWordText></View>
                     <View style={s.langNames}>
-                      <Text style={s.langOptText}>{l.native}</Text>
-                      <Text style={s.langOptSub}>{l.name}</Text>
+                      <WholeWordText style={s.langOptText}>{l.native}</WholeWordText>
+                      <WholeWordText style={s.langOptSub}>{l.name}</WholeWordText>
                     </View>
                     {on && <CheckMark size={22} color={colors.ink} />}
                   </TouchableOpacity>
@@ -787,9 +788,9 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
           field and the list; the chosen country carries the check. */}
       <BottomSheet visible={showCountry} onClose={() => setShowCountry(false)}>
         <View style={s.sheetHead}>
-          <Text style={s.sheetTitle}>{t('profile_country')}</Text>
+          <WholeWordText style={s.sheetTitle}>{t('profile_country')}</WholeWordText>
           <TouchableOpacity onPress={() => setShowCountry(false)} style={s.sheetDone} accessibilityRole="button">
-            <Text style={s.sheetDoneText}>{t('done')}</Text>
+            <WholeWordText style={s.sheetDoneText}>{t('done')}</WholeWordText>
           </TouchableOpacity>
         </View>
         <View style={s.searchWrap}>
@@ -811,7 +812,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
               accessibilityRole="radio"
               accessibilityState={{ selected: d.country === item }}
             >
-              <Text style={s.countryText}>{countryLabel(item, language)}</Text>
+              <WholeWordText style={s.countryText}>{countryLabel(item, language)}</WholeWordText>
               {d.country === item && <CheckMark size={22} color={colors.ink} />}
             </TouchableOpacity>
           ))}

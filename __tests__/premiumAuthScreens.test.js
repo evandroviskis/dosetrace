@@ -193,7 +193,7 @@ test('PA-33 / PA-34 / PA-39: onboarding copy as approved, the AI line reads, nev
 });
 
 test('PA-35: the adults-only note and the country bottom sheet', () => {
-  assert.match(ONB, /year\.note \? <Text style=\{s\.note\}>\{t\('ob_adult_note'\)\.replace\('\{max\}', String\(year\.max\)\)\}/);
+  assert.match(ONB, /year\.note \? <WholeWordText style=\{s\.note\}>\{t\('ob_adult_note'\)\.replace\('\{max\}', String\(year\.max\)\)\}/);
   for (const s of valuesOf('ob_adult_note')) assert.match(s, /1900.*\{max\}/);
   assert.match(ONB, /<BottomSheet visible=\{showCountry\}/);
   assert.doesNotMatch(ONB, /presentationStyle="pageSheet"/, 'the full-page iOS country picker is gone');

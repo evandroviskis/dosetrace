@@ -96,7 +96,7 @@ test('FR-1: the row sits above the field, names only, sideways scroll, hidden un
   assert.match(comp, /<FeatureIcon name="info"/, 'the "i" is the app icon, never an emoji');
   assert.match(comp, /accessibilityLabel=\{t\('nutri_recent_info'\)\}/);
   assert.match(comp, /<ScrollView horizontal/);
-  assert.match(comp, /<Text style=\{s\.recentChipText\} numberOfLines=\{1\}>\{m\.label\}<\/Text>/, 'the chip shows the name only');
+  assert.match(comp, /<WholeWordText style=\{s\.recentChipText\} maxScale=\{BAR_MAX_SCALE\} numberOfLines=\{1\}>\{m\.label\}<\/WholeWordText>/, 'the chip shows the name only');
   assert.doesNotMatch(comp, /kcal|protein_g|carb_g/, 'no kcal and no macros on the row');
   assert.match(SRC, /const recent = useMemo\(\(\) => recentMeals\(rows, \{ todayISO: today, now: new Date\(minute \* 60000\), language \}\)/);
   const log = [];
@@ -108,10 +108,10 @@ test('FR-1: the row sits above the field, names only, sideways scroll, hidden un
 
 test('FR-8: each entry is a receipt — names left, kcal in a right column, a total line, the estimate underlined; no category tag', () => {
   const entry = SRC.slice(SRC.indexOf("case 'entry': {"), SRC.indexOf("case 'asked':"));
-  assert.match(entry, /<View style=\{\[s\.lnEstWrap, flag && s\.lnEstBox\]\}><Text style=\{s\.lnFood\}>\{itemLabel\(it, language, x\.raw\)\}<\/Text><\/View>/);
-  assert.match(entry, /<Text style=\{s\.lnKcal\}>/);
-  assert.match(entry, /<Text style=\{s\.totK\}>/);
-  assert.match(entry, /\{est \? <Text style=\{s\.estn\}>\{t\('nutri_estimate'\)\}<\/Text> : null\}/);
+  assert.match(entry, /<View style=\{\[s\.lnEstWrap, flag && s\.lnEstBox\]\}><WholeWordText style=\{s\.lnFood\}>\{itemLabel\(it, language, x\.raw\)\}<\/WholeWordText><\/View>/);
+  assert.match(entry, /<WholeWordText style=\{s\.lnKcal\}>/);
+  assert.match(entry, /<WholeWordText style=\{s\.totK\}>/);
+  assert.match(entry, /\{est \? <WholeWordText style=\{s\.estn\}>\{t\('nutri_estimate'\)\}<\/WholeWordText> : null\}/);
   assert.match(entry, /t\('nutri_receipt_logged'\)\.replace\('\{time\}', time\)/);
   assert.doesNotMatch(SRC, /nutri_cat_|catTag/, 'no per-item "Meal" tag (the category is still stored)');
   assert.match(SRC, /lnEstBox: \{ borderBottomWidth: 1\.5, borderStyle: 'dotted', borderColor: c\.attention \}/);
@@ -132,7 +132,7 @@ test('FR-10: the day total is a small panel fixed on top with a ruler, not a lin
   const top = SRC.slice(SRC.indexOf('{dayTot ? <View style={s.band}>'), SRC.indexOf('<FlatList'));
   assert.ok(top.length > 0, 'the panel comes before the thread');
   assert.match(top, /<View style=\{s\.ticks\}>/, 'the ruler');
-  assert.match(top, /<Text style=\{s\.gK\}>/, 'kcal large');
+  assert.match(top, /<WholeWordText style=\{s\.gK\} maxScale=\{BAR_MAX_SCALE\}>/, 'kcal large');
   assert.doesNotMatch(SRC, /case 'day_total':/);
 });
 
@@ -189,7 +189,7 @@ test('FR-13: the empty field reads "What did you eat?"; the AI notice stays, sma
   assert.match(SRC, /placeholder=\{t\('nutri_input_placeholder'\)\}/);
   assert.deepEqual(['en', 'es', 'pt', 'fr', 'de', 'it'].map((l) => tr[l].nutri_input_placeholder),
     ['What did you eat?', '¿Qué comiste?', 'O que você comeu?', "Qu'avez-vous mangé ?", 'Was hast du gegessen?', 'Cosa hai mangiato?']);
-  assert.match(SRC, /<Text style=\{s\.caveat\} numberOfLines=\{2\}>\{t\('nutri_est_note'\)\}/);
+  assert.match(SRC, /<WholeWordText style=\{s\.caveat\} maxScale=\{BAR_MAX_SCALE\} numberOfLines=\{2\}>\{t\('nutri_est_note'\)\}/);
   assert.match(SRC, /caveat: \{ fontSize: 11,/);
 });
 

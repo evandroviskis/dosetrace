@@ -450,7 +450,7 @@ test('OB-14: Seu primeiro protocolo, Qual composto voce quer usar, and the chose
   assert.match(steps, /chosen && !changing \?/, 'chosen: only the card, no search and no list');
   assert.match(steps, /'ob_cmp_chosen'/);
   assert.match(steps, /onPress=\{\(\) => setChanging\(true\)\}/, 'Trocar brings the search and the list back');
-  assert.match(read('screens/OnboardingFlowScreen.js'), /cur === 'compound' && <Text style=\{s\.kicker\}>\{t\('ob_cmp_kicker'\)\}<\/Text>/);
+  assert.match(read('screens/OnboardingFlowScreen.js'), /cur === 'compound' && <WholeWordText style=\{s\.kicker\}>\{t\('ob_cmp_kicker'\)\}<\/WholeWordText>/);
 });
 
 test('OB-16 (council 2026-11-20, item 13): IU next to mg / mcg, as the manual form offers; the draft carries IU through', () => {

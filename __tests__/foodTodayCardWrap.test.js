@@ -10,7 +10,7 @@ const path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'screens', 'FoodChatScreen.js'), 'utf8');
 
 test('the carbs · protein / fiber row of the Today card wraps', () => {
-  assert.match(src, /<View style=\{s\.gLineWrap\}>\s*<Text style=\{s\.gSub\}>\{`\$\{dayTot\.carb_g\} g/);
+  assert.match(src, /<View style=\{s\.gLineWrap\}>\s*<WholeWordText style=\{s\.gSub\} maxScale=\{BAR_MAX_SCALE\}>\{`\$\{dayTot\.carb_g\} g/);
   const m = /gLineWrap: \{([^}]*)\}/.exec(src);
   assert.ok(m, 'gLineWrap style exists');
   assert.match(m[1], /flexWrap: 'wrap'/);

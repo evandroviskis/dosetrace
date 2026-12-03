@@ -164,7 +164,7 @@ test('FW-9 / FR-10: the chat shows today\'s total (kcal, carbs, protein, fiber w
   assert.doesNotMatch(chat, /withDayTotal/);
   assert.match(chat, /\{`\$\{formatInt\(dayTot\.kcal, language\)\} \$\{t\('cal_kcal'\)\}`\}/);
   assert.match(chat, /\{`\$\{dayTot\.carb_g\} g \$\{t\('nutri_carbs'\)\} · \$\{dayTot\.protein_g\} g \$\{t\('nutri_protein'\)\}`\}/);
-  assert.match(chat, /\{dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\}>\{`\$\{Math\.round\(dayTot\.fiber_g\)\} g \$\{t\('nutri_fiber'\)\}`\}<\/(?:Text|WholeWordText)> : null\}/);
+  assert.match(chat, /\{dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\} maxScale=\{BAR_MAX_SCALE\}>\{`\$\{Math\.round\(dayTot\.fiber_g\)\} g \$\{t\('nutri_fiber'\)\}`\}<\/(?:Text|WholeWordText)> : null\}/);
 });
 
 test('FW-11: weight pace in kg and in % of the weight per week, from the weigh-ins; Premium; never below the healthy range', () => {

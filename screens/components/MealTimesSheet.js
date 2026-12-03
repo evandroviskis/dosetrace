@@ -22,6 +22,7 @@ import { pluralKey } from '../../lib/plural';
 import { useSheetGap } from '../../components/useSheetInset';
 import RowChevron from '../../components/RowChevron';
 import { DTSheet, DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
+import WholeWordText from '../../components/WholeWordText';
 
 // MR-3: ask at the start of a Reality check only when nothing is chosen and food reminders are on.
 export function shouldAskMeals(meta) {
@@ -104,16 +105,16 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
       <View style={[s.scrim, { paddingBottom: gap }]}>
         <View style={s.sheet} accessibilityViewIsModal>
           <ScrollView bounces={false} contentContainerStyle={s.body}>
-            <Text style={s.title} accessibilityRole="header">{t('meal_sheet_title')}</Text>
-            <Text style={s.sub}>{t('meal_sheet_sub')}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('meal_sheet_title')}</WholeWordText>
+            <WholeWordText style={s.sub}>{t('meal_sheet_sub')}</WholeWordText>
             <View style={s.opts}>
               {MEAL_PLANS.map((p) => {
                 const on = plan === p;
                 const n = COUNTS[p];
                 return (
                   <TouchableOpacity key={p} style={[s.opt, on && s.optOn]} onPress={() => setPlan(p)} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                    <Text style={s.optLabel}>{t(`meal_plan_${p}`)}</Text>
-                    {n ? <Text style={s.optCount}>{t(pluralKey('meal_count', n, language)).replace('{n}', String(n))}</Text> : null}
+                    <WholeWordText style={s.optLabel}>{t(`meal_plan_${p}`)}</WholeWordText>
+                    {n ? <WholeWordText style={s.optCount}>{t(pluralKey('meal_count', n, language)).replace('{n}', String(n))}</WholeWordText> : null}
                   </TouchableOpacity>
                 );
               })}
@@ -122,9 +123,9 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
               <View style={s.times}>
                 {custom.map((m, i) => (
                   <View key={`${m.at}-${i}`} style={s.tm}>
-                    <Text style={s.tmLabel}>{label(m)}</Text>
+                    <WholeWordText style={s.tmLabel}>{label(m)}</WholeWordText>
                     <TouchableOpacity onPress={() => setEditing(i)} style={s.tmTimeHit} accessibilityRole="button" accessibilityLabel={`${label(m)} ${time(m.at)}`}>
-                      <Text style={s.tmTime}>{time(m.at)}</Text>
+                      <WholeWordText style={s.tmTime}>{time(m.at)}</WholeWordText>
                     </TouchableOpacity>
                     {custom.length > 1 ? (
                       <TouchableOpacity onPress={() => removeMeal(i)} style={s.tmRemove} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('meal_remove').replace('{meal}', label(m))}>
@@ -141,7 +142,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
               </View>
             ) : null}
             <TouchableOpacity style={[s.btn, saving && s.btnDim]} onPress={save} disabled={saving} accessibilityRole="button">
-              <Text style={s.btnText}>{t('meal_continue')}</Text>
+              <WholeWordText style={s.btnText}>{t('meal_continue')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.link} onPress={onClose} accessibilityRole="button"><DecoratedText style={s.linkText}>{t('meal_not_now')}</DecoratedText></TouchableOpacity>
           </ScrollView>
@@ -203,8 +204,8 @@ export function MealTimesRow({ onChange, variant = 'card' }) {
     <>
       <TouchableOpacity style={variant === 'settings' ? s.rowSettings : s.rowCard} onPress={() => setOpen(true)} accessibilityRole="button">
         <View style={s.grow}>
-          <Text style={variant === 'settings' ? s.rowLabelSettings : s.rowLabel}>{t('meal_sheet_title')}</Text>
-          <Text style={s.rowSub}>{summary}</Text>
+          <WholeWordText style={variant === 'settings' ? s.rowLabelSettings : s.rowLabel}>{t('meal_sheet_title')}</WholeWordText>
+          <WholeWordText style={s.rowSub}>{summary}</WholeWordText>
         </View>
         <RowChevron color={c.tick} />
       </TouchableOpacity>
@@ -221,9 +222,10 @@ const makeStyles = (c) => StyleSheet.create({
   sub: { fontSize: 15, lineHeight: 20, color: c.ink2 },
   opts: { gap: 8 },
   // prototype .opt / .opt.on: a well row, the chosen one outlined in ink (selection = ink outline)
-  opt: { minHeight: 52, borderRadius: 16, backgroundColor: c.well, borderWidth: 2, borderColor: c.well, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  // The count goes under the name when both do not fit on one line (largest text size, sim 2026-12-03).
+  opt: { minHeight: 52, borderRadius: 16, backgroundColor: c.well, borderWidth: 2, borderColor: c.well, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 2 },
   optOn: { borderColor: c.ink },
-  optLabel: { flex: 1, fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.ink },
+  optLabel: { flexGrow: 1, flexShrink: 1, minWidth: '55%', fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.ink },
   optCount: { fontSize: 15, lineHeight: 20, color: c.ink2, fontVariant: ['tabular-nums'] },
   times: { gap: 2, paddingHorizontal: 4 },
   tm: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: c.line },

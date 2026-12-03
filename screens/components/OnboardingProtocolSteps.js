@@ -30,6 +30,7 @@ import {
   pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor,
 } from '../../lib/onboardingDraft';
 import { purposeFromProfile } from '../../lib/protocolPurpose';
+import WholeWordText from '../../components/WholeWordText';
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday first (the picture's S T Q Q S S D)
 const todayKey = () => { const d = new Date(); return localISO(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)); };
@@ -76,8 +77,8 @@ export default function OnboardingProtocolSteps({ step, p, setP, tracking, t, la
             <TouchableOpacity key={o.key} style={[s.row, on && s.rowOn]} onPress={() => patch({ form: o.key })} accessibilityRole="radio" accessibilityState={{ selected: on }}>
               <FeatureIcon name={o.icon} size={28} color={on ? c.ink : c.ink2} />
               <View style={s.rowTexts}>
-                <Text style={s.rowTitle}>{o.t}</Text>
-                <Text style={s.rowSub}>{o.d}</Text>
+                <WholeWordText style={s.rowTitle}>{o.t}</WholeWordText>
+                <WholeWordText style={s.rowSub}>{o.d}</WholeWordText>
               </View>
               {on ? <CheckMark size={22} color={c.ink} /> : null}
             </TouchableOpacity>
@@ -98,8 +99,8 @@ export default function OnboardingProtocolSteps({ step, p, setP, tracking, t, la
         <View style={s.card}>
           {rows.map((r, i) => (
             <View key={r.key} style={[s.sumRow, i > 0 && s.sumDiv]}>
-              <Text style={s.sumLabel}>{r.label}</Text>
-              <Text style={s.sumValue}>{r.value}</Text>
+              <WholeWordText style={s.sumLabel}>{r.label}</WholeWordText>
+              <WholeWordText style={s.sumValue}>{r.value}</WholeWordText>
             </View>
           ))}
         </View>
@@ -121,15 +122,15 @@ function CompoundStep({ s, c, p, setP, tracking, t, kb }) {
   const done = () => { setQ(''); setChanging(false); };
   return (
     <View style={s.gap10}>
-      <Text style={s.sub}>{t('ob_cmp_sub')}</Text>
+      <WholeWordText style={s.sub}>{t('ob_cmp_sub')}</WholeWordText>
       {chosen && !changing ? (
         // One compound, the first protocol: once chosen, the list and the search go away so it never
         // looks like several protocols are set up here (founder 2026-11-20).
         <View style={s.chosen} accessible accessibilityLabel={`${t('ob_cmp_chosen')}: ${chosen}`}>
           <View style={s.chosenDot}><CheckMark size={16} color={c.onData} /></View>
           <View style={s.flex1}>
-            <Text style={s.chosenLabel}>{t('ob_cmp_chosen')}</Text>
-            <Text style={s.chosenName} numberOfLines={2}>{chosen}</Text>
+            <WholeWordText style={s.chosenLabel}>{t('ob_cmp_chosen')}</WholeWordText>
+            <WholeWordText style={s.chosenName} numberOfLines={2}>{chosen}</WholeWordText>
           </View>
           <TouchableOpacity onPress={() => setChanging(true)} accessibilityRole="button" hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             <DecoratedText style={s.chosenChange}>{t('ob_cmp_change')}</DecoratedText>
@@ -155,12 +156,12 @@ function CompoundStep({ s, c, p, setP, tracking, t, kb }) {
           <View style={s.card}>
             {list.map((e, i) => (
               <TouchableOpacity key={e.base} style={[s.listRow, i > 0 && s.sumDiv]} onPress={() => { done(); setP((cur) => pickCompound(cur, e)); }} accessibilityRole="button">
-                <Text style={s.listText}>{e.label}</Text>
+                <WholeWordText style={s.listText}>{e.label}</WholeWordText>
               </TouchableOpacity>
             ))}
             {typed && !exact ? (
               <TouchableOpacity style={[s.listRow, list.length > 0 && s.sumDiv]} onPress={() => { done(); setP((cur) => typedCompound(cur, q, tracking)); }} accessibilityRole="button">
-                <Text style={s.listText}>{t('ob_cmp_use_typed').replace('{name}', typed)}</Text>
+                <WholeWordText style={s.listText}>{t('ob_cmp_use_typed').replace('{name}', typed)}</WholeWordText>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -188,7 +189,7 @@ function SmallVial({ c, label, filled }) {
           <Animated.View style={[{ backgroundColor: c.data, opacity: 0.35 }, liquid]} />
         </View>
       </View>
-      <Text style={{ fontSize: 13, lineHeight: 16, color: c.ink2, minHeight: 16 }}>{label}</Text>
+      <WholeWordText style={{ fontSize: 13, lineHeight: 16, color: c.ink2, minHeight: 16 }}>{label}</WholeWordText>
     </View>
   );
 }
@@ -196,7 +197,7 @@ function SmallVial({ c, label, filled }) {
 function NumberField({ s, c, label, hint, value, onChange, unit, units, onUnit, kb, name, t, language }) {
   return (
     <View style={s.gap8}>
-      <Text style={s.fieldLabel}>{label}</Text>
+      <WholeWordText style={s.fieldLabel}>{label}</WholeWordText>
       <View style={s.numRow}>
         <TextInput
           {...(kb ? kb.fieldProps(name) : {})}
@@ -210,9 +211,9 @@ function NumberField({ s, c, label, hint, value, onChange, unit, units, onUnit, 
         />
         {units ? (
           <SegmentedBar compact items={units.map((u) => ({ key: u, label: unitText(u, language) }))} value={unit} onChange={onUnit} accessibilityLabel={label} style={s.unitBar} />
-        ) : <Text style={s.unitText}>{unitText(unit, language)}</Text>}
+        ) : <WholeWordText style={s.unitText}>{unitText(unit, language)}</WholeWordText>}
       </View>
-      {hint ? <Text style={s.hint}>{hint}</Text> : null}
+      {hint ? <WholeWordText style={s.hint}>{hint}</WholeWordText> : null}
     </View>
   );
 }
@@ -267,8 +268,8 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
           const on = p.freq === f.key;
           return (
             <TouchableOpacity key={f.key} style={[s.tile, on && s.tileOn]} onPress={() => patch({ freq: f.key })} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-              <Text style={[s.tileText, on && s.tileTextOn]}>{t(f.tKey)}</Text>
-              <Text style={s.tileSub}>{t(f.subKey)}</Text>
+              <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{t(f.tKey)}</WholeWordText>
+              <WholeWordText style={s.tileSub}>{t(f.subKey)}</WholeWordText>
               {on ? <View style={s.tileCheck}><CheckMark size={18} color={c.ink} /></View> : null}
             </TouchableOpacity>
           );
@@ -276,29 +277,29 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
       </View>
       {p.freq === 'weekly' ? (
         <View style={s.gap8}>
-          <Text style={s.fieldHead}>{t('ob_freq_which_day')}</Text>
+          <WholeWordText style={s.fieldHead}>{t('ob_freq_which_day')}</WholeWordText>
           <View style={s.weekRow}>
             {WEEK_ORDER.map((d) => {
               const on = p.weekday === d;
               return (
                 <TouchableOpacity key={d} style={[s.weekBtn, on && s.weekBtnOn]} onPress={() => patch({ weekday: d })} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={t(`ob_wd_long_${d}`)}>
-                  <Text style={[s.weekText, on && s.weekTextOn]}>{String(letters[d] || '').charAt(0).toUpperCase()}</Text>
+                  <WholeWordText style={[s.weekText, on && s.weekTextOn]}>{String(letters[d] || '').charAt(0).toUpperCase()}</WholeWordText>
                 </TouchableOpacity>
               );
             })}
           </View>
-          {Number.isInteger(p.weekday) ? <Text style={s.hint}>{t(`ob_wd_name_${p.weekday}`)}</Text> : null}
+          {Number.isInteger(p.weekday) ? <WholeWordText style={s.hint}>{t(`ob_wd_name_${p.weekday}`)}</WholeWordText> : null}
         </View>
       ) : null}
       {p.freq === 'custom' ? (
         <View style={s.gap8}>
-          <Text style={s.fieldHead}>{t('ob_freq_interval')}</Text>
+          <WholeWordText style={s.fieldHead}>{t('ob_freq_interval')}</WholeWordText>
           <View style={s.chips}>
             {CUSTOM_INTERVALS.map((n) => {
               const on = Number(p.interval) === n;
               return (
                 <TouchableOpacity key={n} style={[s.chip, on && s.chipOn]} onPress={() => patch({ interval: n })} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                  <Text style={[s.chipText, on && s.chipTextOn]}>{t('ob_freq_every_n').replace('{n}', String(n))}</Text>
+                  <WholeWordText style={[s.chipText, on && s.chipTextOn]}>{t('ob_freq_every_n').replace('{n}', String(n))}</WholeWordText>
                 </TouchableOpacity>
               );
             })}
@@ -306,11 +307,11 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
         </View>
       ) : null}
       <View style={s.gap8}>
-        <Text style={s.fieldHead}>{t('ob_freq_time')}</Text>
+        <WholeWordText style={s.fieldHead}>{t('ob_freq_time')}</WholeWordText>
         {/* Her own time: never a default (founder 2026-11-04, MF-*); the wheel opens at 12:00. */}
         <TouchableOpacity style={s.timeCard} onPress={() => { setMotion(WHEEL_IDLE); setTimeOpen(true); }} accessibilityRole="button" accessibilityLabel={t('ob_freq_time')}>
           <FeatureIcon name="clock" size={24} color={c.ink2} />
-          <Text style={[s.timeText, !p.time && s.timeEmpty]}>{p.time ? formatTime(p.time, language, timeFormat) : t('protocols_time_missing_title')}</Text>
+          <WholeWordText style={[s.timeText, !p.time && s.timeEmpty]}>{p.time ? formatTime(p.time, language, timeFormat) : t('protocols_time_missing_title')}</WholeWordText>
         </TouchableOpacity>
       </View>
       {ios ? (
@@ -365,7 +366,7 @@ function StartStep({ s, c, p, patch, t, language }) {
           const on = p.startMode === o.key;
           return (
             <TouchableOpacity key={o.key} style={[s.row, on && s.rowOn]} onPress={() => choose(o.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-              <Text style={[s.rowTitle, s.flex1]}>{o.label}</Text>
+              <WholeWordText style={[s.rowTitle, s.flex1]}>{o.label}</WholeWordText>
               {on ? <CheckMark size={22} color={c.ink} /> : null}
             </TouchableOpacity>
           );
@@ -373,23 +374,23 @@ function StartStep({ s, c, p, patch, t, language }) {
       </View>
       {p.startMode === 'started' || p.startMode === 'later' ? (
         <View style={s.gap8}>
-          <Text style={s.fieldHead}>{t(p.startMode === 'started' ? 'ob_start_when_started' : 'ob_start_when_later')}</Text>
+          <WholeWordText style={s.fieldHead}>{t(p.startMode === 'started' ? 'ob_start_when_started' : 'ob_start_when_later')}</WholeWordText>
           <TouchableOpacity style={s.timeCard} onPress={() => setDateOpen(true)} accessibilityRole="button">
             <FeatureIcon name="calendar" size={24} color={c.ink2} />
-            <Text style={s.timeText}>{formatDate(iso, language, 'dayMonthYear')}</Text>
+            <WholeWordText style={s.timeText}>{formatDate(iso, language, 'dayMonthYear')}</WholeWordText>
           </TouchableOpacity>
         </View>
       ) : null}
       {p.startMode === 'started' && n > 0 ? (
         <View style={s.gap8}>
           {/* The app's past-doses question (lib/pastDoses), the same records effect as the protocol form. */}
-          <Text style={s.fieldHead}>{t(pluralKey('ob_start_past', n, language)).replace('{date}', formatDate(startDateFor(p, now), language, 'dayMonthAuto')).replace('{n}', String(n))}</Text>
+          <WholeWordText style={s.fieldHead}>{t(pluralKey('ob_start_past', n, language)).replace('{date}', formatDate(startDateFor(p, now), language, 'dayMonthAuto')).replace('{n}', String(n))}</WholeWordText>
           <View style={s.chips}>
             {answers.map((k) => {
               const on = answerFor(p, n) === k;
               return (
                 <TouchableOpacity key={k} style={[s.chip, on && s.chipOn]} onPress={() => patch({ pastAnswer: k, pastAnswerCount: n })} accessibilityRole="radio" accessibilityState={{ selected: on }}>
-                  <Text style={[s.chipText, on && s.chipTextOn]}>{label[k]}</Text>
+                  <WholeWordText style={[s.chipText, on && s.chipTextOn]}>{label[k]}</WholeWordText>
                 </TouchableOpacity>
               );
             })}
@@ -423,10 +424,10 @@ function PreparingCard({ s, c, t }) {
     <View style={[s.card, s.prepCard]}>
       <SyringeScale units={0} size={100} width={260} />
       <View style={s.inline}>
-        <Text style={s.prepTitle}>{t('ob_ready_prep_title')}</Text>
+        <WholeWordText style={s.prepTitle}>{t('ob_ready_prep_title')}</WholeWordText>
         <View style={s.dots}>{[0, 1, 2].map((i) => <Dot key={i} c={c} i={i} />)}</View>
       </View>
-      <Text style={s.rowSub}>{t('ob_ready_prep_body')}</Text>
+      <WholeWordText style={s.rowSub}>{t('ob_ready_prep_body')}</WholeWordText>
     </View>
   );
 }
@@ -439,8 +440,8 @@ function SyringeMath({ s, p, t, language }) {
   return (
     <View style={[s.card, s.prepCard]}>
       <SyringeScale units={units} size={100} width={260} />
-      <Text style={s.prepTitle}>{t('ob_ready_units').replace('{units}', draw.drawUnits.replace(/\.0$/, '').replace('.', language === 'en' ? '.' : ','))}</Text>
-      <Text style={s.rowSub}>{t('ob_ready_units_sub').replace('{ml}', String(draw.drawML))}</Text>
+      <WholeWordText style={s.prepTitle}>{t('ob_ready_units').replace('{units}', draw.drawUnits.replace(/\.0$/, '').replace('.', language === 'en' ? '.' : ','))}</WholeWordText>
+      <WholeWordText style={s.rowSub}>{t('ob_ready_units_sub').replace('{ml}', String(draw.drawML))}</WholeWordText>
     </View>
   );
 }

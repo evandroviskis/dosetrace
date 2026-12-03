@@ -158,7 +158,7 @@ test('app: the chat shows the note under the item and the explanation once', () 
   assert.equal(th.filter((x) => x.type === 'quota_wait').length, 1, 'the chat explains once');
   assert.ok(th.findIndex((x) => x.type === 'quota_wait') > th.findIndex((x) => x.type === 'user'), 'after the item');
   const chat = read('screens/FoodChatScreen.js');
-  assert.match(chat, /x\.status === 'quota_wait' && <Text style=\{\[s\.userNote, s\.userNoteWarn\]\}>\{t\('nutri_quota_wait_note'\)\}<\/Text>/);
+  assert.match(chat, /x\.status === 'quota_wait' && <WholeWordText style=\{\[s\.userNote, s\.userNoteWarn\]\}>\{t\('nutri_quota_wait_note'\)\}<\/WholeWordText>/);
   assert.match(chat, /case 'quota_wait':[\s\S]{0,200}t\('nutri_quota_wait'\)/);
 });
 

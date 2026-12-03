@@ -62,6 +62,7 @@ import { FoodDemo } from './components/NutritionLogger';
 import { formatDate, formatInt } from '../lib/localeFormat';
 import { pluralKey } from '../lib/plural';
 import { ERROR_ICON, errorTitle } from '../lib/errorSheet';
+import WholeWordText from '../components/WholeWordText';
 // Per-device convenience (not user data): the unsent draft (FL-36, per user).
 const draftKey = (uid) => `dosetrace_food_draft:${uid}`;
 // FR-5: how long "Undo" stays after a recent meal is logged with one tap (longer with a screen reader).
@@ -69,6 +70,10 @@ const UNDO_MS = 6000;
 const UNDO_MS_SCREEN_READER = 15000;
 const BYE_NAMED = new Set(['breakfast', 'lunch', 'dinner']);
 const THREAD_DAYS = 7; // typed days shown in the thread
+// The title bar, the day panel on top and the composer are fixed: at the largest text size they stop at
+// 1.4x, the nav-bar ceiling of the app (Settings / legal sheets), so the thread keeps its room (the panel
+// filled the screen, iPhone simulator 2026-12-03). The thread itself grows in full.
+const BAR_MAX_SCALE = 1.4;
 // The follow-up answer typed and not sent is kept per question (one item of one entry) in
 // lib/draftStore while the app is open (S-26 BK-14, A-77), so leaving the chat, another
 // Journey item, a fold or an unfold never throws it away.
@@ -655,7 +660,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
   // A short answer chip (prototype .pill); `on` = the suggested one (ink outline).
   const Pill = ({ label, onPress, on, disabled }) => (
     <TouchableOpacity style={[s.pill, on && s.pillOn]} onPress={onPress} disabled={disabled} accessibilityRole="button">
-      <Text style={[s.pillText, on && s.pillTextOn]} numberOfLines={1}>{label}</Text>
+      <WholeWordText style={[s.pillText, on && s.pillTextOn]} numberOfLines={1}>{label}</WholeWordText>
     </TouchableOpacity>
   );
   // FR-8: the time a receipt was logged, in the user's 12/24 h choice.
@@ -668,11 +673,11 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
   function renderItem({ item: x }) {
     switch (x.type) {
       case 'divider':
-        return <View style={s.divider}><View style={s.divLine} /><Text style={s.divText}>{dayLabel(x.day)}</Text><View style={s.divLine} /></View>;
+        return <View style={s.divider}><View style={s.divLine} /><WholeWordText style={s.divText}>{dayLabel(x.day)}</WholeWordText><View style={s.divLine} /></View>;
       case 'intro':
         return (
           <View style={s.introWrap}>
-            <AppBubble><Text style={s.appText}>{t('nutri_intro')}</Text></AppBubble>
+            <AppBubble><WholeWordText style={s.appText}>{t('nutri_intro')}</WholeWordText></AppBubble>
             {/* "See how it works" sits under the first message (journey-dashboard #20). */}
             <TouchableOpacity style={s.seeHow} onPress={() => { touch(); setShowDemo(true); }} accessibilityRole="button">
               <FeatureIcon name="ai_spark" size={15} color={colors.ink} />
@@ -683,23 +688,23 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
       case 'user':
         return (
           <TouchableOpacity activeOpacity={x.status === 'done' || x.status === 'too_old' ? 1 : 0.7} disabled={x.status === 'done' || x.status === 'too_old'} onPress={() => confirmRemove(x.rowId, x.status)} style={s.userWrap}>
-            <View style={s.user}><Text style={s.userText}>{x.text}</Text></View>
+            <View style={s.user}><WholeWordText style={s.userText}>{x.text}</WholeWordText></View>
             {/* A row being read right now is not "saved offline" (FL-46). */}
-            {pendingNoteShown(x, notice) && x.rowId !== sendingId && <Text style={s.userNote}>{t(isOnlineNow() === false ? 'nutri_offline_saved' : 'nutri_retry_later')}</Text>}
-            {x.status === 'unparsed' && <Text style={[s.userNote, s.userNoteWarn]}>{t('nutri_unparsed')}</Text>}
+            {pendingNoteShown(x, notice) && x.rowId !== sendingId && <WholeWordText style={s.userNote}>{t(isOnlineNow() === false ? 'nutri_offline_saved' : 'nutri_retry_later')}</WholeWordText>}
+            {x.status === 'unparsed' && <WholeWordText style={[s.userNote, s.userNoteWarn]}>{t('nutri_unparsed')}</WholeWordText>}
             {/* DV-066: the day's reads were used up; read on a later day, the text kept. */}
-            {x.status === 'quota_wait' && <Text style={[s.userNote, s.userNoteWarn]}>{t('nutri_quota_wait_note')}</Text>}
+            {x.status === 'quota_wait' && <WholeWordText style={[s.userNote, s.userNoteWarn]}>{t('nutri_quota_wait_note')}</WholeWordText>}
           </TouchableOpacity>
         );
       case 'quota_wait':
         // DV-066 (DL-28): said once per day, under the first item the limit held back.
         return (
-          <AppBubble><Text style={s.appText}>{t('nutri_quota_wait')}</Text></AppBubble>
+          <AppBubble><WholeWordText style={s.appText}>{t('nutri_quota_wait')}</WholeWordText></AppBubble>
         );
       case 'too_old':
         return (
           <AppBubble>
-            <Text style={s.appText}>{t('nutri_too_old')}</Text>
+            <WholeWordText style={s.appText}>{t('nutri_too_old')}</WholeWordText>
             <View style={s.chips}>
               <Pill label={t('nutri_delete_entry')} onPress={() => confirmRemoveRow(x.rowId)} />
             </View>
@@ -708,8 +713,8 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
       case 'refused':
         return (
           <View style={s.deflect}>
-            <Text style={s.deflectTitle}>{t('nutri_deflect_title')}</Text>
-            <Text style={s.deflectBody}>{t('nutri_deflect_body')}</Text>
+            <WholeWordText style={s.deflectTitle}>{t('nutri_deflect_title')}</WholeWordText>
+            <WholeWordText style={s.deflectBody}>{t('nutri_deflect_body')}</WholeWordText>
             <View style={s.chips}>
               <Pill label={t('nutri_delete_entry')} onPress={() => confirmRemoveRow(x.rowId)} />
             </View>
@@ -726,25 +731,25 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         return (
           <TouchableOpacity style={s.rc} activeOpacity={0.75} onPress={() => { touch(); setEditRow(getFoodLogById(x.rowId)); }} accessibilityRole="button" accessibilityLabel={said ? `${t('nutri_echo').replace('{items}', said)} ${t('nutri_edit_title')}` : t('nutri_edit_title')}>
             <View style={s.rcHead}>
-              <Text style={s.rcWhen} numberOfLines={1}>{head}</Text>
-              <Text style={s.rcWhen}>{t('cal_kcal')}</Text>
+              <WholeWordText style={s.rcWhen} numberOfLines={1}>{head}</WholeWordText>
+              <WholeWordText style={s.rcWhen}>{t('cal_kcal')}</WholeWordText>
             </View>
             {x.items.map((it, i) => {
               const flag = needsEstimateFlag(it);
               return (
                 <View key={i} style={s.ln}>
-                  <View style={s.lnFoodBox}><View style={[s.lnEstWrap, flag && s.lnEstBox]}><Text style={s.lnFood}>{itemLabel(it, language, x.raw)}</Text></View></View>
-                  <Text style={s.lnKcal}>{`${flag ? '~' : ''}${formatInt(Math.round(Number(it.kcal) || 0), language)}`}</Text>
+                  <View style={s.lnFoodBox}><View style={[s.lnEstWrap, flag && s.lnEstBox]}><WholeWordText style={s.lnFood}>{itemLabel(it, language, x.raw)}</WholeWordText></View></View>
+                  <WholeWordText style={s.lnKcal}>{`${flag ? '~' : ''}${formatInt(Math.round(Number(it.kcal) || 0), language)}`}</WholeWordText>
                 </View>
               );
             })}
             <View style={s.tot}>
-              <Text style={s.totK}>{`${est ? '~' : ''}${formatInt(Math.round(Number(x.kcal) || 0), language)} ${t('cal_kcal')}`}</Text>
+              <WholeWordText style={s.totK}>{`${est ? '~' : ''}${formatInt(Math.round(Number(x.kcal) || 0), language)} ${t('cal_kcal')}`}</WholeWordText>
               {/* FW-4: the fiber stays on the entry's line when it is known. */}
-              <Text style={s.totM}>{`${Math.round(x.carb_g || 0)} g ${t('nutri_carbs')} · ${Math.round(x.protein_g || 0)} g ${t('nutri_protein')}${x.fiber_g != null ? ` · ${Math.round(x.fiber_g)} g ${t('nutri_fiber')}` : ''}`}</Text>
+              <WholeWordText style={s.totM}>{`${Math.round(x.carb_g || 0)} g ${t('nutri_carbs')} · ${Math.round(x.protein_g || 0)} g ${t('nutri_protein')}${x.fiber_g != null ? ` · ${Math.round(x.fiber_g)} g ${t('nutri_fiber')}` : ''}`}</WholeWordText>
             </View>
-            {x.key === lastTodayEntry && addedProtein(x) != null ? <Text style={s.entryAdded}>{t('pa_added_protein').replace('{n}', formatInt(addedProtein(x), language))}</Text> : null}
-            {est ? <Text style={s.estn}>{t('nutri_estimate')}</Text> : null}
+            {x.key === lastTodayEntry && addedProtein(x) != null ? <WholeWordText style={s.entryAdded}>{t('pa_added_protein').replace('{n}', formatInt(addedProtein(x), language))}</WholeWordText> : null}
+            {est ? <WholeWordText style={s.estn}>{t('nutri_estimate')}</WholeWordText> : null}
           </TouchableOpacity>
         );
       }
@@ -753,27 +758,27 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         // so a fragment showed the answer above the question.
         return (
           <View>
-            <AppBubble><Text style={s.appText}>{t(`nutri_ask_${x.kind}`).replace('{food}', foodCase(x.food, x.raw, language).slice(0, 60))}</Text></AppBubble>
-            <View style={s.userWrap}><View style={s.user}><Text style={s.userText}>{x.answer}</Text></View></View>
+            <AppBubble><WholeWordText style={s.appText}>{t(`nutri_ask_${x.kind}`).replace('{food}', foodCase(x.food, x.raw, language).slice(0, 60))}</WholeWordText></AppBubble>
+            <View style={s.userWrap}><View style={s.user}><WholeWordText style={s.userText}>{x.answer}</WholeWordText></View></View>
           </View>
         );
       case 'answer_pending':
         return (
           <View style={s.userWrap}>
-            <View style={s.user}><Text style={s.userText}>{x.answer}</Text></View>
-            <Text style={s.userNote}>{t('nutri_ask_saved')}</Text>
+            <View style={s.user}><WholeWordText style={s.userText}>{x.answer}</WholeWordText></View>
+            <WholeWordText style={s.userNote}>{t('nutri_ask_saved')}</WholeWordText>
           </View>
         );
       case 'closed': {
         const w = dayWord(x.day, today);
-        return <AppBubble><Text style={s.appText}>{w === 'today' ? t('nutri_day_closed') : w === 'yesterday' ? t('nutri_day_closed_yesterday') : t('nutri_day_closed_on').replace('{day}', dayLabel(x.day))}</Text></AppBubble>;
+        return <AppBubble><WholeWordText style={s.appText}>{w === 'today' ? t('nutri_day_closed') : w === 'yesterday' ? t('nutri_day_closed_yesterday') : t('nutri_day_closed_on').replace('{day}', dayLabel(x.day))}</WholeWordText></AppBubble>;
       }
       case 'not_recorded':
-        return <AppBubble><Text style={s.appText}>{t('nutri_nr_bubble').replace('{day}', dayLabel(x.day))}</Text></AppBubble>;
+        return <AppBubble><WholeWordText style={s.appText}>{t('nutri_nr_bubble').replace('{day}', dayLabel(x.day))}</WholeWordText></AppBubble>;
       case 'followup':
         return (
           <AppBubble style={s.fu}>
-            <Text style={s.appText}>{t(`nutri_ask_${x.kind}`).replace('{food}', foodCase(x.item.food, x.raw, language).slice(0, 60))}</Text>
+            <WholeWordText style={s.appText}>{t(`nutri_ask_${x.kind}`).replace('{food}', foodCase(x.item.food, x.raw, language).slice(0, 60))}</WholeWordText>
             {x.options.length > 0 && (
               <View style={s.chips}>
                 {x.options.map((o, i) => (
@@ -808,13 +813,13 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         // FR-12: the human goodbye after an entry (replaces the question right after each entry, FL-4).
         return (
           <AppBubble>
-            <Text style={s.appText}>{byeText(x)}</Text>
+            <WholeWordText style={s.appText}>{byeText(x)}</WholeWordText>
           </AppBubble>
         );
       case 'mealAsk':
         return (
           <AppBubble>
-            <Text style={s.appText}>{mealChatAsk(t, x.meal, language, timeFormat)}</Text>
+            <WholeWordText style={s.appText}>{mealChatAsk(t, x.meal, language, timeFormat)}</WholeWordText>
           </AppBubble>
         );
       case 'evening': {
@@ -822,7 +827,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         const q = w === 'today' ? t('notif_food_body') : w === 'yesterday' ? t('nutri_evening_q_yesterday') : t('nutri_evening_q_on').replace('{day}', dayLabel(x.day));
         return (
           <AppBubble>
-            <Text style={s.appText}>{q}</Text>
+            <WholeWordText style={s.appText}>{q}</WholeWordText>
             <View style={s.chips}>
               <Pill on label={t('notif_food_action_log')} onPress={() => { setEvening(null); setLogDay(w === 'today' ? null : x.day); setTimeout(() => inputRef.current?.focus?.(), 50); }} />
               <Pill label={w === 'today' ? t('notif_food_action_done') : t('nutri_evening_done_day')} onPress={() => closeDay(x.day)} />
@@ -835,8 +840,8 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         if (x.kind === 'deflect') {
           return (
             <View style={s.deflect}>
-              <Text style={s.deflectTitle}>{t('nutri_deflect_title')}</Text>
-              <Text style={s.deflectBody}>{t('nutri_deflect_body')}</Text>
+              <WholeWordText style={s.deflectTitle}>{t('nutri_deflect_title')}</WholeWordText>
+              <WholeWordText style={s.deflectBody}>{t('nutri_deflect_body')}</WholeWordText>
             </View>
           );
         }
@@ -850,12 +855,12 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
               : x.kind === 'offline' ? t('nutri_offline_saved')
                 : x.kind === 'retry' ? t('nutri_retry_later')
                 : x.kind === 'updated' ? t('nutri_echo_updated').replace('{items}', x.text || '') : '';
-        return msg ? <AppBubble><Text style={s.appText}>{msg}</Text></AppBubble> : null;
+        return msg ? <AppBubble><WholeWordText style={s.appText}>{msg}</WholeWordText></AppBubble> : null;
       }
       case 'typing':
         return (
           <AppBubble style={s.typing}>
-            <Text style={s.typingText}>{t('nutri_typing')}</Text>
+            <WholeWordText style={s.typingText}>{t('nutri_typing')}</WholeWordText>
             <TypingDots s={s} label={t('nutri_typing')} />
           </AppBubble>
         );
@@ -877,11 +882,11 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         {embedded ? null : <View style={s.grab} />}
         <View style={s.headTitleRow}>
           <FeatureIcon name="ai_spark" size={20} color={colors.ink} />
-          <Text style={s.headTitle}>{t('nutri_ai_badge')}</Text>
+          <WholeWordText style={s.headTitle} maxScale={BAR_MAX_SCALE}>{t('nutri_ai_badge')}</WholeWordText>
         </View>
         {embedded ? null : (
           <TouchableOpacity onPress={() => navigation.goBack()} disabled={busy || fuBusy} style={s.headDoneHit} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
-            <Text style={[s.headDone, (busy || fuBusy) && s.headDoneOff]}>{t('done')}</Text>
+            <WholeWordText style={[s.headDone, (busy || fuBusy) && s.headDoneOff]} maxScale={BAR_MAX_SCALE}>{t('done')}</WholeWordText>
           </TouchableOpacity>
         )}
       </View>
@@ -890,10 +895,10 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
         <View style={s.locked}>
           <View style={s.lockedCard}>
             <FeatureIcon name="ai_spark" size={28} color={colors.ink} />
-            <Text style={s.lockedTitle}>{t('nutri_locked_title')}</Text>
-            <Text style={s.lockedSub}>{t('nutri_locked_sub')}</Text>
+            <WholeWordText style={s.lockedTitle}>{t('nutri_locked_title')}</WholeWordText>
+            <WholeWordText style={s.lockedSub}>{t('nutri_locked_sub')}</WholeWordText>
             <TouchableOpacity style={s.cta} onPress={() => navigation.navigate('Paywall', { source: 'food_chat_locked' })} accessibilityRole="button">
-              <Text style={s.ctaText}>{t('nutri_locked_cta')}</Text>
+              <WholeWordText style={s.ctaText}>{t('nutri_locked_cta')}</WholeWordText>
             </TouchableOpacity>
           </View>
         </View>
@@ -907,22 +912,22 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
               numbers and the way to set one. Not a line inside the thread any more. */}
           {dayTot ? <View style={s.band}>{plan ? (
             <View style={s.gauge} accessibilityRole="summary">
-              <Text style={s.gHead}>{t('pa_today_plan')}</Text>
-              <PlanBars rows={todayBars(dayTot, plan)} />
-              {dayTot.fiber_g != null ? <Text style={s.gSub}>{`${Math.round(dayTot.fiber_g)} g ${t('nutri_fiber')}`}</Text> : null}
+              <WholeWordText style={s.gHead} maxScale={BAR_MAX_SCALE}>{t('pa_today_plan')}</WholeWordText>
+              <PlanBars rows={todayBars(dayTot, plan)} maxScale={BAR_MAX_SCALE} />
+              {dayTot.fiber_g != null ? <WholeWordText style={s.gSub} maxScale={BAR_MAX_SCALE}>{`${Math.round(dayTot.fiber_g)} g ${t('nutri_fiber')}`}</WholeWordText> : null}
             </View>
           ) : (
             <View style={s.gauge} accessible accessibilityRole="summary" accessibilityLabel={`${t('nutri_today')}: ${formatInt(dayTot.kcal, language)} ${t('cal_kcal')}, ${dayTot.carb_g} g ${t('nutri_carbs')}, ${dayTot.protein_g} g ${t('nutri_protein')}${dayTot.fiber_g != null ? `, ${Math.round(dayTot.fiber_g)} g ${t('nutri_fiber')}` : ''}`}>
               <View style={s.gLine}>
-                <Text style={s.gHead}>{t('nutri_today')}</Text>
-                <Text style={s.gK}>{`${formatInt(dayTot.kcal, language)} ${t('cal_kcal')}`}</Text>
+                <WholeWordText style={s.gHead} maxScale={BAR_MAX_SCALE}>{t('nutri_today')}</WholeWordText>
+                <WholeWordText style={s.gK} maxScale={BAR_MAX_SCALE}>{`${formatInt(dayTot.kcal, language)} ${t('cal_kcal')}`}</WholeWordText>
               </View>
               <View style={s.ticks}>{Array.from({ length: 11 }, (_, i) => <View key={i} style={s.tick} />)}</View>
               <View style={s.gLineWrap}>
-                <Text style={s.gSub}>{`${dayTot.carb_g} g ${t('nutri_carbs')} · ${dayTot.protein_g} g ${t('nutri_protein')}`}</Text>
-                {dayTot.fiber_g != null ? <Text style={s.gSub}>{`${Math.round(dayTot.fiber_g)} g ${t('nutri_fiber')}`}</Text> : null}
+                <WholeWordText style={s.gSub} maxScale={BAR_MAX_SCALE}>{`${dayTot.carb_g} g ${t('nutri_carbs')} · ${dayTot.protein_g} g ${t('nutri_protein')}`}</WholeWordText>
+                {dayTot.fiber_g != null ? <WholeWordText style={s.gSub} maxScale={BAR_MAX_SCALE}>{`${Math.round(dayTot.fiber_g)} g ${t('nutri_fiber')}`}</WholeWordText> : null}
               </View>
-              <Text style={s.gNoPlan}>{t('pa_no_plan')}</Text>
+              <WholeWordText style={s.gNoPlan} maxScale={BAR_MAX_SCALE}>{t('pa_no_plan')}</WholeWordText>
             </View>
           )}</View> : null}
           <FlatList
@@ -942,7 +947,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
           {undo ? (
             <View style={s.band}>
               <View style={s.toast} accessibilityLiveRegion="polite">
-                <Text style={s.toastText} numberOfLines={2}>{t('nutri_recent_logged').replace('{meal}', undo.label)}</Text>
+                <WholeWordText style={s.toastText} maxScale={BAR_MAX_SCALE} numberOfLines={2}>{t('nutri_recent_logged').replace('{meal}', undo.label)}</WholeWordText>
                 <TouchableOpacity onPress={undoRepeat} style={s.toastHit} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button">
                   <DecoratedText style={s.toastUndo}>{t('nutri_undo')}</DecoratedText>
                 </TouchableOpacity>
@@ -955,7 +960,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             {recent.length > 0 && (
               <View style={s.recent}>
                 <View style={s.recentHead}>
-                  <Text style={s.recentLabel} numberOfLines={1}>{t('nutri_recent_label')}</Text>
+                  <WholeWordText style={s.recentLabel} maxScale={BAR_MAX_SCALE} numberOfLines={1}>{t('nutri_recent_label')}</WholeWordText>
                   <TouchableOpacity onPress={openRecentInfo} style={s.infoHit} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" accessibilityLabel={t('nutri_recent_info')}>
                     <FeatureIcon name="info" size={16} color={colors.ink3} />
                   </TouchableOpacity>
@@ -963,7 +968,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={s.recentRow}>
                   {recent.map((m) => (
                     <TouchableOpacity key={m.key} style={s.recentChip} onPress={() => repeatMeal(m)} disabled={busy || fuBusy} accessibilityRole="button" accessibilityLabel={m.label} accessibilityHint={t('nutri_recent_hint')}>
-                      <Text style={s.recentChipText} numberOfLines={1}>{m.label}</Text>
+                      <WholeWordText style={s.recentChipText} maxScale={BAR_MAX_SCALE} numberOfLines={1}>{m.label}</WholeWordText>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
@@ -971,13 +976,14 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             )}
             {logDay && (
               <TouchableOpacity style={s.logDayChip} onPress={() => setLogDay(null)} accessibilityRole="button">
-                <Text style={s.logDayText}>{t('nutri_logging_for').replace('{day}', dayLabel(logDay))} ×</Text>
+                <WholeWordText style={s.logDayText} maxScale={BAR_MAX_SCALE}>{t('nutri_logging_for').replace('{day}', dayLabel(logDay))} ×</WholeWordText>
               </TouchableOpacity>
             )}
             <View style={s.field}>
               <TextInput
                 ref={inputRef}
                 style={s.input}
+                maxFontSizeMultiplier={BAR_MAX_SCALE}
                 value={text}
                 onChangeText={(v) => { setText(v); touch(); if (notice && notice.kind === 'earlier') setNotice(null); }}
                 placeholder={t('nutri_input_placeholder')}
@@ -990,7 +996,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
               </TouchableOpacity>
             </View>
             {/* FR-13: the AI notice stays, on one smaller line. */}
-            <Text style={s.caveat} numberOfLines={2}>{t('nutri_est_note')}{inFreeDays && freeLeft > 0 ? '  ·  ' + t(pluralKey('nutri_free_note', freeLeft, language)).replace('{n}', String(freeLeft)) : ''}</Text>
+            <WholeWordText style={s.caveat} maxScale={BAR_MAX_SCALE} numberOfLines={2}>{t('nutri_est_note')}{inFreeDays && freeLeft > 0 ? '  ·  ' + t(pluralKey('nutri_free_note', freeLeft, language)).replace('{n}', String(freeLeft)) : ''}</WholeWordText>
           </View>
         </KeyboardAvoidingView>
       )}
@@ -1040,8 +1046,8 @@ const makeStyles = (c) => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: c.line, backgroundColor: c.ground },
   // FR-14 (prototype .grab): the handle on top of the title bar.
   grab: { position: 'absolute', top: 6, left: '50%', marginLeft: -18, width: 36, height: 4, borderRadius: 2, backgroundColor: c.line },
-  headTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headTitle: { fontSize: 17, fontWeight: '600', color: c.ink },
+  headTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, minWidth: 0 },
+  headTitle: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: c.ink },
   headDoneHit: { minHeight: 44, justifyContent: 'center' },
   headDone: { fontSize: 17, fontWeight: '600', color: c.ink },
   headDoneOff: { color: c.ink3 },
@@ -1084,7 +1090,7 @@ const makeStyles = (c) => StyleSheet.create({
   // FR-10 (picture option A, .gauge / .ticks): today's total, fixed on top with a ruler.
   band: { paddingHorizontal: 16 },
   gauge: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', marginTop: 10, marginBottom: 2, backgroundColor: c.raised, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
-  gLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 },
+  gLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 10, rowGap: 2 },
   // German "Ballaststoffe" (recording 2026-11-26): the carbs · protein / fiber row wraps instead of running past the card.
   gLineWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', columnGap: 10, rowGap: 2 },
   gHead: { fontSize: 12, fontWeight: '600', color: c.ink2, letterSpacing: 0.5, textTransform: 'uppercase' },

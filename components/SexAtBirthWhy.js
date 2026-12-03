@@ -13,6 +13,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import FeatureIcon from './FeatureIcon';
+import WholeWordText from './WholeWordText';
 
 function SmallChevron({ up, color }) {
   return (
@@ -41,9 +42,9 @@ export function SexWhy({ style }) {
       </TouchableOpacity>
       {open ? (
         <View style={s.box}>
-          <Text style={s.head} accessibilityRole="header">{t('sex_why_title')}</Text>
-          <Text style={[s.help, s.para]}>{t('sex_why_body')}</Text>
-          <Text style={s.help}>{t('sex_why_body2')}</Text>
+          <WholeWordText style={s.head} accessibilityRole="header">{t('sex_why_title')}</WholeWordText>
+          <WholeWordText style={[s.help, s.para]}>{t('sex_why_body')}</WholeWordText>
+          <WholeWordText style={s.help}>{t('sex_why_body2')}</WholeWordText>
         </View>
       ) : null}
     </View>
@@ -58,8 +59,8 @@ export function SexChangeNote({ style }) {
     <View style={[s.note, style]} accessibilityLiveRegion="polite">
       <View style={s.noteIcon}><FeatureIcon name="info" size={18} color={c.ink2} /></View>
       <View style={s.noteText}>
-        <Text style={[s.head, s.headNote]}>{t('sex_change_title')}</Text>
-        <Text style={[s.help, s.helpInk, s.helpNote]}>{t('sex_change_body')}</Text>
+        <WholeWordText style={[s.head, s.headNote]}>{t('sex_change_title')}</WholeWordText>
+        <WholeWordText style={[s.help, s.helpInk, s.helpNote]}>{t('sex_change_body')}</WholeWordText>
       </View>
     </View>
   );

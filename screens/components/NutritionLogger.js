@@ -25,6 +25,7 @@ import { syncAllNotifications } from '../../lib/notifications';
 import FeatureIcon from '../../components/FeatureIcon';
 import { DTSheet } from './ProtocolParts';
 import { MealTimesRow } from './MealTimesSheet';
+import WholeWordText from '../../components/WholeWordText';
 
 // The animated example (prototype FC-demo) — used for "See how it works" in the food
 // chat and for the locked upsell here. Respects Reduce Motion (static final frame).
@@ -66,16 +67,16 @@ export function FoodDemo({ ctaLabel, onCta }) {
   }, [t]);
   return (
     <View style={s.body}>
-      <View style={s.appBub}><Text style={s.appText}>{typed}<Text style={caretOn ? s.caret : s.caretOff}>▎</Text></Text></View>
-      <View style={s.userBub}><Text style={s.userText}>{t('nutri_demo_meal')}</Text></View>
+      <View style={s.appBub}><WholeWordText style={s.appText}>{typed}<Text style={caretOn ? s.caret : s.caretOff}>▎</Text></WholeWordText></View>
+      <View style={s.userBub}><WholeWordText style={s.userText}>{t('nutri_demo_meal')}</WholeWordText></View>
       <View style={s.tot}>
-        <Text style={s.totK}>≈ 480 {t('cal_kcal')}</Text>
-        <Text style={s.totM}>55 g {t('nutri_carbs')} · 26 g {t('nutri_protein')}</Text>
+        <WholeWordText style={s.totK}>≈ 480 {t('cal_kcal')}</WholeWordText>
+        <WholeWordText style={s.totM}>55 g {t('nutri_carbs')} · 26 g {t('nutri_protein')}</WholeWordText>
       </View>
-      <Text style={s.title}>{t('nutri_locked_title')}</Text>
-      <Text style={s.sub}>{t('nutri_locked_sub')}</Text>
+      <WholeWordText style={s.title}>{t('nutri_locked_title')}</WholeWordText>
+      <WholeWordText style={s.sub}>{t('nutri_locked_sub')}</WholeWordText>
       <TouchableOpacity style={s.cta} onPress={onCta} activeOpacity={0.8} accessibilityRole="button">
-        <Text style={s.ctaText}>{ctaLabel}</Text>
+        <WholeWordText style={s.ctaText}>{ctaLabel}</WholeWordText>
       </TouchableOpacity>
     </View>
   );
@@ -116,8 +117,8 @@ export function FoodReminderRow() {
       <View style={s.remindRow}>
         <FeatureIcon name="food" size={22} color={colors.ink2} />
         <View style={[s.grow, s.gap2]}>
-          <Text style={s.head}>{t('settings_food_reminders')}</Text>
-          <Text style={s.foot2}>{t(meals ? 'settings_food_reminders_sub_meals' : 'settings_food_reminders_sub')}</Text>
+          <WholeWordText style={s.head}>{t('settings_food_reminders')}</WholeWordText>
+          <WholeWordText style={s.foot2}>{t(meals ? 'settings_food_reminders_sub_meals' : 'settings_food_reminders_sub')}</WholeWordText>
         </View>
         <GradSwitch
           value={foodReminders}

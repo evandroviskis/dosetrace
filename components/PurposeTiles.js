@@ -11,6 +11,7 @@ import { useTheme } from '../lib/theme';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
 import { purposeTiles } from '../lib/protocolPurpose';
+import WholeWordText from './WholeWordText';
 
 export default function PurposeTiles({ name, ordered, value, onToggle, t, limit = 6 }) {
   const { colors } = useTheme();
@@ -20,15 +21,15 @@ export default function PurposeTiles({ name, ordered, value, onToggle, t, limit 
   const v = purposeTiles(ordered, list, { expanded, limit });
   const tile = (key, on) => (
     <TouchableOpacity key={key} style={[s.tile, on && s.tileOn]} onPress={() => onToggle(key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <Text style={[s.tileText, on && s.tileTextOn]}>{t(key) || key}</Text>
+      <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{t(key) || key}</WholeWordText>
       {on ? <View style={s.tileCheck}><CheckMark size={18} color={colors.ink} /></View> : null}
     </TouchableOpacity>
   );
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <Text style={s.title} accessibilityRole="header">{t('purpose_q').replace('{name}', name || '')}</Text>
-        <Text style={s.sub}>{t('purpose_sub')}</Text>
+        <WholeWordText style={s.title} accessibilityRole="header">{t('purpose_q').replace('{name}', name || '')}</WholeWordText>
+        <WholeWordText style={s.sub}>{t('purpose_sub')}</WholeWordText>
       </View>
       <View style={s.tileGrid}>
         {v.keys.map((k) => tile(k, list.includes(k)))}

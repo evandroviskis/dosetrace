@@ -17,7 +17,8 @@ import WholeWordText from '../../components/WholeWordText';
 
 const LABEL = { kcal: 'pa_kcal', protein: 'pa_protein', carbs: 'pa_carbs' };
 
-export default function PlanBars({ rows, short = false }) {
+// maxScale: a fixed place's ceiling (the food chat's day panel stops at 1.4x); the cards keep the full size.
+export default function PlanBars({ rows, short = false, maxScale = undefined }) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
   const s = makeStyles(colors);
@@ -28,14 +29,14 @@ export default function PlanBars({ rows, short = false }) {
         const p = barParts(r, opts);
         return (
           <View key={r.key} style={s.row} accessible accessibilityLabel={`${t(LABEL[r.key])}: ${p.of}${p.diff ? ', ' + p.diff : ''}`}>
-            <WholeWordText style={s.label} numberOfLines={1}>{t(LABEL[r.key])}</WholeWordText>
+            <WholeWordText style={s.label} maxScale={maxScale} numberOfLines={1}>{t(LABEL[r.key])}</WholeWordText>
             <View style={s.col}>
               {r.plan != null ? (
                 <View style={s.track}>
                   <View style={[s.fill, r.over && s.fillOver, { width: `${Math.round(r.fill * 1000) / 10}%` }]} />
                 </View>
               ) : null}
-              <WholeWordText style={s.value}>
+              <WholeWordText style={s.value} maxScale={maxScale}>
                 {p.of}
                 {p.diff ? <Text style={p.above ? s.over : s.diff}>{` · ${p.diff}`}</Text> : null}
               </WholeWordText>

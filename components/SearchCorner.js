@@ -70,10 +70,12 @@ export function useTitleFit(title) {
 // The title's words, one per line, in the title's own style: out of the flow, never shown or read.
 // One element for the five tabs (My Protocols' own box measured 359 pt for a 580 pt word at the
 // largest size, sim 2026-11-04).
+// A no-break space joins a number and its unit (lib/textBreaks joinUnits): it never splits a word.
+const WORD_GAP = /(?:(?!\u00A0)[\s\u200B])+/;
 export function WordsMeasure({ title, style, onWords, maxScale = undefined }) {
   return (
     <View style={m.box} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={[style, m.text]} maxFontSizeMultiplier={maxScale} onTextLayout={onWords}>{String(title || '').split(/[\s\u200B]+/).filter(Boolean).join('\n')}</Text>
+      <Text style={[style, m.text]} maxFontSizeMultiplier={maxScale} onTextLayout={onWords}>{String(title || '').split(WORD_GAP).filter(Boolean).join('\n')}</Text>
     </View>
   );
 }

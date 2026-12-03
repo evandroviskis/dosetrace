@@ -15,8 +15,9 @@ const parser = require('@babel/parser');
 
 const ROOT = path.join(__dirname, '..');
 
-// The screens of the sweep (tab roots, their cards and sheets). The food log chat, meal times and
-// onboarding files belong to another item.
+// The screens of the sweep (tab roots, their cards and sheets), then the food log chat, meal times and
+// onboarding (second pass, iPhone simulator 2026-12-03). Not here: the app search (its own fit, AS-22 d25cbab5)
+// and the text machinery itself (DecoratedText, SearchCorner measures).
 const FILES = [
   'screens/SettingsScreen.js', 'screens/TodayScreen.js', 'screens/JourneyScreen.js', 'screens/BodyScreen.js',
   'screens/ProtocolsScreen.js', 'screens/SerumCurveScreen.js',
@@ -37,12 +38,21 @@ const FILES = [
   'screens/ProgressScreen.js', 'screens/PaywallScreen.js', 'screens/EntryOfferScreen.js', 'components/ReminderConversation.js',
   'components/FeatureExplainers.js', 'components/FeaturePreviews.js', 'components/HowtoPlayer.js',
   'screens/AgeConfirmScreen.js', 'screens/AuthScreen.js', 'screens/ResetPasswordScreen.js',
+  // Second pass (sim 2026-12-03): the food chat with its receipt, day panel and recent row, the entry editor,
+  // the grace note, the demo, the meal-times sheet, onboarding and its tiles, the legal pages. Today's opening
+// skeleton keeps Today's own header (the swap moves nothing).
+  'screens/FoodChatScreen.js', 'screens/components/FoodEntryEditor.js', 'screens/components/FoodGraceNote.js',
+  'screens/components/NutritionLogger.js', 'screens/components/MealTimesSheet.js', 'screens/ReminderCheckScreen.js',
+  'screens/OnboardingFlowScreen.js', 'screens/components/OnboardingProtocolSteps.js', 'components/OnboardingIntro.js',
+  'components/CheckMark.js', 'components/GoalTiles.js', 'components/PurposeTiles.js', 'components/SexAtBirthWhy.js',
+  'components/AuthField.js', 'components/LegalModal.js',
 ];
 
 // A piece returned into a parent text elsewhere (the parent is the WholeWordText).
 const PIECES = new Set([
   'screens/components/LearnBlock.js <Text key={i} style={s.mark}>{p.text}</Text>', // inside the item body
   'screens/FAQScreen.js <Text key={i} style={s.mark}>{p.text}</Text>', // inside the answer
+  'components/LegalModal.js <Text key={k} style={s.mark}>{p.text}</Text>', // inside the paragraph
 ]);
 
 const TEXTLIKE = new Set(['Text', 'WholeWordText', 'DecoratedText', 'Animated.Text']);
@@ -100,7 +110,7 @@ test('WholeWordText measures the words of a text made of pieces (a marked number
   assert.equal(plainWords([null, false, 'Dosiserinnerungen', undefined]), 'Dosiserinnerungen');
   assert.equal(plainWords(42), '42');
   const w = fs.readFileSync(path.join(ROOT, 'components/WholeWordText.js'), 'utf8');
-  assert.match(w, /const text = words != null \? String\(words\) : plainWords\(children\);/);
+  assert.match(w, /const text = joinUnits\(words != null \? String\(words\) : plainWords\(children\)\);/);
 });
 
 test('tab bar: the labels stop growing where every whole label fits its tab and the lens, at one size (no "Pr…", "Ev…", "Aju…")', () => {
@@ -167,7 +177,10 @@ test('My Protocols log card: Taken / Skipped / Missed stop growing at one size w
 
 test('a word measure splits where the text may break: spaces and the zero-width break after a hyphen ("Laborwerte-Tagebuch" capped as one word, sim 2026-12-03)', () => {
   const sc = fs.readFileSync(path.join(ROOT, 'components/SearchCorner.js'), 'utf8');
-  assert.match(sc, /String\(title \|\| ''\)\.split\(\/\[\\s\\u200B\]\+\/\)\.filter\(Boolean\)\.join\('\\n'\)/);
+  // a no-break space (a number and its unit, joinUnits) does not split a word
+  assert.match(sc, /String\(title \|\| ''\)\.split\(WORD_GAP\)\.filter\(Boolean\)\.join\('\\n'\)/);
+  assert.match(sc, /const WORD_GAP = \/\(\?:\(\?!\\u00A0\)\[\\s\\u200B\]\)\+\/;/);
+  assert.deepEqual('205\u00A0kcal · 35\u00A0g Kohlenhydrate'.split(/(?:(?!\u00A0)[\s\u200B])+/), ['205\u00A0kcal', '·', '35\u00A0g', 'Kohlenhydrate']);
   const { breakAfterHyphens } = require('../lib/textBreaks');
   assert.deepEqual(breakAfterHyphens('Laborwerte-Tagebuch').split(/[\s\u200B]+/).filter(Boolean), ['Laborwerte-', 'Tagebuch']);
 });
@@ -183,4 +196,84 @@ test('WholeWordText measures its longest word again at the capped size: the syst
   assert.match(w, /const first = scaled \? wordCap\(\{ boxWidth, wordWidth, fontScale \}\) : null;/);
   assert.match(w, /refineCap\(\{ cap: first, boxWidth, wordWidth: atCap && atCap\.k === first \? atCap\.w : null \}\)/);
   assert.match(w, /\{first \? <WordsMeasure title=\{text\} style=\{style\} onWords=\{onCapWords\} maxScale=\{first\} \/> : null\}/);
+});
+
+test('a number and its unit never wrap apart ("35 / g" at the largest text size, sim 2026-12-03): a no-break space joins them, display only', () => {
+  const { joinUnits } = require('../lib/textBreaks');
+  const NB = '\u00A0';
+  assert.equal(joinUnits('35 g Kohlenhydrate · 20 g Protein'), `35${NB}g Kohlenhydrate · 20${NB}g Protein`);
+  assert.equal(joinUnits('1.400 de 2.200 kcal'), `1.400 de 2.200${NB}kcal`);
+  assert.equal(joinUnits('~350 kcal'), `~350${NB}kcal`);
+  assert.equal(joinUnits('plano 120 g/dia'), `plano 120${NB}g/dia`);
+  assert.equal(joinUnits('0,5 mg · 10 IU · 28 u · 2 ml · 82,5 kg · 15 %'), `0,5${NB}mg · 10${NB}IU · 28${NB}u · 2${NB}ml · 82,5${NB}kg · 15${NB}%`);
+  assert.equal(joinUnits('faltam 35 g'), `faltam 35${NB}g`);
+  // a unit-looking start of a word is a word: untouched
+  assert.equal(joinUnits('2 gramas'), '2 gramas');
+  assert.equal(joinUnits('Dia 1 de 7'), 'Dia 1 de 7');
+  assert.equal(joinUnits('3 Mahlzeiten'), '3 Mahlzeiten');
+  assert.equal(joinUnits(null), null);
+  assert.equal(joinUnits(42), 42);
+  // WholeWordText joins them in what it shows (its string children and the strings of a piece inside it)
+  const w = fs.readFileSync(path.join(ROOT, 'components/WholeWordText.js'), 'utf8');
+  assert.match(w, /import \{ joinUnits \} from '\.\.\/lib\/textBreaks';/);
+  assert.match(w, /const shown = joinedUnits\(children\);/);
+  assert.match(w, />\{shown\}<\/Text>/);
+});
+
+test('food chat at the largest text size: the title bar, the day panel on top and the composer stop at 1.4x (the nav-bar ceiling) so the thread keeps its room; the title wraps beside its icon, the day total wraps (panel filled the screen, "comida com IA" and "205 kca" cut at the edge, sim 2026-12-03)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'screens/FoodChatScreen.js'), 'utf8');
+  assert.match(src, /\nconst BAR_MAX_SCALE = 1\.4;/);
+  const style = (k) => { const m = src.match(new RegExp(`\\n  ${k}: (\\{[^}]*\\})`)); assert.ok(m, k); return m[1]; };
+  assert.match(style('headTitleRow'), /flexShrink: 1/);
+  assert.match(style('headTitle'), /flexShrink: 1/);
+  assert.match(style('gLine'), /flexWrap: 'wrap'/);
+  assert.match(src, /<WholeWordText style=\{s\.headTitle\} maxScale=\{BAR_MAX_SCALE\}>\{t\('nutri_ai_badge'\)\}<\/WholeWordText>/);
+  assert.match(src, /<WholeWordText style=\{\[s\.headDone, \(busy \|\| fuBusy\) && s\.headDoneOff\]\} maxScale=\{BAR_MAX_SCALE\}>/);
+  // the day panel
+  assert.match(src, /<PlanBars rows=\{todayBars\(dayTot, plan\)\} maxScale=\{BAR_MAX_SCALE\} \/>/);
+  for (const st of ['gHead', 'gK', 'gSub', 'gNoPlan']) {
+    const all = src.match(new RegExp(`<WholeWordText style=\\{s\\.${st}\\}[^>]*>`, 'g')) || [];
+    assert.ok(all.length > 0, st);
+    for (const tag of all) assert.match(tag, /maxScale=\{BAR_MAX_SCALE\}/, tag);
+  }
+  // the composer: recent row, logging-for chip, undo toast, field, AI notice
+  for (const st of ['recentLabel', 'recentChipText', 'logDayText', 'toastText', 'caveat']) {
+    const m = src.match(new RegExp(`<WholeWordText style=\\{s\\.${st}\\}[^>]*>`));
+    assert.ok(m, st);
+    assert.match(m[0], /maxScale=\{BAR_MAX_SCALE\}/, m[0]);
+  }
+  assert.match(src, /style=\{s\.input\}\n\s*maxFontSizeMultiplier=\{BAR_MAX_SCALE\}/);
+  // PlanBars passes the ceiling to its texts (the cards keep the full size)
+  const pb = fs.readFileSync(path.join(ROOT, 'screens/components/PlanBars.js'), 'utf8');
+  assert.match(pb, /export default function PlanBars\(\{ rows, short = false, maxScale = undefined \}\)/);
+  assert.equal((pb.match(/<WholeWordText [^>]*maxScale=\{maxScale\}/g) || []).length, 2);
+});
+
+test('food entry editor at the largest text size: Cancel · title · Save stop at 1.4x, the sheet bar ceiling ("Salva|r" cut at the edge, the title squeezed out, sim 2026-12-03)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'screens/components/FoodEntryEditor.js'), 'utf8');
+  assert.match(src, /\nconst BAR_MAX_SCALE = 1\.4;/);
+  assert.match(src, /<WholeWordText style=\{s\.txtBtn\} maxScale=\{BAR_MAX_SCALE\}>\{t\('cancel'\)\}<\/WholeWordText>/);
+  assert.match(src, /<WholeWordText style=\{s\.title\} maxScale=\{BAR_MAX_SCALE\} numberOfLines=\{2\}>\{t\('nutri_edit_title'\)\}<\/WholeWordText>/);
+  assert.match(src, /<WholeWordText style=\{s\.txtBtnStrong\} maxScale=\{BAR_MAX_SCALE\}>\{t\('nutri_save'\)\}<\/WholeWordText>/);
+});
+
+test('WholeWordText measures the room inside its padding: a label with side padding still split "carboidrato / s" (food entry editor, sim 2026-12-03)', () => {
+  const { textRoom } = require('../lib/searchCorner');
+  assert.equal(textRoom(200, null), 200);
+  assert.equal(textRoom(200, { paddingHorizontal: 4 }), 192);
+  assert.equal(textRoom(200, { padding: 10, paddingLeft: 2 }), 188);
+  assert.equal(textRoom(200, { paddingStart: 3, paddingEnd: 5, borderWidth: 1 }), 190);
+  assert.equal(textRoom(200, { paddingHorizontal: '10%' }), 200, 'a percentage is not read');
+  assert.equal(textRoom(200, { borderLeftWidth: 2, borderRightWidth: 2, borderWidth: 9 }), 196);
+  assert.equal(textRoom(4, { padding: 10 }), 0);
+  const w = fs.readFileSync(path.join(ROOT, 'components/WholeWordText.js'), 'utf8');
+  assert.match(w, /const w = textRoom\(e\.nativeEvent\.layout\.width, StyleSheet\.flatten\(style\)\);/);
+});
+
+test('meal-times sheet at the largest text size: an option\'s count goes under its name instead of squeezing it ("Refeiçõe / s e" beside "5 lembretes", sim 2026-12-03)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'screens/components/MealTimesSheet.js'), 'utf8');
+  const style = (k) => { const m = src.match(new RegExp(`\\n  ${k}: (\\{[^}]*\\})`)); assert.ok(m, k); return m[1]; };
+  assert.match(style('opt'), /flexWrap: 'wrap'/);
+  assert.match(style('optLabel'), /flexGrow: 1, flexShrink: 1, minWidth: '55%'/, 'the name keeps at least half the row; a wider count wraps under it (wrap alone kept "Refeiçõe / s", sim 2026-12-03)');
+  assert.doesNotMatch(style('optLabel'), /\bflex: 1\b/, 'flex: 1 squeezes the name to what the count leaves');
 });

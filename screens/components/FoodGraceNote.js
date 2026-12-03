@@ -16,6 +16,7 @@ import { weighInDay } from '../../lib/foodThread';
 import { localISO } from '../../lib/localDate';
 
 import { formatDate } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 export default function FoodGraceNote({ rcStart, until, reason, freeFrom, rows, style }) {
   const { t, language } = useLanguage();
@@ -43,9 +44,9 @@ export default function FoodGraceNote({ rcStart, until, reason, freeFrom, rows, 
     .replace('{weighin}', hasCheck ? fmt(weighInDay(start)) : '');
   return (
     <View style={[s.card, style]}>
-      <Text style={s.text}>{text}</Text>
+      <WholeWordText style={s.text}>{text}</WholeWordText>
       <TouchableOpacity style={s.btn} onPress={() => navigation.navigate('Paywall', { source: 'food_grace' })} accessibilityRole="button">
-        <Text style={s.btnText}>{t('nutri_grace_cta')}</Text>
+        <WholeWordText style={s.btnText}>{t('nutri_grace_cta')}</WholeWordText>
       </TouchableOpacity>
     </View>
   );

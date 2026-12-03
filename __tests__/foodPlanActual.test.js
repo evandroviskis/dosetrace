@@ -207,8 +207,8 @@ test('PA-7: food chat after a log — "+50 g protein in your day" on the latest 
   assert.match(chat, /const lastTodayEntry = useMemo\(\(\) => \{[\s\S]*?x\.type === 'entry' && x\.entry_date === today[\s\S]*?\}, \[thread, today\]\);/);
   assert.match(chat, /x\.key === lastTodayEntry && addedProtein\(x\) != null \? <(?:Text|WholeWordText) style=\{s\.entryAdded\}>\{t\('pa_added_protein'\)\.replace\('\{n\}', formatInt\(addedProtein\(x\), language\)\)\}<\/(?:Text|WholeWordText)> : null/);
   // FR-10 (founder 2026-11-26): the day sits in the panel fixed on top, no longer a card inside the thread.
-  assert.match(chat, /<(?:Text|WholeWordText) style=\{s\.gHead\}>\{t\('pa_today_plan'\)\}<\/(?:Text|WholeWordText)>\s*<PlanBars rows=\{todayBars\(dayTot, plan\)\} \/>/);
-  assert.match(chat, /dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\}>/, 'fiber stays as a number');
+  assert.match(chat, /<(?:Text|WholeWordText) style=\{s\.gHead\} maxScale=\{BAR_MAX_SCALE\}>\{t\('pa_today_plan'\)\}<\/(?:Text|WholeWordText)>\s*<PlanBars rows=\{todayBars\(dayTot, plan\)\} maxScale=\{BAR_MAX_SCALE\} \/>/);
+  assert.match(chat, /dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\} maxScale=\{BAR_MAX_SCALE\}>/, 'fiber stays as a number');
   assert.match(chat, /t\('nutri_est_note'\)/, 'the AI estimate note stays');
   assert.match(chat, /setPlan\(\(await readProgressTile\(\)\.catch\(\(\) => null\)\)\?\.plan \|\| null\);/);
   // Over plan in grey (ink3), never risk / attention.
@@ -222,8 +222,8 @@ test('PA-8: food chat without a plan — the numbers as before and "Set up your 
   // FR-10: the panel fixed on top (dayTot), with or without a plan.
   const dt = chat.match(/\{dayTot \? <View style=\{s\.band\}>\{plan \? \(([\s\S]*?)<FlatList/);
   assert.ok(dt);
-  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gHead\}>\{t\('nutri_today'\)\}<\/(?:Text|WholeWordText)>/, 'the day line as before');
-  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gNoPlan\}>\{t\('pa_no_plan'\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gHead\} maxScale=\{BAR_MAX_SCALE\}>\{t\('nutri_today'\)\}<\/(?:Text|WholeWordText)>/, 'the day line as before');
+  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gNoPlan\} maxScale=\{BAR_MAX_SCALE\}>\{t\('pa_no_plan'\)\}<\/(?:Text|WholeWordText)>/);
   assert.equal(tr.en.pa_no_plan, 'Set up your plan in Progress to compare');
   assert.equal(tr.pt.pa_no_plan, 'Monte seu plano em Progresso para comparar');
 });

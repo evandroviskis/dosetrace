@@ -160,7 +160,7 @@ test('SX-2 / SX-3: Edit profile — help line, then the link (B); the note (C) b
 
 test('SX-4: sign-up About you — help line, then the link (B); the note only when a saved value exists (signed-in) and changes', () => {
   const src = read('screens', 'OnboardingFlowScreen.js');
-  const i = src.indexOf("<Text style={s.fieldLabel}>{t('profile_sex')}");
+  const i = src.indexOf("<WholeWordText style={s.fieldLabel}>{t('profile_sex')}");
   assert.ok(i > 0);
   const block = src.slice(i, src.indexOf("t('profile_country')", i));
   const bar = block.indexOf('<SegmentedBar');

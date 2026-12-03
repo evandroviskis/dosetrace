@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
+import WholeWordText from './WholeWordText';
 
 function Eye({ off, color }) {
   return (
@@ -31,7 +32,7 @@ export default function AuthField({ label, value, onChangeText, password = false
   const [shown, setShown] = useState(false);
   return (
     <View style={s.field}>
-      <Text style={s.label}>{label}</Text>
+      <WholeWordText style={s.label}>{label}</WholeWordText>
       <View style={s.wrap}>
         <TextInput
           {...inputProps}

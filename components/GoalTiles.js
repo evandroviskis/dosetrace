@@ -11,6 +11,7 @@ import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
 import { goalSections, legacyGoals } from '../lib/goalCategories';
+import WholeWordText from './WholeWordText';
 
 export default function GoalTiles({ value, onToggle, t }) {
   const { colors } = useTheme();
@@ -20,7 +21,7 @@ export default function GoalTiles({ value, onToggle, t }) {
   const legacy = legacyGoals(list);
   const tile = (key, label, on) => (
     <TouchableOpacity key={key} style={[s.tile, on && s.tileOn]} onPress={() => onToggle(key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-      <Text style={[s.tileText, on && s.tileTextOn]}>{label}</Text>
+      <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{label}</WholeWordText>
       {on ? <View style={s.tileCheck}><CheckMark size={18} color={colors.ink} /></View> : null}
     </TouchableOpacity>
   );
@@ -30,7 +31,7 @@ export default function GoalTiles({ value, onToggle, t }) {
         <View key={sec.key} style={s.section}>
           <View style={s.head}>
             <FeatureIcon name={sec.icon} size={18} color={colors.ink2} />
-            <Text style={s.headText}>{sec.label.toUpperCase()}</Text>
+            <WholeWordText style={s.headText}>{sec.label.toUpperCase()}</WholeWordText>
           </View>
           <View style={s.tileGrid}>{sec.items.map((g) => tile(g.key, g.label, list.includes(g.key)))}</View>
         </View>

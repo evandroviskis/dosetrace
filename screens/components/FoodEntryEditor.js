@@ -53,12 +53,16 @@ import SegmentedBar from '../../components/SegmentedBar';
 import { DTSheet } from './ProtocolParts';
 
 import { formatDate } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 // iPhone keeps the approved slide-up (part 23). On Android a Reanimated entering animation inside
 // the Modal froze the sheet at its first layout, which is empty (items and date arrive in the next
 // render): only the header and the day bar showed, the rest was clipped below the edge (Fold,
 // 2026-10-17, foodEditorAndroidSheet.test.js). Android fades in with the scrim and lays out normally.
 const SHEET_ENTERING = Platform.OS === 'ios' ? SlideInDown.duration(280) : undefined;
+// Cancel · title · Save stop at 1.4x at the largest text size, the sheet bar ceiling of the app (Save ran
+// off the edge and the title was squeezed out, iPhone simulator 2026-12-03).
+const BAR_MAX_SCALE = 1.4;
 
 export default function FoodEntryEditor({ row, onClose, onSaved }) {
   const { t, language } = useLanguage();
@@ -158,11 +162,11 @@ export default function FoodEntryEditor({ row, onClose, onSaved }) {
           <ScrollView bounces={false} keyboardShouldPersistTaps="handled" {...lift.scrollProps} contentContainerStyle={s.body}>
             <View style={s.head}>
               <TouchableOpacity onPress={cancel} style={s.side} accessibilityRole="button">
-                <Text style={s.txtBtn}>{t('cancel')}</Text>
+                <WholeWordText style={s.txtBtn} maxScale={BAR_MAX_SCALE}>{t('cancel')}</WholeWordText>
               </TouchableOpacity>
-              <Text style={s.title} numberOfLines={2}>{t('nutri_edit_title')}</Text>
+              <WholeWordText style={s.title} maxScale={BAR_MAX_SCALE} numberOfLines={2}>{t('nutri_edit_title')}</WholeWordText>
               <TouchableOpacity onPress={save} style={[s.side, s.sideEnd]} accessibilityRole="button">
-                <Text style={s.txtBtnStrong}>{t('nutri_save')}</Text>
+                <WholeWordText style={s.txtBtnStrong} maxScale={BAR_MAX_SCALE}>{t('nutri_save')}</WholeWordText>
               </TouchableOpacity>
             </View>
             {date && (
@@ -181,7 +185,7 @@ export default function FoodEntryEditor({ row, onClose, onSaved }) {
                 <TouchableOpacity style={[s.stepBtn, !bounds.canOlder && s.stepOff]} onPress={() => stepDay(-1)} disabled={!bounds.canOlder} accessibilityRole="button" accessibilityLabel={t('nutri_date_earlier')}>
                   <Chev dir="left" color={colors.ink} />
                 </TouchableOpacity>
-                <Text style={s.stepVal}>{dayLabel(date)}</Text>
+                <WholeWordText style={s.stepVal}>{dayLabel(date)}</WholeWordText>
                 <TouchableOpacity style={[s.stepBtn, !bounds.canNewer && s.stepOff]} onPress={() => stepDay(1)} disabled={!bounds.canNewer} accessibilityRole="button" accessibilityLabel={t('nutri_date_later')}>
                   <Chev dir="right" color={colors.ink} />
                 </TouchableOpacity>
@@ -232,7 +236,7 @@ export default function FoodEntryEditor({ row, onClose, onSaved }) {
               </View>
             ))}
             <TouchableOpacity style={s.danger} onPress={remove} accessibilityRole="button">
-              <Text style={s.dangerText}>{t('nutri_delete_entry')}</Text>
+              <WholeWordText style={s.dangerText}>{t('nutri_delete_entry')}</WholeWordText>
             </TouchableOpacity>
             {lift.spacer}
           </ScrollView>
@@ -251,7 +255,7 @@ function EditNum({ s, colors, label, value, onChange, onFocus, decimal = false, 
   const ref = useRef(null);
   return (
     <View style={s.num}>
-      <Text style={s.numLabel}>{label}</Text>
+      <WholeWordText style={s.numLabel}>{label}</WholeWordText>
       <TextInput
         ref={ref}
         onFocus={() => { if (onFocus) onFocus(ref); }}
@@ -273,7 +277,7 @@ function QtyField({ s, colors, label, value, unit, hint, canLess, lessLabel, mor
   const ref = useRef(null);
   return (
     <View style={s.qty}>
-      <Text style={s.qtyLabel}>{label}</Text>
+      <WholeWordText style={s.qtyLabel}>{label}</WholeWordText>
       <View style={s.qtyRow}>
         <TouchableOpacity style={[s.qtyBtn, !canLess && s.stepOff]} onPress={onLess} disabled={!canLess} accessibilityRole="button" accessibilityLabel={lessLabel}>
           <PlusMinus plus={false} color={colors.ink} />
@@ -291,13 +295,13 @@ function QtyField({ s, colors, label, value, unit, hint, canLess, lessLabel, mor
             accessibilityLabel={unit ? label + ' (' + unit + ')' : label}
             selectTextOnFocus
           />
-          {unit ? <Text style={s.qtyUnit}>{unit}</Text> : null}
+          {unit ? <WholeWordText style={s.qtyUnit}>{unit}</WholeWordText> : null}
         </View>
         <TouchableOpacity style={s.qtyBtn} onPress={onMore} accessibilityRole="button" accessibilityLabel={moreLabel}>
           <PlusMinus plus color={colors.ink} />
         </TouchableOpacity>
       </View>
-      <Text style={s.qtyHint}>{hint}</Text>
+      <WholeWordText style={s.qtyHint}>{hint}</WholeWordText>
     </View>
   );
 }
