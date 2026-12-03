@@ -43,7 +43,7 @@ import { hasSeenOnboarding, markSeenOnboarding, clearSeenOnboarding, applyPendin
 import { hasAnswers, startEntry } from './lib/pendingProfile';
 import { clearAuthDraft, setAuthDraft, linkEmail } from './lib/authDraft';
 import { linkExpiredSheet, sendNewLink } from './lib/linkExpired';
-import { openRecoveryLink, loadPendingRecovery, discardPendingRecovery, signOutCurrentForRecovery, savePendingRecovery } from './lib/recoveryLink';
+import { openRecoveryLink, confirmLinkIsolated, loadPendingRecovery, discardPendingRecovery, signOutCurrentForRecovery, savePendingRecovery } from './lib/recoveryLink';
 import { completeLocalSignOut } from './lib/signOutCore';
 import { mainBarState, mainBarPress } from './lib/mainBar';
 import { tapAwayProps } from './components/tapAwayKeyboard';
@@ -1024,9 +1024,16 @@ export default function App() {
         return;
       }
       if (isConfirm) {
-        // Signed in already: the server confirmed the address before redirecting; the app
-        // has nothing to change (and never switches accounts on a confirm link).
-        if (hasSession) { rememberLink(key); return; }
+        // Signed in already: the app never switches accounts on a confirm link. A PKCE link was
+        // confirmed by the server before redirecting; a token-hash link is confirmed only when it is
+        // verified, so it is verified in an isolated client (council 1.3.2, lib/recoveryLink.js).
+        if (hasSession) {
+          const r = await confirmLinkIsolated(u);
+          if (cancelled) return;
+          // Silent either way (Gate B GB-3): no failure sheet over the account in use.
+          if (r.error && isTransientLinkError(r.error)) forgetInMemory(); else rememberLink(key);
+          return;
+        }
         const { ok, error } = await exchangeAuthCodeFromUrl(u);
         if (cancelled) return;
         if (!ok) {

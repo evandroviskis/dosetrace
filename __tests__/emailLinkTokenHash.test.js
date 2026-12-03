@@ -107,3 +107,34 @@ test('a reset link with a token hash opens the reset in the isolated client, wit
   const bad = await open('dosetrace://reset-password?token_hash=GONE&type=recovery');
   assert.ok(bad.error);
 });
+
+// Council 1.3.2 (senior + QA, 2026-12-03): a confirm link tapped while ANOTHER account is signed in used
+// to be dropped ("the server confirmed before redirecting" holds for PKCE, not for a token hash: nothing
+// is confirmed until verifyOtp runs). It is now verified in an isolated client: the address is
+// confirmed and the account the app is signed in to is untouched.
+test('a token-hash confirm link while signed in is verified in an isolated client, never in the main one', async () => {
+  const server = fakeServer('CONF');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const mainCalls = [];
+  const confirm = loadFn('lib/recoveryLink.js', 'export async function confirmLinkIsolated(', 'confirmLinkIsolated', {
+    parseAuthLink: R.parseAuthLink,
+    isolatedClient: () => ({ auth: client(server) }),
+    supabase: { auth: new Proxy({}, { get: (_, k) => { mainCalls.push(k); return () => ({}); } }) },
+  });
+  assert.deepEqual(await confirm('dosetrace://confirm-email?token_hash=CONF&type=signup'), { ok: true });
+  assert.deepEqual(server.verify.map((b) => [b.token_hash, b.type]), [['CONF', 'signup']]);
+  // An unknown type falls back to email, like the signed-out path.
+  await confirm('https://dosetrace.io/auth/confirm?token_hash=CONF&type=weird');
+  assert.equal(server.verify[1].type, 'email');
+  assert.ok((await confirm('dosetrace://confirm-email?token_hash=OLD&type=email')).error);
+  // A PKCE link: nothing to do (the server already confirmed), no network call.
+  const before = server.verify.length;
+  assert.deepEqual(await confirm('dosetrace://confirm-email?code=abc'), { ok: true, skipped: true });
+  assert.equal(server.verify.length, before);
+  assert.deepEqual(mainCalls, [], 'the main client is never touched');
+  // App.js: the signed-in confirm branch goes through it.
+  const app = fs.readFileSync(path.join(__dirname, '..', 'App.js'), 'utf8');
+  const branch = app.slice(app.indexOf('if (isConfirm) {'), app.indexOf('const { ok, error } = await exchangeAuthCodeFromUrl(u);'));
+  assert.match(branch, /if \(hasSession\) \{[\s\S]*await confirmLinkIsolated\(u\)/);
+});

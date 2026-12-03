@@ -43,7 +43,10 @@ test('GB-3 (major): an email link that was already handled, or arrives while sig
   const app = read('App.js');
   assert.match(app, /dosetrace_links_handled/, 'handled links are remembered');
   assert.match(app, /if \(handled\.includes\(key\)\) return;/);
-  assert.match(app, /isConfirm[\s\S]{0,300}if \(hasSession\) \{ rememberLink\(key\); return; \}/, 'a confirm link while signed in is silent');
+  // Council 1.3.2: a token-hash confirm link while signed in is verified in an isolated client, still silently.
+  const signedIn = app.slice(app.indexOf('if (isConfirm) {'), app.indexOf('const { ok, error } = await exchangeAuthCodeFromUrl(u);'));
+  assert.match(signedIn, /if \(hasSession\) \{[\s\S]*rememberLink\(key\);[\s\S]*return;/);
+  assert.doesNotMatch(signedIn, /setLinkFailed/, 'a confirm link while signed in is silent');
   // Panel 219 (2026-12-03): the confirm body is in the "Link expirado" sheet App opens on a failed confirm link.
   assert.match(app, /linkExpiredSheet\(\{ t, kind: linkFailed,/);
   assert.match(read('lib', 'linkExpired.js'), /t\('auth_confirm_link_failed_msg'\)/);
