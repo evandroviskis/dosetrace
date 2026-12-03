@@ -113,7 +113,8 @@ test('HV-4: the end closes the player; Android back (onRequestClose) and the swi
   assert.match(p, /swipeCloses\(\{ dx: n\.pageX - from\.x, dy: n\.pageY - from\.y \}\)\) cb\.current\.onClose\(\)/);
   const s = faq();
   // Closing never touches the open question nor the scroll: only the player state is cleared.
-  assert.match(s, /onClose=\{\(\) => setPlaying\(null\)\}/);
+  assert.match(s, /onClose=\{closePlayer\}/);
+  assert.match(s, /const closePlayer = \(\) => \{\s*setPlaying\(null\);/); // only the player state, then the reader back on the row (howtoPlayerFocusBack.test.js)
   assert.match(s, /onFinished=\{/);
   assert.doesNotMatch(s.slice(s.indexOf('<HowtoPlayer')), /setOpenItem|scrollTo/);
 });
@@ -125,7 +126,7 @@ test('HV-5: offline the row is the line; a tap checks the connection first and n
   assert.match(s, /if \(!\(await videoOnlineNow\(\)\)\) \{ markOffline\(\); return; \}/);
   // a player that cannot load closes and the row becomes the offline line
   assert.match(player(), /status === 'error'/);
-  assert.match(s, /onFailed=\{\(\) => \{ setPlaying\(null\); markOffline\(\); \}\}/);
+  assert.match(s, /onFailed=\{\(\) => \{ markOffline\(\); closePlayer\(\); \}\}/);
   // the text answer is always rendered for an open question
   assert.match(s, /\{isOpen && !\(mark && key === hitKey\) && \(/);
 });

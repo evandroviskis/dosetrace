@@ -8,6 +8,8 @@ import {
   StyleSheet,
   Linking,
   Platform,
+  AccessibilityInfo,
+  findNodeHandle,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +24,7 @@ import { faqTarget, faqGroupIndex, faqForPlatform } from '../lib/faqLinks';
 import FeatureIcon from '../components/FeatureIcon';
 import HowtoPlayer from '../components/HowtoPlayer';
 import { useBook } from '../components/BookPanes';
-import { pickVideo, rowState, formatDuration, rowA11yLabel, eventProps } from '../lib/howtoVideos';
+import { pickVideo, rowState, formatDuration, rowA11yLabel, eventProps, focusBackAfterPlayer } from '../lib/howtoVideos';
 import { useHowtoManifest, useProfileSex, videoOnlineNow } from '../lib/howtoRuntime';
 import { Analytics } from '../lib/analytics';
 import WholeWordText from '../components/WholeWordText';
@@ -65,6 +67,14 @@ export default function FAQScreen({ navigation, route }) {
   const sex = useProfileSex();
   const { manifest, online, markOffline, version } = useHowtoManifest();
   const [playing, setPlaying] = useState(null); // { id, q, video } while the player is open
+  // HV-2: the open question's video row and the question itself (one question is open at a time), so
+  // the screen reader goes back to the row once the player closes (lib/howtoVideos focusBackAfterPlayer).
+  const vidRef = useRef(null);
+  const qRef = useRef(null);
+  const closePlayer = () => {
+    setPlaying(null);
+    focusBackAfterPlayer({ target: vidRef, fallback: qRef, findNode: findNodeHandle, setFocus: (n) => AccessibilityInfo.setAccessibilityFocus(n), later: setTimeout });
+  };
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
   const faqData = faqForPlatform(t('faq_categories') || [], Platform.OS); // Android-only questions only there (lib/faqLinks)
@@ -135,6 +145,7 @@ export default function FAQScreen({ navigation, route }) {
                 return (
                   <View key={item.id || qi} onLayout={hit ? at('item', key) : undefined} style={qi > 0 ? s.itemDivider : null}>
                     <TouchableOpacity
+                      ref={isOpen ? qRef : undefined}
                       style={[s.item, row && s.itemWithVid]}
                       onPress={() => toggle(key)}
                       activeOpacity={0.7}
@@ -157,6 +168,7 @@ export default function FAQScreen({ navigation, route }) {
                     {/* HV-2: the video row is a sibling of the answer, outside the question's tap target. */}
                     {row === 'play' ? (
                       <TouchableOpacity
+                        ref={vidRef}
                         style={s.vid}
                         onPress={() => openVideo(item.id, item.q, video)}
                         activeOpacity={0.7}
@@ -192,14 +204,15 @@ export default function FAQScreen({ navigation, route }) {
         <View style={{ height: 40 }} />
       </ScrollView>
 
-      {/* HV-3 / HV-4: the player over the FAQ; closing it leaves the question open where it was. */}
+      {/* HV-3 / HV-4: the player over the FAQ; closing it leaves the question open where it was and the
+          screen reader back on the video row (HV-2). */}
       {playing ? (
         <HowtoPlayer
           video={playing.video}
           title={playing.q}
-          onClose={() => setPlaying(null)}
-          onFinished={() => { Analytics.howtoVideoFinished(eventProps(playing.id, playing.video)); setPlaying(null); }}
-          onFailed={() => { setPlaying(null); markOffline(); }}
+          onClose={closePlayer}
+          onFinished={() => { Analytics.howtoVideoFinished(eventProps(playing.id, playing.video)); closePlayer(); }}
+          onFailed={() => { markOffline(); closePlayer(); }}
         />
       ) : null}
     </SafeAreaView>
