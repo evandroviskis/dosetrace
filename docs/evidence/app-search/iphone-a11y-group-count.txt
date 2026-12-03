@@ -1,0 +1,36 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS swapped in (npx expo export:embed), signed in as the test account +qa, pt, theme Escuro, text size large. App search opened from the Hoje header, "dose" typed.
+How it was read: an XCUITest snapshot of the running app (scratch runner, not shipped), elements in reading order with label and UIAccessibility traits. VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given.
+
+BEFORE (JS 6126806a, docs/evidence/app-search/iphone-a11y-tree.txt): the group title was the header and its count a separate element, read as a bare number:
+Hoje | traits: staticText+header
+6 | traits: staticText
+Evolução | traits: staticText+header
+1 | traits: staticText
+Ajustes | traits: staticText+header
+1 | traits: staticText
+Ajuda e textos legais | traits: staticText+header
+55 | traits: staticText
+
+AFTER (JS of 73dc8db0, clean checkout): each group header is one header element with its count and the word (strings search_count / search_count_one, the ones the screen already announces when typing stops); the bare number is no longer an element:
+Buscar no DoseTrace | value: dose | traits: - (text field)
+Cancelar | traits: button
+Limpar | traits: button
+Hoje, 6 resultados | traits: header | frame 16,130,408,20
+Registro de doses, Hoje › Ver histórico | traits: button
+Doses de hoje, Hoje › Doses | traits: button
+Doses perdidas, Hoje › Ver histórico › Perdidas | traits: button
+Doses puladas, Hoje › Ver histórico › Puladas | traits: button
+Doses concluídas, Hoje › Ver histórico › Concluídas | traits: button
+Próximas doses, Hoje › Próximos 5 dias | traits: button
+Evolução, 1 resultado | traits: header | frame 16,566,408,20
+Dose no corpo, Evolução › Dose no corpo | traits: button
+Ajustes, 1 resultado | traits: header | frame 16,683,408,20
+Notificações, Ajustes › Notificações | traits: button
+Ajuda e textos legais, 55 resultados | traits: header | frame 16,799,408,20
+O que é o DoseTrace?, Primeiros passos, ... | traits: button
+(...)
+Mostrar mais 50 | traits: button
+
+The other five languages use the same keys (en "Today, 2 results" / "1 result", es "resultados", fr "résultat(s)", de "Treffer", it "risultato/risultati"): __tests__/a11yTabBarAndSearchCount.test.js.
+The visible header is unchanged (title left, count right, same sizes).
+Android (not run here, the Android devices belong to another session): the row is one accessible View with role header, so TalkBack reads "Hoje, 6 resultados, Heading".

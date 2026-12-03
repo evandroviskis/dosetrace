@@ -1,0 +1,33 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS swapped in (npx expo export:embed), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: an XCUITest snapshot of the running app (scratch runner, not shipped): every node in tree order with its element type (1 = other, 9 = button), its UIAccessibility traits and its label. VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given.
+
+BEFORE (JS of 2028d64f): the five tabs carried role "tab", which has no iOS trait, and no container role.
+The capsule and everything in it are type 1 (other); each tab reaches VoiceOver with no trait, only "selected" on the open one, so VoiceOver would say just "Hoje":
+capsule                 | type=1 | traits=-                | frame=12,850,416,64
+(lens, sheen: no label) | type=1 | traits=-
+Hoje                    | type=1 | traits=selected         | frame=16,854,81,56
+Protocolos              | type=1 | traits=-                | frame=98,854,82,56
+Evolução                | type=1 | traits=-                | frame=179,854,81,56
+Meu corpo               | type=1 | traits=-                | frame=261,854,82,56
+Ajustes                 | type=1 | traits=-                | frame=342,854,81,56
+
+AFTER (JS of 73dc8db0, clean checkout): as UIKit's own tab bar, the capsule is a "tabbar" container (UIAccessibilityTraitTabBar, not itself an element) and each tab a button with its selected state.
+On Hoje:
+capsule                 | type=1 | traits=-                | frame=12,850,416,64
+(lens, sheen: no label) | type=9 | traits=-   (not elements; the iOS accessibility runtime now types every node under the tab-bar container as a tab button: it sees the container)
+Hoje                    | type=9 | traits=button+selected  | frame=16,854,81,56
+Protocolos              | type=9 | traits=button           | frame=98,854,82,56
+Evolução                | type=9 | traits=button           | frame=179,854,81,56
+Meu corpo               | type=9 | traits=button           | frame=261,854,82,56
+Ajustes                 | type=9 | traits=button           | frame=342,854,81,56
+After tapping Protocolos (the selected state follows the open tab):
+Hoje                    | type=9 | traits=button           | frame=16,854,81,56
+Protocolos              | type=9 | traits=button+selected  | frame=98,854,82,56
+Evolução                | type=9 | traits=button           | frame=179,854,81,56
+Meu corpo               | type=9 | traits=button           | frame=261,854,82,56
+Ajustes                 | type=9 | traits=button           | frame=342,854,81,56
+The same tabs are in the tree with the search open (button+selected on Hoje).
+
+What VoiceOver is expected to say (UIKit tab-bar behaviour, not heard here): "Selecionado, Hoje, aba, 1 de 5"; "Protocolos, aba, 2 de 5".
+Not proven on the simulator: the snapshot does not expose the container's own trait (the capsule prints traits -, and XCUITest's tabBars query finds 0: it only types UIKit's UITabBar as a tab bar); the only sign of the container is the button type it gives its children. The spoken words need VoiceOver on a physical iPhone (or an iOS 27 simulator signed in, which would replace the +qa session here: one device at a time).
+Android (not run here, the Android devices belong to another session): the capsule is a "tablist" (roleDescription "tab list") and each tab keeps the "tab" role and selected state already proven by TalkBack on the Fold (docs/specs/a206-glass-tab-bar.md GB-6).
