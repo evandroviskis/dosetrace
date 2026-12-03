@@ -180,4 +180,17 @@ test('NPA-4: the three rows found on 2026-12-03 keep both actions reachable', ()
   assert.match(H, /<TouchableOpacity style=\{s\.emphCta\} onPress=\{openFood\} activeOpacity=\{0\.8\} accessible=\{false\} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">/);
 });
 
+// Seen in the same tree (2026-12-03, Diário de exames): "+ Enviar", the sort pill, the Favoritos filter and each test
+// card by date were reachable but read without the button trait (XCUITest Other / Cell), so VoiceOver never said
+// they can be tapped.
+test('NPA-5: the lab journal buttons say they are buttons', () => {
+  const B = fs.readFileSync(path.join(ROOT, 'screens', 'BodyScreen.js'), 'utf8');
+  const upload = B.match(/<TouchableOpacity style=\{s\.addBtn\} onPress=\{handleUploadPress\}[^>]*>/g) || [];
+  assert.equal(upload.length, 2);
+  upload.forEach((u) => assert.match(u, /accessibilityRole="button"/));
+  assert.match(B, /<TouchableOpacity style=\{s\.pill\} onPress=\{\(\) => setNewestFirst\(v => !v\)\} accessibilityRole="button">/);
+  assert.match(B, /onPress=\{\(\) => setFavOnly\(v => !v\)\}\s*accessibilityRole="button"/);
+  assert.match(B, /onPress=\{\(\) => \(inBook \? selectReport\(key\) : openReport\(key\)\)\}\s*accessibilityRole="button"/);
+});
+
 module.exports = { defectsIn };

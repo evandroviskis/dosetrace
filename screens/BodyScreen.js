@@ -1462,7 +1462,7 @@ export default function BodyScreen({ navigation, route }) {
                 />
               </View>
               {viewMode === 'date' && (
-                <TouchableOpacity style={s.pill} onPress={() => setNewestFirst(v => !v)}>
+                <TouchableOpacity style={s.pill} onPress={() => setNewestFirst(v => !v)} accessibilityRole="button">
                   <WholeWordText style={s.pillText}>{newestFirst ? t('blood_sort_newest') : t('blood_sort_oldest')}</WholeWordText>
                 </TouchableOpacity>
               )}
@@ -1470,6 +1470,7 @@ export default function BodyScreen({ navigation, route }) {
                 <TouchableOpacity
                   style={[s.pill, favOnly && s.pillOn]}
                   onPress={() => setFavOnly(v => !v)}
+                  accessibilityRole="button"
                   accessibilityLabel={t('blood_favorites')}
                   accessibilityState={{ selected: favOnly }}
                 >
@@ -1492,6 +1493,7 @@ export default function BodyScreen({ navigation, route }) {
                 style={s.card}
                 activeOpacity={0.7}
                 onPress={() => (inBook ? selectReport(key) : openReport(key))}
+                accessibilityRole="button"
               >
                 <View style={s.cardRow}>
                   <View style={[s.grow, s.col6]}>
@@ -1633,7 +1635,7 @@ export default function BodyScreen({ navigation, route }) {
           {renderScanUsage()}
         </View>
         <View style={s.bookActions}>
-          <TouchableOpacity style={s.addBtn} onPress={handleUploadPress}>
+          <TouchableOpacity style={s.addBtn} onPress={handleUploadPress} accessibilityRole="button">
             <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
           </TouchableOpacity>
           {canExportLabs && renderExportButton()}
@@ -1733,7 +1735,7 @@ export default function BodyScreen({ navigation, route }) {
         <View style={s.headerActions}>
           {!detail && ((section === 'labs' && canExportLabs) || (section === 'vaccines' && canExportVax)) && renderExportButton()}
           {!detail && section === 'labs' && (
-            <TouchableOpacity style={s.addBtn} onPress={handleUploadPress}>
+            <TouchableOpacity style={s.addBtn} onPress={handleUploadPress} accessibilityRole="button">
               <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
             </TouchableOpacity>
           )}
