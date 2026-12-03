@@ -105,7 +105,8 @@ test('A-152 (1): the pages found are wired — Progress, sign in, reset password
   assert.match(calc, /\{pageLift\.spacer\}/);
   for (const f of ['screens/AuthScreen.js', 'screens/ResetPasswordScreen.js', 'screens/OnboardingFlowScreen.js']) {
     const src = read(f);
-    assert.match(src, /const kb = useKeyboardLift\(\);/, f);
+    // AuthScreen passes its page ref (switching Criar conta / Entrar opens at the top: __tests__/authModeScrollTop).
+    assert.match(src, /const kb = useKeyboardLift\((scrollRef)?\);/, f);
     assert.match(src, /\{\.\.\.kb\.scrollProps\}/, f);
     assert.match(src, /\{kb\.spacer\}/, f);
   }

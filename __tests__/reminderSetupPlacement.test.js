@@ -82,7 +82,8 @@ test('SP-4: Android onboarding shows the step after "Turn on notifications", mar
   assert.match(o, /<ReminderConversation mode="onboarding" onContinue=\{\(\) => toAuth\('create'\)\} \/>/);
   // "Not now" skips it.
   const notNow = o.slice(o.indexOf("t('ob_not_now')") - 300, o.indexOf("t('ob_not_now')"));
-  assert.match(notNow, /toAuth\('create'\)/);
+  assert.match(notNow, /onPress=\{declineNotifications\}/);
+  assert.match(between(o, 'async function declineNotifications()', '\n  }\n'), /toAuth\('create'\)/, 'OB-24: the answer is kept, then Create account');
 });
 
 // ── SP-5: no automatic opening after the first protocol; once per phone from Today ────────────

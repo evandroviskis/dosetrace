@@ -101,9 +101,9 @@ test('NB-2 both system dialogs the app shows remember the answer (the shared AD-
   });
   assert.equal(await ask(), true);
   assert.deepEqual(remembered, [[true, 'denied']]);
-  assert.match(read('lib/notifications.js'), /import \{ rememberDialogAnswer \} from '\.\/notifBlocked';/);
+  assert.match(read('lib/notifications.js'), /import \{ rememberDialogAnswer, declinedInOnboarding \} from '\.\/notifBlocked';/);
   const onb = read('screens/OnboardingFlowScreen.js');
-  assert.match(onb, /import \{ askAndRemember \} from '\.\.\/lib\/notifBlocked';/);
+  assert.match(onb, /import \{ askAndRemember, rememberOnboardingDecline, clearOnboardingDecline \} from '\.\.\/lib\/notifBlocked';/);
   assert.match(sliceBlock(onb, 'async function enableNotifications('), /await askAndRemember\(Notifications, AsyncStorage\);/);
   assert.doesNotMatch(onb, /Notifications\.requestPermissionsAsync\(/, 'no dialog left that skips the record');
 });

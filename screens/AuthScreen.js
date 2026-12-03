@@ -335,8 +335,11 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
   }
 
   // A-152: the email and password fields stay above the keyboard (iPhone and Android).
-  const kb = useKeyboardLift();
-  const switchMode = (m) => { setMode(m); setPassword(''); };
+  // Switching Criar conta / Entrar opens the other form at the top (Duo 2026-12-03: Entrar opened at the
+  // offset of Tudo pronto!, its title cut off).
+  const scrollRef = useRef(null);
+  const kb = useKeyboardLift(scrollRef);
+  const switchMode = (m) => { setMode(m); setPassword(''); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); };
 
   // ---- Views ---- (Graduated: docs/design/prototype.html authScreen())
   const backRow = (onPress) => (

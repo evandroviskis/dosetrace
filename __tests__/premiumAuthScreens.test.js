@@ -160,8 +160,10 @@ test('PA-66: email links: confirmed and failed both show a DoseTrace sheet', () 
 
 test('PA-30 / PA-40: the 8 steps; both buttons of "Never miss a dose" go to Create account; the welcome Sign in goes to Sign in', () => {
   assert.match(ONB, /onPress=\{enableNotifications\}/);
-  assert.match(ONB, /async function enableNotifications\(\) \{[\s\S]{0,200}toAuth\('create'\)/);
-  assert.match(ONB, /onPress=\{\(\) => toAuth\('create'\)\}[\s\S]{0,120}ob_not_now/);
+  assert.match(ONB, /async function enableNotifications\(\) \{[\s\S]{0,320}toAuth\('create'\)/);
+  // OB-24: "Agora não" keeps her answer first (__tests__/obReminderDecline), then Create account.
+  assert.match(ONB, /onPress=\{declineNotifications\}[\s\S]{0,120}ob_not_now/);
+  assert.match(ONB, /async function declineNotifications\(\) \{[\s\S]{0,120}toAuth\('create'\)/);
   assert.match(ONB, /onPress=\{\(\) => toAuth\('signin'\)\}[\s\S]{0,120}onboarding_already_have_account/);
   assert.doesNotMatch(ONB, /ob_ready_sub|ob_create_account/, 'the "You\'re all set" step is gone');
   assert.ok(!require('../lib/onboardingSteps').STEPS.includes('finish'), 'pre-account ends on the reminders (ready is now the protocol summary, OB-19)');

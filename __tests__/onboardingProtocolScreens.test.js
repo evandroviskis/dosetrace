@@ -102,7 +102,7 @@ test('OB-24: the reminders screen names her dose; the permission is asked only t
   assert.match(ONB, /reminderLine\(builtProtocol, \{ t, timeFormat, language, weekdayName: weekdayPhrase\(t\) \}\)/);
   const asks = ONB.match(/askAndRemember\(/g) || [];
   assert.equal(asks.length, 1);
-  assert.match(ONB, /async function enableNotifications\(\) \{\n\s+await askAndRemember\(Notifications, AsyncStorage\);/);
+  assert.match(ONB, /async function enableNotifications\(\) \{\n\s+await clearOnboardingDecline\(AsyncStorage\);[^\n]*\n\s+await askAndRemember\(Notifications, AsyncStorage\);/);
   assert.doesNotMatch(STEPS, /Notifications|askAndRemember|requestPermissions/);
   assert.equal(T.pt.ob_wd_long_1, 'Toda segunda-feira');
   assert.equal(T.pt.ob_rem_weekly, '{day} às {time}, para {compound}.');

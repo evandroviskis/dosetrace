@@ -24,7 +24,7 @@ function phone({ status = 'undetermined', protocols = [], verdict = null, user =
     syncAllNotifications: async () => { st.resyncs++; }, registerPushToken: async () => { st.tokens++; },
   });
   const askPermissionForReminders = loadFn('lib/notifications.js', 'export async function askPermissionForReminders(', 'askPermissionForReminders', {
-    askNotificationPermission, reminderTimes: plan.reminderTimes,
+    askNotificationPermission, reminderTimes: plan.reminderTimes, AsyncStorage: memStore(), declinedInOnboarding: async () => false, // OB-24: no "Agora não" on the onboarding reminders screen here (__tests__/obReminderDecline)
   });
   const arrived = loadFn('lib/notifications.js', 'export async function askPermissionForArrivedProtocols(', 'askPermissionForArrivedProtocols', {
     getCachedUser: async () => user, getActiveProtocols: (uid) => (uid === 'u1' ? protocols : []), askPermissionForReminders,

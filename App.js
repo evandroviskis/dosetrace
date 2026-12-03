@@ -585,9 +585,11 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
         )}
       </Stack.Navigator>
       <DTSheet config={deviceSheet || linkSheet} onClose={deviceSheet ? closeDeviceSheet : closeLinkSheet} />
-      {/* DV-242: the cross-account sheet; A-119's device sheets come before it (one locked sheet at a time). */}
-      <DTSheet config={deviceSheet ? null : accountSheet} onClose={() => onAccountAskClose && onAccountAskClose()} />
-      <DTSheet config={deviceSheet || accountSheet ? null : obSheet} onClose={() => onObClose && onObClose()} />
+      {/* DV-242: the cross-account sheet; A-119's device sheets come before it (one locked sheet at a time).
+          One sheet at a time (2026-12-03): the cross-account and the onboarding keep / limit sheets also wait
+          for a link sheet ("E-mail confirmado") to close — never two stacked (__tests__/obSheetQueue). */}
+      <DTSheet config={deviceSheet || linkSheet ? null : accountSheet} onClose={() => onAccountAskClose && onAccountAskClose()} />
+      <DTSheet config={deviceSheet || linkSheet || accountSheet ? null : obSheet} onClose={() => onObClose && onObClose()} />
       <DTSheet config={droppedSheet} onClose={droppedEdit.forget} />
       <UpdateInviteSheet config={deviceSheet || linkSheet ? null : upd.invite} onUpdate={upd.onUpdate} onLater={upd.onLater} />
       <UpdateReadyBar visible={upd.ready} onRestart={upd.onRestart} />

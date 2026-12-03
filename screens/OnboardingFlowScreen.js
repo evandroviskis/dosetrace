@@ -45,7 +45,7 @@ import CompoundPills, { compoundPillStyles } from '../components/CompoundPills';
 import { toggleKey } from '../lib/trackingTypes';
 import ReminderConversation from '../components/ReminderConversation';
 import { markSetupSeen } from '../lib/reminderSetup';
-import { askAndRemember } from '../lib/notifBlocked';
+import { askAndRemember, rememberOnboardingDecline, clearOnboardingDecline } from '../lib/notifBlocked';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CheckMark from '../components/CheckMark';
 import { nicknameFollows, nicknameAfterFullName, firstNameOf } from '../lib/profileName';
@@ -389,8 +389,15 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
   // only here.
   // NB-2: the answer is remembered as the person's own choice, never followed by the blocked sheet.
   async function enableNotifications() {
+    await clearOnboardingDecline(AsyncStorage); // an earlier "Agora não" (Back, then Ativar) no longer stands
     await askAndRemember(Notifications, AsyncStorage);
     if (Platform.OS === 'android') { await markSetupSeen(); setShowSetup(true); return; } // A-112 SP-4
+    toAuth('create');
+  }
+  // OB-24: "Agora não" is her answer — no system dialog after the sign-up (AD-88's first save / arrival) and,
+  // on Android, no reminder conversation opening by itself on Today (lib/notifBlocked rememberOnboardingDecline).
+  async function declineNotifications() {
+    await rememberOnboardingDecline(AsyncStorage);
     toAuth('create');
   }
 
@@ -717,7 +724,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
             <TouchableOpacity style={s.primaryBtn} onPress={enableNotifications} accessibilityRole="button">
               <WholeWordText style={s.primaryBtnText}>{t('ob_enable_notifs')}</WholeWordText>
             </TouchableOpacity>
-            <TouchableOpacity style={s.linkBtn} onPress={() => toAuth('create')} accessibilityRole="button">
+            <TouchableOpacity style={s.linkBtn} onPress={declineNotifications} accessibilityRole="button">
               <DecoratedText style={s.linkText}>{t('ob_not_now')}</DecoratedText>
             </TouchableOpacity>
           </>

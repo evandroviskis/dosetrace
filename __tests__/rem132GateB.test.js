@@ -61,7 +61,8 @@ function asker({ status, verdict = null }) {
     syncAllNotifications: async () => {}, registerPushToken: async () => {}, _askInFlight: null,
   });
   const fn = loadFn('lib/notifications.js', 'export async function askPermissionForReminders(', 'askPermissionForReminders', {
-    askNotificationPermission: inner, reminderTimes: plan.reminderTimes, getNotifications: () => N, AsyncStorage: memStore(verdict ? { V: verdict } : {}), DEVICE_VERDICT_KEY: 'V',
+    askNotificationPermission: inner, reminderTimes: plan.reminderTimes, declinedInOnboarding: async () => false, // OB-24: no "Agora não" on the onboarding reminders screen here (__tests__/obReminderDecline)
+    getNotifications: () => N, AsyncStorage: memStore(verdict ? { V: verdict } : {}), DEVICE_VERDICT_KEY: 'V',
     syncAllNotifications: async () => {}, registerPushToken: async () => {}, _askInFlight: null,
     // What 95bdc1a used (its own flag + the generic request, which asks unless granted).
     PERMISSION_ASKED_KEY: 'P',

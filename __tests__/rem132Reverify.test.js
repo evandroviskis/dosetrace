@@ -88,6 +88,7 @@ test('A-127 hook: askNotificationPermission asks only while undetermined, never 
   let shares = 0;
   const forReminders = loadFn('lib/notifications.js', 'export async function askPermissionForReminders(', 'askPermissionForReminders', {
     reminderTimes: plan.reminderTimes, askNotificationPermission: async () => { shares++; return true; },
+    AsyncStorage: null, declinedInOnboarding: async () => false, // OB-24: no "Agora não" on the onboarding reminders screen here (__tests__/obReminderDecline)
   });
   assert.equal(await forReminders([]), false);
   assert.equal(await forReminders([{ id: 1, reminder_time: '08:00' }]), true);
