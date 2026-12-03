@@ -87,7 +87,7 @@ test('AS-1b: "+ Adicionar" sits just left of the magnifier, centred, 10 pt apart
   assert.equal((p.match(/<SearchCorner tab="Protocols" leading=\{addButton\} offsetTop=\{PROTOCOLS_HEADER_TOP\} alignEnd=\{titleStacked\} onSlotLayout=\{onTitleSlot\} measure=\{titleMeasure\} \/>/g) || []).length, 2, 'phone and book');
   const corner = code('components/SearchCorner.js');
   assert.match(corner, /slot: \{ flexDirection: 'row', alignItems: 'center', gap: CORNER\.gap/);
-  assert.match(corner, /\{measure\}\s*\{leading\}\s*<TouchableOpacity/);
+  assert.match(corner, /\{measure\}\s*\{leading \? <View onLayout=\{onLead\}>\{leading\}<\/View> : null\}\s*<TouchableOpacity/);
   // only the five tab roots import the corner
   const users = [];
   for (const dir of ['screens', 'screens/components', 'components']) {
@@ -422,12 +422,18 @@ test('AS-22 (sim 2026-12-03, largest size, German): "+ Hinzufügen" and the magn
   assert.equal(leadingCap({ pageWidth: 440, labelWidth: 240, fontScale: 3.12 }), null, 'Portuguese "+ Adicionar" fits: no cap');
   assert.equal(leadingCap({ pageWidth: 440, labelWidth: null, fontScale: 3.12 }), null, 'not measured yet: as drawn');
   assert.equal(leadingCap({ pageWidth: 200, labelWidth: 332, fontScale: 3.12 }), 1, 'never under the default size');
+  // sim 2026-12-03, Portuguese: "+ Adicionar" fit the width but the button stood 64 pt, and the magnifier, centred with it,
+  // dropped 2 pt below its frame (the slot may rise only 8 pt). The label also stops where the button is 60 pt (44 + 2 x 8).
+  const hcap = leadingCap({ pageWidth: 440, labelWidth: 240, labelHeight: 64, fontScale: 3.12 });
+  assert.ok(Math.abs(hcap - 3.12 * 0.98 * 60 / 64) < 1e-9, String(hcap));
+  assert.equal(leadingCap({ pageWidth: 440, labelWidth: 240, labelHeight: 40, fontScale: 3.12 }), null, 'short enough: no cap');
+  assert.ok(leadingCap({ pageWidth: 440, labelWidth: 332, labelHeight: 64, fontScale: 3.12 }) <= hcap, 'the smaller of the two caps');
   const p = code(TAB_ROOTS.Protocols);
   assert.match(p, /<Text style=\{s\.addBtnText\} maxFontSizeMultiplier=\{addCap\}>\{t\('protocols_add'\)\}<\/Text>/, 'the add label is capped');
-  assert.match(p, /const addCap = leadingCap\(\{ pageWidth: titlePage, labelWidth: addLabelW, fontScale: PixelRatio\.getFontScale\(\) \}\)/);
+  assert.match(p, /const addCap = leadingCap\(\{ pageWidth: titlePage, labelWidth: addLabel && addLabel\.w, labelHeight: addLabel && addLabel\.h, fontScale: PixelRatio\.getFontScale\(\) \}\)/);
   assert.match(p, /const addMeasure = <LineMeasure text=\{t\('protocols_add'\)\} style=\{s\.addBtnText\} onWidth=\{onAddLabel\} \/>;/, 'the label is measured uncapped, out of the flow');
   assert.equal((p.match(/\{addMeasure\}/g) || []).length, 2, 'phone and book headers');
-  assert.match(code('components/SearchCorner.js'), /export function LineMeasure\(\{ text, style, onWidth \}\)/);
+  assert.match(code('components/SearchCorner.js'), /export function LineMeasure\(\{ text, style, onWidth \}\)[\s\S]*?onWidth\(w, h\)/);
 });
 
 test('AS-22 (sim 2026-12-03, largest size, German): a result title broke inside "Datenschut / zrichtlinie"; titles and paths keep their words whole (WholeWordText), the excerpt keeps two lines', () => {
@@ -439,4 +445,17 @@ test('AS-22 (sim 2026-12-03, largest size, German): a result title broke inside 
   assert.match(s, /style=\{s\.rex\} numberOfLines=\{2\}/);
   // the default size never needs the measure (a cap is never under the default size): no extra work per row
   assert.match(code('components/WholeWordText.js'), /const scaled = fontScale > 1 && text\.length > 0;[\s\S]*\{scaled \? <WordsMeasure/);
+});
+
+test('AS-1 / AS-1b (sim 2026-12-03, largest size, German): the magnifier dropped 7.7 pt on My Protocols, centred with a 59 pt "+ Hinzufügen"; the slot rises by half the excess, so the magnifier keeps its frame and the control stays centred on it', () => {
+  const { slotLift, CORNER } = require('../lib/searchCorner');
+  assert.equal(slotLift(40), 0, 'the default size: "+ Adicionar" 40 pt is under 44, nothing moves');
+  assert.equal(slotLift(null), 0);
+  assert.ok(Math.abs(slotLift(59.3) - 7.65) < 1e-9, 'measured at the largest size');
+  assert.ok(slotLift(59.3) <= CORNER.top, 'it stays inside the 8 pt under the status bar');
+  assert.equal(slotLift(200), CORNER.top, 'never above the safe area');
+  const corner = code('components/SearchCorner.js');
+  assert.match(corner, /\{leading \? <View onLayout=\{onLead\}>\{leading\}<\/View> : null\}/);
+  assert.match(corner, /marginTop: slotMarginTop\(offsetTop\) - slotLift\(leadH\)/);
+  assert.doesNotMatch(corner, /lane:/, 'the 44 pt lane squeezed the button to 44 pt and cut its label (sim 2026-12-03)');
 });

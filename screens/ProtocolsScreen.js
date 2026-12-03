@@ -1106,9 +1106,9 @@ export default function ProtocolsScreen() {
   const onTitleSlot = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== titleSlotW) setTitleSlotW(w); };
   // AS-22 (sim 2026-12-03, largest size, German): "+ Hinzufügen" + the magnifier took 418 pt of a 400 pt
   // row. The label is measured uncapped (LineMeasure) and stops growing where the corner fits the row.
-  const [addLabelW, setAddLabelW] = useState(null);
-  const onAddLabel = (w) => { if (w !== addLabelW) setAddLabelW(w); };
-  const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabelW, fontScale: PixelRatio.getFontScale() }) || undefined;
+  const [addLabel, setAddLabel] = useState(null);
+  const onAddLabel = (w, h) => { if (!addLabel || w !== addLabel.w || h !== addLabel.h) setAddLabel({ w, h }); };
+  const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabel && addLabel.w, labelHeight: addLabel && addLabel.h, fontScale: PixelRatio.getFontScale() }) || undefined;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const route = useRoute();

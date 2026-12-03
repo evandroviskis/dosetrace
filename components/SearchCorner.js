@@ -15,7 +15,7 @@ import FeatureIcon from './FeatureIcon';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useBook, useBookSelection } from './BookPanes';
-import { CORNER, slotMarginTop, titleFits, titleScale, foldMovesSearch } from '../lib/searchCorner';
+import { CORNER, slotMarginTop, titleFits, titleScale, foldMovesSearch, slotLift } from '../lib/searchCorner';
 import { takeFocusBack, clearQuery } from '../lib/appSearchStore';
 
 export const SEARCH_PAGE = 'search'; // the right-page item of the search on the Fold
@@ -82,8 +82,10 @@ export function WordsMeasure({ title, style, onWords, maxScale = undefined }) {
 // read (My Protocols "+ Hinzufügen" beside the magnifier, lib/searchCorner leadingCap).
 export function LineMeasure({ text, style, onWidth }) {
   const onLines = (e) => {
-    const w = Math.max(0, ...((e.nativeEvent && e.nativeEvent.lines) || []).map((l) => l.width || 0));
-    if (w > 0) onWidth(w);
+    const lines = (e.nativeEvent && e.nativeEvent.lines) || [];
+    const w = Math.max(0, ...lines.map((l) => l.width || 0));
+    const h = Math.max(0, ...lines.map((l) => l.height || 0));
+    if (w > 0) onWidth(w, h);
   };
   return (
     <View style={m.box} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -110,6 +112,9 @@ export default function SearchCorner({ tab, leading = null, offsetTop = CORNER.t
   const { sel, select } = useBookSelection(tab, null);
   const on = book && sel === SEARCH_PAGE;
   const ref = useRef(null);
+  // AS-1: the control's height (lib/searchCorner slotLift keeps the magnifier on its frame).
+  const [leadH, setLeadH] = useState(null);
+  const onLead = (e) => { const h = e.nativeEvent.layout.height; if (h > 0 && h !== leadH) setLeadH(h); };
   // AS-19: after "Cancelar" the screen reader lands back on this button.
   useFocusEffect(useCallback(() => {
     if (!takeFocusBack(tab)) return;
@@ -132,9 +137,9 @@ export default function SearchCorner({ tab, leading = null, offsetTop = CORNER.t
     navigation.navigate('AppSearch', { from: tab });
   };
   return (
-    <View style={[s.slot, { marginTop: slotMarginTop(offsetTop) }, alignEnd && { alignSelf: 'flex-end' }]} onLayout={onSlotLayout || undefined}>
+    <View style={[s.slot, { marginTop: slotMarginTop(offsetTop) - slotLift(leadH) }, alignEnd && { alignSelf: 'flex-end' }]} onLayout={onSlotLayout || undefined}>
       {measure}
-      {leading}
+      {leading ? <View onLayout={onLead}>{leading}</View> : null}
       <TouchableOpacity
         ref={ref}
         onPress={open}
