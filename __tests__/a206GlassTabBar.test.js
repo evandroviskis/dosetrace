@@ -48,7 +48,8 @@ test('GB-6: glass tokens in both palettes; each tab is announced as a tab with i
     assert.equal((theme.match(new RegExp(`\\b${k}:`, 'g')) || []).length, 2, k);
   }
   const bar = read('components/GlassTabBar.js');
-  assert.match(bar, /accessibilityRole="tab" accessibilityState=\{\{ selected: focused \}\}/);
+  // The container + tab roles per platform (tabbar + button on iOS, tablist + tab on Android): __tests__/a11yTabBarAndSearchCount.
+  assert.match(bar, /accessibilityRole=\{roles\.tab\} accessibilityState=\{\{ selected: focused \}\}/);
   assert.doesNotMatch(bar, /#[0-9a-fA-F]{3,8}\b|'white'|'black'|rgba\(/, 'colours come from the theme only');
 });
 

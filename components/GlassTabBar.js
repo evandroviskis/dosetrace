@@ -6,12 +6,12 @@
 // never blue. It takes its own room in the layout (lib/tabBarStyle glassBarRoom), so no screen ends
 // behind it. Colours: theme tokens glass* only (lib/theme).
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { useWindowSize } from '../lib/windowSize';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../lib/theme';
-import { glassBarRoom } from '../lib/tabBarStyle';
+import { glassBarRoom, tabBarRoles } from '../lib/tabBarStyle';
 import { loadBlurView, loadBlurTargetView } from '../lib/nativeViews';
 import { LineMeasure } from './SearchCorner';
 import { tabLabelCap } from '../lib/searchCorner';
@@ -36,6 +36,9 @@ const BlurTargetView = loadBlurTargetView();
 // Blur strength per theme (expo-blur 1–100; its tint overlay grows with it): light glass stays bright,
 // dark glass a little deeper.
 const BLUR = { light: 24, dark: 32 };
+// The tab container and tab roles per platform (lib/tabBarStyle tabBarRoles: tabbar + button on iOS, tablist + tab
+// on Android), so VoiceOver and TalkBack read each tab as a tab with its selected state.
+const roles = tabBarRoles(Platform.OS);
 
 // The glass highlight: the sheen colour fading out over the upper half (Apple's glass catches the
 // light along its top edge). Drawn at the measured size (width, height): sized by style alone, the
@@ -94,6 +97,7 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
       ) : null}
       <View
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        accessibilityRole={roles.bar}
         style={[s.bar, { height: room.barHeight, borderRadius: room.barHeight / 2, backgroundColor: BlurView ? c.ground : c.glassFill, borderColor: c.glassEdge, shadowColor: c.glassShade }]}
       >
         {BlurView ? (
@@ -123,7 +127,7 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
             if (!focused && !ev.defaultPrevented) navigation.navigate(route.name, route.params);
           };
           return (
-            <Pressable key={route.key} onPress={onPress} style={[s.tab, { height: lensH }]} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={options.tabBarLabel}>
+            <Pressable key={route.key} onPress={onPress} style={[s.tab, { height: lensH }]} accessibilityRole={roles.tab} accessibilityState={{ selected: focused }} accessibilityLabel={options.tabBarLabel}>
               {options.tabBarIcon ? options.tabBarIcon({ focused, color, size: 23 }) : null}
               <Text numberOfLines={1} maxFontSizeMultiplier={cap} style={[s.label, { color, fontWeight: focused ? '700' : '600' }]}>{options.tabBarLabel}</Text>
               {fontScale > 1 ? <LineMeasure text={options.tabBarLabel} style={[s.label, { fontWeight: '700' }]} onWidth={onLabel(route.key)} /> : null}

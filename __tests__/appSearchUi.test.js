@@ -271,7 +271,7 @@ test('AS-19: screen readers — the button, the field, the clear button, rows, h
   assert.match(s, /accessibilityLabel=\{t\('search_clear'\)\}/);
   assert.match(s, /accessibilityLabel=\{`\$\{r\.title\}, \$\{r\.path\}`\}/);
   assert.match(s, /accessibilityLabel=\{`\$\{h\.unit\.title\}, \$\{h\.unit\.heading \|\| h\.unit\.where\}, \$\{h\.text\}`\}/);
-  assert.match(s, /accessibilityRole="header">\{label\}/);
+  assert.match(s, /accessible accessibilityRole="header" accessibilityLabel=\{groupHeaderLabel\(label, count, t, isOne\(count, language\)\)\}/);
   assert.match(s, /announceForAccessibility/);
   assert.match(s, /pluralKey\('search_count', total, language\)/);
   assert.match(s, /askFocusBack\(fromTab\)/);

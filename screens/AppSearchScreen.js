@@ -19,10 +19,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { translations } from '../i18n/translations';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
-import { pluralKey } from '../lib/plural';
+import { pluralKey, isOne } from '../lib/plural';
 import { getActiveProtocols, getEndedProtocols, getDeletedProtocols, getBiomarkers, getVaccines, getLocalDataUserId } from '../lib/database';
 import { setSelection, clearSelection } from '../lib/bookSelection';
-import { buildPlaceIndex, searchPlaces, groupRows, firstDraw, shortcutsFor } from '../lib/appSearch';
+import { buildPlaceIndex, searchPlaces, groupRows, firstDraw, shortcutsFor, groupHeaderLabel } from '../lib/appSearch';
 import { buildTextIndex, makeTextSearch, markedPieces, legalContent, LEGAL } from '../lib/appSearchText';
 import useFreeProtocolLimit from '../lib/useFreeProtocolLimit'; // OB-28: the account's free protocol count
 import { protocolEntries, markerRecords, vaccineRecords } from '../lib/appSearchRecords';
@@ -288,8 +288,9 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
 
   const block = (label, count, children, key) => (
     <View key={key} style={s.block}>
-      <View style={s.lab}>
-        <Text style={s.labText} accessibilityRole="header">{label}</Text>
+      {/* AS-19: one header element for the screen reader, "Hoje, 6 resultados" (the bare "6" was read alone). */}
+      <View style={s.lab} accessible accessibilityRole="header" accessibilityLabel={groupHeaderLabel(label, count, t, isOne(count, language))}>
+        <Text style={s.labText}>{label}</Text>
         {count != null ? <Text style={s.labCount}>{count}</Text> : null}
       </View>
       <View style={s.list}>{children}</View>
