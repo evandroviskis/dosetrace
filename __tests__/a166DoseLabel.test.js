@@ -183,7 +183,7 @@ test('A-166 (2b): the protocol page starred the big draw and the Volume reading,
   assert.match(hero, /<(?:Text|WholeWordText) style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/(?:Text|WholeWordText)>\s*<(?:Text|WholeWordText) style=\{s\.drawBigUnit\}>\{reading\.ml \? 'ml' : t\('protocols_syringe_units'\)\}\{note \? <(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)> : null\}<\/(?:Text|WholeWordText)>/);
   assert.doesNotMatch(SCREEN, /calcMarkBig/, 'the star between number and unit is gone');
   assert.match(hero, /<ReadValue s=\{s\} mark=\{!!note\} text=\{`\$\{decimalText\(trimZeros\(draw\.drawML\), language\)\}\\u00A0ml`\} \/>/);
-  assert.match(hero, /<ReadValue s=\{s\} text=\{`\$\{decimalText\(p\.dose, language\)\}\\u00A0\$\{unitText\(p\.dose_unit, language\)\}`\} \/>/);
+  assert.match(hero, /<ReadValue s=\{s\} text=\{`\$\{decimalText\(trimZeros\(p\.dose\), language\)\}\\u00A0\$\{unitText\(p\.dose_unit, language\)\}`\} \/>/);
   // ONE line under the readings, before the disclaimer.
   assert.match(hero, /<\/View>\s*\{note \? <(?:Text|WholeWordText) style=\{s\.calcNote\}>\{note\}<\/(?:Text|WholeWordText)> : null\}\s*<(?:Text|WholeWordText) style=\{s\.disclaimer\}>\{t\('protocols_calc_disclaimer'\)\}<\/(?:Text|WholeWordText)>/);
   // ReadValue counts the star in its width and draws it in the mark colour, after the unit.

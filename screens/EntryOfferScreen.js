@@ -425,7 +425,9 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
       ? <Text style={s.cmpNo}>—</Text>
       : <WholeWordText style={[s.cmpAmount, premium && s.cmpPremiumText]} minScale={CELL_MIN_SCALE}>{v}</WholeWordText>);
   // A row with a detail (AI scans, founder pick B, panel 220, 2026-12-03): the short name at the normal
-  // size and the detail under it, smaller, in ink3; neither shrinks, the detail may wrap (de).
+  // size and the detail under it, smaller, in ink3; neither shrinks, the detail may wrap (de). Every other
+  // name is drawn the same way, never shrunk to fit: on Android adjustsFontSizeToFit drew them at 85% next to
+  // the AI-scans name at 100% (Fold emulator, 2026-12-03; the paywall table already did this).
   const row = (r) => (
     <View key={r.label} style={s.cmpRow}>
       {r.detail ? (
@@ -439,7 +441,7 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
       ) : (
         <View style={[s.cmpLabelCol, s.cmpLabelWrap]}>
           <FeatureIcon name={r.icon} size={18} color={colors.ink2} />
-          <Text style={s.cmpLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{r.label}</Text>
+          <WholeWordText style={s.cmpLabel}>{r.label}</WholeWordText>
         </View>
       )}
       <View style={s.cmpFree}>{cell(r.free, false)}</View>

@@ -185,7 +185,7 @@ function trimNum(n) {
 function sizeLabel(p, vial, t, language = 'en') {
   if (p.type === 'recon') {
     if (p.amount == null || p.amount === '') return null;
-    return `${decimalText(p.amount, language)}\u00A0${unitText(p.unit || 'mg', language)} ${t('protocols_vial_noun')}`;
+    return `${decimalText(trimZeros(p.amount), language)}\u00A0${unitText(p.unit || 'mg', language)} ${t('protocols_vial_noun')}`;
   }
   if (p.type === 'rtu') {
     if (p.concentration == null || p.concentration === '') return null;
@@ -496,7 +496,7 @@ function ProtocolDrawHero({ p, t, onDoseDetails, onZoom, onLayout }) {
         </View>
         <View style={s.readCell}>
           <WholeWordText style={s.readLabel}>{t('protocols_syringe_dose')}</WholeWordText>
-          <ReadValue s={s} text={`${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`} />
+          <ReadValue s={s} text={`${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`} />
           {alt ? <WholeWordText style={s.readAlt}>= {alt}</WholeWordText> : null}
         </View>
         <View style={s.readCell}>
@@ -612,7 +612,7 @@ function ProtocolServingHero({ p, t, onRefill, onLayout }) {
   const unitsLeft = containerUnits > 0 ? Math.max(0, Math.round((containerUnits - unitsTaken) * 100) / 100) : null;
   const daysLeft = unitsLeft != null ? supplyDaysLeft(unitsLeft, r.unitsNeeded, p.doses_per_day || 1, p.interval_days || 1) : null;
   const reads = [
-    { label: t('protocols_serving_dose'), value: `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}` },
+    { label: t('protocols_serving_dose'), value: `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}` },
     unitsLeft != null ? { label: t('protocols_serving_left'), value: `${decimalText(unitsLeft, language)}\u00A0${leftWord(unitsLeft)}` } : null,
     daysLeft != null ? { label: t('protocols_serving_days_left'), value: String(daysLeft) } : null,
   ].filter(Boolean);
@@ -785,7 +785,7 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
           <WholeWordText style={s.pname}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
           <WholeWordText style={s.pmeta}>
             {sz ? `${sz} · ` : ''}
-            {isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`} · {frequencyLabelFor(p.interval_days, t)}
+            {isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`} · {frequencyLabelFor(p.interval_days, t)}
           </WholeWordText>
         </View>
         <View style={s.pchev}><RowChevron color={c.tick} /></View>
@@ -910,7 +910,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
   if (p.type === 'recon') {
     const concNote = concentrationNote(p, t, language);
     doseRows = [
-      { label: t('protocols_compound_amount'), value: `${decimalText(p.amount, language)}\u00A0${unitText(p.unit, language)}`, mono: true },
+      { label: t('protocols_compound_amount'), value: `${decimalText(trimZeros(p.amount), language)}\u00A0${unitText(p.unit, language)}`, mono: true },
       p.diluent ? { label: t('protocols_diluent'), value: diluentLabel(p.diluent, t) } : null,
       { label: t('protocols_diluent_amount'), value: `${decimalText(trimZeros(p.water), language)} ml`, mono: true },
       // A-166: computed (amount ÷ water) → "*" and the arithmetic under the row.
@@ -921,17 +921,17 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
         mark: !!concNote,
         note: concNote,
       },
-      { label: t('protocols_desired_dose'), value: `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true },
+      { label: t('protocols_desired_dose'), value: `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true },
     ];
   } else if (p.type === 'rtu') {
     doseRows = [
-      { label: t('protocols_desired_dose'), value: `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true }, // A-175: "Dose you entered" for every injectable type (founder 2026-10-22)
+      { label: t('protocols_desired_dose'), value: `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true }, // A-175: "Dose you entered" for every injectable type (founder 2026-10-22)
       p.concentration ? { label: t('protocols_concentration'), value: concentrationText(p, language), mono: true } : null,
       vial && vial.water_ml != null ? { label: t('protocols_vial_size'), value: `${decimalText(trimZeros(vial.water_ml), language)} ml`, mono: true } : null,
     ];
   } else if (p.type === 'oral') {
     doseRows = [
-      { label: t('protocols_dose_amount'), value: `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true },
+      { label: t('protocols_dose_amount'), value: `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`, mono: true },
       p.notes ? { label: t('protocols_form'), value: oralFormLabel(p.notes, t) } : null,
       p.serving_strength != null ? { label: t('protocols_serving_strength'), value: `${decimalText(p.serving_strength, language)}\u00A0${unitText(p.serving_strength_unit || 'mg', language)}`, mono: true } : null,
       p.serving_units != null ? { label: t('protocols_serving_units'), value: String(p.serving_units), mono: true } : null,
@@ -945,7 +945,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
         <View style={s.ptitleRow}>
           <View style={[s.ptitleDot, { backgroundColor: displayColor(p.color) || c.data }]} />
           <WholeWordText style={s.ptitleMeta}>
-            {sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`}
+            {sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`}
           </WholeWordText>
         </View>
         <WholeWordText style={s.ptitleName} accessibilityRole="header">{name}</WholeWordText>
@@ -986,7 +986,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
           above already show the dose); the note arrives closed while none is saved. */}
       {doseRows.filter(Boolean).length ? (
         <CollapsibleSection style={s.blkNext} title={t('protocols_step_dose')}
-          summary={`${decimalText(p.dose, language)} ${unitText(p.dose_unit, language)}`}>
+          summary={`${decimalText(trimZeros(p.dose), language)} ${unitText(p.dose_unit, language)}`}>
           <RowsBlock s={s} rows={doseRows} />
         </CollapsibleSection>
       ) : null}

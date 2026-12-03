@@ -100,3 +100,12 @@ test('GPF-3: one name for one thing: the paywall table and the Grátis e Premium
   assert.equal(T.de.paywall_feat_1, 'Alles aus der kostenlosen Version');
   assert.match(T.de.eo_free_link, /kostenlose Version/);
 });
+
+test('GPF-4: every row name of the Grátis e Premium sheet is drawn at the same size as "Leituras com IA" (no adjustsFontSizeToFit): on Android it drew the plain names at 85% next to the AI-scans name at 100% (Fold emulator, open and folded, pt, 2026-12-03); the paywall table already draws them as WholeWordText', () => {
+  const eo = code('screens/EntryOfferScreen.js');
+  const m = eo.match(/r\.detail \? \(([\s\S]*?)\) : \(([\s\S]*?)\)\}\n/);
+  assert.ok(m, 'the two branches of the row name');
+  assert.match(m[2], /<WholeWordText style=\{s\.cmpLabel\}>\{r\.label\}<\/WholeWordText>/);
+  assert.doesNotMatch(m[2], /adjustsFontSizeToFit|minimumFontScale|numberOfLines/);
+  assert.match(m[1], /<WholeWordText style=\{s\.cmpLabel\}>\{r\.label\}<\/WholeWordText>/, 'the same component and style in both branches');
+});
