@@ -556,3 +556,17 @@ Closed by the founder on 2026-11-24 19:18 EST (Second Brain dosetrace/02-decisoe
 **Publication day (not code)**: the three migrations applied in order (20261124000000 dose observation → 20261124000100 account profile → 20261124000200 protocol copper) on the founder's "pode aplicar"; the offer order (remove the 7-day trial from the stores, publish, entry offers, RevenueCat quarterly by the founder, Apple review of the quarterly plan, message to the 140 accounts); NEW_FREE_PLAN_FROM = publication + 48 h; FAQ of the free trial.
 
 **Moved to the following round (not in this release, founder 2026-11-24)**: Seus números reais v4; frequency; renewal notice; reminder not arriving (feat/reminder-not-arriving, in construction); Simple mode safe version; lab ranges; "?" everywhere; store offer code; import; the Apple art.
+
+## Release 1.3.2 (store build) — ACTUAL SCOPE, written and frozen 2026-12-03 at the dt-council
+
+The "pacote 2026-11" scope above (items 1–6) plus what the founder approved after 2026-11-24 and is already built on feat/referral-link (approvals in Second Brain dosetrace/02-decisoes.md, dates in brackets). Nothing new enters after this list; a bug found while proving it is fixed in it, test first.
+7. Platform: Expo 58 / React Native 0.88 (Fabric) [2026-11-29], DecoratedText for Android underlines, androidx.fragment pin (under review: measure, drop if not needed).
+8. Referral code ("Código de indicação") on the paywall, Settings, entry offer and account creation; creator link and Play install referrer; delete-user removes creator_attributions and rc_events [2026-11-26 decision 23, 2026-11-29/30]. No bonus line (store offer codes: next round).
+9. How-to videos in FAQ answers (in-app player, remote manifest, variants by phone and by sex for the injection-site body) [2026-11-26, captions 2026-11-30].
+10. Food log receipt look A + recent meals row [2026-11-26]; meal reminders.
+11. Reminders that do not arrive: reminder-setup conversation (Android steps, Samsung names), notifications-blocked sheet; send-reminders function deployed inactive [pulled forward from the next round by the founder; see 02-decisoes].
+12. App search (places, records, texts), 3–4x faster.
+13. Largest text size (WholeWordText) and screen readers (every sheet, wheels, nested buttons, tab bar, search counts).
+14. Email links: token_hash and https://dosetrace.io/auth/* links accepted, iOS password autofill (associated domains), "Link expirado / Enviar novo link", standard sign-in wording [panel 214–219, 2026-12-03].
+15. "Leituras com IA" option B (panel 220).
+Outside this build (on purpose): switching send-reminders on, the email template switch (after the site pages), the store offer code bonus, the next-round list above.
