@@ -24,6 +24,7 @@ import { renderText, renderParam } from '../../lib/assistantText';
 import { assistantErrorNotice } from '../../lib/assistantErrors';
 import { startAssistant, understandAnswer } from '../../lib/assistantClient';
 import { createSession } from '../../lib/assistantSession';
+import WholeWordText from '../../components/WholeWordText';
 
 // door: build | finish | dose | fit. form: the wizard form now. ctx: { touched, visitedStep,
 // mixedOn, editing }. catalog: { recon, rtu, oral: [{ key, label }] }.
@@ -168,7 +169,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
 
   const Chip = ({ o }) => (
     <TouchableOpacity style={[s.pill, o.primary && s.pillPrimary]} onPress={() => tap(o)} disabled={busy} accessibilityRole="button">
-      <Text style={[s.pillText, o.primary && s.pillTextPrimary]} numberOfLines={2}>{o.text != null ? o.text : tr(o.key, o.params)}</Text>
+      <WholeWordText style={[s.pillText, o.primary && s.pillTextPrimary]} numberOfLines={2}>{o.text != null ? o.text : tr(o.key, o.params)}</WholeWordText>
     </TouchableOpacity>
   );
 
@@ -177,18 +178,18 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
       const label = m.text != null ? m.text : tr(m.key, m.params);
       return (
         <View key={m.id} style={s.userWrap}>
-          <View style={s.user}><Text style={s.userText}>{label}</Text></View>
+          <View style={s.user}><WholeWordText style={s.userText}>{label}</WholeWordText></View>
         </View>
       );
     }
     if (m.kind === 'review') {
       return (
         <View key={m.id} style={s.review}>
-          <Text style={s.reviewTitle}>{tr(m.key, m.params)}</Text>
+          <WholeWordText style={s.reviewTitle}>{tr(m.key, m.params)}</WholeWordText>
           {(m.rows || []).map((r, i) => (
             <View key={i} style={s.kv}>
-              <Text style={s.kvLabel}>{t(r.key)}</Text>
-              <Text style={s.kvValue}>{unitText(typeof r.value === 'string' ? r.value : renderParam(t, r.value), language)}</Text>
+              <WholeWordText style={s.kvLabel}>{t(r.key)}</WholeWordText>
+              <WholeWordText style={s.kvValue}>{unitText(typeof r.value === 'string' ? r.value : renderParam(t, r.value), language)}</WholeWordText>
             </View>
           ))}
         </View>
@@ -197,7 +198,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
     const boxed = m.kind === 'deflect' || m.kind === 'error';
     return (
       <View key={m.id} style={boxed ? s.deflect : s.app}>
-        <Text style={boxed ? s.deflectText : (m.kind === 'summary' ? s.appTextStrong : s.appText)}>{tr(m.key, m.params)}</Text>
+        <WholeWordText style={boxed ? s.deflectText : (m.kind === 'summary' ? s.appTextStrong : s.appText)}>{tr(m.key, m.params)}</WholeWordText>
       </View>
     );
   }
@@ -208,11 +209,11 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
     <View style={s.root}>
       <View style={s.head}>
         <TouchableOpacity style={s.headSide} onPress={close} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button">
-          <Text style={s.headBtn}>{t('ap_close')}</Text>
+          <WholeWordText style={s.headBtn}>{t('ap_close')}</WholeWordText>
         </TouchableOpacity>
         <View style={s.headMid}>
           <FeatureIcon name="ai_spark" size={18} color={c.ink2} />
-          <Text style={s.headTitle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+          <WholeWordText style={s.headTitle} numberOfLines={1} accessibilityRole="header">{title}</WholeWordText>
         </View>
         <View style={s.headSide} />
       </View>
@@ -221,7 +222,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
       <View style={s.flex}>
         <ScrollView ref={scrollRef} style={s.flex} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled" onContentSizeChange={() => scrollRef.current && scrollRef.current.scrollToEnd({ animated: true })}>
           {phase === 'starting' && (
-            <View style={s.app}><View style={s.row}><ActivityIndicator size="small" color={c.ink2} /><Text style={s.appText}>{t('ap_starting')}</Text></View></View>
+            <View style={s.app}><View style={s.row}><ActivityIndicator size="small" color={c.ink2} /><WholeWordText style={s.appText}>{t('ap_starting')}</WholeWordText></View></View>
           )}
           {conv && conv.messages.map((m) => (
             <View key={m.id}>
@@ -246,16 +247,16 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
           {conv && opts.length > 0 && !lastApp && <View style={s.chips}>{opts.map((o) => <Chip key={o.id} o={o} />)}</View>}
           {phase === 'blocked' && blocked && (
             <>
-              <View style={s.deflect}><Text style={s.deflectText}>{tr(blocked.key, blocked.params)}</Text></View>
+              <View style={s.deflect}><WholeWordText style={s.deflectText}>{tr(blocked.key, blocked.params)}</WholeWordText></View>
               <View style={s.chips}>
                 <TouchableOpacity style={[s.pill, s.pillPrimary]} onPress={close} accessibilityRole="button">
-                  <Text style={[s.pillText, s.pillTextPrimary]}>{t('ap_opt_form')}</Text>
+                  <WholeWordText style={[s.pillText, s.pillTextPrimary]}>{t('ap_opt_form')}</WholeWordText>
                 </TouchableOpacity>
               </View>
             </>
           )}
           {busy && (
-            <View style={s.app}><View style={s.row}><ActivityIndicator size="small" color={c.ink2} /><Text style={s.appTextMuted}>{t('ap_reading')}</Text></View></View>
+            <View style={s.app}><View style={s.row}><ActivityIndicator size="small" color={c.ink2} /><WholeWordText style={s.appTextMuted}>{t('ap_reading')}</WholeWordText></View></View>
           )}
         </ScrollView>
         {phase === 'ready' && input.text && (
@@ -295,7 +296,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
             </View>
           </View>
         )}
-        <Text style={s.caveat}>{t('ap_caveat')}</Text>
+        <WholeWordText style={s.caveat}>{t('ap_caveat')}</WholeWordText>
       </View>
 
       <DTActionSheet config={photoChoice} onClose={() => setPhotoChoice(null)} />

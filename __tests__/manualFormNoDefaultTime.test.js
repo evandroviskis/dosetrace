@@ -101,7 +101,7 @@ test('MF-5: stored times stay exactly as they are', () => {
 
 test('MF-6: an empty slot shows "—" and the placeholder "Escolha o horário" in the empty-field grey', () => {
   const rows = SCREEN.slice(SCREEN.indexOf('{/* 4 — Time pickers */}'), SCREEN.indexOf('{/* Wellness goals */}'));
-  assert.match(rows, /isClockTime\(rt\) \? \(\s*<Text style=\{s\.pickTime\}>\{formatTimeAMPM\(rt\)\}<\/Text>\s*\) : \(\s*<>\s*<Text style=\{s\.pickTime\}>—<\/Text>\s*<Text style=\{s\.pickPh\} numberOfLines=\{1\}>\{t\('protocols_time_missing_title'\)\}<\/Text>/);
+  assert.match(rows, /isClockTime\(rt\) \? \(\s*<(?:Text|WholeWordText) style=\{s\.pickTime\}>\{formatTimeAMPM\(rt\)\}<\/(?:Text|WholeWordText)>\s*\) : \(\s*<>\s*<(?:Text|WholeWordText) style=\{s\.pickTime\}>—<\/(?:Text|WholeWordText)>\s*<(?:Text|WholeWordText) style=\{s\.pickPh\} numberOfLines=\{1\}>\{t\('protocols_time_missing_title'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(style(SCREEN, 'pickPh'), /pickPh: \{ fontSize: 17, color: c\.ink3 \}/, 'ink3 = the app\'s placeholder colour, both themes');
   for (const l of LANGS) assert.ok(TR[l].protocols_time_missing_title, `${l}.protocols_time_missing_title`);
   assert.equal(TR.pt.protocols_time_missing_title, 'Escolha o horário');

@@ -412,7 +412,7 @@ test('DO-12: the big Concluído sits above Excluir esta dose', () => {
   const del = sheet.indexOf("t('log_delete_dose')");
   assert.ok(big > 0 && del > big, 'the big Concluído, then Excluir esta dose');
   assert.match(sheet, /style=\{s\.doneBtn\} onPress=\{closeDoseSheet\}/);
-  assert.match(sheet, /<Text style=\{s\.sheetDone\}>\{t\('done'\)\}<\/Text>/, 'the small one stays');
+  assert.match(sheet, /<(?:Text|WholeWordText) style=\{s\.sheetDone\}>\{t\('done'\)\}<\/(?:Text|WholeWordText)>/, 'the small one stays');
   assert.match(LOG, /doneBtn: \{[^}]*backgroundColor: c\.act/);
 });
 
@@ -503,8 +503,8 @@ test('DO-15: time and dose corrections keep the mark; Undo of a new dose deletes
 
 test('DO-16: the Dose log row shows the mark line and the observation cut at 2 lines', () => {
   const item = LOG.slice(LOG.indexOf('renderItem={({ item: log'), LOG.indexOf('ListFooterComponent'));
-  assert.match(item, /\{markOf\(log\) \? \(\s*<View style=\{s\.detailRow\}>\s*<FeatureIcon name="tag" size=\{13\} color=\{colors\.ink3\} \/>\s*<Text style=\{s\.logDetail\}>\{markOf\(log\)\}<\/Text>/);
-  assert.match(item, /\{noteOf\(log\) \? \(\s*<View style=\{\[s\.detailRow, s\.noteRow\]\}>\s*<FeatureIcon name="chat" size=\{13\} color=\{colors\.ink3\} \/>\s*<Text style=\{s\.logDetail\} numberOfLines=\{2\} ellipsizeMode="tail">\{noteOf\(log\)\}<\/Text>/);
+  assert.match(item, /\{markOf\(log\) \? \(\s*<View style=\{s\.detailRow\}>\s*<FeatureIcon name="tag" size=\{13\} color=\{colors\.ink3\} \/>\s*<(?:Text|WholeWordText) style=\{s\.logDetail\}>\{markOf\(log\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(item, /\{noteOf\(log\) \? \(\s*<View style=\{\[s\.detailRow, s\.noteRow\]\}>\s*<FeatureIcon name="chat" size=\{13\} color=\{colors\.ink3\} \/>\s*<(?:Text|WholeWordText) style=\{s\.logDetail\} numberOfLines=\{2\} ellipsizeMode="tail">\{noteOf\(log\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(LOG, /const markOf = \(log\) => \(canObserveDose\(log\) \? markLabel\(log\.dose_context, t\) : null\);/);
 });
 
@@ -516,7 +516,7 @@ test('DO-17: Today\'s completed row shows one line and opens the dose sheet', ()
   const taken = TODAY.slice(TODAY.indexOf('{todayTaken.map(l => {'), TODAY.indexOf('// Part 10, closed'));
   assert.match(taken, /<TouchableOpacity key=\{l\.id\} style=\{s\.takenRow\} onPress=\{\(\) => openDoseFromToday\(l\)\}/);
   assert.match(taken, /const obs = observationLine\(l, t\);/);
-  assert.match(taken, /<FeatureIcon name="tag" size=\{12\} color=\{colors\.ink3\} \/>\s*<Text style=\{s\.takenObsText\} numberOfLines=\{1\}>\{obs\}<\/Text>/);
+  assert.match(taken, /<FeatureIcon name="tag" size=\{12\} color=\{colors\.ink3\} \/>\s*<(?:Text|WholeWordText) style=\{s\.takenObsText\} numberOfLines=\{1\}>\{obs\}<\/(?:Text|WholeWordText)>/);
   assert.match(taken, /<RowChevron color=\{colors\.tick\} \/>/);
   const open = sliceBlock(TODAY, 'function openDoseFromToday(');
   assert.match(open, /if \(book\) \{ bookSelect\('log'\); setLogOpen\(\{ logId: l\.id, n: Date\.now\(\) \}\); return; \}/);

@@ -31,7 +31,7 @@ test('DV-205: a high implausible result gets the high message', () => {
   assert.equal(rcStatusKey(realityCheckTDEE({ avgDailyCalories: 300, weightChangeKg: 0.3, days: 28 })), 'cal_rc_implausible');
   assert.equal(rcStatusKey({ status: 'too_short', tdee: null }), 'cal_rc_too_short');
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/components/CalculatorSection.js'), 'utf8');
-  assert.match(src, /<Text style=\{s\.sec2\}>\{t\(rcStatusKey\(outcomeResult\)\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.sec2\}>\{t\(rcStatusKey\(outcomeResult\)\)\}<\/(?:Text|WholeWordText)>/);
   const { translations } = require('../i18n/translations');
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
     assert.ok(translations[l].cal_rc_implausible_high, l);

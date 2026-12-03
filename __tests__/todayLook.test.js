@@ -97,7 +97,7 @@ test('part 5: "4 of 5 taken", mono amount + ink2 frequency, drawn arrow after th
   assert.match(style(TODAY, 'damt'), /fontFamily: MONO\['500'\], fontSize: 16/);
   assert.match(style(TODAY, 'dfreq'), /fontSize: 15, color: c\.ink2/);
   assert.match(style(TODAY, 'dtimeRow'), /gap: 8/);
-  assert.match(TODAY, /<Text style=\{s\.dtime\}>[\s\S]{0,200}<\/Text>\s*\) : null\}\s*<RowChevron color=\{colors\.tick\} \/>/);
+  assert.match(TODAY, /<(?:Text|WholeWordText) style=\{s\.dtime\}>[\s\S]{0,200}<\/(?:Text|WholeWordText)>\s*\) : null\}\s*<RowChevron color=\{colors\.tick\} \/>/);
   assert.match(TODAY, /t\('today_reminder_tag'\)/);
   assert.match(style(TODAY, 'tagLater'), /borderColor: c\.line/);
   assert.match(style(TODAY, 'tagLaterText'), /color: c\.ink3, fontWeight: '500'/);
@@ -162,7 +162,7 @@ test('part 12: Tomorrow / Next 5 days — drawn 15 x 9 arrows, "1 dose", prototy
 
 // ── part 13: caught up ────────────────────────────────────────────
 test('part 13: "You’re all caught up" card has the ok check', () => {
-  assert.match(TODAY, /<CheckMark size=\{22\} color=\{colors\.ok\} \/>\s*<Text style=\{s\.doneText\}>/);
+  assert.match(TODAY, /<CheckMark size=\{22\} color=\{colors\.ok\} \/>\s*<(?:Text|WholeWordText) style=\{s\.doneText\}>/);
   assert.match(style(TODAY, 'doneText'), /fontWeight: '600'/);
   // DV-129: the card is a column (the check row, then any skipped line); the check row stays a row.
   assert.match(style(TODAY, 'doneRow'), /flexDirection: 'row'/);

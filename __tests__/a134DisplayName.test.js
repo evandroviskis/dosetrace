@@ -29,7 +29,7 @@ test('A-134 (4): the display name is the translated compound, else the typed nam
 
 test('A-134 (4): it is Today\'s rule', () => {
   const today = read('screens/TodayScreen.js');
-  assert.match(today, /<Text style=\{s\.upName\}>\{p\.compound_id \? t\(p\.compound_id\) : p\.name\}<\/Text>/);
+  assert.match(today, /<(?:Text|WholeWordText) style=\{s\.upName\}>\{p\.compound_id \? t\(p\.compound_id\) : p\.name\}<\/(?:Text|WholeWordText)>/);
   assert.match(read('lib/protocolName.js'), /p\.compound_id \? t\(p\.compound_id\) : \(p\.name \|\| ''\)/);
 });
 

@@ -55,10 +55,10 @@ test('a detail that does not separate a pair is not added (no longer labels for 
 test('every place that shows these labels gives them room', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/SerumCurveScreen.js'), 'utf8');
   assert.match(src, /const protocols = curveLabels\(split\.active, \{ t, language, timeFormat \}\);/);
-  assert.match(src, /<Text style=\{s\.legendName\} numberOfLines=\{2\}>\{ser\.name\}<\/Text>/, 'legend rows');
-  assert.match(src, /<Text style=\{s\.readoutName\} numberOfLines=\{2\}>\{ser\.name\}<\/Text>/, 'level-now rows');
-  assert.match(src, /<Text style=\{s\.readoutName\} numberOfLines=\{3\}>\{ser\.name\} · \{readoutShort\}<\/Text>/, 'date readout rows');
-  assert.match(src, /<Text style=\{s\.optionName\} numberOfLines=\{2\}>\{seriesName\(p, t\)\}<\/Text>/, 'picker rows');
-  assert.match(src, /<Text style=\{s\.pickText\} numberOfLines=\{2\}>\{buttonLabel\}<\/Text>/, 'the picker button');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.legendName\} numberOfLines=\{2\}>\{ser\.name\}<\/(?:Text|WholeWordText)>/, 'legend rows');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.readoutName\} numberOfLines=\{2\}>\{ser\.name\}<\/(?:Text|WholeWordText)>/, 'level-now rows');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.readoutName\} numberOfLines=\{3\}>\{ser\.name\} · \{readoutShort\}<\/(?:Text|WholeWordText)>/, 'date readout rows');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.optionName\} numberOfLines=\{2\}>\{seriesName\(p, t\)\}<\/(?:Text|WholeWordText)>/, 'picker rows');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.pickText\} numberOfLines=\{2\}>\{buttonLabel\}<\/(?:Text|WholeWordText)>/, 'the picker button');
   assert.ok(!/numberOfLines=\{1\}>\{ser\.name\}/.test(src), 'no one-line series name left');
 });

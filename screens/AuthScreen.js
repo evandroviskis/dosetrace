@@ -33,6 +33,7 @@ import LegalModal from '../components/LegalModal';
 import { DTSheet } from './components/ProtocolParts';
 import { errorSheet as errorSheetConfig, ERROR_ICON, errorTitle } from '../lib/errorSheet';
 
+import WholeWordText from '../components/WholeWordText';
 
 // Back arrow (Graduated): a drawn monoline chevron in ink, never a font glyph.
 function BackChevron({ color }) {
@@ -93,7 +94,7 @@ function AppleSignInButton({ onPress, isDark, style, appleWeb, label, s, busy })
     return (
       <TouchableOpacity style={[s.appleWebBtn, isDark ? s.appleWebDark : s.appleWebLight, busy && s.busy]} onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={label} activeOpacity={0.85}>
         <AppleLogo color={isDark ? '#000000' : '#FFFFFF'} />
-        <Text style={[s.appleWebText, isDark ? s.appleWebTextDark : s.appleWebTextLight]}>{label}</Text>
+        <WholeWordText style={[s.appleWebText, isDark ? s.appleWebTextDark : s.appleWebTextLight]}>{label}</WholeWordText>
       </TouchableOpacity>
     );
   }
@@ -351,30 +352,30 @@ export default function AuthScreen({ onBack, initialMode }) {
           {backRow(() => setSignupDone(false))}
           <View style={s.confirmHead}>
             <View style={s.okBadge}><CheckMark size={34} color={colors.onInk} strokeWidth={2.4} /></View>
-            <Text style={[s.title, s.titleCenter]}>{t('onboarding_confirm_title')}</Text>
-            <Text style={[s.sub, s.textCenter]}>
+            <WholeWordText style={[s.title, s.titleCenter]}>{t('onboarding_confirm_title')}</WholeWordText>
+            <WholeWordText style={[s.sub, s.textCenter]}>
               {confirmParts.map((part, i) => (
                 <Text key={i}>
                   {part}
                   {i < confirmParts.length - 1 && <Text style={s.subStrong}>{email.trim()}</Text>}
                 </Text>
               ))}
-            </Text>
-            <Text style={[s.hint, s.textCenter]}>{t('onboarding_confirm_hint')}</Text>
+            </WholeWordText>
+            <WholeWordText style={[s.hint, s.textCenter]}>{t('onboarding_confirm_hint')}</WholeWordText>
           </View>
           {/* Lead with the actual next step (open the email), then resend / fix a typo,
               and keep sign-in as the last step for when they come back. */}
           <View style={s.confirmActs}>
             <TouchableOpacity style={s.primaryBtn} onPress={openMailApp} accessibilityRole="button">
-              <Text style={s.primaryBtnText}>{t('signup_open_email')}</Text>
+              <WholeWordText style={s.primaryBtnText}>{t('signup_open_email')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondaryBtn} onPress={handleResend} disabled={resendCooldown > 0} accessibilityRole="button">
-              <Text style={[s.secondaryBtnText, resendCooldown > 0 && s.secondaryBtnTextDim]}>
+              <WholeWordText style={[s.secondaryBtnText, resendCooldown > 0 && s.secondaryBtnTextDim]}>
                 {resendCooldown > 0 ? `${t('signup_resend')} (${resendCooldown})` : t('signup_resend')}
-              </Text>
+              </WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.secondaryBtn} onPress={() => { setSignupDone(false); switchMode('signin'); }} accessibilityRole="button">
-              <Text style={s.secondaryBtnText}>{t('onboarding_go_signin')}</Text>
+              <WholeWordText style={s.secondaryBtnText}>{t('onboarding_go_signin')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.linkBtnCenter} onPress={() => { setSignupDone(false); switchMode('create'); }} accessibilityRole="button">
               <DecoratedText style={s.linkText}>{t('signup_wrong_email')}</DecoratedText>
@@ -393,13 +394,13 @@ export default function AuthScreen({ onBack, initialMode }) {
         {!isSignIn ? (
           <View style={s.head}>
             <FeatureIcon name="curve" size={48} color={colors.data} />
-            <Text style={s.title}>{t('onboarding_ready_title')}</Text>
-            <Text style={s.sub}>{t('onboarding_getstarted_sub')}</Text>
+            <WholeWordText style={s.title}>{t('onboarding_ready_title')}</WholeWordText>
+            <WholeWordText style={s.sub}>{t('onboarding_getstarted_sub')}</WholeWordText>
           </View>
         ) : (
           <View style={s.head}>
-            <Text style={s.title}>{t('onboarding_signin_title')}</Text>
-            <Text style={s.sub}>{t('onboarding_signin')}</Text>
+            <WholeWordText style={s.title}>{t('onboarding_signin_title')}</WholeWordText>
+            <WholeWordText style={s.sub}>{t('onboarding_signin')}</WholeWordText>
           </View>
         )}
 
@@ -414,11 +415,11 @@ export default function AuthScreen({ onBack, initialMode }) {
             accessibilityLabel={t('onboarding_google_signin')}
           >
             <GoogleMark />
-            <Text style={[s.googleBtnText, googleFont && s.googleBtnFont, isDark ? s.googleBtnTextDark : s.googleBtnTextLight]}>{t('onboarding_google_signin')}</Text>
+            <WholeWordText style={[s.googleBtnText, googleFont && s.googleBtnFont, isDark ? s.googleBtnTextDark : s.googleBtnTextLight]}>{t('onboarding_google_signin')}</WholeWordText>
           </TouchableOpacity>
         </View>
 
-        <View style={s.orDivider}><View style={s.orLine} /><Text style={s.orText}>{t('onboarding_or')}</Text><View style={s.orLine} /></View>
+        <View style={s.orDivider}><View style={s.orLine} /><WholeWordText style={s.orText}>{t('onboarding_or')}</WholeWordText><View style={s.orLine} /></View>
 
         <AuthField
           label={t('onboarding_email')}
@@ -469,9 +470,9 @@ export default function AuthScreen({ onBack, initialMode }) {
         )}
 
         <TouchableOpacity style={[s.primaryBtn, loading && s.busy]} onPress={handleAuth} disabled={loading} accessibilityRole="button">
-          <Text style={s.primaryBtnText}>
+          <WholeWordText style={s.primaryBtnText}>
             {loading ? t('loading') : (isSignIn ? t('onboarding_signin_title') : t('onboarding_create_account'))}
-          </Text>
+          </WholeWordText>
         </TouchableOpacity>
 
         <TouchableOpacity style={s.linkBtnCenter} onPress={() => switchMode(isSignIn ? 'create' : 'signin')} accessibilityRole="button">

@@ -57,7 +57,7 @@ test('EV-1: "Edit vial" for every active reconstituted and ready-to-use vial; le
   assert.equal(VE.showsEditVialButton({ type: 'oral' }, { doses_taken: 1 }), false);
   const prot = read('screens/ProtocolsScreen.js');
   const block = sliceBlock(prot, 'function ProtocolVialBlock(');
-  assert.match(block, /<View style=\{s\.vbtns\}>\s*\{showsEditVialButton\(p, vial\) && \(\s*<TouchableOpacity style=\{\[s\.obtn2, s\.vbtn\]\} onPress=\{\(\) => onEditVial\(p\.id\)\} accessibilityRole="button">\s*<Text style=\{s\.obtn2Text\}>\{t\('vial_edit_title'\)\}<\/Text>/, 'Edit vial first (left), no icon');
+  assert.match(block, /<View style=\{s\.vbtns\}>\s*\{showsEditVialButton\(p, vial\) && \(\s*<TouchableOpacity style=\{\[s\.obtn2, s\.vbtn\]\} onPress=\{\(\) => onEditVial\(p\.id\)\} accessibilityRole="button">\s*<(?:Text|WholeWordText) style=\{s\.obtn2Text\}>\{t\('vial_edit_title'\)\}<\/(?:Text|WholeWordText)>/, 'Edit vial first (left), no icon');
   assert.ok(block.indexOf("t('vial_edit_title')") < block.indexOf("t('protocols_new_vial')"), 'New vial on the right');
   assert.match(block, /<TouchableOpacity style=\{\[s\.obtn2, s\.vbtn\]\} onPress=\{\(\) => onRefillVial\(p\.id\)\} accessibilityRole="button">\s*<FeatureIcon name="repeat"/);
   assert.match(prot, /vbtns: \{ flexDirection: 'row', gap: 10 \}/);

@@ -21,7 +21,7 @@ test('language picker: a language CODE tile (EN, ES, PT, FR, DE, IT), never the 
   const src = read('screens', 'SettingsScreen.js');
   assert.doesNotMatch(src, /lang\.flag/, 'the flag emoji is not rendered');
   assert.doesNotMatch(src, /langFlag/, 'the old flag style is gone (rebuild = replace)');
-  assert.match(src, /<Text style=\{s\.langCodeText\}>\{lang\.code\.toUpperCase\(\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.langCodeText\}>\{lang\.code\.toUpperCase\(\)\}<\/(?:Text|WholeWordText)>/);
   assert.deepEqual(LANGUAGES.map((l) => l.code.toUpperCase()), ['EN', 'ES', 'PT', 'FR', 'DE', 'IT']);
   // The picker rows draw from theme tokens (both themes resolve), not a fixed light fill.
   const g = src.slice(src.indexOf('const settingsGraduated = (c) => ({'));

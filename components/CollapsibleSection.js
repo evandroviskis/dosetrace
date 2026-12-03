@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../lib/theme';
 import FoldChevron from './FoldChevron';
+import WholeWordText from './WholeWordText';
 
 export default function CollapsibleSection({ title, summary, headerExtra, children, style, onToggle, forceOpen, muted }) {
   const { colors } = useTheme();
@@ -22,8 +23,8 @@ export default function CollapsibleSection({ title, summary, headerExtra, childr
       <View style={s.head}>
         <TouchableOpacity style={s.text} activeOpacity={0.7} onPress={toggle}
           accessibilityRole="button" accessibilityState={{ expanded: shown }} accessibilityLabel={summary ? `${title}, ${summary}` : title}>
-          <Text style={[s.title, muted && s.titleMuted]}>{title}</Text>
-          {summary ? <Text style={[s.summary, muted && s.summaryMuted]}>{summary}</Text> : null}
+          <WholeWordText style={[s.title, muted && s.titleMuted]}>{title}</WholeWordText>
+          {summary ? <WholeWordText style={[s.summary, muted && s.summaryMuted]}>{summary}</WholeWordText> : null}
         </TouchableOpacity>
         {shown && headerExtra ? <View style={s.extra}>{headerExtra}</View> : null}
         <TouchableOpacity onPress={toggle} style={s.chev} activeOpacity={0.7} accessible={false} importantForAccessibility="no">

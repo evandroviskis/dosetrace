@@ -88,6 +88,7 @@ import CheckMark, { CrossMark } from '../../components/CheckMark';
 import SegmentedBar from '../../components/SegmentedBar';
 import { pluralKey } from '../../lib/plural';
 import { labelColon } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 // The founder's images (assets/body, @2x 600 x 750 and @3x 768 x 960).
 const BODY_IMAGES = {
@@ -288,11 +289,11 @@ export default function BodyMapModal({
         <View style={[s.sheet, { paddingBottom: sheetPad }, kb.sheetStyle]}>
           <View style={s.header}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={s.title}>{t('bodymap_title')}</Text>
+              <WholeWordText style={s.title}>{t('bodymap_title')}</WholeWordText>
               {protocolName ? (
-                <Text style={s.subtitle} numberOfLines={1}>
+                <WholeWordText style={s.subtitle} numberOfLines={1}>
                   {protocolName}{whenLabel ? ` · ${whenLabel}` : ''}
-                </Text>
+                </WholeWordText>
               ) : null}
             </View>
             <TouchableOpacity
@@ -363,8 +364,8 @@ export default function BodyMapModal({
                 })}
               </View>
               <View style={[s.capRow, { width: figW }]}>
-                <Text style={s.cap}>{capLeft}</Text>
-                <Text style={s.cap}>{capRight}</Text>
+                <WholeWordText style={s.cap}>{capLeft}</WholeWordText>
+                <WholeWordText style={s.cap}>{capRight}</WholeWordText>
               </View>
             </View>
 
@@ -378,7 +379,7 @@ export default function BodyMapModal({
                 items.push({ key: 'both', label: t('bodymap_side_both'), accessibilityLabel: areaLabel(row.area) + ', ' + t('bodymap_side_both') });
                 return (
                   <View key={row.area} style={[s.row, i > 0 && s.rowLine]}>
-                    <Text style={s.rowText}>{areaLabel(row.area)}</Text>
+                    <WholeWordText style={s.rowText}>{areaLabel(row.area)}</WholeWordText>
                     <SegmentedBar
                       onWell
                       compact
@@ -393,7 +394,7 @@ export default function BodyMapModal({
                 );
               })}
               <View style={[s.row, s.rowLine]}>
-                <Text style={s.rowText}>{t('bodymap_somewhere_else')}</Text>
+                <WholeWordText style={s.rowText}>{t('bodymap_somewhere_else')}</WholeWordText>
                 <TouchableOpacity
                   style={[s.sideBtn, s.sideBtnWide, other != null && s.sideBtnOn]}
                   onPress={tapOther}
@@ -401,14 +402,14 @@ export default function BodyMapModal({
                   accessibilityState={{ checked: other != null }}
                 >
                   {other != null ? <CheckMark size={14} color={colors.onInk} /> : null}
-                  <Text style={[s.sideBtnText, other != null && s.sideBtnTextOn]}>{t('bodymap_type_it_in')}</Text>
+                  <WholeWordText style={[s.sideBtnText, other != null && s.sideBtnTextOn]}>{t('bodymap_type_it_in')}</WholeWordText>
                 </TouchableOpacity>
               </View>
             </View>
 
             {other != null ? (
               <View style={{ gap: 6 }}>
-                <Text style={s.sec}>{t('bodymap_where_label')}</Text>
+                <WholeWordText style={s.sec}>{t('bodymap_where_label')}</WholeWordText>
                 <TextInput
                   style={s.input}
                   value={other}
@@ -425,39 +426,39 @@ export default function BodyMapModal({
             {/* A site saved earlier as text (A-55): shown, and kept unless a spot is picked */}
             {freeText && selected.length === 0 && other == null ? (
               <View style={s.freeBox}>
-                <Text style={s.sec}>
+                <WholeWordText style={s.sec}>
                   {t('bodymap_saved_text')} <Text style={{ fontWeight: '600' }}>{'“' + freeText + '”'}</Text>
-                </Text>
-                <Text style={s.foot}>{t('bodymap_saved_text_kept')}</Text>
+                </WholeWordText>
+                <WholeWordText style={s.foot}>{t('bodymap_saved_text_kept')}</WholeWordText>
               </View>
             ) : null}
 
             {longestText ? (
               <View style={s.sugLine}>
                 <View style={s.sugKey} />
-                <Text style={[s.foot, { flex: 1 }]}>
+                <WholeWordText style={[s.foot, { flex: 1 }]}>
                   {t('bodymap_longest_in_log')} <Text style={{ color: colors.ink, fontWeight: '600' }}>{longestText.label}</Text> · {longestText.when}
-                </Text>
+                </WholeWordText>
               </View>
             ) : null}
 
-            <Text style={s.summary}>
+            <WholeWordText style={s.summary}>
               {selected.length
                 ? <><Text style={{ fontWeight: '600' }}>{t(pluralKey('bodymap_n_selected', selected.length, language)).replace('{count}', String(selected.length))}{labelColon(language)}</Text> {selectedNames.join(' · ')}</>
                 : <Text style={{ color: colors.ink2 }}>{t('bodymap_no_selection')}</Text>}
-            </Text>
+            </WholeWordText>
           </ScrollView>
 
           {/* Disclaimer */}
-          <Text style={s.disclaimer}>{t('bodymap_disclaimer')}</Text>
+          <WholeWordText style={s.disclaimer}>{t('bodymap_disclaimer')}</WholeWordText>
 
           {/* Actions: one primary (Save) */}
           <View style={s.actions}>
             <TouchableOpacity style={[s.btn, s.btnSecondary]} onPress={onClose} accessibilityRole="button">
-              <Text style={s.btnSecondaryText}>{t('cancel')}</Text>
+              <WholeWordText style={s.btnSecondaryText}>{t('cancel')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={[s.btn, s.btnPrimary, !canSave && s.btnDim]} onPress={handleSave} disabled={!canSave} accessibilityRole="button" accessibilityState={{ disabled: !canSave }}>
-              <Text style={s.btnPrimaryText}>{t('save')}</Text>
+              <WholeWordText style={s.btnPrimaryText}>{t('save')}</WholeWordText>
             </TouchableOpacity>
           </View>
           {hasSavedSite && (

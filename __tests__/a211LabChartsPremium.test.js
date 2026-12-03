@@ -28,7 +28,7 @@ test('A-211: a free account sees the locked chart tile, which opens the labs pre
 
 test('A-211: the latest value, the "add another test" line and every reading stay free', () => {
   assert.match(detail, /labNumberText\(markerDetail\.latest, language\)/);
-  assert.match(detail, /!chartable && chartCount >= 1 \? \(\s*<Text style=\{s\.sec\}>\{t\('blood_need_more'\)\}/);
+  assert.match(detail, /!chartable && chartCount >= 1 \? \(\s*<(?:Text|WholeWordText) style=\{s\.sec\}>\{t\('blood_need_more'\)\}/);
   assert.match(detail, /markerDetail\.points\.slice\(\)\.reverse\(\)\.map\(/);
 });
 

@@ -54,7 +54,7 @@ test('descriptive only: no advice words in the new curve strings', () => {
 test('the curve screen shows the note in its notes card and a hollow tick in the legend (theme tokens only)', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens', 'SerumCurveScreen.js'), 'utf8');
   assert.doesNotMatch(src, /curve_current_dose_note/, 'AD-95: the interim note is gone');
-  assert.match(src, /<View style=\{s\.lgTickHollow\} \/><Text style=\{s\.legendKeyText\}>\{t\('curve_lg_not_taken'\)\}<\/Text>/);
+  assert.match(src, /<View style=\{s\.lgTickHollow\} \/><(?:Text|WholeWordText) style=\{s\.legendKeyText\}>\{t\('curve_lg_not_taken'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(src, /lgTickHollow: \{[^}]*borderColor: c\.data/);
   // Re-review: the legend marks are the chart marks scaled by one factor (TICK_LEGEND_SCALE), so the
   // hollow tick in the legend reads as the same mark as under the axis.

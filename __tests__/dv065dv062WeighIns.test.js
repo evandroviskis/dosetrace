@@ -28,7 +28,7 @@ test('DV-065: every entry path checks before writing', () => {
   assert.match(body('function saveBackfillWeighIn(', '\n  }\n'), /if \(!weighInValuesOk\(\{ weightKg, bodyFatPct: bfv \}\)\) \{ setBfBad\(true\); return; \}/);
   assert.match(body('async function startRealityCheck(', '\n  }\n'), /if \(!weighInValuesOk\(\{ weightKg: kg \}\)\) \{ setRcBad\(true\); return; \}/);
   assert.match(body('function commitWeightField(', '\n  }\n'), /if \(kg != null && !weighInValuesOk\(\{ weightKg: kg \}\)\) \{ const back = hasWeighIns \? weight : \(entered \|\| ''\); if \(!hasWeighIns\) setWeightNow\(back\); setWeightField\(back\); setWeightBad\(true\); return; \}/);
-  for (const flag of ['wiBad', 'bfBad', 'rcBad', 'weightBad']) assert.match(src, new RegExp(`\\{${flag} \\? <Text style=\\{s\\.tnote\\}>\\{t\\('cal_wi_invalid'\\)\\}</Text> : null\\}`), flag);
+  for (const flag of ['wiBad', 'bfBad', 'rcBad', 'weightBad']) assert.match(src, new RegExp(`\\{${flag} \\? <(?:Text|WholeWordText) style=\\{s\\.tnote\\}>\\{t\\('cal_wi_invalid'\\)\\}</(?:Text|WholeWordText)> : null\\}`), flag);
 });
 
 test('DV-062: deleting the weigh-in Your numbers came from takes the newest one left', () => {

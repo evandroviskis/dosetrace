@@ -16,6 +16,7 @@ import FeatureIcon from '../../components/FeatureIcon';
 import RowChevron from '../../components/RowChevron';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
+import WholeWordText from '../../components/WholeWordText';
 
 export default function DashTile({ icon, iconColor = null, title, tag = null, onPress, book = false, selected = false, children = null }) {
   const { colors } = useTheme();
@@ -31,9 +32,9 @@ export default function DashTile({ icon, iconColor = null, title, tag = null, on
       {book && selected ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.selected]} /> : null}
       <View style={s.tileTop}>
         <FeatureIcon name={icon} size={22} color={iconColor || colors.ink2} />
-        {tag ? <Text style={s.tag}>{tag}</Text> : <RowChevron color={colors.tick} />}
+        {tag ? <WholeWordText style={s.tag}>{tag}</WholeWordText> : <RowChevron color={colors.tick} />}
       </View>
-      <Text style={s.tileTitle}>{breakAfterHyphens(title)}</Text>
+      <WholeWordText style={s.tileTitle}>{breakAfterHyphens(title)}</WholeWordText>
       {children}
     </TouchableOpacity>
   );

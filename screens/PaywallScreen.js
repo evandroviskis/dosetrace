@@ -45,6 +45,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReferralCodeCard from '../components/ReferralCodeCard';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
+import WholeWordText from '../components/WholeWordText';
 
 const PAYWALL_VIEWS_KEY = 'dosetrace_paywall_views';
 const PAYWALL_ANIM_VARIANT = 'hero_b'; // bump when the paywall hero animation changes
@@ -247,22 +248,22 @@ export default function PaywallScreen({ navigation, route }) {
         accessibilityState={{ checked: on }}
       >
         {isAnnual ? (
-          <View style={s.otag}><Text style={s.otagText}>{t('paywall_best_value')}</Text></View>
+          <View style={s.otag}><WholeWordText style={s.otagText}>{t('paywall_best_value')}</WholeWordText></View>
         ) : (
           <View style={s.otagSpace} />
         )}
         <View style={[s.radio, on && s.radioOn]} />
-        <Text style={s.planName}>{t(isAnnual ? 'paywall_annual' : 'paywall_monthly')}</Text>
+        <WholeWordText style={s.planName}>{t(isAnnual ? 'paywall_annual' : 'paywall_monthly')}</WholeWordText>
         {/* Apple 3.1.2: the billed amount is the biggest price on the card; the length sits next to it. */}
         <Text style={s.planPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{pkg.product.priceString}</Text>
-        <Text style={s.planPer}>{t(isAnnual ? 'paywall_per_year' : 'paywall_per_month')}</Text>
+        <WholeWordText style={s.planPer}>{t(isAnnual ? 'paywall_per_year' : 'paywall_per_month')}</WholeWordText>
         {isAnnual ? (
           <>
-            {save ? <Text style={s.planSave}>{t('paywall_save_pct').replace('{pct}', String(save))}</Text> : null}
-            {perMonth ? <Text style={s.planFoot}>{`${perMonth} ${t('paywall_per_month')}`}</Text> : null}
+            {save ? <WholeWordText style={s.planSave}>{t('paywall_save_pct').replace('{pct}', String(save))}</WholeWordText> : null}
+            {perMonth ? <WholeWordText style={s.planFoot}>{`${perMonth} ${t('paywall_per_month')}`}</WholeWordText> : null}
           </>
         ) : (
-          <Text style={[s.planFoot, s.planFootEnd]}>{t('paywall_billed_monthly')}</Text>
+          <WholeWordText style={[s.planFoot, s.planFootEnd]}>{t('paywall_billed_monthly')}</WholeWordText>
         )}
       </TouchableOpacity>
     );
@@ -287,15 +288,15 @@ export default function PaywallScreen({ navigation, route }) {
           {/* Show the moat, don't describe it: the dose-accumulation curve draws itself at the
               purchase moment. Illustrative Example data only. */}
           <AccumulationHero width={heroW} height={140} />
-          <Text style={s.heroTitle}>{t('paywall_hero_title')}</Text>
-          <Text style={s.heroSub}>{t('paywall_hero_sub')}</Text>
+          <WholeWordText style={s.heroTitle}>{t('paywall_hero_title')}</WholeWordText>
+          <WholeWordText style={s.heroSub}>{t('paywall_hero_sub')}</WholeWordText>
         </View>
 
         {/* Tap any feature to SEE it (an Example animation) before deciding. */}
         <View style={s.section}>
           <View style={s.sectionHead}>
-            <Text style={s.sectionTitle}>{t('pw_preview_heading')}</Text>
-            <Text style={s.sectionSub}>{t('pw_preview_hint')}</Text>
+            <WholeWordText style={s.sectionTitle}>{t('pw_preview_heading')}</WholeWordText>
+            <WholeWordText style={s.sectionSub}>{t('pw_preview_hint')}</WholeWordText>
           </View>
           <View style={s.list}>
             {PREVIEW_FEATURES.map((f, i) => (
@@ -307,7 +308,7 @@ export default function PaywallScreen({ navigation, route }) {
                 accessibilityRole="button"
               >
                 <FeatureIcon name={f.icon} size={26} color={colors.data} />
-                <Text style={s.rowText}>{t(f.titleKey)}</Text>
+                <WholeWordText style={s.rowText}>{t(f.titleKey)}</WholeWordText>
                 <RowChevron color={colors.tick} />
               </TouchableOpacity>
             ))}
@@ -321,7 +322,7 @@ export default function PaywallScreen({ navigation, route }) {
             </View>
           ) : view === 'unavailable' ? (
             <View style={s.unavailable}>
-              <Text style={s.unavailableText}>{t('paywall_unavailable')}</Text>
+              <WholeWordText style={s.unavailableText}>{t('paywall_unavailable')}</WholeWordText>
               <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
                 <DecoratedText style={s.legalLink}>{t('pw_try_again')}</DecoratedText>
               </TouchableOpacity>
@@ -343,8 +344,8 @@ export default function PaywallScreen({ navigation, route }) {
                 <View style={s.lifetime}>
                   <View style={s.lifetimeRow}>
                     <View style={s.lifetimeText}>
-                      <Text style={s.lifetimeTitle}>{t('paywall_lifetime_title')}</Text>
-                      <Text style={s.lifetimeSub}>{t('paywall_lifetime_sub')}</Text>
+                      <WholeWordText style={s.lifetimeTitle}>{t('paywall_lifetime_title')}</WholeWordText>
+                      <WholeWordText style={s.lifetimeSub}>{t('paywall_lifetime_sub')}</WholeWordText>
                     </View>
                     <TouchableOpacity
                       style={[s.lifetimeBtn, purchasing && s.busy]}
@@ -352,10 +353,10 @@ export default function PaywallScreen({ navigation, route }) {
                       disabled={purchasing || restoring}
                       accessibilityRole="button"
                     >
-                      <Text style={s.lifetimeBtnText}>{lifetimePkg.product.priceString}</Text>
+                      <WholeWordText style={s.lifetimeBtnText}>{lifetimePkg.product.priceString}</WholeWordText>
                     </TouchableOpacity>
                   </View>
-                  <Text style={s.lifetimeNote}>{t('paywall_lifetime_note')}</Text>
+                  <WholeWordText style={s.lifetimeNote}>{t('paywall_lifetime_note')}</WholeWordText>
                 </View>
               )}
 
@@ -371,17 +372,17 @@ export default function PaywallScreen({ navigation, route }) {
                     <ActivityIndicator color={colors.onAct} />
                   ) : (
                     <>
-                      <Text style={s.ctaText}>{cta.title}</Text>
-                      <Text style={s.ctaSub}>{cta.sub}</Text>
+                      <WholeWordText style={s.ctaText}>{cta.title}</WholeWordText>
+                      <WholeWordText style={s.ctaSub}>{cta.sub}</WholeWordText>
                     </>
                   )}
                 </TouchableOpacity>
               )}
 
               {cta && (
-                <Text style={s.legalNote}>
+                <WholeWordText style={s.legalNote}>
                   {t(cta.legalKey).replace(/\{store\}/g, storeName(Platform.OS, t))}
-                </Text>
+                </WholeWordText>
               )}
             </View>
           ) : null}
@@ -417,22 +418,22 @@ export default function PaywallScreen({ navigation, route }) {
         </View>
 
         <View style={s.section}>
-          <Text style={[s.sectionTitle, s.sectionHead]}>{t('paywall_free_vs_premium')}</Text>
+          <WholeWordText style={[s.sectionTitle, s.sectionHead]}>{t('paywall_free_vs_premium')}</WholeWordText>
           <View style={s.list}>
             <View style={s.cmpRow}>
-              <Text style={[s.cmpHead, s.cmpLabelCol]}>{t('paywall_feature')}</Text>
-              <Text style={[s.cmpHead, s.cmpCell]}>{t('paywall_free')}</Text>
-              <Text style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</Text>
+              <WholeWordText style={[s.cmpHead, s.cmpLabelCol]}>{t('paywall_feature')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell]}>{t('paywall_free')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</WholeWordText>
             </View>
             {rows.map((r, i) => (
               <View key={i} style={[s.cmpRow, s.rowSep]}>
-                <Text style={[s.cmpLabel, s.cmpLabelCol]}>{r.label}</Text>
+                <WholeWordText style={[s.cmpLabel, s.cmpLabelCol]}>{r.label}</WholeWordText>
                 <View style={s.cmpCell}>
                   {r.free === true
                     ? <CheckMark size={18} color={colors.ink} />
                     : r.free === false
                       ? <Text style={s.cmpNo}>—</Text>
-                      : <Text style={s.cmpAmount}>{r.free}</Text>}
+                      : <WholeWordText style={s.cmpAmount}>{r.free}</WholeWordText>}
                 </View>
                 <View style={s.cmpCell}><CheckMark size={18} color={colors.ink} /></View>
               </View>
@@ -441,12 +442,12 @@ export default function PaywallScreen({ navigation, route }) {
         </View>
 
         <View style={s.section}>
-          <Text style={[s.sectionTitle, s.sectionHead]}>{t('paywall_whats_included_premium')}</Text>
+          <WholeWordText style={[s.sectionTitle, s.sectionHead]}>{t('paywall_whats_included_premium')}</WholeWordText>
           <View style={s.names}>
             {includedLines(t).map((f, i) => (
               <View key={i} style={s.nameRow}>
                 <CheckMark size={20} color={colors.data} />
-                <Text style={s.nameText}>{f}</Text>
+                <WholeWordText style={s.nameText}>{f}</WholeWordText>
               </View>
             ))}
           </View>

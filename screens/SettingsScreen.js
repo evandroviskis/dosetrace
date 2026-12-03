@@ -104,6 +104,7 @@ import { hasNativeModule } from '../lib/nativeModule';
 import { removeExportFiles, moveIntoSharedFile, ADHERENCE_PDF_NAME } from '../lib/exportFile';
 import * as FileSystem from 'expo-file-system/legacy';
 import { sexChangeNoteShown } from '../lib/sexAtBirth';
+import WholeWordText from '../components/WholeWordText';
 
 // A-123: the report's Missed scan waits for the session's first sync result at most this long, then
 // the report is made from the rows already on the phone (no scan from a half-synced phone). The
@@ -1128,23 +1129,23 @@ export default function SettingsScreen({ navigation }) {
     return (
       <TouchableOpacity style={s.profileCard} onPress={openEditProfile} activeOpacity={0.7}>
         <View style={s.avatar}>
-          <Text style={s.avatarText}>{initials}</Text>
+          <WholeWordText style={s.avatarText}>{initials}</WholeWordText>
         </View>
         <View style={s.profileInfo}>
           {displayName ? (
-            <Text style={s.profileName}>{displayName}</Text>
+            <WholeWordText style={s.profileName}>{displayName}</WholeWordText>
           ) : null}
-          <Text style={s.profileEmail}>{user?.email || '—'}</Text>
+          <WholeWordText style={s.profileEmail}>{user?.email || '—'}</WholeWordText>
           <View style={s.profileBadgeRow}>
             <View style={s.planBadge}>
-              <Text style={s.planBadgeText}>{premium ? t('paywall_premium') : t('settings_free_plan')}</Text>
+              <WholeWordText style={s.planBadgeText}>{premium ? t('paywall_premium') : t('settings_free_plan')}</WholeWordText>
             </View>
             {primaryGoals.length > 0 ? (
               <View style={s.goalBadge}>
-                <Text style={s.goalBadgeText}>{primaryGoals.slice(0, 3).map(g => {
+                <WholeWordText style={s.goalBadgeText}>{primaryGoals.slice(0, 3).map(g => {
                   const keyMap = { body_composition: 'body', hormonal_balance: 'hormonal', skin_collagen: 'skin', sexual_health: 'sexual', joint_bone: 'joint', cardiovascular: 'cardio' };
                   return t('profile_goal_' + (keyMap[g] || g)) || g;
-                }).join(', ')}</Text>
+                }).join(', ')}</WholeWordText>
               </View>
             ) : null}
           </View>
@@ -1185,24 +1186,24 @@ export default function SettingsScreen({ navigation }) {
       <View style={s.subCard}>
         <View style={s.row} accessible>
           <View style={{ flex: 1 }}>
-            <Text style={[s.rowLabel, s.subPlan]}>{card.name}</Text>
-            {card.line ? <Text style={s.rowSub}>{card.line}</Text> : null}
+            <WholeWordText style={[s.rowLabel, s.subPlan]}>{card.name}</WholeWordText>
+            {card.line ? <WholeWordText style={s.rowSub}>{card.line}</WholeWordText> : null}
           </View>
         </View>
         {card.manage && (
           <TouchableOpacity style={s.row} onPress={() => Linking.openURL(manageSubscriptionsUrl(Platform.OS)).catch(() => {})} accessibilityRole="button">
-            <Text style={s.rowLabel}>{t('settings_manage_subscription')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_manage_subscription')}</WholeWordText>
             <RowChevron color={colors.tick} />
           </TouchableOpacity>
         )}
         {/* DV-112 F4: bought in the other store → where to manage it, instead of a button to the wrong store. */}
         {card.elsewhere ? (
           <View style={s.row} accessible>
-            <Text style={[s.rowSub, { flex: 1 }]}>{card.elsewhere}</Text>
+            <WholeWordText style={[s.rowSub, { flex: 1 }]}>{card.elsewhere}</WholeWordText>
           </View>
         ) : null}
         <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={handleRestore} disabled={restoring} accessibilityRole="button" accessibilityState={{ busy: restoring }}>
-          <Text style={s.rowLabel}>{t('paywall_restore')}</Text>
+          <WholeWordText style={s.rowLabel}>{t('paywall_restore')}</WholeWordText>
           {restoring ? <ActivityIndicator color={colors.ink} /> : <RowChevron color={colors.tick} />}
         </TouchableOpacity>
       </View>
@@ -1214,8 +1215,8 @@ export default function SettingsScreen({ navigation }) {
     if (premium) return renderSubscriptionCard();
     return (
       <View style={s.premiumCard}>
-        <Text style={s.premiumTitle}>{t('settings_premium_title')}</Text>
-        <Text style={s.premiumSub}>{t('settings_premium_sub')}</Text>
+        <WholeWordText style={s.premiumTitle}>{t('settings_premium_title')}</WholeWordText>
+        <WholeWordText style={s.premiumSub}>{t('settings_premium_sub')}</WholeWordText>
         {[
           t('settings_premium_feat_1'),
           t('settings_premium_feat_2'),
@@ -1225,18 +1226,18 @@ export default function SettingsScreen({ navigation }) {
         ].map((f, i) => (
           <View key={i} style={s.premiumFeat}>
             <CheckMark style={s.premiumCheck} />
-            <Text style={s.premiumFeatText}>{f}</Text>
+            <WholeWordText style={s.premiumFeatText}>{f}</WholeWordText>
           </View>
         ))}
         <TouchableOpacity
           style={s.premiumBtn}
           onPress={() => navigation.navigate('Paywall', { source: 'settings' })}
         >
-          <Text style={s.premiumBtnText}>{t('settings_premium_btn')}</Text>
+          <WholeWordText style={s.premiumBtnText}>{t('settings_premium_btn')}</WholeWordText>
         </TouchableOpacity>
         {/* DV-112 (free): bought before, on another phone — restore it here. */}
         <TouchableOpacity style={s.premiumBtn2} onPress={handleRestore} disabled={restoring} accessibilityRole="button" accessibilityState={{ busy: restoring }}>
-          {restoring ? <ActivityIndicator color={colors.ink} /> : <Text style={s.premiumBtn2Text}>{t('paywall_restore')}</Text>}
+          {restoring ? <ActivityIndicator color={colors.ink} /> : <WholeWordText style={s.premiumBtn2Text}>{t('paywall_restore')}</WholeWordText>}
         </TouchableOpacity>
       </View>
     );
@@ -1253,8 +1254,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="star" size={28} color={colors.ink} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_referral_code')}</Text>
-              <Text style={[s.rowSub, sub.isCode && s.refCodeSub]}>{sub.text}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_referral_code')}</WholeWordText>
+              <WholeWordText style={[s.rowSub, sub.isCode && s.refCodeSub]}>{sub.text}</WholeWordText>
             </View>
           </View>
           <RowChevron color={colors.tick} />
@@ -1265,10 +1266,10 @@ export default function SettingsScreen({ navigation }) {
 
   function renderVersionFooter() {
     return (
-      <Text style={s.version}>
+      <WholeWordText style={s.version}>
         {`DoseTrace v${Constants.expoConfig?.version || '1.0.0'}`}{'\n'}
         {t('settings_not_medical')}
-      </Text>
+      </WholeWordText>
     );
   }
 
@@ -1284,10 +1285,10 @@ export default function SettingsScreen({ navigation }) {
               <FeatureIcon name={setupRow && setupRow.kind === 'block' ? 'warning' : 'shield'} size={28} color={setupRow && setupRow.kind === 'block' ? colors.risk : colors.ink} />
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={[s.rowLabel, { flexShrink: 1 }]}>{t('settings_setup_title')}</Text>
+                  <WholeWordText style={[s.rowLabel, { flexShrink: 1 }]}>{t('settings_setup_title')}</WholeWordText>
                   {setupRow && setupRow.kind !== 'ok' ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: setupColor }} /> : null}
                 </View>
-                <Text style={[s.rowSub, setupColor && { color: setupColor }]}>{setupRowSub()}</Text>
+                <WholeWordText style={[s.rowSub, setupColor && { color: setupColor }]}>{setupRowSub()}</WholeWordText>
               </View>
             </View>
             <RowChevron color={colors.tick} />
@@ -1297,8 +1298,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="bell" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_dose_reminders')}</Text>
-              <Text style={s.rowSub}>{t('settings_dose_reminders_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_dose_reminders')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_dose_reminders_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1310,8 +1311,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="chat" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_checkin')}</Text>
-              <Text style={s.rowSub}>{t('settings_checkin_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_checkin')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_checkin_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1323,8 +1324,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="food" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_food_reminders')}</Text>
-              <Text style={s.rowSub}>{t(foodMeals ? 'settings_food_reminders_sub_meals' : 'settings_food_reminders_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_food_reminders')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t(foodMeals ? 'settings_food_reminders_sub_meals' : 'settings_food_reminders_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1338,8 +1339,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="lock" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_notif_names')}</Text>
-              <Text style={s.rowSub}>{t('settings_notif_names_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_notif_names')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_notif_names_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1351,8 +1352,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="type_vial" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_vial_alerts')}</Text>
-              <Text style={s.rowSub}>{t('settings_vial_alerts_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_vial_alerts')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_vial_alerts_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1365,8 +1366,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="download" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_version_news')}</Text>
-              <Text style={s.rowSub}>{t('settings_version_news_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_version_news')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_version_news_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1378,8 +1379,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="mute" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_silent')}</Text>
-              <Text style={s.rowSub}>{t('settings_silent_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_silent')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_silent_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1391,8 +1392,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="repeat" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_persistent')}</Text>
-              <Text style={s.rowSub}>{t('settings_persistent_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_persistent')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_persistent_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1411,8 +1412,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name={reminderBlocks > 0 ? 'warning' : 'check'} size={28} color={reminderBlocks > 0 ? colors.risk : colors.ink} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_rc_title')}</Text>
-              <Text style={[s.rowSub, reminderBlocks > 0 && { color: colors.risk }]}>{t(reminderBlocks > 0 ? 'settings_rc_sub_block' : 'settings_rc_sub_ok')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_rc_title')}</WholeWordText>
+              <WholeWordText style={[s.rowSub, reminderBlocks > 0 && { color: colors.risk }]}>{t(reminderBlocks > 0 ? 'settings_rc_sub_block' : 'settings_rc_sub_ok')}</WholeWordText>
             </View>
           </View>
           <RowChevron color={colors.tick} />
@@ -1428,21 +1429,21 @@ export default function SettingsScreen({ navigation }) {
         <TouchableOpacity style={s.row} onPress={() => setShowPrivacy(true)}>
           <View style={s.rowLeft}>
             <FeatureIcon name="lock" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_privacy_policy')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_privacy_policy')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
         <TouchableOpacity style={s.row} onPress={() => setShowTerms(true)}>
           <View style={s.rowLeft}>
             <FeatureIcon name="clipboard" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_terms')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_terms')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
         <TouchableOpacity style={s.row} onPress={() => setShowDisclaimer(true)}>
           <View style={s.rowLeft}>
             <FeatureIcon name="shield" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_disclaimer')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_disclaimer')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
@@ -1450,8 +1451,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="calc_bars" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_analytics')}</Text>
-              <Text style={s.rowSub}>{t('settings_analytics_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_analytics')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_analytics_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1463,8 +1464,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="ai_spark" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_ai_use')}</Text>
-              <Text style={s.rowSub}>{t('settings_ai_use_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_ai_use')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_ai_use_sub')}</WholeWordText>
             </View>
           </View>
           <GradSwitch
@@ -1482,8 +1483,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="calc_trend" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_report_title')}</Text>
-              <Text style={s.rowSub}>{t('settings_report_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_report_title')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_report_sub')}</WholeWordText>
             </View>
           </View>
           {exporting ? <Text style={s.rowArrow}>...</Text> : <RowChevron color={colors.tick} />}
@@ -1497,8 +1498,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="download" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_export_title')}</Text>
-              <Text style={s.rowSub}>{t('settings_export_sub')}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_export_title')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_export_sub')}</WholeWordText>
             </View>
           </View>
           {exporting ? <Text style={s.rowArrow}>...</Text> : <RowChevron color={colors.tick} />}
@@ -1515,8 +1516,8 @@ export default function SettingsScreen({ navigation }) {
             <View style={s.rowLeft}>
               <FeatureIcon name="mail" size={28} color={colors.text} />
               <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={s.rowLabel}>{t('settings_team_messages')}</Text>
-                <Text style={s.rowSub}>{settingsRowLine(teamRow, Date.now(), t, language)}</Text>
+                <WholeWordText style={s.rowLabel}>{t('settings_team_messages')}</WholeWordText>
+                <WholeWordText style={s.rowSub}>{settingsRowLine(teamRow, Date.now(), t, language)}</WholeWordText>
               </View>
             </View>
             <RowChevron color={colors.tick} />
@@ -1525,7 +1526,7 @@ export default function SettingsScreen({ navigation }) {
         <TouchableOpacity style={s.row} onPress={() => navigation.navigate('FAQ')}>
           <View style={s.rowLeft}>
             <HelpMark size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_faq')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_faq')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
@@ -1533,7 +1534,7 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             {/* A-163 picture: the envelope is Team messages; Contact us is the speech bubble */}
             <FeatureIcon name="chat" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_contact')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_contact')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
@@ -1544,7 +1545,7 @@ export default function SettingsScreen({ navigation }) {
         >
           <View style={s.rowLeft}>
             <FeatureIcon name="star" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_rate')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_rate')}</WholeWordText>
           </View>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
@@ -1560,7 +1561,7 @@ export default function SettingsScreen({ navigation }) {
         <View style={s.setStack} onLayout={onRowLayout('appearance')}>
           <View style={s.setStackHead}>
             <FeatureIcon name="palette" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_appearance')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_appearance')}</WholeWordText>
           </View>
           <SegmentedBar
             accessibilityLabel={t('settings_appearance')}
@@ -1576,7 +1577,7 @@ export default function SettingsScreen({ navigation }) {
         <View style={s.setStack} onLayout={onRowLayout('timeFormat')}>
           <View style={s.setStackHead}>
             <FeatureIcon name="clock" size={28} color={colors.text} />
-            <Text style={s.rowLabel}>{t('settings_time_format')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_time_format')}</WholeWordText>
           </View>
           <SegmentedBar
             accessibilityLabel={t('settings_time_format')}
@@ -1593,8 +1594,8 @@ export default function SettingsScreen({ navigation }) {
           <View style={s.rowLeft}>
             <FeatureIcon name="globe" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={s.rowLabel}>{t('settings_language')}</Text>
-              <Text style={s.rowSub}>{currentLanguage?.native || 'English'}</Text>
+              <WholeWordText style={s.rowLabel}>{t('settings_language')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{currentLanguage?.native || 'English'}</WholeWordText>
             </View>
           </View>
           <RowChevron color={colors.tick} />
@@ -1630,8 +1631,8 @@ export default function SettingsScreen({ navigation }) {
           onLayout={(e) => onSectionHeaderLayout(g.key, e)}
         >
           <View style={s.setHeadText}>
-            <Text style={s.setTitle}>{t(g.labelKey)}</Text>
-            <Text style={s.setSum}>{groupSum(g)}</Text>
+            <WholeWordText style={s.setTitle}>{t(g.labelKey)}</WholeWordText>
+            <WholeWordText style={s.setSum}>{groupSum(g)}</WholeWordText>
           </View>
           <View style={s.setChev}>
             <GroupChevron dir={open ? 'up' : 'down'} color={colors.ink} />
@@ -1652,14 +1653,14 @@ export default function SettingsScreen({ navigation }) {
         <TouchableOpacity style={[s.row, glow === 'signout' && s.rowGlow]} onPress={handleSignOut} accessibilityRole="button">
           <View style={s.rowLeft}>
             <FeatureIcon name="door" size={28} color={colors.ink} />
-            <Text style={s.rowLabel}>{t('settings_signout')}</Text>
+            <WholeWordText style={s.rowLabel}>{t('settings_signout')}</WholeWordText>
           </View>
           {signingOut ? <ActivityIndicator color={colors.ink} /> : <RowChevron color={colors.tick} />}
         </TouchableOpacity>
         <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }, glow === 'delete' && s.rowGlow]} onPress={handleDeleteAccount} accessibilityRole="button">
           <View style={s.rowLeft}>
             <FeatureIcon name="trash" size={28} color={colors.risk} />
-            <Text style={[s.rowLabel, { color: colors.risk }]}>{t('settings_delete')}</Text>
+            <WholeWordText style={[s.rowLabel, { color: colors.risk }]}>{t('settings_delete')}</WholeWordText>
           </View>
           <RowChevron color={colors.risk} />
         </TouchableOpacity>
@@ -1727,8 +1728,8 @@ export default function SettingsScreen({ navigation }) {
                   onPress={() => select(g.key)}
                 >
                   <View style={s.setHeadText}>
-                    <Text style={[s.bookNavLabel, on && s.bookNavLabelOn]} numberOfLines={2}>{t(g.labelKey)}</Text>
-                    <Text style={s.setSum} numberOfLines={2}>{groupSum(g)}</Text>
+                    <WholeWordText style={[s.bookNavLabel, on && s.bookNavLabelOn]} numberOfLines={2}>{t(g.labelKey)}</WholeWordText>
+                    <WholeWordText style={s.setSum} numberOfLines={2}>{groupSum(g)}</WholeWordText>
                   </View>
                   <RowChevron color={colors.tick} />
                 </TouchableOpacity>
@@ -1745,7 +1746,7 @@ export default function SettingsScreen({ navigation }) {
       searchOn ? <AppSearchScreen embedded tab="Settings" /> : (
       <>
         <View style={s.header}>
-          <Text style={s.bookPageTitle} numberOfLines={2}>{t(openGroup.labelKey)}</Text>
+          <WholeWordText style={s.bookPageTitle} numberOfLines={2}>{t(openGroup.labelKey)}</WholeWordText>
         </View>
         <ScrollView ref={bookRightRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[s.centered, s.bookRightBody]}>
           <View style={s.group}>{renderGroupBody(open)}</View>
@@ -1786,12 +1787,12 @@ export default function SettingsScreen({ navigation }) {
             <View style={{ minWidth: 60 }} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={s.modalBody} showsVerticalScrollIndicator={false}>
-            <Text style={s.sheetIntro}>{t('settings_report_preview_note')}</Text>
+            <WholeWordText style={s.sheetIntro}>{t('settings_report_preview_note')}</WholeWordText>
             {reportUnsync ? (
               <View style={s.reportUnsync}>
                 <FeatureIcon name="refresh" size={18} color={colors.ink2} />
                 <View style={s.reportUnsyncCol}>
-                  <Text style={s.reportUnsyncText}>{reportUnsync.never ? t('settings_report_unsynced_never') : fillDate(t('settings_report_unsynced'), formatDate(new Date(reportUnsync.sinceMs), language, 'dayMonth'))}</Text>
+                  <WholeWordText style={s.reportUnsyncText}>{reportUnsync.never ? t('settings_report_unsynced_never') : fillDate(t('settings_report_unsynced'), formatDate(new Date(reportUnsync.sinceMs), language, 'dayMonth'))}</WholeWordText>
                   <TouchableOpacity onPress={reportSyncNow} disabled={reportSyncing} style={s.reportSyncBtn} accessibilityRole="button" accessibilityState={{ busy: reportSyncing, disabled: reportSyncing }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                     <DecoratedText style={s.reportSyncBtnText}>{t('sync_now')}</DecoratedText>
                     {reportSyncing ? <ActivityIndicator size="small" color={colors.ink2} /> : null}
@@ -1800,18 +1801,18 @@ export default function SettingsScreen({ navigation }) {
               </View>
             ) : null}
             <View style={s.reportPaper}>
-              <Text style={s.reportText} selectable>{reportShown}</Text>
+              <WholeWordText style={s.reportText} selectable>{reportShown}</WholeWordText>
             </View>
             <View style={{ height: 24 }} />
           </ScrollView>
           <View style={s.reportFoot}>
             {/* AR-15/AR-16: the A4 PDF first, the text as the second option (both free). */}
             <TouchableOpacity style={[s.premiumBtn, s.reportPdfBtn, (reportSyncing || makingPdf) && { opacity: 0.5 }]} onPress={shareReportPdf} disabled={reportSyncing || makingPdf} accessibilityRole="button" accessibilityState={{ disabled: reportSyncing || makingPdf, busy: makingPdf }}>
-              <Text style={s.premiumBtnText}>{t('report_share_pdf')}</Text>
+              <WholeWordText style={s.premiumBtnText}>{t('report_share_pdf')}</WholeWordText>
               {makingPdf ? <ActivityIndicator size="small" color={colors.onAct} /> : null}
             </TouchableOpacity>
             <TouchableOpacity style={[s.reportTextBtn, (reportSyncing || makingPdf) && { opacity: 0.5 }]} onPress={shareReport} disabled={reportSyncing || makingPdf} accessibilityRole="button" accessibilityState={{ disabled: reportSyncing || makingPdf }}>
-              <Text style={s.reportTextBtnText}>{t('report_share_text')}</Text>
+              <WholeWordText style={s.reportTextBtnText}>{t('report_share_text')}</WholeWordText>
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -1836,9 +1837,9 @@ export default function SettingsScreen({ navigation }) {
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={s.modalBody} showsVerticalScrollIndicator={false}>
-            <Text style={s.sheetIntro}>
+            <WholeWordText style={s.sheetIntro}>
               {t('settings_language_sub')}
-            </Text>
+            </WholeWordText>
             {/* A language CODE tile (EN, ES…) instead of the flag emoji: no emoji in
                 the UI (founder-approved, prototype .lcode). The selected language
                 carries the ink check. */}
@@ -1854,13 +1855,13 @@ export default function SettingsScreen({ navigation }) {
                 }}
               >
                 <View style={s.langCode}>
-                  <Text style={s.langCodeText}>{lang.code.toUpperCase()}</Text>
+                  <WholeWordText style={s.langCodeText}>{lang.code.toUpperCase()}</WholeWordText>
                 </View>
                 <View style={s.langInfo}>
-                  <Text style={s.langNative}>{lang.native}</Text>
+                  <WholeWordText style={s.langNative}>{lang.native}</WholeWordText>
                   {/* The language's name in the app's language (m9); no repeat of the main label. */}
                   {t(`lang_name_${lang.code}`) !== lang.native ? (
-                    <Text style={s.langName}>{t(`lang_name_${lang.code}`)}</Text>
+                    <WholeWordText style={s.langName}>{t(`lang_name_${lang.code}`)}</WholeWordText>
                   ) : null}
                 </View>
                 {language === lang.code && (
@@ -1915,13 +1916,13 @@ export default function SettingsScreen({ navigation }) {
           </View>
           <ScrollView {...profileLift.scrollProps} style={s.modalBody} showsVerticalScrollIndicator={false}>
             {/* ── About you ─────────────────────────────────────────── */}
-            <Text style={[s.editSection, s.editSectionFirst]}>{t('profile_sec_about')}</Text>
+            <WholeWordText style={[s.editSection, s.editSectionFirst]}>{t('profile_sec_about')}</WholeWordText>
 
             {/* AR-17 / AR-17b (founder 2026-11-24): the optional full name first (reports only), then the
                 nickname (shown in the app, required), which follows the full name with the first name until
                 she edits it herself (lib/profileName). */}
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_report_name')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_report_name')}</WholeWordText>
               <TextInput
                 ref={profileFullNameRef}
                 onFocus={() => profileLift.liftField(profileFullNameRef)}
@@ -1937,11 +1938,11 @@ export default function SettingsScreen({ navigation }) {
                 autoComplete="name"
                 accessibilityLabel={t('profile_report_name')}
               />
-              <Text style={[s.editHint, s.editHintUnder]}>{t('profile_report_name_hint')}</Text>
+              <WholeWordText style={[s.editHint, s.editHintUnder]}>{t('profile_report_name_hint')}</WholeWordText>
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_nickname')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_nickname')}</WholeWordText>
               <TextInput
                 ref={profileNameRef}
                 onFocus={() => profileLift.liftField(profileNameRef)}
@@ -1954,11 +1955,11 @@ export default function SettingsScreen({ navigation }) {
                 autoCorrect={false}
                 accessibilityLabel={t('profile_nickname')}
               />
-              <Text style={[s.editHint, s.editHintUnder, nicknameAuto && s.editHintAuto]}>{nicknameAuto ? t('profile_nickname_autofill') : t('profile_nickname_hint')}</Text>
+              <WholeWordText style={[s.editHint, s.editHintUnder, nicknameAuto && s.editHintAuto]}>{nicknameAuto ? t('profile_nickname_autofill') : t('profile_nickname_hint')}</WholeWordText>
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_birth_month')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_birth_month')}</WholeWordText>
               {/* 4-across uniform month grid — same shape as onboarding. */}
               <View style={s.editMGrid}>
                 {MONTH_KEYS.map((mk, idx) => (
@@ -1967,14 +1968,14 @@ export default function SettingsScreen({ navigation }) {
                     style={[s.editMChip, birthMonth === idx && s.editPillOn]}
                     onPress={() => setBirthMonth(idx)}
                   >
-                    <Text style={[s.editPillText, birthMonth === idx && s.editPillTextOn]}>{t(mk)}</Text>
+                    <WholeWordText style={[s.editPillText, birthMonth === idx && s.editPillTextOn]}>{t(mk)}</WholeWordText>
                   </TouchableOpacity>
                 ))}
               </View>
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_birth_year')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_birth_year')}</WholeWordText>
               <TextInput
                 ref={profileYearRef}
                 onFocus={() => profileLift.liftField(profileYearRef)}
@@ -1995,7 +1996,7 @@ export default function SettingsScreen({ navigation }) {
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_sex')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_sex')}</WholeWordText>
               {/* Two options → a segmented well (prototype profSheet), same values. */}
               <SegmentedBar
                 accessibilityLabel={t('profile_sex')}
@@ -2008,45 +2009,45 @@ export default function SettingsScreen({ navigation }) {
               />
               {/* A-139 C: only while the saved value is changed; Save writes, Cancel undoes. */}
               {sexChangeNoteShown(user?.user_metadata?.gender, gender) ? <SexChangeNote /> : null}
-              <Text style={s.sexHelp}>{t('profile_sex_help')}</Text>
+              <WholeWordText style={s.sexHelp}>{t('profile_sex_help')}</WholeWordText>
               {/* A-139 B: the help line stays; the link opens why the app asks. */}
               <SexWhy />
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_country')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_country')}</WholeWordText>
               <TouchableOpacity
                 style={s.editPick}
                 accessibilityRole="button"
                 onPress={() => { setCountrySearch(''); setShowCountryPicker(true); }}
               >
-                <Text style={[s.editPickText, !country && s.editPickPlaceholder]} numberOfLines={1}>
+                <WholeWordText style={[s.editPickText, !country && s.editPickPlaceholder]} numberOfLines={1}>
                   {country ? countryLabel(country, language) : t('profile_country_placeholder')}
-                </Text>
+                </WholeWordText>
                 <RowChevron color={colors.tick} />
               </TouchableOpacity>
             </View>
 
             {/* ── What you use (DV-113 / DL-58: onboarding's four options, its component) ── */}
-            <Text style={s.editSection}>{t('profile_sec_tracking')}</Text>
+            <WholeWordText style={s.editSection}>{t('profile_sec_tracking')}</WholeWordText>
             <View style={s.editField}>
-              <Text style={[s.editHint, s.editHintTop]}>{t('profile_tracking_hint')}</Text>
+              <WholeWordText style={[s.editHint, s.editHintTop]}>{t('profile_tracking_hint')}</WholeWordText>
               <CompoundPills value={trackingTypes} onToggle={(key) => setTrackingTypes((p) => toggleKey(p, key))} t={t} />
             </View>
 
             {/* ── Your goals ────────────────────────────────────────── */}
-            <Text style={s.editSection}>{t('profile_sec_goals')}</Text>
+            <WholeWordText style={s.editSection}>{t('profile_sec_goals')}</WholeWordText>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_goal')}</Text>
-              <Text style={s.editHint}>{t('profile_goal_multi_hint')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_goal')}</WholeWordText>
+              <WholeWordText style={s.editHint}>{t('profile_goal_multi_hint')}</WholeWordText>
               {/* OB-11 (DV-113): the onboarding's goals component — categories, equal tiles, "Ver todos".
                   A legacy key outside the 18 (an old "athletic") still shows selected inside it. */}
               <GoalTiles value={primaryGoals} onToggle={(key) => setPrimaryGoals((prev) => toggleKey(prev, key))} t={t} />
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_activity')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_activity')}</WholeWordText>
               {/* One activity scale everywhere (Q3 = A, A-54): the calculator's 5 levels, a bold
                   title and its sub-line, as onboarding "Your routine". An old 4-level value is
                   shown on its new level (lib/activityLevels) and saved as the new key. */}
@@ -2060,8 +2061,8 @@ export default function SettingsScreen({ navigation }) {
                       {i > 0 && <View style={[s.actDiv, (on || prevOn) && s.actDivHidden]} />}
                       <TouchableOpacity style={[s.actRow, on && s.actRowOn]} onPress={() => setActivityLevel(a.key)} accessibilityRole="radio" accessibilityState={{ selected: on }}>
                         <View style={s.actTexts}>
-                          <Text style={s.actText}>{parts[0]}</Text>
-                          {parts[1] ? <Text style={s.actSub}>{parts[1]}</Text> : null}
+                          <WholeWordText style={s.actText}>{parts[0]}</WholeWordText>
+                          {parts[1] ? <WholeWordText style={s.actSub}>{parts[1]}</WholeWordText> : null}
                         </View>
                         {on && <CheckMark size={22} color={colors.ink} />}
                       </TouchableOpacity>
@@ -2072,7 +2073,7 @@ export default function SettingsScreen({ navigation }) {
             </View>
 
             <View style={s.editField}>
-              <Text style={s.editLabel}>{t('profile_provider')}</Text>
+              <WholeWordText style={s.editLabel}>{t('profile_provider')}</WholeWordText>
               <SegmentedBar
                 accessibilityLabel={t('profile_provider')}
                 items={[
@@ -2084,7 +2085,7 @@ export default function SettingsScreen({ navigation }) {
               />
             </View>
 
-            <Text style={s.editDisclaimer}>{t('profile_data_note')}</Text>
+            <WholeWordText style={s.editDisclaimer}>{t('profile_data_note')}</WholeWordText>
             <View style={{ height: 40 }} />
             {profileLift.spacer}
           </ScrollView>
@@ -2142,7 +2143,7 @@ export default function SettingsScreen({ navigation }) {
                       setShowCountryPicker(false);
                     }}
                   >
-                    <Text style={s.countryName}>{countryLabel(item, language)}</Text>
+                    <WholeWordText style={s.countryName}>{countryLabel(item, language)}</WholeWordText>
                     {country === item && <CheckMark style={s.langCheck} />}
                   </TouchableOpacity>
                 )}

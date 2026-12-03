@@ -32,7 +32,7 @@ test('Part 4: no "What this is" card at the top and no separate prompt card', ()
 
 test('Part 4: the Progress screen title is "Progress"', () => {
   const src = read('screens/ProgressScreen.js');
-  assert.match(src, /<Text style=\{s\.title\}>\{t\('cal_snap_title'\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.title\}>\{t\('cal_snap_title'\)\}<\/(?:Text|WholeWordText)>/);
   assert.doesNotMatch(src, /today_section_progress/);
 });
 

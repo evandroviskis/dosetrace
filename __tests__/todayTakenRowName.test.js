@@ -27,5 +27,5 @@ test('taken row: the time · site line wraps instead of cutting', () => {
   const when = style('takenWhen');
   assert.match(when, /flex: 1/, 'the time line takes the rest of the row');
   assert.match(when, /textAlign: 'right'/, 'it stays at the right edge as before');
-  assert.match(TODAY, /<Text style=\{s\.takenWhen\} numberOfLines=\{2\}>/, 'two lines, so the site is not cut');
+  assert.match(TODAY, /<(?:Text|WholeWordText) style=\{s\.takenWhen\} numberOfLines=\{2\}>/, 'two lines, so the site is not cut');
 });

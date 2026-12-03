@@ -66,7 +66,7 @@ test('A-85 (2): the last-dose window says Later / Log new vial, with End protoco
   const actions = card.indexOf('<Actions');
   const end = card.indexOf("{keys.end && onEnd ? (");
   assert.ok(actions > 0 && end > actions, 'End protocol under Later / Log new vial');
-  assert.match(card, /<TouchableOpacity style=\{s\.promptEndBtn\} onPress=\{askEnd\} accessibilityRole="button">\s*<Text style=\{s\.promptEndText\}>\{t\(keys\.end\)\}<\/Text>/);
+  assert.match(card, /<TouchableOpacity style=\{s\.promptEndBtn\} onPress=\{askEnd\} accessibilityRole="button">\s*<(?:Text|WholeWordText) style=\{s\.promptEndText\}>\{t\(keys\.end\)\}<\/(?:Text|WholeWordText)>/);
   // the risk colour, a text button (no fill), centred, a real touch target
   assert.match(style(VIALW, 'promptEndBtn'), /minHeight: 44, alignItems: 'center', justifyContent: 'center'/);
   assert.doesNotMatch(style(VIALW, 'promptEndBtn'), /backgroundColor/);
@@ -86,8 +86,8 @@ test('A-85 (3): End protocol asks first — "End {name}?", the body, Cancel (bac
   assert.doesNotMatch(askEnd, /onEnd\(/, 'the tap never ends by itself');
   const confirm = branch(VIALW, '{confirmEnd ? (', ') : (');
   assert.match(confirm, /<View style=\{s\.promptCard\}>/);
-  assert.match(confirm, /<Text style=\{s\.promptTitle\} accessibilityRole="header">\{t\('end_protocol_confirm_title'\)\.replace\('\{name\}', protocolName \|\| ''\)\}<\/Text>/);
-  assert.match(confirm, /<Text style=\{s\.promptSub\}>\{t\('end_protocol_confirm_body'\)\}<\/Text>/);
+  assert.match(confirm, /<(?:Text|WholeWordText) style=\{s\.promptTitle\} accessibilityRole="header">\{t\('end_protocol_confirm_title'\)\.replace\('\{name\}', protocolName \|\| ''\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(confirm, /<(?:Text|WholeWordText) style=\{s\.promptSub\}>\{t\('end_protocol_confirm_body'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(confirm, /secondary=\{t\('cancel'\)\} onSecondary=\{\(\) => setConfirmEnd\(false\)\}/);
   assert.match(confirm, /primary=\{t\('today_course_end_end'\)\} onPrimary=\{\(\) => \{ if \(!latch\.take\(\)\) return; onEnd\(\); \}\}/);
   // each opening starts on the window, never on the question
@@ -156,7 +156,7 @@ test('A-85 (4): the protocol page has End protocol at the end, only for an activ
   const btn = detail.indexOf('{endShown ? (');
   assert.ok(btn > detail.indexOf('<NoteFrame') && btn > detail.indexOf('<ProtocolVialBlock'), 'after the vial and the note: the end of the page');
   assert.ok(btn < detail.indexOf('{deleteProtocol ? ('), 'above Delete');
-  assert.match(detail, /<TouchableOpacity style=\{s\.endRowBtn\} onPress=\{\(\) => onEndProtocol\(p\)\} accessibilityRole="button">\s*<Text style=\{s\.endRowText\}>\{t\('end_protocol'\)\}<\/Text>/);
+  assert.match(detail, /<TouchableOpacity style=\{s\.endRowBtn\} onPress=\{\(\) => onEndProtocol\(p\)\} accessibilityRole="button">\s*<(?:Text|WholeWordText) style=\{s\.endRowText\}>\{t\('end_protocol'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(style(PROT, 'endRowBtn'), /backgroundColor: c\.raised, borderRadius: 22, minHeight: 56, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center'/);
   assert.match(style(PROT, 'endRowText'), /fontSize: 17, fontWeight: '700', color: c\.risk, textAlign: 'center'/);
   // the Protocols tab passes it; Today's Fold page (doses beside it, no Delete either) does not

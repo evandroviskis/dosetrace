@@ -23,6 +23,7 @@ import { useSheetGap } from './useSheetInset';
 import { tabBarSpace } from '../lib/tabBarStyle';
 import FeatureIcon from './FeatureIcon';
 import GradSwitch from './GradSwitch';
+import WholeWordText from './WholeWordText';
 
 // config = { lines: [string], askOptIn: boolean } | null
 // onUpdate(optIn) / onLater(optIn): optIn is the switch as the sheet closed (null when not asked).
@@ -47,14 +48,14 @@ export function UpdateInviteSheet({ config, onUpdate, onLater }) {
         <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
           <ScrollView bounces={false} contentContainerStyle={s.content} style={s.scroll}>
             <View style={s.icon}><FeatureIcon name="download" size={26} color={c.ink} /></View>
-            <Text style={s.title} accessibilityRole="header">{t('upd_title')}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('upd_title')}</WholeWordText>
             {lines.length ? (
               <View style={s.news}>
-                <Text style={s.newsHead}>{t('upd_whats_new')}</Text>
+                <WholeWordText style={s.newsHead}>{t('upd_whats_new')}</WholeWordText>
                 {lines.map((line, i) => (
                   <View key={i} style={s.tipRow}>
                     <View style={s.tipDot} />
-                    <Text style={s.tipText}>{line}</Text>
+                    <WholeWordText style={s.tipText}>{line}</WholeWordText>
                   </View>
                 ))}
               </View>
@@ -62,8 +63,8 @@ export function UpdateInviteSheet({ config, onUpdate, onLater }) {
             {shown.askOptIn ? (
               <View style={s.optRow}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.optLabel}>{t('upd_ask')}</Text>
-                  <Text style={s.optSub}>{t('upd_ask_sub')}</Text>
+                  <WholeWordText style={s.optLabel}>{t('upd_ask')}</WholeWordText>
+                  <WholeWordText style={s.optSub}>{t('upd_ask_sub')}</WholeWordText>
                 </View>
                 <GradSwitch value={optIn} onValueChange={setOptIn} accessibilityLabel={t('upd_ask')} />
               </View>
@@ -71,10 +72,10 @@ export function UpdateInviteSheet({ config, onUpdate, onLater }) {
           </ScrollView>
           <View style={s.btnRow}>
             <TouchableOpacity style={[s.btn, s.btnSecondary]} onPress={later} accessibilityRole="button">
-              <Text style={[s.btnText, { color: c.ink }]}>{t('upd_not_now')}</Text>
+              <WholeWordText style={[s.btnText, { color: c.ink }]}>{t('upd_not_now')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={[s.btn, s.btnPrimary]} onPress={() => onUpdate && onUpdate(answer)} accessibilityRole="button">
-              <Text style={[s.btnText, { color: c.onAct }]}>{t('upd_update')}</Text>
+              <WholeWordText style={[s.btnText, { color: c.onAct }]}>{t('upd_update')}</WholeWordText>
             </TouchableOpacity>
           </View>
         </Pressable>
@@ -100,18 +101,18 @@ export function UpdateRequiredScreen({ reason, onUpdate, onExport, exporting }) 
     <View style={[s.root, { paddingTop: insets.top + 42, paddingBottom: Math.max(insets.bottom, 16) + 32 }]}>
       <ScrollView contentContainerStyle={s.top} bounces={false}>
         <View style={s.icon}><FeatureIcon name="download" size={34} color={c.ink} /></View>
-        <Text style={s.title} accessibilityRole="header">{t('upd_req_title')}</Text>
-        <Text style={s.body}>{t('upd_req_body')}</Text>
-        {reason ? <Text style={s.reason}>{reason}</Text> : null}
-        <Text style={s.body}>{t('upd_req_safe')}</Text>
+        <WholeWordText style={s.title} accessibilityRole="header">{t('upd_req_title')}</WholeWordText>
+        <WholeWordText style={s.body}>{t('upd_req_body')}</WholeWordText>
+        {reason ? <WholeWordText style={s.reason}>{reason}</WholeWordText> : null}
+        <WholeWordText style={s.body}>{t('upd_req_safe')}</WholeWordText>
       </ScrollView>
       <View style={s.btnStack}>
         <TouchableOpacity style={s.btn} onPress={onUpdate} accessibilityRole="button">
-          <Text style={s.btnText}>{t('upd_update')}</Text>
+          <WholeWordText style={s.btnText}>{t('upd_update')}</WholeWordText>
         </TouchableOpacity>
         {onExport ? (
           <TouchableOpacity style={[s.btn, s.btnSecondary]} onPress={onExport} disabled={!!exporting} accessibilityRole="button" accessibilityState={{ busy: !!exporting }}>
-            <Text style={[s.btnText, s.btnSecondaryText]}>{t('settings_export_title')}</Text>
+            <WholeWordText style={[s.btnText, s.btnSecondaryText]}>{t('settings_export_title')}</WholeWordText>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -128,7 +129,7 @@ export function UpdateReadyBar({ visible, onRestart }) {
   const above = tabBarSpace(insets.bottom) + 18; // A-206: above the glass bar
   return (
     <View style={[s.bar, { bottom: above }]} accessibilityLiveRegion="polite">
-      <Text style={s.text} numberOfLines={2}>{t('upd_downloaded')}</Text>
+      <WholeWordText style={s.text} numberOfLines={2}>{t('upd_downloaded')}</WholeWordText>
       <TouchableOpacity onPress={onRestart} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
         <DecoratedText style={s.action}>{t('upd_restart')}</DecoratedText>
       </TouchableOpacity>

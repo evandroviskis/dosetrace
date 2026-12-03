@@ -182,7 +182,7 @@ test('(1 B) DTSheet: a locked sheet ignores a tap outside and Android back; no e
   assert.match(d, /\{btns\.length \? \(\s*<View style=\{stack \? s\.btnStack : s\.btnRow\}>/);
   assert.match(d, /shown\.spinner \? \(\s*<View style=\{s\.icon\}><ActivityIndicator size="small" color=\{c\[shown\.spinner\] \|\| c\.ink\} style=\{s\.spinner\} \/><\/View>/);
   assert.match(d, /onPress=\{\(\) => \{ const fn = shown\.link\.onPress; if \(!shown\.link\.keepOpen\) onClose\(\); if \(fn\) fn\(\); \}\}/);
-  assert.match(d, /shown\.body2 \? <Text style=\{\[s\.body, s\.bodyMore\]\}>\{shown\.body2\}<\/Text> : null/);
+  assert.match(d, /shown\.body2 \? <(?:Text|WholeWordText) style=\{\[s\.body, s\.bodyMore\]\}>\{shown\.body2\}<\/(?:Text|WholeWordText)> : null/);
   assert.match(src, /bodyMore: \{ marginTop: -4 \}/, 'prototype .sb + .sb: 10 between the paragraphs');
   assert.match(src, /spinner: \{ transform: \[\{ scale: 1\.4 \}\] \}/, 'prototype spin.big: 28 pt');
 });

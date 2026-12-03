@@ -73,8 +73,8 @@ test('RCL-5: the screen keeps the record\'s locked flag and draws the locked car
   assert.match(SRC, /locked: refLocked/, 'the model gets it');
   assert.match(SRC, /card\.showRemove \?/, 'Remover only when the model allows');
   assert.match(SRC, /card\.showField \?/, 'field + Aplicar only when the model allows');
-  assert.match(SRC, /card\.lockedKey \? <Text style=\{s\.couponLocked\}>\{t\(card\.lockedKey\)\}<\/Text> : null/);
-  assert.match(SRC, /card\.hintKey \? <Text style=\{s\.couponHint\}>\{t\(card\.hintKey\)\}<\/Text> : null/);
+  assert.match(SRC, /card\.lockedKey \? <(?:Text|WholeWordText) style=\{s\.couponLocked\}>\{t\(card\.lockedKey\)\}<\/(?:Text|WholeWordText)> : null/);
+  assert.match(SRC, /card\.hintKey \? <(?:Text|WholeWordText) style=\{s\.couponHint\}>\{t\(card\.hintKey\)\}<\/(?:Text|WholeWordText)> : null/);
 });
 
 test('RCL-6: Aplicar or Remover answering locked switch to the locked card, never the generic error', () => {

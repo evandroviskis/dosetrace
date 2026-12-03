@@ -14,6 +14,7 @@ import { useTheme } from '../lib/theme';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import ReferralCodeCard from '../components/ReferralCodeCard';
 import useKeyboardLift from '../components/useKeyboardLift';
+import WholeWordText from '../components/WholeWordText';
 
 export default function ReferralCodeScreen({ navigation }) {
   const { t } = useLanguage();
@@ -35,11 +36,11 @@ export default function ReferralCodeScreen({ navigation }) {
           <Svg width={11} height={18} viewBox="0 0 10 16" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Path d="M8 2 L2 8 L8 14" fill="none" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
-          <Text style={s.backText} numberOfLines={1}>{t('back')}</Text>
+          <WholeWordText style={s.backText} numberOfLines={1}>{t('back')}</WholeWordText>
         </TouchableOpacity>
       </View>
       <ScrollView {...kb.scrollProps} showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
-        <Text style={s.title} accessibilityRole="header">{t('settings_referral_code')}</Text>
+        <WholeWordText style={s.title} accessibilityRole="header">{t('settings_referral_code')}</WholeWordText>
         <View style={s.body}>
           <ReferralCodeCard kb={kb} showTitle={false} />
         </View>

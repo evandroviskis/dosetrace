@@ -153,7 +153,7 @@ test('E-A label lines: two balanced lines at a word break; one short word stays 
 test('Journey tile: "No doses logged yet" under the number while the protocol has none', () => {
   const src = read('screens/JourneyScreen.js');
   const tile = src.slice(src.indexOf("title={t('body_card_dosing_title')}"), src.indexOf("t('body_card_dosing_desc')"));
-  assert.match(tile, /level\.noLogs \? <Text[^>]*>\{t\('curve_no_logs'\)\}<\/Text> : null/);
+  assert.match(tile, /level\.noLogs \? <(?:Text|WholeWordText)[^>]*>\{t\('curve_no_logs'\)\}<\/(?:Text|WholeWordText)> : null/);
 });
 
 test('App start writes the 1.3.2 marker (fire and forget, never awaited in the auth listener)', () => {

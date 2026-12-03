@@ -26,6 +26,7 @@ import { MONO } from '../../lib/fonts';
 import { formatDate } from '../../lib/localeFormat';
 import { chartPoints, labNumberText } from '../../lib/labValue';
 import { unitSeries, dateDomain, dateX, distinctDates, labelPlan, labelPos } from '../../lib/markerChart';
+import WholeWordText from '../../components/WholeWordText';
 
 const H_ONE = 170;    // drawing height of the one chart (prototype 326 × 170)
 const H_SMALL = 128;  // each small chart when the marker has several units (picture: ~3/4 height)
@@ -78,7 +79,7 @@ export default function MarkerChart({ points, unit, language = 'en', width }) {
       {charts.map((c, k) => (
         <View key={`u${k}`}>
           {titled ? (
-            <Text style={{ fontFamily: MONO['500'], fontSize: 12, color: colors.ink3, marginTop: k === 0 ? 8 : 4 }}>{c.unit || '–'}</Text>
+            <WholeWordText style={{ fontFamily: MONO['500'], fontSize: 12, color: colors.ink3, marginTop: k === 0 ? 8 : 4 }}>{c.unit || '–'}</WholeWordText>
           ) : null}
           <Svg width={W} height={c.H}>
             {c.guides.map((y, i) => (

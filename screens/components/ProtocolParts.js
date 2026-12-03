@@ -18,6 +18,7 @@ import { localISO } from '../../lib/localDate';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { pickerButtons } from '../../lib/timeFormat';
 import { useReleaseFieldBehind } from '../../components/tapAwayKeyboard';
+import WholeWordText from '../../components/WholeWordText';
 
 // A button's action runs only after the sheet is gone: presenting the camera, the
 // photo library or another sheet while this one is still animating out fails on iOS.
@@ -99,12 +100,12 @@ export function DTSheet({ config, onClose, maxHeight }) {
       ) : null}
       {shown.meta ? (
         <View style={s.titleWrap}>
-          <Text style={s.title} accessibilityRole="header">{shown.title}</Text>
-          <Text style={s.meta}>{shown.meta}</Text>
+          <WholeWordText style={s.title} accessibilityRole="header">{shown.title}</WholeWordText>
+          <WholeWordText style={s.meta}>{shown.meta}</WholeWordText>
         </View>
-      ) : <Text style={s.title} accessibilityRole="header">{shown.title}</Text>}
-      {shown.body ? <Text style={[s.body, shown.bodyInk && s.bodyInk]}>{shown.body}</Text> : null}
-      {shown.body2 ? <Text style={[s.body, s.bodyMore]}>{shown.body2}</Text> : null}
+      ) : <WholeWordText style={s.title} accessibilityRole="header">{shown.title}</WholeWordText>}
+      {shown.body ? <WholeWordText style={[s.body, shown.bodyInk && s.bodyInk]}>{shown.body}</WholeWordText> : null}
+      {shown.body2 ? <WholeWordText style={[s.body, s.bodyMore]}>{shown.body2}</WholeWordText> : null}
       {shown.wheel ? <DTWheel columns={shown.wheel.columns} onChange={shown.wheel.onChange} /> : null}
       {shown.input ? (
         <TextInput
@@ -122,7 +123,7 @@ export function DTSheet({ config, onClose, maxHeight }) {
           accessibilityLabel={shown.title}
         />
       ) : null}
-      {shown.hint ? <Text style={s.hint}>{shown.hint}</Text> : null}
+      {shown.hint ? <WholeWordText style={s.hint}>{shown.hint}</WholeWordText> : null}
       {shown.link ? (
         <TouchableOpacity style={s.link} onPress={() => { const fn = shown.link.onPress; if (!shown.link.keepOpen) onClose(); if (fn) fn(); }} accessibilityRole="link">
           <DecoratedText style={s.linkText}>{shown.link.label}</DecoratedText>
@@ -143,12 +144,12 @@ export function DTSheet({ config, onClose, maxHeight }) {
               accessibilityRole="button"
               accessibilityState={{ disabled: btnOff(b) }}
             >
-              <Text style={[s.btnText, s[`btnText_${b.kind || 'secondary'}`]]}>{b.label}</Text>
+              <WholeWordText style={[s.btnText, s[`btnText_${b.kind || 'secondary'}`]]}>{b.label}</WholeWordText>
             </TouchableOpacity>
           ))}
         </View>
       ) : null}
-      {shown.note ? <Text style={s.note}>{shown.note}</Text> : null}
+      {shown.note ? <WholeWordText style={s.note}>{shown.note}</WholeWordText> : null}
     </>
   );
   const scrim = (
@@ -193,18 +194,18 @@ export function DTActionSheet({ config, onClose }) {
           <View style={s.actGroup}>
             {shown.heading ? (
               <View style={s.actHeadWrap}>
-                <Text style={s.actHeading}>{shown.heading}</Text>
-                {shown.title ? <Text style={[s.actTitle, s.actTitleUnder]}>{shown.title}</Text> : null}
+                <WholeWordText style={s.actHeading}>{shown.heading}</WholeWordText>
+                {shown.title ? <WholeWordText style={[s.actTitle, s.actTitleUnder]}>{shown.title}</WholeWordText> : null}
               </View>
-            ) : shown.title ? <Text style={s.actTitle}>{shown.title}</Text> : null}
+            ) : shown.title ? <WholeWordText style={s.actTitle}>{shown.title}</WholeWordText> : null}
             {shown.options.map((o, i) => (
               <TouchableOpacity key={i} style={[s.actOpt, (i > 0 || shown.title || shown.heading) && s.actSep]} onPress={() => press(o.onPress)} accessibilityRole="button">
-                <Text style={s.actOptText}>{o.label}</Text>
+                <WholeWordText style={s.actOptText}>{o.label}</WholeWordText>
               </TouchableOpacity>
             ))}
           </View>
           <TouchableOpacity style={[s.actGroup, s.actOpt]} onPress={onClose} accessibilityRole="button">
-            <Text style={[s.actOptText, s.actCancelText]}>{shown.cancelLabel}</Text>
+            <WholeWordText style={[s.actOptText, s.actCancelText]}>{shown.cancelLabel}</WholeWordText>
           </TouchableOpacity>
         </Pressable>
       </Pressable>
@@ -258,9 +259,9 @@ export function DTPickerSheet({ visible, title, doneLabel, onDone, onCancel, don
       <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={close}>
         <Pressable style={s.pickSheet} onPress={() => {}} accessibilityViewIsModal>
           <View style={s.pickHead}>
-            <Text style={s.pickTitle}>{title}</Text>
+            <WholeWordText style={s.pickTitle}>{title}</WholeWordText>
             <TouchableOpacity onPress={onDone} disabled={!!doneDisabled} style={doneDisabled ? s.pickDoneOff : null} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" accessibilityState={{ disabled: !!doneDisabled }}>
-              <Text style={s.pickDone}>{doneLabel}</Text>
+              <WholeWordText style={s.pickDone}>{doneLabel}</WholeWordText>
             </TouchableOpacity>
           </View>
           {children}
@@ -329,7 +330,7 @@ function WheelColumn({ values, index, onPick, onInteract, s }) {
       >
         {values.map((v, i) => (
           <Pressable key={i} style={s.wheelRow} onPress={() => { if (onInteract) onInteract('tap'); tapped.current = true; if (ref.current) ref.current.scrollTo({ y: i * ROW, animated: true }); setLive(i); if (i !== lastSent.current) { lastSent.current = i; onPick(i); } }}>
-            <Text style={[s.wheelText, i === live && s.wheelTextOn]} numberOfLines={1}>{v}</Text>
+            <WholeWordText style={[s.wheelText, i === live && s.wheelTextOn]} numberOfLines={1}>{v}</WholeWordText>
           </Pressable>
         ))}
       </ScrollView>
@@ -362,9 +363,9 @@ export function EndDateStep({ title, name, body, iso, minKey, monthLabels, onCha
   const now = new Date();
   return (
     <>
-      <Text style={s.title} accessibilityRole="header">{title}</Text>
-      {name ? <Text style={s.name}>{name}</Text> : null}
-      {body ? <Text style={s.body}>{body}</Text> : null}
+      <WholeWordText style={s.title} accessibilityRole="header">{title}</WholeWordText>
+      {name ? <WholeWordText style={s.name}>{name}</WholeWordText> : null}
+      {body ? <WholeWordText style={s.body}>{body}</WholeWordText> : null}
       <DTWheel columns={dateColumns(iso, now, monthLabels, opts)} onChange={(col, i) => onChange(dateAfter(iso, now, col, i, opts))} />
       {onClear ? (
         <TouchableOpacity style={s.link} onPress={onClear} accessibilityRole="button">
@@ -373,10 +374,10 @@ export function EndDateStep({ title, name, body, iso, minKey, monthLabels, onCha
       ) : null}
       <View style={s.btnStack}>
         <TouchableOpacity style={[s.btn, s.btn_primary]} onPress={onSave} accessibilityRole="button">
-          <Text style={[s.btnText, s.btnText_primary]}>{saveLabel}</Text>
+          <WholeWordText style={[s.btnText, s.btnText_primary]}>{saveLabel}</WholeWordText>
         </TouchableOpacity>
         <TouchableOpacity style={[s.btn, s.btn_secondary]} onPress={onBack} accessibilityRole="button">
-          <Text style={[s.btnText, s.btnText_secondary]}>{backLabel}</Text>
+          <WholeWordText style={[s.btnText, s.btnText_secondary]}>{backLabel}</WholeWordText>
         </TouchableOpacity>
       </View>
     </>

@@ -23,6 +23,7 @@ import { formatDate, fillDate } from '../lib/localeFormat';
 import { formatTime } from '../lib/timeFormat';
 import { pluralKey } from '../lib/plural';
 import { protocolDisplayName } from '../lib/protocolName';
+import WholeWordText from './WholeWordText';
 
 // mode: 'screen' (Settings, Today, the notification tap) | 'onboarding' (Android, phone items only).
 // resume: the item an Android screen was open on when Android closed the app (RS-4, cold return).
@@ -165,7 +166,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
       if (i > 0) segs.push({ text: ' ', bold: false });
       for (const sg of C.segments(t, p.key, p.params, p.bold)) segs.push(sg);
     });
-    return <Text style={style}>{segs.map((sg, i) => (sg.bold ? <Text key={i} style={s.bold}>{sg.text}</Text> : sg.text))}</Text>;
+    return <WholeWordText style={style}>{segs.map((sg, i) => (sg.bold ? <Text key={i} style={s.bold}>{sg.text}</Text> : sg.text))}</WholeWordText>;
   }
 
   // ── the summary card (RS-9): every item with its state as read now ──
@@ -200,10 +201,10 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
           return (
             <View key={c.id} style={[s.sumRow, i === rows.length - 1 && s.sumRowLast, c.id === focus && s.sumRowFocus]}>
               <View style={s.sumMain} accessible accessibilityLabel={`${title}: ${stateText(c)}`}>
-                <Text style={s.sumTitle}>{title}</Text>
+                <WholeWordText style={s.sumTitle}>{title}</WholeWordText>
                 <View style={s.sumState}>
                   {ok ? <FeatureIcon name="check" size={16} color={colors.ok} /> : c.state === 'block' ? <FeatureIcon name="warning" size={16} color={colors.risk} /> : null}
-                  <Text style={[s.sumStateText, { color: stateColor(c) }]}>{stateText(c)}</Text>
+                  <WholeWordText style={[s.sumStateText, { color: stateColor(c) }]}>{stateText(c)}</WholeWordText>
                 </View>
               </View>
               {openFix ? (
@@ -236,8 +237,8 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
     } else main = t(pluralKey('rc_count', health.scheduledCount, language)).replace('{n}', String(health.scheduledCount));
     return (
       <View key={key} style={s.app}>
-        <Text style={[s.appText, risk && { color: colors.risk }]}>{main}</Text>
-        {sub ? <Text style={s.appSub}>{sub}</Text> : null}
+        <WholeWordText style={[s.appText, risk && { color: colors.risk }]}>{main}</WholeWordText>
+        {sub ? <WholeWordText style={s.appSub}>{sub}</WholeWordText> : null}
       </View>
     );
   }
@@ -255,12 +256,12 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
     return (
       <View key={m.id} style={s.line}>
         <FeatureIcon name={icon} size={18} color={color} />
-        <Text style={[s.lineText, { color }]}>{msgText(m)}</Text>
+        <WholeWordText style={[s.lineText, { color }]}>{msgText(m)}</WholeWordText>
       </View>
     );
   }
   function renderMsg(m) {
-    if (m.kind === 'user') return <View key={m.id} style={s.user}><Text style={s.userText}>{tr(m.key, m.params)}</Text></View>;
+    if (m.kind === 'user') return <View key={m.id} style={s.user}><WholeWordText style={s.userText}>{tr(m.key, m.params)}</WholeWordText></View>;
     if (m.kind === 'done') return line(m, 'check', colors.ok);
     if (m.kind === 'warn') return line(m, 'alert', colors.attention);
     if (m.kind === 'note') return line(m, 'info', colors.ink2);
@@ -281,10 +282,10 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
         {m.titleKey ? (
           <View style={s.appHead}>
             <FeatureIcon name={m.icon} size={16} color={colors.ink2} />
-            <Text style={s.appTitle}>{t(m.titleKey)}</Text>
+            <WholeWordText style={s.appTitle}>{t(m.titleKey)}</WholeWordText>
           </View>
         ) : null}
-        {m.kind === 'head' ? <Text style={s.appText}>{msgText(m)}</Text> : rich(m, s.appText)}
+        {m.kind === 'head' ? <WholeWordText style={s.appText}>{msgText(m)}</WholeWordText> : rich(m, s.appText)}
       </View>
     );
     if (!m.mark) return <View key={m.id}>{bubble}</View>;
@@ -299,7 +300,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
     const label = tr(chip.key, chip.params);
     return (
       <TouchableOpacity key={chip.id} style={[s.chip, chip.primary && s.chipPrimary]} onPress={() => tap(chip.id)} accessibilityRole="button" accessibilityLabel={label}>
-        <Text style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{label}</Text>
+        <WholeWordText style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{label}</WholeWordText>
       </TouchableOpacity>
     );
   }
@@ -313,14 +314,14 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
         <View style={s.headSide}>
           {onClose ? (
             <TouchableOpacity onPress={() => onClose()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button">
-              <Text style={s.headBtn}>{t('ap_close')}</Text>
+              <WholeWordText style={s.headBtn}>{t('ap_close')}</WholeWordText>
             </TouchableOpacity>
           ) : null}
         </View>
         {/* The picture's short title; screen readers hear the screen's full name, as the door names it. */}
-        <Text style={s.headTitle} accessibilityRole="header" accessibilityLabel={t(Platform.OS === 'android' ? 'rc_setup_title' : 'settings_rc_title')}>{t('rcv_title')}</Text>
+        <WholeWordText style={s.headTitle} accessibilityRole="header" accessibilityLabel={t(Platform.OS === 'android' ? 'rc_setup_title' : 'settings_rc_title')}>{t('rcv_title')}</WholeWordText>
         <View style={[s.headSide, s.headRight]}>
-          {conv && prog.total > 0 ? <Text style={s.headCount}>{t('rcv_progress').replace('{n}', String(prog.n)).replace('{total}', String(prog.total))}</Text> : null}
+          {conv && prog.total > 0 ? <WholeWordText style={s.headCount}>{t('rcv_progress').replace('{n}', String(prog.n)).replace('{total}', String(prog.total))}</WholeWordText> : null}
         </View>
       </View>
       <View style={s.bar}><View style={[s.barFill, { width: `${prog.total ? (prog.n / prog.total) * 100 : 0}%` }]} /></View>
@@ -351,7 +352,7 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
           <View style={s.chips}>
             {chipList.map((chip) => (
               <TouchableOpacity key={chip.id} style={[s.chip, chip.primary && s.chipPrimary]} onPress={() => tap(chip.id)} accessibilityRole="button" accessibilityLabel={t(chip.key)}>
-                <Text style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{t(chip.key)}</Text>
+                <WholeWordText style={[s.chipText, chip.primary && s.chipTextPrimary]} textBreakStrategy="simple">{t(chip.key)}</WholeWordText>
               </TouchableOpacity>
             ))}
           </View>

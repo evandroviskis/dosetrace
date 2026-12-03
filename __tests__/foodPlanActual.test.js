@@ -205,10 +205,10 @@ test('PA-7: food chat after a log — "+50 g protein in your day" on the latest 
   assert.equal(tr.pt.pa_added_protein.replace('{n}', '50'), '+50 g de proteína no seu dia');
   const chat = read('screens/FoodChatScreen.js');
   assert.match(chat, /const lastTodayEntry = useMemo\(\(\) => \{[\s\S]*?x\.type === 'entry' && x\.entry_date === today[\s\S]*?\}, \[thread, today\]\);/);
-  assert.match(chat, /x\.key === lastTodayEntry && addedProtein\(x\) != null \? <Text style=\{s\.entryAdded\}>\{t\('pa_added_protein'\)\.replace\('\{n\}', formatInt\(addedProtein\(x\), language\)\)\}<\/Text> : null/);
+  assert.match(chat, /x\.key === lastTodayEntry && addedProtein\(x\) != null \? <(?:Text|WholeWordText) style=\{s\.entryAdded\}>\{t\('pa_added_protein'\)\.replace\('\{n\}', formatInt\(addedProtein\(x\), language\)\)\}<\/(?:Text|WholeWordText)> : null/);
   // FR-10 (founder 2026-11-26): the day sits in the panel fixed on top, no longer a card inside the thread.
-  assert.match(chat, /<Text style=\{s\.gHead\}>\{t\('pa_today_plan'\)\}<\/Text>\s*<PlanBars rows=\{todayBars\(dayTot, plan\)\} \/>/);
-  assert.match(chat, /dayTot\.fiber_g != null \? <Text style=\{s\.gSub\}>/, 'fiber stays as a number');
+  assert.match(chat, /<(?:Text|WholeWordText) style=\{s\.gHead\}>\{t\('pa_today_plan'\)\}<\/(?:Text|WholeWordText)>\s*<PlanBars rows=\{todayBars\(dayTot, plan\)\} \/>/);
+  assert.match(chat, /dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\}>/, 'fiber stays as a number');
   assert.match(chat, /t\('nutri_est_note'\)/, 'the AI estimate note stays');
   assert.match(chat, /setPlan\(\(await readProgressTile\(\)\.catch\(\(\) => null\)\)\?\.plan \|\| null\);/);
   // Over plan in grey (ink3), never risk / attention.
@@ -222,8 +222,8 @@ test('PA-8: food chat without a plan — the numbers as before and "Set up your 
   // FR-10: the panel fixed on top (dayTot), with or without a plan.
   const dt = chat.match(/\{dayTot \? <View style=\{s\.band\}>\{plan \? \(([\s\S]*?)<FlatList/);
   assert.ok(dt);
-  assert.match(dt[1], /<Text style=\{s\.gHead\}>\{t\('nutri_today'\)\}<\/Text>/, 'the day line as before');
-  assert.match(dt[1], /<Text style=\{s\.gNoPlan\}>\{t\('pa_no_plan'\)\}<\/Text>/);
+  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gHead\}>\{t\('nutri_today'\)\}<\/(?:Text|WholeWordText)>/, 'the day line as before');
+  assert.match(dt[1], /<(?:Text|WholeWordText) style=\{s\.gNoPlan\}>\{t\('pa_no_plan'\)\}<\/(?:Text|WholeWordText)>/);
   assert.equal(tr.en.pa_no_plan, 'Set up your plan in Progress to compare');
   assert.equal(tr.pt.pa_no_plan, 'Monte seu plano em Progresso para comparar');
 });
@@ -231,7 +231,7 @@ test('PA-8: food chat without a plan — the numbers as before and "Set up your 
 test('PA-9: Today and Journey food card — the day line becomes the bars with a plan; without one, as before', () => {
   const hero = read('screens/components/FoodLogHero.js');
   assert.match(hero, /const plan = state\.plan;/);
-  assert.match(hero, /\{!locked && plan \? <PlanBars rows=\{todayBars\(state\.dayTotal, plan\)\} short \/> : <Text style=\{s\.line\}>\{locked \? t\(state\.access\.reason === 'premium_ended' \? 'nutri_hero_locked_premium' : 'nutri_hero_locked'\) : todayLine\}<\/Text>\}/);
+  assert.match(hero, /\{!locked && plan \? <PlanBars rows=\{todayBars\(state\.dayTotal, plan\)\} short \/> : <(?:Text|WholeWordText) style=\{s\.line\}>\{locked \? t\(state\.access\.reason === 'premium_ended' \? 'nutri_hero_locked_premium' : 'nutri_hero_locked'\) : todayLine\}<\/(?:Text|WholeWordText)>\}/);
   assert.match(hero, /dayTotal: dayFoodTotal\(rows, today\), plan: tile && tile\.plan \? tile\.plan : null/);
   assert.match(hero, /const tile = await readProgressTile\(\)\.catch\(\(\) => null\);/);
   // The Journey week block and its plan line (FW-6 / FW-8) are unchanged.

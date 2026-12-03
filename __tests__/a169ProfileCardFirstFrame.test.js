@@ -120,9 +120,9 @@ test('A-169: the card is the skeleton until ready, and the loaded markup is unch
   const fn = src.slice(i, src.indexOf('function renderPremiumCard()'));
   assert.match(fn, /if \(!cardReady\) return renderProfileSkeleton\(\);/);
   // The loaded card, as before.
-  assert.match(fn, /<Text style=\{s\.avatarText\}>\{initials\}<\/Text>/);
-  assert.match(fn, /\{displayName \? \(\s*<Text style=\{s\.profileName\}>\{displayName\}<\/Text>\s*\) : null\}/);
-  assert.match(fn, /<Text style=\{s\.profileEmail\}>\{user\?\.email \|\| '—'\}<\/Text>/);
+  assert.match(fn, /<(?:Text|WholeWordText) style=\{s\.avatarText\}>\{initials\}<\/(?:Text|WholeWordText)>/);
+  assert.match(fn, /\{displayName \? \(\s*<(?:Text|WholeWordText) style=\{s\.profileName\}>\{displayName\}<\/(?:Text|WholeWordText)>\s*\) : null\}/);
+  assert.match(fn, /<(?:Text|WholeWordText) style=\{s\.profileEmail\}>\{user\?\.email \|\| '—'\}<\/(?:Text|WholeWordText)>/);
   assert.match(fn, /premium \? t\('paywall_premium'\) : t\('settings_free_plan'\)/);
   // Ready once Settings' reads settled (user + plan; the A-120 cap so a hung read never keeps it).
   assert.match(src, /whenAllSettled\(\[premiumRead\]\)\.then\(\(\) => setCardReady\(true\)\)/);
@@ -143,7 +143,7 @@ test('A-169: the skeleton reuses the A-135 pattern — its bars, dot and pulse, 
   assert.match(fn, /<Dot size=\{56\} color=\{colors\.well\}/, 'the avatar as a quiet dot');
   assert.match(fn, /<Bar [^>]*color=\{colors\.well\}/, 'bars in c.well on the card');
   assert.doesNotMatch(fn, /#[0-9a-fA-F]{3,8}\b|'white'|'black'|rgba\(/, 'theme tokens only');
-  assert.doesNotMatch(fn, /\?\?|'—'|<Text/, 'no text, no "??", no dash');
+  assert.doesNotMatch(fn, /\?\?|'—'|<(?:Text|WholeWordText)/, 'no text, no "??", no dash');
   assert.match(fn, /accessibilityLabel=\{label\}/, 'screen readers hear the app\'s "loading" once');
   assert.match(src, /<ProfileCardSkeleton s=\{s\} colors=\{colors\} label=\{t\('loading'\)\} \/>/);
   assert.match(fn, /importantForAccessibility="no-hide-descendants"/);

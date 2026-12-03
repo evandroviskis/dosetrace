@@ -87,8 +87,8 @@ test('FW-6: Journey\'s food card shows the week block (head, kcal, averages, wel
   assert.match(hero, /t\(week\.foodDays < 7 \? 'nutri_week_avg_food' : 'nutri_week_avg'\)/);
   assert.match(hero, /\.\.\.\(fiberLabel \? \[\{ k: 'f', v: week\.avgFiber, label: fiberLabel \}\] : \[\]\)/, 'no fiber number in the week: no fiber well');
   assert.match(hero, /week\.fiberDays < week\.foodDays \? t\('nutri_fiber'\) \+ ' · ' \+ t\(pluralKey\('nutri_week_days', week\.fiberDays, language\)\)/);
-  assert.match(hero, /<Text style=\{s\.weekNote\}>\{t\('nutri_week_talk'\)\}<\/Text>/);
-  assert.match(hero, /\{weekLine && !week \? <Text style=\{s\.check\}>\{weekLine\}<\/Text> : null\}/, 'Today: the one week line, as before');
+  assert.match(hero, /<(?:Text|WholeWordText) style=\{s\.weekNote\}>\{t\('nutri_week_talk'\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(hero, /\{weekLine && !week \? <(?:Text|WholeWordText) style=\{s\.check\}>\{weekLine\}<\/(?:Text|WholeWordText)> : null\}/, 'Today: the one week line, as before');
   // theme tokens only in the new styles
   const styles = hero.slice(hero.indexOf('  week: {'), hero.indexOf('  weekNote:') + 80);
   assert.doesNotMatch(styles, /#[0-9a-fA-F]{3,8}|'white'|'black'|rgba\(/);
@@ -164,7 +164,7 @@ test('FW-9 / FR-10: the chat shows today\'s total (kcal, carbs, protein, fiber w
   assert.doesNotMatch(chat, /withDayTotal/);
   assert.match(chat, /\{`\$\{formatInt\(dayTot\.kcal, language\)\} \$\{t\('cal_kcal'\)\}`\}/);
   assert.match(chat, /\{`\$\{dayTot\.carb_g\} g \$\{t\('nutri_carbs'\)\} · \$\{dayTot\.protein_g\} g \$\{t\('nutri_protein'\)\}`\}/);
-  assert.match(chat, /\{dayTot\.fiber_g != null \? <Text style=\{s\.gSub\}>\{`\$\{Math\.round\(dayTot\.fiber_g\)\} g \$\{t\('nutri_fiber'\)\}`\}<\/Text> : null\}/);
+  assert.match(chat, /\{dayTot\.fiber_g != null \? <(?:Text|WholeWordText) style=\{s\.gSub\}>\{`\$\{Math\.round\(dayTot\.fiber_g\)\} g \$\{t\('nutri_fiber'\)\}`\}<\/(?:Text|WholeWordText)> : null\}/);
 });
 
 test('FW-11: weight pace in kg and in % of the weight per week, from the weigh-ins; Premium; never below the healthy range', () => {

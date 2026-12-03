@@ -26,6 +26,7 @@ import { MONO } from '../../lib/fonts';
 import { formatDate, decimalText } from '../../lib/localeFormat';
 import { axisGutter } from '../../lib/chartAxisGutter';
 import useColumnWidth from '../../components/useColumnWidth';
+import WholeWordText from '../../components/WholeWordText';
 
 const W = 320, H = 150, TOP = 14, BOT = 114, AXIS_FONT = 11;
 const MIN_LABEL_GAP = 64; // viewBox units between date labels (a short date is ~40 wide at 11)
@@ -116,23 +117,23 @@ export default function ProgressChart({ series, language = 'en', width }) {
           <>
             <View style={s.legendItem}>
               <View style={[s.legendLine, { backgroundColor: colors.data }]} />
-              <Text style={s.legendText}>{weight.avgLabel} ({weight.unit})</Text>
+              <WholeWordText style={s.legendText}>{weight.avgLabel} ({weight.unit})</WholeWordText>
             </View>
             <View style={s.legendItem}>
               <View style={[s.legendDot, { backgroundColor: colors.data, opacity: 0.35 }]} />
-              <Text style={s.legendText}>{weight.pointLabel}</Text>
+              <WholeWordText style={s.legendText}>{weight.pointLabel}</WholeWordText>
             </View>
           </>
         ) : weight ? (
           <View style={s.legendItem}>
             <View style={[s.legendDot, { backgroundColor: colors.data }]} />
-            <Text style={s.legendText}>{weight.label} ({weight.unit})</Text>
+            <WholeWordText style={s.legendText}>{weight.label} ({weight.unit})</WholeWordText>
           </View>
         ) : null}
         {waist ? (
           <View style={s.legendItem}>
             <View style={s.legendSquare} />
-            <Text style={s.legendText}>{waist.label} ({waist.unit})</Text>
+            <WholeWordText style={s.legendText}>{waist.label} ({waist.unit})</WholeWordText>
           </View>
         ) : null}
       </View>

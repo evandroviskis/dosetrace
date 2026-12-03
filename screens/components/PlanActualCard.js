@@ -18,6 +18,7 @@ import { formatInt } from '../../lib/localeFormat';
 import { pluralKey } from '../../lib/plural';
 import { planVsActual, columnParts } from '../../lib/planActual';
 import SegmentedBar from '../../components/SegmentedBar';
+import WholeWordText from '../../components/WholeWordText';
 
 const CHART_H = 84;
 const HATCH = 5; // the hatch's step, in points
@@ -28,12 +29,12 @@ const LABEL = { kcal: 'pa_kcal', protein: 'pa_protein', carbs: 'pa_carbs' };
 function Counts({ text, values, style, boldStyle }) {
   const parts = text.split(/(\{on\}|\{above\}|\{below\})/);
   return (
-    <Text style={style}>
+    <WholeWordText style={style}>
       {parts.map((p, i) => {
         const k = p === '{on}' ? 'on' : p === '{above}' ? 'above' : p === '{below}' ? 'below' : null;
         return k ? <Text key={i} style={boldStyle}>{values[k]}</Text> : p;
       })}
-    </Text>
+    </WholeWordText>
   );
 }
 
@@ -95,7 +96,7 @@ export default function PlanActualCard({ rows, plan, todayISO }) {
 
   return (
     <View style={s.card}>
-      <Text style={s.title}>{t('pa_title')}</Text>
+      <WholeWordText style={s.title}>{t('pa_title')}</WholeWordText>
       <SegmentedBar
         items={[{ key: 7, label: t('pa_days_7') }, { key: 14, label: t('pa_days_14') }]}
         value={days}
@@ -110,21 +111,21 @@ export default function PlanActualCard({ rows, plan, todayISO }) {
           return (
             <View key={m.key} style={s.metric}>
               <View style={s.head}>
-                <Text style={s.metricName}>{t(LABEL[m.key])}</Text>
-                <Text style={s.planText}>{t(m.unit === 'g' ? 'pa_chart_plan_g' : 'pa_chart_plan_kcal').replace('{p}', fmt(m.plan))}</Text>
+                <WholeWordText style={s.metricName}>{t(LABEL[m.key])}</WholeWordText>
+                <WholeWordText style={s.planText}>{t(m.unit === 'g' ? 'pa_chart_plan_g' : 'pa_chart_plan_kcal').replace('{p}', fmt(m.plan))}</WholeWordText>
               </View>
               <View accessible accessibilityLabel={`${t(LABEL[m.key])}. ${countsText ? countsText.replace('{on}', m.counts.on).replace('{above}', m.counts.above).replace('{below}', m.counts.below) : t('pa_counts_none')}`}>
                 {width > 0 ? <Chart m={m} width={width} colors={colors} /> : <View style={{ height: CHART_H }} />}
               </View>
               {countsText
                 ? <Counts text={countsText} values={m.counts} style={s.counts} boldStyle={s.countsB} />
-                : <Text style={s.counts}>{t('pa_counts_none')}</Text>}
+                : <WholeWordText style={s.counts}>{t('pa_counts_none')}</WholeWordText>}
             </View>
           );
         })}
       </View>
       <View style={s.legend}>
-        <View style={s.lg}><View style={s.swIn} /><Text style={s.lgText}>{t('pa_legend_in')}</Text></View>
+        <View style={s.lg}><View style={s.swIn} /><WholeWordText style={s.lgText}>{t('pa_legend_in')}</WholeWordText></View>
         <View style={s.lg}>
           <Svg width={12} height={10}>
             <Defs>
@@ -134,12 +135,12 @@ export default function PlanActualCard({ rows, plan, todayISO }) {
             </Defs>
             <Rect x={0.5} y={0.5} width={11} height={9} fill="url(#pa-hatch-legend)" stroke={colors.ink2} strokeWidth={1} />
           </Svg>
-          <Text style={s.lgText}>{t('pa_legend_over')}</Text>
+          <WholeWordText style={s.lgText}>{t('pa_legend_over')}</WholeWordText>
         </View>
-        <View style={s.lg}><View style={s.swShort} /><Text style={s.lgText}>{t('pa_legend_short')}</Text></View>
+        <View style={s.lg}><View style={s.swShort} /><WholeWordText style={s.lgText}>{t('pa_legend_short')}</WholeWordText></View>
       </View>
-      <Text style={s.note}>{t('pa_note')}</Text>
-      <Text style={s.note}>{t('nutri_week_talk')}</Text>
+      <WholeWordText style={s.note}>{t('pa_note')}</WholeWordText>
+      <WholeWordText style={s.note}>{t('nutri_week_talk')}</WholeWordText>
     </View>
   );
 }

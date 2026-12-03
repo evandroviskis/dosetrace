@@ -10,6 +10,7 @@ import { useSheetGap } from '../../components/useSheetInset';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { CONTENT_MAX_WIDTH } from '../../lib/responsive';
 import { CrossMark } from '../../components/CheckMark';
+import WholeWordText from '../../components/WholeWordText';
 
 // A form closes only through its own Cancel / Save / × (never a stray tap on the scrim), so
 // nothing typed is lost. `footer` stays under the scrolling content (the export buttons).
@@ -51,12 +52,12 @@ export function SheetBar({ title, cancelLabel, onCancel, actionLabel, onAction }
   return (
     <View style={s.bar}>
       <TouchableOpacity onPress={onCancel} style={s.side} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-        <Text style={s.cancel}>{cancelLabel}</Text>
+        <WholeWordText style={s.cancel}>{cancelLabel}</WholeWordText>
       </TouchableOpacity>
-      <Text style={s.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
+      <WholeWordText style={s.title} numberOfLines={2} accessibilityRole="header">{title}</WholeWordText>
       {actionLabel ? (
         <TouchableOpacity onPress={onAction} style={[s.side, s.sideEnd]} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={s.action}>{actionLabel}</Text>
+          <WholeWordText style={s.action}>{actionLabel}</WholeWordText>
         </TouchableOpacity>
       ) : <View style={s.side} />}
     </View>
@@ -69,7 +70,7 @@ export function CloseBar({ title, onClose, closeLabel }) {
   const s = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={s.bar}>
-      <Text style={[s.head, s.grow]} accessibilityRole="header">{title}</Text>
+      <WholeWordText style={[s.head, s.grow]} accessibilityRole="header">{title}</WholeWordText>
       <TouchableOpacity onPress={onClose} style={s.round} accessibilityRole="button" accessibilityLabel={closeLabel}>
         <CrossMark size={18} color={colors.ink} strokeWidth={1.8} />
       </TouchableOpacity>
@@ -84,7 +85,7 @@ export function SheetToast({ text }) {
   if (!text) return null;
   return (
     <View style={s.toast} pointerEvents="none" accessibilityLiveRegion="polite">
-      <Text style={s.toastText}>{text}</Text>
+      <WholeWordText style={s.toastText}>{text}</WholeWordText>
     </View>
   );
 }

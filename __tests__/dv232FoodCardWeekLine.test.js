@@ -48,10 +48,10 @@ test('the card reads 6 days back and shows the week line under the day total', a
 
   const hero = read('screens/components/FoodLogHero.js');
   // Today keeps this line; Journey shows the food week block in its place (foodFiberWeek.test.js FW-6).
-  const line = hero.indexOf('{weekLine && !week ? <Text style={s.check}>{weekLine}</Text> : null}');
+  const line = hero.indexOf('{weekLine && !week ? <WholeWordText style={s.check}>{weekLine}</WholeWordText> : null}');
   assert.ok(line > 0, 'the week line is drawn');
-  assert.ok(line > hero.indexOf('<Text style={s.line}>'), 'under the day total');
-  assert.ok(line < hero.indexOf('{checkLine && <Text style={s.check}>'), 'above the check line');
+  assert.ok(line > hero.indexOf('<WholeWordText style={s.line}>'), 'under the day total');
+  assert.ok(line < hero.indexOf('{checkLine && <WholeWordText style={s.check}>'), 'above the check line');
   // The day total is written the language's way too ("~1.840 kcal" in pt, as in the picture; it was "1840").
   assert.match(hero, /replace\('\{kcal\}', formatInt\(kcal, language\)\) : t\('nutri_hero_empty'\)/);
   assert.match(hero, /const weekLine = !locked && state\.week && state\.week\.kcal > 0/);

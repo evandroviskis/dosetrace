@@ -16,6 +16,7 @@ import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useWindowSize } from '../lib/windowSize';
 import { CURVE_CARDS, cardButtons, stepText } from '../lib/curveCards';
+import WholeWordText from './WholeWordText';
 
 // The slide-in only on iOS: inside a Modal on Android a Reanimated entering keeps the first layout
 // (__tests__/foodEditorAndroidSheet.test.js); Android gets the Modal's fade.
@@ -29,11 +30,11 @@ export function CurveCardsList() {
     <View style={s.list}>
       {CURVE_CARDS.map((c, i) => (
         <View key={c.titleKey} style={[s.listItem, i > 0 && s.listSep]}>
-          <Text style={s.listTitle} accessibilityRole="header">{t(c.titleKey)}</Text>
-          <Text style={s.listBody}>{t(c.bodyKey)}</Text>
+          <WholeWordText style={s.listTitle} accessibilityRole="header">{t(c.titleKey)}</WholeWordText>
+          <WholeWordText style={s.listBody}>{t(c.bodyKey)}</WholeWordText>
         </View>
       ))}
-      <Text style={s.foot}>{t('curve_foot')}</Text>
+      <WholeWordText style={s.foot}>{t('curve_foot')}</WholeWordText>
     </View>
   );
 }
@@ -58,19 +59,19 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
           <Animated.View entering={SHEET_ENTERING} style={[s.sheet, { width: Math.min(winW - 16, 560), marginBottom: Math.max(insets.bottom, 8) + 8 }]}>
             <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} bounces={false}>
               <View style={s.grab} />
-              <Text style={s.step}>{t('body_card_dosing_title')} · {stepText(t, i)}</Text>
-              <Text style={s.title} accessibilityRole="header">{t(card.titleKey)}</Text>
-              <Text style={s.text}>{t(card.bodyKey)}</Text>
-              <Text style={s.foot}>{t('curve_foot')}</Text>
+              <WholeWordText style={s.step}>{t('body_card_dosing_title')} · {stepText(t, i)}</WholeWordText>
+              <WholeWordText style={s.title} accessibilityRole="header">{t(card.titleKey)}</WholeWordText>
+              <WholeWordText style={s.text}>{t(card.bodyKey)}</WholeWordText>
+              <WholeWordText style={s.foot}>{t('curve_foot')}</WholeWordText>
               <View style={s.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {CURVE_CARDS.map((_, j) => <View key={j} style={[s.dot, j === i && s.dotOn]} />)}
               </View>
               <View style={s.btns}>
                 <TouchableOpacity style={[s.btn, s.btnSec]} onPress={onSec} activeOpacity={0.8} accessibilityRole="button">
-                  <Text style={s.btnSecText}>{t(b.secKey)}</Text>
+                  <WholeWordText style={s.btnSecText}>{t(b.secKey)}</WholeWordText>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.btn, s.btnPri]} onPress={onPri} activeOpacity={0.85} accessibilityRole="button">
-                  <Text style={s.btnPriText}>{t(b.priKey)}</Text>
+                  <WholeWordText style={s.btnPriText}>{t(b.priKey)}</WholeWordText>
                 </TouchableOpacity>
               </View>
               {b.more ? (

@@ -9,7 +9,7 @@ const path = require('node:path');
 
 test('the tracker streak line wraps instead of being cut', () => {
   const s = fs.readFileSync(path.join(__dirname, '../screens/components/TodayTracker.js'), 'utf8');
-  const tag = s.slice(s.indexOf('<Text style={s.streakText}'), s.indexOf('<Text style={s.streakText}') + 80);
+  const tag = s.slice(s.indexOf('<WholeWordText style={s.streakText}'), s.indexOf('<WholeWordText style={s.streakText}') + 80);
   assert.doesNotMatch(tag, /numberOfLines=\{1\}/);
   assert.match(tag, /numberOfLines=\{2\}/);
 });

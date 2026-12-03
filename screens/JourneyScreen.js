@@ -50,6 +50,7 @@ import { displayColor } from '../lib/protocolColors';
 import FoodLogHero from './components/FoodLogHero';
 import DashTile, { dashTileStyles } from './components/DashTile';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
+import WholeWordText from '../components/WholeWordText';
 
 // S-26 BK-19: the events that change what the Progress tile shows. A calculator change saved
 // on the Progress page (the right page beside the tiles, which never lose focus) or a sync
@@ -187,7 +188,7 @@ export default function JourneyScreen() {
         <View style={[s.header, s.headerRow, titleFit.stacked && HEADER_STACKED]}>
           <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>
             <Text style={titleFit.cap(s.title)}>{t('tab_journey')}</Text>
-            <Text style={s.sub}>{t('journey_subtitle')}</Text>
+            <WholeWordText style={s.sub}>{t('journey_subtitle')}</WholeWordText>
           </View>
           <SearchCorner tab="Journey" alignEnd={titleFit.stacked} onSlotLayout={titleFit.onSlotLayout} measure={titleFit.measure(s.title)} />
         </View>
@@ -219,24 +220,24 @@ export default function JourneyScreen() {
             {tile ? (
               <>
                 <View style={s.num}>
-                  <Text style={s.cap}>{t(tile.avg7 ? 'cal_weight_avg7' : 'cal_weight')}</Text>
-                  <Text style={s.big}>{formatNumber(tile.weight, language)}<Text style={s.unit}> {t(tile.unit === 'lb' ? 'cal_unit_lb' : 'cal_unit_kg')}</Text></Text>
+                  <WholeWordText style={s.cap}>{t(tile.avg7 ? 'cal_weight_avg7' : 'cal_weight')}</WholeWordText>
+                  <WholeWordText style={s.big}>{formatNumber(tile.weight, language)}<Text style={s.unit}> {t(tile.unit === 'lb' ? 'cal_unit_lb' : 'cal_unit_kg')}</Text></WholeWordText>
                   {tile.since ? (
-                    <Text style={s.foot}>
+                    <WholeWordText style={s.foot}>
                       {t('cal_since_date').replace('{date}', shortDate(tile.since.date))} <Text style={s.vin}>{signedDelta(tile.since.delta)}{'\u00A0'}{t(tile.unit === 'lb' ? 'cal_unit_lb' : 'cal_unit_kg')}</Text>
-                    </Text>
+                    </WholeWordText>
                   ) : null}
                 </View>
                 <View style={[s.num, s.numSep, s.numEnd]}>
-                  <Text style={s.cap}>{t('cal_tdee')}</Text>
-                  <Text style={s.big}>{fmtInt(tile.tdee)}<Text style={s.unit}> {t('cal_kcal')}</Text></Text>
+                  <WholeWordText style={s.cap}>{t('cal_tdee')}</WholeWordText>
+                  <WholeWordText style={s.big}>{fmtInt(tile.tdee)}<Text style={s.unit}> {t('cal_kcal')}</Text></WholeWordText>
                   <View style={[s.chip, tile.measured && s.chipMeas]}>
-                    <Text style={[s.chipText, tile.measured && s.chipMeasText]}>{tile.measured ? t('hy_rc_measured_chip') : t('hy_estimated')}</Text>
+                    <WholeWordText style={[s.chipText, tile.measured && s.chipMeasText]}>{tile.measured ? t('hy_rc_measured_chip') : t('hy_estimated')}</WholeWordText>
                   </View>
                 </View>
               </>
             ) : (
-              <Text style={s.desc}>{t('cal_need_inputs')}</Text>
+              <WholeWordText style={s.desc}>{t('cal_need_inputs')}</WholeWordText>
             )}
           </DashTile>
 
@@ -260,32 +261,32 @@ export default function JourneyScreen() {
               <>
                 <View style={s.nameRow}>
                   <View style={[s.dot, { backgroundColor: displayColor(level.protocol.color) || colors.data }]} />
-                  <Text style={s.name}>{levelName}</Text>
+                  <WholeWordText style={s.name}>{levelName}</WholeWordText>
                 </View>
                 <View style={[s.num, s.numEnd]}>
-                  <Text style={s.cap}>{t('curve_current_level')}</Text>
+                  <WholeWordText style={s.cap}>{t('curve_current_level')}</WholeWordText>
                   {/* DB-9 (docs/specs/dose-in-body.md): the amount in the body, as on the curve — the band, the
                       ceiling or "Parte já no corpo: sem estudo"; an oil ester adds what is still at the injection site */}
                   {(() => {
                     const bp = level.body ? bodyLevelParts(level.body, { t, language, unit: level.unit, parent: level.parent, doses: [level.doseInUnit] }) : null;
                     if (!bp) return null;
-                    if (bp.note) return <Text style={[s.foot, s.bodyNote]}>{bp.note}</Text>;
+                    if (bp.note) return <WholeWordText style={[s.foot, s.bodyNote]}>{bp.note}</WholeWordText>;
                     return (
                       <>
-                        {bp.pre ? <Text style={s.cap}>{bp.pre}</Text> : null}
+                        {bp.pre ? <WholeWordText style={s.cap}>{bp.pre}</WholeWordText> : null}
                         <Text style={[s.big, { color: colors.data, fontSize: heroFontSize(bp.num, 34) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{bp.num}</Text>
-                        <Text style={s.cap}>{bp.unit}</Text>
+                        <WholeWordText style={s.cap}>{bp.unit}</WholeWordText>
                       </>
                     );
                   })()}
-                  {level.body && level.body.depot != null ? <Text style={[s.foot, { color: colors.depot }]}>{depotText(level.body, { t, language, unit: level.unit, parent: level.parent })}</Text> : null}
+                  {level.body && level.body.depot != null ? <WholeWordText style={[s.foot, { color: colors.depot }]}>{depotText(level.body, { t, language, unit: level.unit, parent: level.parent })}</WholeWordText> : null}
                   {/* PK-11 (founder 2026-10-26): the same line as the curve while nothing is marked complete */}
-                  {level.noLogs ? <Text style={s.foot}>{t('curve_no_logs')}</Text> : null}
-                  <View style={s.chip}><Text style={s.chipText}>{t('hy_estimated')}</Text></View>
+                  {level.noLogs ? <WholeWordText style={s.foot}>{t('curve_no_logs')}</WholeWordText> : null}
+                  <View style={s.chip}><WholeWordText style={s.chipText}>{t('hy_estimated')}</WholeWordText></View>
                 </View>
               </>
             ) : (
-              <Text style={s.desc}>{t('body_card_dosing_desc')}</Text>
+              <WholeWordText style={s.desc}>{t('body_card_dosing_desc')}</WholeWordText>
             )}
           </DashTile>
         </View>

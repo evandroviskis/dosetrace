@@ -8,6 +8,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../lib/theme';
 import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
+import WholeWordText from './WholeWordText';
 
 export const COMPOUND_OPTIONS = [
   { key: 'peptides', labelKey: 'onboarding_compound_peptides', icon: 'type_vial' },
@@ -52,7 +53,7 @@ export default function CompoundPills({ value, onToggle, t }) {
         return (
           <TouchableOpacity key={o.key} style={[s.tile, s.tileTall, on && s.tileOn]} onPress={() => onToggle(o.key)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
             <FeatureIcon name={o.icon} size={30} color={on ? colors.ink : colors.ink2} />
-            <Text style={[s.tileText, on && s.tileTextOn]}>{t(o.labelKey)}</Text>
+            <WholeWordText style={[s.tileText, on && s.tileTextOn]}>{t(o.labelKey)}</WholeWordText>
             {on ? <View style={s.tileCheck}><CheckMark size={18} color={colors.ink} /></View> : null}
           </TouchableOpacity>
         );

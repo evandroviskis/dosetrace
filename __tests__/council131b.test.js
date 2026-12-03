@@ -71,7 +71,7 @@ test('council 2: listFor gives the account\'s list and whether it was read (no e
 test('council 2: the list screen shows one ink3 line when the account has no message left', () => {
   const scr = code('screens/TeamMessagesScreen.js');
   assert.match(scr, /const \{ list, loaded \} = useTeamMessageList\(userId\);/);
-  assert.match(scr, /\{loaded && !list\.length \? \(\s*<Text style=\{s\.empty\}>\{t\('team_msgs_empty'\)\}<\/Text>/);
+  assert.match(scr, /\{loaded && !list\.length \? \(\s*<(?:Text|WholeWordText) style=\{s\.empty\}>\{t\('team_msgs_empty'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(scr, /empty: \{[^}]*color: c\.ink3/);
   const hook = code('lib/useTeamMessages.js');
   assert.match(hook, /export function useTeamMessageList\(userId\)/);

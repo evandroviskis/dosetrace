@@ -231,7 +231,7 @@ test('BF-8: the result view says which math was used', () => {
   assert.match(view, /latestMath && latestMath\.method === 'weight' \?/);
   assert.match(view, /t\(latestMath\.reason === 'range' \? 'cal_bfm_weight_line_range' : 'cal_bfm_weight_line_readings'\)/);
   // The weight-only number is the smaller one.
-  assert.match(view, /<Text style=\{\[s\.foot2, s\.grow\]\}>\{t\('cal_bfm_weight_only'\)\}<\/Text>/);
+  assert.match(view, /<(?:Text|WholeWordText) style=\{\[s\.foot2, s\.grow\]\}>\{t\('cal_bfm_weight_only'\)\}<\/(?:Text|WholeWordText)>/);
   // A result saved before this version: no record, nothing new shows (the sentence and source as before).
   assert.match(view, /t\('cal_rc_result_prefix'\)/);
 });

@@ -16,6 +16,7 @@ import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import { getCachedUser } from '../lib/supabase';
 import { teamMessages, messageWhen } from '../lib/teamMessages';
 import { useTeamMessageList } from '../lib/useTeamMessages';
+import WholeWordText from '../components/WholeWordText';
 
 export default function TeamMessagesScreen({ navigation }) {
   const { t, language, timeFormat } = useLanguage();
@@ -44,19 +45,19 @@ export default function TeamMessagesScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered}>
-        <Text style={s.title} accessibilityRole="header">{t('settings_team_messages')}</Text>
+        <WholeWordText style={s.title} accessibilityRole="header">{t('settings_team_messages')}</WholeWordText>
         {loaded && !list.length ? (
-          <Text style={s.empty}>{t('team_msgs_empty')}</Text>
+          <WholeWordText style={s.empty}>{t('team_msgs_empty')}</WholeWordText>
         ) : null}
         <View style={s.list}>
           {list.map((m) => (
             <View key={m.id} style={s.item}>
-              <Text style={s.date}>{messageWhen(m.created_at, now, t, language, timeFormat)}</Text>
-              <Text style={s.text} selectable>{m.body}</Text>
+              <WholeWordText style={s.date}>{messageWhen(m.created_at, now, t, language, timeFormat)}</WholeWordText>
+              <WholeWordText style={s.text} selectable>{m.body}</WholeWordText>
             </View>
           ))}
         </View>
-        <Text style={s.foot}>{t('team_msgs_footer')}</Text>
+        <WholeWordText style={s.foot}>{t('team_msgs_footer')}</WholeWordText>
         <View style={{ height: 40 }} />
       </ScrollView>
     </SafeAreaView>

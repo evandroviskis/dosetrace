@@ -9,6 +9,7 @@ import { useTheme } from '../../lib/theme';
 import { DTPickerSheet } from './ProtocolParts';
 import { syringeGroups, syringeMl, isMlSyringe } from '../../lib/syringes';
 import { decimalText } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 const mlText = (size, language) => decimalText(String(syringeMl(size)), language);
 
@@ -20,7 +21,7 @@ export function SyringePickerRow({ size, language, t, onPress }) {
     : t('ap_syr_row_units').replace('{ml}', mlText(size, language)).replace('{u}', String(size));
   return (
     <TouchableOpacity style={s.row} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${t('ap_syr_title')}: ${label}`}>
-      <Text style={s.rowText} numberOfLines={1}>{label}</Text>
+      <WholeWordText style={s.rowText} numberOfLines={1}>{label}</WholeWordText>
       <Svg width={9} height={15} viewBox="0 0 10 16"><Path d="M2 2l6 6-6 6" fill="none" stroke={c.ink3} strokeWidth={2} strokeLinecap="round" /></Svg>
     </TouchableOpacity>
   );
@@ -34,7 +35,7 @@ export function SyringePickerSheet({ visible, type, size, language, t, onPick, o
       <View style={s.list}>
         {syringeGroups(type).map((g) => (
           <View key={g.titleKey} style={s.group}>
-            <Text style={s.groupTitle}>{t(g.titleKey).toUpperCase()}</Text>
+            <WholeWordText style={s.groupTitle}>{t(g.titleKey).toUpperCase()}</WholeWordText>
             {g.sizes.map((sz, i) => {
               const on = Number(size) === sz;
               const label = isMlSyringe(sz)
@@ -48,7 +49,7 @@ export function SyringePickerSheet({ visible, type, size, language, t, onPick, o
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
                 >
-                  <Text style={[s.itemText, on && s.itemTextOn]}>{label}</Text>
+                  <WholeWordText style={[s.itemText, on && s.itemTextOn]}>{label}</WholeWordText>
                   {on ? (
                     <Svg width={20} height={20} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={c.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /></Svg>
                   ) : null}

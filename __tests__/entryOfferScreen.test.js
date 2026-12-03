@@ -84,7 +84,7 @@ test('EO-S7: a benefit line appears only with the server benefit_text of a serve
   assert.doesNotMatch(SRC, /eo_ref_benefit_default/);
   // 2026-11-30 (approved card): the server text goes only through lib/referralCard, which keeps it off
   // until the store offer code is proven (decisions 2026-11-20/24, __tests__/referralCard RC-1).
-  assert.match(SRC, /\{card\.benefit \? <Text style=\{s\.couponBenefit\}>\{card\.benefit\}<\/Text> : null\}/, 'only the model benefit');
+  assert.match(SRC, /\{card\.benefit \? <(?:Text|WholeWordText) style=\{s\.couponBenefit\}>\{card\.benefit\}<\/(?:Text|WholeWordText)> : null\}/, 'only the model benefit');
   assert.match(read('lib', 'referralCard.js'), /benefit = benefitOn && applied && typeof benefitText === 'string'/, 'only a server-valid applied code');
   assert.doesNotMatch(SRC, /setRefCode\((?!r\.code\)|rec\.code\)|null\))/, 'refCode only comes from a server-valid apply or the stored valid code');
 });

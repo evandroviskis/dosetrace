@@ -6,14 +6,23 @@
 // never blue. It takes its own room in the layout (lib/tabBarStyle glassBarRoom), so no screen ends
 // behind it. Colours: theme tokens glass* only (lib/theme).
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, PixelRatio } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../lib/theme';
 import { glassBarRoom } from '../lib/tabBarStyle';
 import { loadBlurView, loadBlurTargetView } from '../lib/nativeViews';
+import { LineMeasure } from './SearchCorner';
+import { tabLabelCap } from '../lib/searchCorner';
 
 const PAD = 4;
+// AS-22 (sim 2026-12-03, largest text size: "Pr…", "Ev…", "Aju…"): each label is measured on one line,
+// uncapped, in the selected weight, and stops growing where the whole label fits its tab and the lens
+// under the icon (lib/searchCorner tabLabelCap), the five at one size; never under the default size. The tab (the touch target)
+// keeps its size. ICON / GAP: the glyph and the gap above the label; LABEL_PAD: air on each side.
+const ICON = 23;
+const GAP = 2;
+const LABEL_PAD = 2;
 
 // A-206 option A (founder 2026-10-31 15:57 EDT): a real blur (expo-blur) under the capsule, the glass
 // tint (glassFill) on top of it. The bar keeps its own room in the layout (GB-3), so the blur softens the
@@ -54,6 +63,9 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
   const x = useSharedValue(0);
   const sx = useSharedValue(1);
   const blurTarget = useRef(null);
+  const fontScale = PixelRatio.getFontScale();
+  const [labelSize, setLabelSize] = useState({});
+  const onLabel = (key) => (w, h) => setLabelSize((m) => (m[key] && m[key].w === w && m[key].h === h ? m : { ...m, [key]: { w, h } }));
 
   useEffect(() => {
     if (!tabW) return;
@@ -64,6 +76,12 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
   const lens = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scaleX: sx.value }] }));
 
   const lensH = room.barHeight - PAD * 2;
+  // One size for the five labels (as drawn at the default size): the smallest cap among them.
+  const caps = fontScale > 1 ? state.routes.map((route) => {
+    const lw = labelSize[route.key] || {};
+    return tabLabelCap({ tabWidth: tabW - LABEL_PAD * 2, labelWidth: lw.w, labelHeight: lw.h, roomHeight: lensH - ICON - GAP, fontScale });
+  }).filter((k) => k != null) : [];
+  const cap = caps.length ? Math.min(...caps) : undefined;
   // With the blur, the capsule's own paint is the ground under it (what the bar's room shows anyway),
   // which keeps Android's elevation shadow; the glass tint (glassFill) sits on the blur.
   return (
@@ -104,7 +122,8 @@ export default function GlassTabBar({ state, descriptors, navigation, insets }) 
           return (
             <Pressable key={route.key} onPress={onPress} style={[s.tab, { height: lensH }]} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={options.tabBarLabel}>
               {options.tabBarIcon ? options.tabBarIcon({ focused, color, size: 23 }) : null}
-              <Text numberOfLines={1} style={[s.label, { color, fontWeight: focused ? '700' : '600' }]}>{options.tabBarLabel}</Text>
+              <Text numberOfLines={1} maxFontSizeMultiplier={cap} style={[s.label, { color, fontWeight: focused ? '700' : '600' }]}>{options.tabBarLabel}</Text>
+              {fontScale > 1 ? <LineMeasure text={options.tabBarLabel} style={[s.label, { fontWeight: '700' }]} onWidth={onLabel(route.key)} /> : null}
             </Pressable>
           );
         })}
@@ -119,6 +138,6 @@ const s = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth, elevation: 10, shadowOpacity: 1, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
   },
   lens: { position: 'absolute', left: 0, top: PAD, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: GAP },
   label: { fontSize: 10.5 },
 });

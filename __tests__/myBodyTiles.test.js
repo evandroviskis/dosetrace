@@ -179,8 +179,8 @@ test('MB2-1: Evolução\'s tile is one shared component; Journey renders the sam
   assert.match(code, /<TouchableOpacity\s+style=\{s\.tile\}\s+activeOpacity=\{0\.75\}\s+onPress=\{onPress\}\s+accessibilityRole="button"\s+accessibilityState=\{book \? \{ selected: !!selected \} : undefined\}\s*>/);
   assert.match(code, /\{book && selected \? <View pointerEvents="none" style=\{\[StyleSheet\.absoluteFill, s\.selected\]\} \/> : null\}/);
   assert.match(code, /<FeatureIcon name=\{icon\} size=\{22\} color=\{iconColor \|\| colors\.ink2\} \/>/);
-  assert.match(code, /\{tag \? <Text style=\{s\.tag\}>\{tag\}<\/Text> : <RowChevron color=\{colors\.tick\} \/>\}/);
-  assert.match(code, /<Text style=\{s\.tileTitle\}>\{breakAfterHyphens\(title\)\}<\/Text>/);
+  assert.match(code, /\{tag \? <(?:Text|WholeWordText) style=\{s\.tag\}>\{tag\}<\/(?:Text|WholeWordText)> : <RowChevron color=\{colors\.tick\} \/>\}/);
+  assert.match(code, /<(?:Text|WholeWordText) style=\{s\.tileTitle\}>\{breakAfterHyphens\(title\)\}<\/(?:Text|WholeWordText)>/);
   // Journey: the same two tiles, same icons, titles, outline and Premium tag as before.
   const tiles = elements(JOURNEY, 'DashTile');
   assert.equal(tiles.length, 2);
@@ -201,7 +201,7 @@ test('MB2-1: Evolução\'s tile is one shared component; Journey renders the sam
 
 test('MB2-1: My Body is two tiles side by side (labs left, vaccines right), Dose accumulation full width, then the footnote — phone and Fold', () => {
   const items = fnCode(BODY, 'renderHubItems');
-  assert.match(items, /<View style=\{\[s\.duo, fontScale >= 1\.3 && s\.duoStack\]\}>\s*\{renderLabTile\(\)\}\s*\{renderVaxTile\(\)\}\s*<\/View>\s*\{renderDoseCard\(inBook && rightPage\?\.type === 'curve'\)\}\s*<Text style=\{s\.hubFootnote\}>\{t\('body_hub_footnote'\)\}<\/Text>/);
+  assert.match(items, /<View style=\{\[s\.duo, fontScale >= 1\.3 && s\.duoStack\]\}>\s*\{renderLabTile\(\)\}\s*\{renderVaxTile\(\)\}\s*<\/View>\s*\{renderDoseCard\(inBook && rightPage\?\.type === 'curve'\)\}\s*<(?:Text|WholeWordText) style=\{s\.hubFootnote\}>\{t\('body_hub_footnote'\)\}<\/(?:Text|WholeWordText)>/);
   const lab = elements(fnCode(BODY, 'renderLabTile'), 'DashTile');
   const vax = elements(fnCode(BODY, 'renderVaxTile'), 'DashTile');
   assert.equal(lab.length, 1);
@@ -234,7 +234,7 @@ test('MB2-2: the Labs tile shows the number of tests, the latest test\'s day and
   assert.deepEqual(labTileSummary([]), { tests: 0, latestDate: null, latestMarkers: 0 });
   const code = fnCode(BODY, 'renderLabTile');
   assert.match(code, /\{labTile\.tests > 0 \? \(/);
-  assert.match(code, /<Text style=\{s\.big\}>\{labTile\.tests\}<Text style=\{s\.unit\}> \{labTile\.tests === 1 \? t\('body_stat_test'\) : t\('body_stat_tests'\)\}<\/Text><\/Text>/);
+  assert.match(code, /<(?:Text|WholeWordText) style=\{s\.big\}>\{labTile\.tests\}<(?:Text|WholeWordText) style=\{s\.unit\}> \{labTile\.tests === 1 \? t\('body_stat_test'\) : t\('body_stat_tests'\)\}<\/(?:Text|WholeWordText)><\/(?:Text|WholeWordText)>/);
   assert.match(code, /t\('body_tile_lab_latest'\)\.replace\('\{date\}', localeDate\(labTile\.latestDate, language, 'dayMonthAuto'\)\)/);
   assert.match(code, /\{labTile\.latestMarkers\} \{t\(pluralKey\('blood_markers', labTile\.latestMarkers, language\)\)\}/);
   assert.match(BODY, /const labTile = useMemo\(\(\) => labTileSummary\(cards\), \[cards\]\);/);
@@ -260,8 +260,8 @@ test('MB2-2: the Vaccines tile shows the number of vaccines and the latest one\'
   assert.equal(latestVaccine(null), null);
   const code = fnCode(BODY, 'renderVaxTile');
   assert.match(code, /const lastVax = latestVaccine\(vaccineList\);/);
-  assert.match(code, /<Text style=\{s\.big\}>\{n\}<Text style=\{s\.unit\}> \{n === 1 \? t\('body_stat_vaccine'\) : t\('body_stat_vaccines'\)\}<\/Text><\/Text>/);
-  assert.match(code, /<View style=\{\[s\.num, s\.numSep\]\}>\s*<Text style=\{s\.cap\}>\{t\('body_tile_vax_latest'\)\}<\/Text>\s*<Text style=\{s\.tileName\} numberOfLines=\{1\}>\{lastVax\.name\}<\/Text>/);
+  assert.match(code, /<(?:Text|WholeWordText) style=\{s\.big\}>\{n\}<(?:Text|WholeWordText) style=\{s\.unit\}> \{n === 1 \? t\('body_stat_vaccine'\) : t\('body_stat_vaccines'\)\}<\/(?:Text|WholeWordText)><\/(?:Text|WholeWordText)>/);
+  assert.match(code, /<View style=\{\[s\.num, s\.numSep\]\}>\s*<(?:Text|WholeWordText) style=\{s\.cap\}>\{t\('body_tile_vax_latest'\)\}<\/(?:Text|WholeWordText)>\s*<(?:Text|WholeWordText) style=\{s\.tileName\} numberOfLines=\{1\}>\{lastVax\.name\}<\/(?:Text|WholeWordText)>/);
   assert.match(code, /localeDate\(lastVax\.date, language, 'dayMonthAuto'\)/);
   assert.doesNotMatch(code, /next_due|nextDue|colors\.(data|risk|attention)/, 'never a schedule');
 });
@@ -286,7 +286,7 @@ test('MB2-2/MB2-3: the tile lines read as in the picture (pt, en) and naturally 
     const code = fnCode(BODY, f);
     assert.match(code, new RegExp(`renderEmptyTile\\('${desc}'\\)`), `${f}: empty state`);
   }
-  assert.match(fnCode(BODY, 'renderEmptyTile'), /<Text style=\{\[s\.desc, s\.descInk\]\}>\{t\('body_stat_none'\)\}<\/Text>\s*<Text style=\{s\.desc\}>\{t\(descKey\)\}<\/Text>/);
+  assert.match(fnCode(BODY, 'renderEmptyTile'), /<(?:Text|WholeWordText) style=\{\[s\.desc, s\.descInk\]\}>\{t\('body_stat_none'\)\}<\/(?:Text|WholeWordText)>\s*<(?:Text|WholeWordText) style=\{s\.desc\}>\{t\(descKey\)\}<\/(?:Text|WholeWordText)>/);
   // The retired hub lines left all six languages.
   for (const l of LANGS) for (const k of ['body_starred_latest', 'body_next_due']) assert.equal(T(l, k), undefined, `${l}.${k} removed`);
 });
@@ -352,7 +352,7 @@ test('MB2-4: the right page shows the journal, then a test, marker or vaccine wi
   assert.match(right, /importantForAccessibility=\{bookVaccine \? 'no-hide-descendants' : 'auto'\}/);
   // The lab journal on the right page: title (a header), + Upload, Export, then the journal; a test or marker opens in place.
   const journal = fnCode(BODY, 'renderBookJournal');
-  assert.match(journal, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>/);
+  assert.match(journal, /<(?:Text|WholeWordText) style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(journal, /onPress=\{handleUploadPress\}/);
   assert.match(journal, /\{canExportLabs && renderExportButton\(\)\}/);
   assert.match(journal, /\{renderJournalBody\(true\)\}/);

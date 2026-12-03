@@ -16,6 +16,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
 import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from '../../lib/doseEdit';
+import WholeWordText from '../../components/WholeWordText';
 
 // The local "HH:MM" of a moment, for formatTime.
 const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -67,8 +68,8 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   const pickerLocale = language === 'en' && hour12Pref(timeFormat) === false ? 'en-GB' : (LOCALES[language] || 'en-US');
   const body = (
     <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => Keyboard.dismiss()} accessibilityViewIsModal>
-      <Text style={s.title} accessibilityRole="header">{t(mode === 'time' ? 'log_change_time' : 'log_change_dose')}</Text>
-      <Text style={s.sub} numberOfLines={2}>{[name, mode === 'time' ? amountLine : whenLine].filter(Boolean).join(' · ')}</Text>
+      <WholeWordText style={s.title} accessibilityRole="header">{t(mode === 'time' ? 'log_change_time' : 'log_change_dose')}</WholeWordText>
+      <WholeWordText style={s.sub} numberOfLines={2}>{[name, mode === 'time' ? amountLine : whenLine].filter(Boolean).join(' · ')}</WholeWordText>
 
       {mode === 'time' ? (
         Platform.OS === 'ios' ? (
@@ -83,10 +84,10 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
         ) : (
           <View style={s.pickRow}>
             <TouchableOpacity style={[s.field, s.flex]} onPress={() => setAndroidPicker('date')} accessibilityRole="button">
-              <Text style={s.fieldText}>{formatDate(new Date(at), language, 'dayMonth')}</Text>
+              <WholeWordText style={s.fieldText}>{formatDate(new Date(at), language, 'dayMonth')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={s.field} onPress={() => setAndroidPicker('time')} accessibilityRole="button">
-              <Text style={s.fieldText}>{formatTime(hhmm(at), language, timeFormat)}</Text>
+              <WholeWordText style={s.fieldText}>{formatTime(hhmm(at), language, timeFormat)}</WholeWordText>
             </TouchableOpacity>
             {androidPicker && (
               <SystemPicker {...pickerButtons(t)} value={new Date(at)} mode={androidPicker} display="default" maximumDate={androidPicker === 'date' ? now : undefined}
@@ -113,18 +114,18 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
             accessibilityLabel={t('log_sheet_dose')}
             placeholderTextColor={colors.ink3}
           />
-          {unit ? <Text style={s.unit}>{unitShown}</Text> : null}
+          {unit ? <WholeWordText style={s.unit}>{unitShown}</WholeWordText> : null}
         </View>
       )}
 
-      {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Text style={s.hint}>{t(mode === 'time' ? 'log_time_hint' : 'log_dose_hint')}</Text>
+      {error ? <WholeWordText style={s.error} accessibilityLiveRegion="polite">{error}</WholeWordText> : null}
+      <WholeWordText style={s.hint}>{t(mode === 'time' ? 'log_time_hint' : 'log_dose_hint')}</WholeWordText>
       <View style={s.actions}>
         <TouchableOpacity style={[s.btn, s.btnSec]} onPress={onClose} accessibilityRole="button">
-          <Text style={s.btnSecText}>{t('cancel')}</Text>
+          <WholeWordText style={s.btnSecText}>{t('cancel')}</WholeWordText>
         </TouchableOpacity>
         <TouchableOpacity style={[s.btn, s.btnPri]} onPress={save} accessibilityRole="button">
-          <Text style={s.btnPriText}>{t('save')}</Text>
+          <WholeWordText style={s.btnPriText}>{t('save')}</WholeWordText>
         </TouchableOpacity>
       </View>
     </Pressable>

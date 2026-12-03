@@ -31,6 +31,7 @@ import AuthField from '../components/AuthField';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { DTSheet } from './components/ProtocolParts';
 import { errorSheet as errorSheetConfig } from '../lib/errorSheet';
+import WholeWordText from '../components/WholeWordText';
 
 // recovery: the link's pending session (lib/recoveryLink). The account the app may be signed
 // in to is untouched until the new password is saved (PA-76).
@@ -100,8 +101,8 @@ export default function ResetPasswordScreen({ recovery, onDone }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={s.title}>{t('reset_pw_title')}</Text>
-          <Text style={s.sub}>{t('reset_pw_sub')}</Text>
+          <WholeWordText style={s.title}>{t('reset_pw_title')}</WholeWordText>
+          <WholeWordText style={s.sub}>{t('reset_pw_sub')}</WholeWordText>
 
           <AuthField
             label={t('reset_pw_new')}
@@ -134,7 +135,7 @@ export default function ResetPasswordScreen({ recovery, onDone }) {
           >
             {loading
               ? <ActivityIndicator color={colors.onAct} />
-              : <Text style={s.btnText}>{t('reset_pw_save')}</Text>}
+              : <WholeWordText style={s.btnText}>{t('reset_pw_save')}</WholeWordText>}
           </TouchableOpacity>
           {/* A way out (Gate B re-review): drop this link and go on — the account the app is
               signed in to (if any) was never touched. */}

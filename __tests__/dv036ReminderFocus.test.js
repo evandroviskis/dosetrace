@@ -105,7 +105,7 @@ test('DV-036: the "already logged" toast shows once per reminder tap, only for a
   assert.match(block, /focusNoticeRef\.current = notifFocus\.nonce;/);
   assert.match(block, /'today_focus_already_skipped' : 'today_focus_already_taken'/);
   assert.match(block, /\.replace\('\{name\}', name\)\.replace\('\{time\}', /);
-  assert.match(TODAY, /\{focusNotice && !undoData && !takeNotice && \(\s*<View style=\{toast\.takeNoticeBar\} accessibilityLiveRegion="polite">\s*<Text style=\{s\.takeNoticeText\}>\{focusNotice\}<\/Text>/);
+  assert.match(TODAY, /\{focusNotice && !undoData && !takeNotice && \(\s*<View style=\{toast\.takeNoticeBar\} accessibilityLiveRegion="polite">\s*<(?:Text|WholeWordText) style=\{s\.takeNoticeText\}>\{focusNotice\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('DV-036: the notification button keeps its behaviour (same target, cancels ti + 1)', () => {

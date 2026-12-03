@@ -45,7 +45,7 @@ test('the German tile titles that are hyphenated compounds come out breakable', 
 test('DashTile renders its title through breakAfterHyphens', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens', 'components', 'DashTile.js'), 'utf8');
   assert.match(src, /require\('\.\.\/\.\.\/lib\/textBreaks'\)|from '\.\.\/\.\.\/lib\/textBreaks'/);
-  assert.match(src, /<Text style=\{s\.tileTitle\}[^>]*>\{breakAfterHyphens\(title\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.tileTitle\}[^>]*>\{breakAfterHyphens\(title\)\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('the lab journal page titles use the same break (same word, larger type)', () => {

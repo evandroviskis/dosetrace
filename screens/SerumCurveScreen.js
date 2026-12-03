@@ -69,6 +69,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import HelpMark from '../components/HelpMark';
 import { CurveCardsSheet } from '../components/CurveCards';
 import { takeFirstOpen, learnMoreRoute } from '../lib/curveCards';
+import WholeWordText from '../components/WholeWordText';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ALine = Animated.createAnimatedComponent(Line);
@@ -962,11 +963,11 @@ export default function SerumCurveScreen({ embedded = false }) {
   const titleBlock = (
     <View>
       <View style={s.titleRow}>
-        <Text style={[s.title, s.titleText]} accessibilityRole="header">{t('body_card_dosing_title')}</Text>
+        <WholeWordText style={[s.title, s.titleText]} accessibilityRole="header">{t('body_card_dosing_title')}</WholeWordText>
         <HelpMark onPress={() => setCardsOpen(true)} />
       </View>
-      <Text style={s.titleSub}>{t('curve_sub')}</Text>
-      <Text style={s.titleFixed}>{t('curve_fixed')}</Text>
+      <WholeWordText style={s.titleSub}>{t('curve_sub')}</WholeWordText>
+      <WholeWordText style={s.titleFixed}>{t('curve_fixed')}</WholeWordText>
     </View>
   );
   // CE-5: "Saiba mais" opens the FAQ at the curve's questions, once the sheet has gone.
@@ -984,7 +985,7 @@ export default function SerumCurveScreen({ embedded = false }) {
           >
             <View style={s.backRow}>
               <View style={s.backChev}><RowChevron color={colors.ink} /></View>
-              <Text style={s.back}>{backLabel}</Text>
+              <WholeWordText style={s.back}>{backLabel}</WholeWordText>
             </View>
           </TouchableOpacity>
         </View>
@@ -995,11 +996,11 @@ export default function SerumCurveScreen({ embedded = false }) {
           <View style={{ paddingHorizontal: 16 }}>{titleBlock}</View>
           <View style={s.emptyWrap}>
             <View style={s.emptyIcon}><FeatureIcon name="curve" size={44} color={colors.ink3} /></View>
-            <Text style={s.emptyTitle}>{t('curve_empty_title')}</Text>
+            <WholeWordText style={s.emptyTitle}>{t('curve_empty_title')}</WholeWordText>
             {notChartedLines().length ? (
-              notChartedLines().map((line, i) => <Text key={line} style={[s.emptySub, i > 0 && { marginTop: 8 }]}>{line}</Text>)
+              notChartedLines().map((line, i) => <WholeWordText key={line} style={[s.emptySub, i > 0 && { marginTop: 8 }]}>{line}</WholeWordText>)
             ) : (
-              <Text style={s.emptySub}>{t('curve_empty_sub')}</Text>
+              <WholeWordText style={s.emptySub}>{t('curve_empty_sub')}</WholeWordText>
             )}
           </View>
         </View>
@@ -1016,12 +1017,12 @@ export default function SerumCurveScreen({ embedded = false }) {
             accessibilityLabel={t('curve_choose_title')}
           >
             {model && model.series.map(ser => <View key={ser.id} style={[s.dot, { backgroundColor: ser.color }]} />)}
-            <Text style={s.pickText} numberOfLines={2}>{buttonLabel}</Text>
+            <WholeWordText style={s.pickText} numberOfLines={2}>{buttonLabel}</WholeWordText>
             <Svg width={18} height={18} viewBox="0 0 24 24">
               <Path d="M6.5 9.5 12 15l5.5-5.5" fill="none" stroke={colors.ink3} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           </TouchableOpacity>
-          {notChartedLines().map(line => <Text key={line} style={s.notCharted}>{line}</Text>)}
+          {notChartedLines().map(line => <WholeWordText key={line} style={s.notCharted}>{line}</WholeWordText>)}
 
           {/* AD-96 B copy, option B (founder 2026-10-26): for accounts that had the old curve, a card
               above the chart until "Got it" — facts only, never a judgement of the level (lib/curveNotice) */}
@@ -1029,9 +1030,9 @@ export default function SerumCurveScreen({ embedded = false }) {
             <View style={s.noticeCard}>
               <View style={s.noticeHead}>
                 <FeatureIcon name="info" size={18} color={colors.ink2} />
-                <Text style={s.noticeTitle}>{t('curve_logged_notice_title')}</Text>
+                <WholeWordText style={s.noticeTitle}>{t('curve_logged_notice_title')}</WholeWordText>
               </View>
-              <Text style={s.noticeBody}>{t('curve_logged_notice_body')}</Text>
+              <WholeWordText style={s.noticeBody}>{t('curve_logged_notice_body')}</WholeWordText>
               <TouchableOpacity
                 onPress={() => { setNoticeOn(false); dismissCurveNotice(); }}
                 style={s.noticeBtn}
@@ -1050,51 +1051,51 @@ export default function SerumCurveScreen({ embedded = false }) {
               <>
               <View style={s.heroRow}>
                 <View style={s.heroCol}>
-                  <Text style={s.foot}>{t('curve_level_now')}</Text>
+                  <WholeWordText style={s.foot}>{t('curve_level_now')}</WholeWordText>
                   {/* DB-9: the body level — the band's words small, its numbers large (lib/doseInBody bodyLevelParts) */}
-                  {heroParts.note ? <Text style={s.heroNote}>{heroParts.note}</Text> : (
+                  {heroParts.note ? <WholeWordText style={s.heroNote}>{heroParts.note}</WholeWordText> : (
                     <>
-                      {heroParts.pre ? <Text style={s.heroPre}>{heroParts.pre}</Text> : null}
-                      <Text style={[s.heroNum, { color: colors.data, fontSize: heroFontSize(heroParts.num, 56), lineHeight: heroFontSize(heroParts.num, 56) + 4 }]} numberOfLines={1}>
+                      {heroParts.pre ? <WholeWordText style={s.heroPre}>{heroParts.pre}</WholeWordText> : null}
+                      <WholeWordText style={[s.heroNum, { color: colors.data, fontSize: heroFontSize(heroParts.num, 56), lineHeight: heroFontSize(heroParts.num, 56) + 4 }]} numberOfLines={1}>
                         {heroParts.num}
-                      </Text>
-                      <Text style={s.heroUnit}>{heroParts.unit}</Text>
+                      </WholeWordText>
+                      <WholeWordText style={s.heroUnit}>{heroParts.unit}</WholeWordText>
                     </>
                   )}
                 </View>
-                <View style={s.chip}><Text style={s.chipText}>{t('hy_estimated')}</Text></View>
+                <View style={s.chip}><WholeWordText style={s.chipText}>{t('hy_estimated')}</WholeWordText></View>
               </View>
               {/* DB-2 / DB-3: the oil still at the injection site — its own colour, its own line, never added to the body */}
-              {single.body && single.body.depot != null ? <Text style={s.depotLine}>{bodyDepot(single, single.body)}</Text> : null}
+              {single.body && single.body.depot != null ? <WholeWordText style={s.depotLine}>{bodyDepot(single, single.body)}</WholeWordText> : null}
               {/* PK-11 (founder 2026-10-26): the same line as the Journey tile while nothing is marked complete */}
-              {!hasLoggedDose(single.p, doseLogs, model.now) ? <Text style={s.heroFoot}>{t('curve_no_logs')}</Text> : null}
+              {!hasLoggedDose(single.p, doseLogs, model.now) ? <WholeWordText style={s.heroFoot}>{t('curve_no_logs')}</WholeWordText> : null}
               </>
             ) : (
               <>
                 {model && model.series.map(ser => (
                   <View key={`h-${ser.id}`} style={s.heroMultiRow}>
                     <View style={[s.dot, { backgroundColor: ser.color }]} />
-                    <Text style={s.readoutName} numberOfLines={2}>{ser.name}</Text>
+                    <WholeWordText style={s.readoutName} numberOfLines={2}>{ser.name}</WholeWordText>
                     <View style={s.valCol}>
-                      <Text style={s.readoutVal}>{bodyText(ser, ser.body)}</Text>
-                      {ser.body && ser.body.depot != null ? <Text style={s.depotSmall}>{bodyDepot(ser, ser.body)}</Text> : null}
+                      <WholeWordText style={s.readoutVal}>{bodyText(ser, ser.body)}</WholeWordText>
+                      {ser.body && ser.body.depot != null ? <WholeWordText style={s.depotSmall}>{bodyDepot(ser, ser.body)}</WholeWordText> : null}
                     </View>
                   </View>
                 ))}
                 {model && model.series.filter(ser => !hasLoggedDose(ser.p, doseLogs, model.now)).map(ser => (
-                  <Text key={`nl-${ser.id}`} style={s.heroFoot}>{t('curve_no_logs_named').replace('{name}', ser.name)}</Text>
+                  <WholeWordText key={`nl-${ser.id}`} style={s.heroFoot}>{t('curve_no_logs_named').replace('{name}', ser.name)}</WholeWordText>
                 ))}
-                <View style={s.chip}><Text style={s.chipText}>{t('hy_estimated')}</Text></View>
+                <View style={s.chip}><WholeWordText style={s.chipText}>{t('hy_estimated')}</WholeWordText></View>
               </>
             )}
-            <Text style={s.rangeLabel}>
+            <WholeWordText style={s.rangeLabel}>
               {hourMode ? `${t('curve_last_hours')} ${hourWin.past}\u00A0${hu}` : `${t('curve_last_days')} ${pastDays}${du}`}{single ? ` · ${single.dosesInWindow} ${t(isOne(single.dosesInWindow, language) ? 'log_dose' : 'log_doses')}` : ''} · {hourMode ? `+${hourWin.future}\u00A0${hu}` : `+${futureDays}${du}`} {t('curve_projection')}
               {model && model.max > 0 && peakText ? ` · ${t('curve_peak')} ${peakText}` : ''}
-            </Text>
+            </WholeWordText>
             {/* A-30 (a): a fixed label — the part before the protocol was added is estimated from
                 the start date (the dashed line on the chart marks where it ends) */}
             {model && model.max > 0 && model.estBefore ? (
-              <Text style={s.rangeLabel}>{t('curve_estimated_before').replace('{date}', formatDate(new Date(model.estBefore), language, 'dayMonth') || '')}</Text>
+              <WholeWordText style={s.rangeLabel}>{t('curve_estimated_before').replace('{date}', formatDate(new Date(model.estBefore), language, 'dayMonth') || '')}</WholeWordText>
             ) : null}
 
             {/* a touch on the chart skips the opening moment to its end */}
@@ -1251,58 +1252,58 @@ export default function SerumCurveScreen({ embedded = false }) {
             <Animated.View style={[{ height: 16, marginLeft: AXIS_W, marginTop: 6 }, axisStyle]} onLayout={(e) => setAxisW(e.nativeEvent.layout.width)}>
               {/* A-101a: an end label that would touch "Now" is left out (lib/curveAxis). */}
               {axisShow.showLeft ? (
-                <Text style={[s.axisLabel, { position: 'absolute', left: 0 }]} onLayout={(e) => setAxisLeftW(e.nativeEvent.layout.width)}>{hourMode ? `−${hourWin.past}\u00A0${hu}` : `−${pastDays}${du}`}</Text>
+                <WholeWordText style={[s.axisLabel, { position: 'absolute', left: 0 }]} onLayout={(e) => setAxisLeftW(e.nativeEvent.layout.width)}>{hourMode ? `−${hourWin.past}\u00A0${hu}` : `−${pastDays}${du}`}</WholeWordText>
               ) : null}
               {axisShow.showRight ? (
-                <Text style={[s.axisLabel, { position: 'absolute', right: 0 }]} onLayout={(e) => setAxisRightW(e.nativeEvent.layout.width)}>{hourMode ? `+${hourWin.future}\u00A0${hu}` : `+${futureDays}${du}`}</Text>
+                <WholeWordText style={[s.axisLabel, { position: 'absolute', right: 0 }]} onLayout={(e) => setAxisRightW(e.nativeEvent.layout.width)}>{hourMode ? `+${hourWin.future}\u00A0${hu}` : `+${futureDays}${du}`}</WholeWordText>
               ) : null}
               {model && (
-                <Text style={[s.axisNow, { position: 'absolute', left: nowLabelLeft }]} onLayout={(e) => setAxisNowW(e.nativeEvent.layout.width)}>
+                <WholeWordText style={[s.axisNow, { position: 'absolute', left: nowLabelLeft }]} onLayout={(e) => setAxisNowW(e.nativeEvent.layout.width)}>
                   {t('curve_now')}
-                </Text>
+                </WholeWordText>
               )}
             </Animated.View>
 
             {noStudy ? (
               <View style={s.noStudy}>
                 <FeatureIcon name="warning" size={16} color={colors.attention} />
-                <Text style={s.noStudyText}>{noStudy}</Text>
+                <WholeWordText style={s.noStudyText}>{noStudy}</WholeWordText>
               </View>
             ) : null}
             {bodyNotes.length ? (
               <View style={s.bodyNotes}>
-                {bodyNotes.map((n) => <Text key={n.id} style={s.foot}>{n.text}</Text>)}
+                {bodyNotes.map((n) => <WholeWordText key={n.id} style={s.foot}>{n.text}</WholeWordText>)}
               </View>
             ) : null}
 
             {/* Legend (part 17): estimate · projection · scheduled doses */}
             <View style={s.legendKeys}>
-              <View style={s.legendKey}><View style={s.lgSolid} /><Text style={s.legendKeyText}>{t('curve_lg_estimate')}</Text></View>
+              <View style={s.legendKey}><View style={s.lgSolid} /><WholeWordText style={s.legendKeyText}>{t('curve_lg_estimate')}</WholeWordText></View>
               {/* DB-1 / DB-3 / DB-6: the band, the ceiling and the depot each name themselves */}
               {model && model.series.some((x) => x.drawKind === 'band') ? (
-                <View style={s.legendKey}><View style={s.lgBand} /><Text style={s.legendKeyText}>{t('body_lg_band')}</Text></View>
+                <View style={s.legendKey}><View style={s.lgBand} /><WholeWordText style={s.legendKeyText}>{t('body_lg_band')}</WholeWordText></View>
               ) : null}
               {model && model.series.some((x) => x.drawKind === 'ceiling') ? (
-                <View style={s.legendKey}><View style={s.lgSolid} /><Text style={s.legendKeyText}>{t('body_lg_ceiling')}</Text></View>
+                <View style={s.legendKey}><View style={s.lgSolid} /><WholeWordText style={s.legendKeyText}>{t('body_lg_ceiling')}</WholeWordText></View>
               ) : null}
               {model && model.series.some((x) => x.drawKind === 'depotOnly') ? (
-                <View style={s.legendKey}><View style={s.lgDepot} /><Text style={s.legendKeyText}>{t('body_lg_depot')}</Text></View>
+                <View style={s.legendKey}><View style={s.lgDepot} /><WholeWordText style={s.legendKeyText}>{t('body_lg_depot')}</WholeWordText></View>
               ) : null}
               {/* AD-96 B copy: the start-date line's own key, only while that line is inside the window */}
               {model && model.max > 0 && model.estBefore && model.estBefore > model.start ? (
-                <View style={s.legendKey}><View style={s.lgEst}>{[0, 1].map(k => <View key={k} style={s.lgEstBit} />)}</View><Text style={s.legendKeyText}>{t('curve_lg_declared')}</Text></View>
+                <View style={s.legendKey}><View style={s.lgEst}>{[0, 1].map(k => <View key={k} style={s.lgEstBit} />)}</View><WholeWordText style={s.legendKeyText}>{t('curve_lg_declared')}</WholeWordText></View>
               ) : null}
-              <View style={s.legendKey}><View style={s.lgDash}>{[0, 1, 2].map(k => <View key={k} style={s.lgDashBit} />)}</View><Text style={s.legendKeyText}>{t('curve_lg_projection')}</Text></View>
-              <View style={s.legendKey}><View style={s.lgTick} /><Text style={s.legendKeyText}>{t('curve_lg_doses')}</Text></View>
+              <View style={s.legendKey}><View style={s.lgDash}>{[0, 1, 2].map(k => <View key={k} style={s.lgDashBit} />)}</View><WholeWordText style={s.legendKeyText}>{t('curve_lg_projection')}</WholeWordText></View>
+              <View style={s.legendKey}><View style={s.lgTick} /><WholeWordText style={s.legendKeyText}>{t('curve_lg_doses')}</WholeWordText></View>
               {/* DV-072 C: the hollow tick — a planned dose the Dose log does not show as Taken */}
-              <View style={s.legendKey}><View style={s.lgTickHollow} /><Text style={s.legendKeyText}>{t('curve_lg_not_taken')}</Text></View>
+              <View style={s.legendKey}><View style={s.lgTickHollow} /><WholeWordText style={s.legendKeyText}>{t('curve_lg_not_taken')}</WholeWordText></View>
             </View>
             {/* AD-96 B (R4): a dose counts at the time it was marked, not at its scheduled tick */}
-            <Text style={s.markedNote}>{t('curve_marked_time_note')}</Text>
+            <WholeWordText style={s.markedNote}>{t('curve_marked_time_note')}</WholeWordText>
 
             {/* Projection horizon: the shared bar */}
             <View style={s.fld}>
-              <Text style={s.fldLabel}>{t(hourMode ? 'curve_hours_label' : 'curve_project_ahead')}</Text>
+              <WholeWordText style={s.fldLabel}>{t(hourMode ? 'curve_hours_label' : 'curve_project_ahead')}</WholeWordText>
               <SegmentedBar
                 accessibilityLabel={t(hourMode ? 'curve_hours_label' : 'curve_project_ahead')}
                 items={hourMode ? HOUR_PRESETS.map(h => ({ key: h, label: `${h}\u00A0${hu}` })) : FUTURE_PRESETS.map(d => ({ key: d, label: `+${d}${du}` }))}
@@ -1311,7 +1312,7 @@ export default function SerumCurveScreen({ embedded = false }) {
               />
             </View>
             {/* CE-3: the chart card ends with the estimate footer */}
-            <Text style={s.chartFoot}>{t('curve_foot')}</Text>
+            <WholeWordText style={s.chartFoot}>{t('curve_foot')}</WholeWordText>
           </View>
 
           {single ? (
@@ -1319,59 +1320,59 @@ export default function SerumCurveScreen({ embedded = false }) {
             <>
             <View style={s.curvestats}>
               <View style={s.statCol}>
-                <Text style={s.statCap}>{t('curve_current_level')}</Text>
+                <WholeWordText style={s.statCap}>{t('curve_current_level')}</WholeWordText>
                 {single.drawKind === 'value' && single.body.kind === 'value' && heroParts.unit === unitLbl ? (
                 <View style={s.statNumRow}>
-                  <Text style={[s.statNum, s.measure]} onLayout={(e) => setLevelW(Math.ceil(e.nativeEvent.layout.width) + 2)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{heroParts.num}</Text>
+                  <WholeWordText style={[s.statNum, s.measure]} onLayout={(e) => setLevelW(Math.ceil(e.nativeEvent.layout.width) + 2)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{heroParts.num}</WholeWordText>
                   <Animated.View style={statBump}>
                     <AnimatedNumber key={language} value={statLevel} format={numFmt} style={[s.statNum, { color: colors.data }]} width={levelW != null ? levelW : numW(heroParts.num)} />
                   </Animated.View>
-                  <Text style={s.statUnit}>{heroParts.unit}</Text>
+                  <WholeWordText style={s.statUnit}>{heroParts.unit}</WholeWordText>
                 </View>
                 ) : (
                   // DB-9: a band, a ceiling or "sem estudo" is words and two numbers — set as text, never one number
-                  <Text style={s.statText} numberOfLines={4}>{heroParts.note || [heroParts.pre, heroParts.num].filter(Boolean).join(' ')}{heroParts.note ? '' : `\u00A0${heroParts.unit}`}</Text>
+                  <WholeWordText style={s.statText} numberOfLines={4}>{heroParts.note || [heroParts.pre, heroParts.num].filter(Boolean).join(' ')}{heroParts.note ? '' : `\u00A0${heroParts.unit}`}</WholeWordText>
                 )}
               </View>
               <View style={s.statCol}>
-                <Text style={s.statCap}>{t('curve_half_life')}</Text>
+                <WholeWordText style={s.statCap}>{t('curve_half_life')}</WholeWordText>
                 <View style={s.statNumRow}>
-                  <Text style={s.statNum}>{hl.num}</Text>
-                  <Text style={s.statUnit}>{hl.unit}</Text>
+                  <WholeWordText style={s.statNum}>{hl.num}</WholeWordText>
+                  <WholeWordText style={s.statUnit}>{hl.unit}</WholeWordText>
                 </View>
               </View>
               <View style={s.statCol}>
-                <Text style={s.statCap}>{t('curve_doses_in_level')}</Text>
+                <WholeWordText style={s.statCap}>{t('curve_doses_in_level')}</WholeWordText>
                 <AnimatedNumber value={statDoses} format={cntFmt} style={s.statNum} width={numW(single.dosesInLevel)} />
               </View>
             </View>
             {/* A-160 option B: what the count means, in one line under the numbers (picture .cfoot) */}
-            <Text style={s.statNote}>{t('curve_doses_in_level_note')}</Text>
+            <WholeWordText style={s.statNote}>{t('curve_doses_in_level_note')}</WholeWordText>
             </>
           ) : (
             // Multiple compounds → a legend, one row each, sharing the y-scale.
             <View style={s.list}>
-              <Text style={[s.statCap, { paddingTop: 14 }]}>{t('curve_current_level')}</Text>
+              <WholeWordText style={[s.statCap, { paddingTop: 14 }]}>{t('curve_current_level')}</WholeWordText>
               {model && model.series.map(ser => (
                 <View key={ser.id} style={s.legendRow}>
                   <View style={[s.dot, { backgroundColor: ser.color }]} />
                   <View style={s.legendNameCol}>
-                    <Text style={s.legendName} numberOfLines={2}>{ser.name}</Text>
-                    <Text style={[s.legendTier, { color: tierCfg[ser.entry.tier].fg }]} numberOfLines={1}>
+                    <WholeWordText style={s.legendName} numberOfLines={2}>{ser.name}</WholeWordText>
+                    <WholeWordText style={[s.legendTier, { color: tierCfg[ser.entry.tier].fg }]} numberOfLines={1}>
                       {tierCfg[ser.entry.tier].label}
-                    </Text>
+                    </WholeWordText>
                   </View>
-                  <Text style={s.legendLevel} numberOfLines={3}>{bodyText(ser, ser.body)}</Text>
-                  <Text style={s.legendHalf}>t½ {halfLifeLabel(ser.entry.hours, language, du)}</Text>
+                  <WholeWordText style={s.legendLevel} numberOfLines={3}>{bodyText(ser, ser.body)}</WholeWordText>
+                  <WholeWordText style={s.legendHalf}>t½ {halfLifeLabel(ser.entry.hours, language, du)}</WholeWordText>
                 </View>
               ))}
               {showCombined && model && model.combined.map(c => (
                 <View key={c.id} style={s.legendRow}>
                   <View style={[s.combinedSwatch, { backgroundColor: colors.ink }]} />
-                  <Text style={[s.legendName, { flex: 1, fontWeight: '700' }]} numberOfLines={1}>
+                  <WholeWordText style={[s.legendName, { flex: 1, fontWeight: '700' }]} numberOfLines={1}>
                     {t('curve_combined')} · {t(`substance_${c.substance}`)}
-                  </Text>
-                  <Text style={[s.legendLevel, { fontWeight: '700' }]} numberOfLines={3}>{bodyText(c, c.body)}</Text>
+                  </WholeWordText>
+                  <WholeWordText style={[s.legendLevel, { fontWeight: '700' }]} numberOfLines={3}>{bodyText(c, c.body)}</WholeWordText>
                   <Text style={s.legendHalf}> </Text>
                 </View>
               ))}
@@ -1382,8 +1383,8 @@ export default function SerumCurveScreen({ embedded = false }) {
           {model && model.hasGroups && (
             <View style={s.toggleRow}>
               <View style={{ flex: 1 }}>
-                <Text style={s.toggleLabel}>{t('curve_combined_toggle')}</Text>
-                <Text style={s.toggleHint}>{t('curve_combined_hint')}</Text>
+                <WholeWordText style={s.toggleLabel}>{t('curve_combined_toggle')}</WholeWordText>
+                <WholeWordText style={s.toggleHint}>{t('curve_combined_hint')}</WholeWordText>
               </View>
               <GradSwitch
                 value={showCombined}
@@ -1396,25 +1397,25 @@ export default function SerumCurveScreen({ embedded = false }) {
           {/* Council 2026-10-27: the date estimate is the paid curve's answer — it stays open (not collapsed). */}
           {!hourMode && (
             <View style={s.card}>
-              <Text style={s.cardHead}>{t('curve_readout_title')}</Text>
+              <WholeWordText style={s.cardHead}>{t('curve_readout_title')}</WholeWordText>
               {/* Part 19: the next three dose days, "Other date" (the wheel), then bloodwork dates. */}
               <View style={s.chips}>
                 {upcoming.slice(0, 3).map(d => {
                   const on = readoutDate === d;
                   return (
                     <TouchableOpacity key={d} style={[s.pill, on && s.pillOn]} onPress={() => pickDate(d)} accessibilityRole="button" accessibilityState={{ selected: on }}>
-                      <Text style={[s.pillText, on && s.pillTextOn]}>{chipDay(d)}</Text>
+                      <WholeWordText style={[s.pillText, on && s.pillTextOn]}>{chipDay(d)}</WholeWordText>
                     </TouchableOpacity>
                   );
                 })}
                 <TouchableOpacity style={[s.pill, customDate && s.pillOn]} onPress={() => setShowReadoutPicker(true)} accessibilityRole="button" accessibilityState={{ selected: customDate }}>
-                  <Text style={[s.pillText, customDate && s.pillTextOn]}>{customDate ? dateLong(readoutDate) : t('curve_other_date')}</Text>
+                  <WholeWordText style={[s.pillText, customDate && s.pillTextOn]}>{customDate ? dateLong(readoutDate) : t('curve_other_date')}</WholeWordText>
                 </TouchableOpacity>
               </View>
   
               {labChips.length > 0 && (
                 <>
-                  <Text style={s.foot}>{t('curve_readout_lab_hint')}</Text>
+                  <WholeWordText style={s.foot}>{t('curve_readout_lab_hint')}</WholeWordText>
                   <View style={s.chips}>
                     {labChips.map(d => {
                       const on = readoutDate === d;
@@ -1426,9 +1427,9 @@ export default function SerumCurveScreen({ embedded = false }) {
                           accessibilityRole="button"
                           accessibilityState={{ selected: on }}
                         >
-                          <Text style={[s.pillText, on && s.pillTextOn]}>
+                          <WholeWordText style={[s.pillText, on && s.pillTextOn]}>
                             {t('curve_bloodwork_chip').replace('{date}', formatDate(d, language, 'dayMonth'))}
-                          </Text>
+                          </WholeWordText>
                         </TouchableOpacity>
                       );
                     })}
@@ -1443,26 +1444,26 @@ export default function SerumCurveScreen({ embedded = false }) {
                   {model && model.series.map(ser => (
                     <View key={`ro-${ser.id}`} style={s.readoutRow}>
                       <View style={[s.dot, { backgroundColor: ser.color }]} />
-                      <Text style={s.readoutName} numberOfLines={3}>{ser.name} · {readoutShort}</Text>
+                      <WholeWordText style={s.readoutName} numberOfLines={3}>{ser.name} · {readoutShort}</WholeWordText>
                       <View style={s.valCol}>
-                        <Text style={s.readoutVal}>{readoutT < model.start ? '—' : bodyText(ser, readoutBody(ser, readoutT))}</Text>
-                        {readoutT >= model.start && ser.lines.depotLayer ? <Text style={s.depotSmall}>{bodyDepot(ser, readoutBody(ser, readoutT))}</Text> : null}
+                        <WholeWordText style={s.readoutVal}>{readoutT < model.start ? '—' : bodyText(ser, readoutBody(ser, readoutT))}</WholeWordText>
+                        {readoutT >= model.start && ser.lines.depotLayer ? <WholeWordText style={s.depotSmall}>{bodyDepot(ser, readoutBody(ser, readoutT))}</WholeWordText> : null}
                       </View>
                     </View>
                   ))}
                   {showCombined && model && model.combined.map(c => (
                     <View key={`ro-${c.id}`} style={s.readoutRow}>
                       <View style={[s.combinedSwatch, { backgroundColor: colors.ink }]} />
-                      <Text style={[s.readoutName, { fontWeight: '700' }]} numberOfLines={2}>
+                      <WholeWordText style={[s.readoutName, { fontWeight: '700' }]} numberOfLines={2}>
                         {t('curve_combined')} · {t(`substance_${c.substance}`)} · {readoutShort}
-                      </Text>
-                      <Text style={s.readoutVal}>
+                      </WholeWordText>
+                      <WholeWordText style={s.readoutVal}>
                         {readoutT < model.start ? '—' : bodyText(c, addBodyLevels(c.members.map((mid) => (seriesById[mid] ? readoutBody(seriesById[mid], readoutT) : null))))}
-                      </Text>
+                      </WholeWordText>
                     </View>
                   ))}
                   {/* DB-9: a body number shown with a blood-draw date is never the blood test */}
-                  {labDates.includes(readoutDate) ? <Text style={s.foot}>{t('body_not_blood_test')}</Text> : null}
+                  {labDates.includes(readoutDate) ? <WholeWordText style={s.foot}>{t('body_not_blood_test')}</WholeWordText> : null}
                 </>
               ) : null}
             </View>
@@ -1473,7 +1474,7 @@ export default function SerumCurveScreen({ embedded = false }) {
           {/* Council 2026-10-27: the approved short-compound note ("… não mede efeitos") is never folded away. */}
           {fastNotes.length ? (
             <View style={s.card}>
-              {fastNotes.map((n) => <Text key={n.id} style={s.foot}>{n.text}</Text>)}
+              {fastNotes.map((n) => <WholeWordText key={n.id} style={s.foot}>{n.text}</WholeWordText>)}
             </View>
           ) : null}
           {model && (
@@ -1487,13 +1488,13 @@ export default function SerumCurveScreen({ embedded = false }) {
                   <View key={`n-${ser.id}`} style={[s.noteBlock, i > 0 && s.noteSep]}>
                     <View style={s.noteHead}>
                       <View style={[s.dot, { backgroundColor: ser.color }]} />
-                      <Text style={s.noteName}>{ser.name}</Text>
+                      <WholeWordText style={s.noteName}>{ser.name}</WholeWordText>
                       <View style={[s.otag, { borderColor: tier.border }]}>
-                        <Text style={[s.otagText, { color: tier.fg }]}>{tier.label}</Text>
+                        <WholeWordText style={[s.otagText, { color: tier.fg }]}>{tier.label}</WholeWordText>
                       </View>
                     </View>
-                    {note ? <Text style={s.foot}>{note}</Text> : null}
-                    {open ? <Text style={s.sourceText}>{ser.entry.source}</Text> : null}
+                    {note ? <WholeWordText style={s.foot}>{note}</WholeWordText> : null}
+                    {open ? <WholeWordText style={s.sourceText}>{ser.entry.source}</WholeWordText> : null}
                     <TouchableOpacity
                       onPress={() => setSourceOpen(o => ({ ...o, [ser.id]: !o[ser.id] }))}
                       accessibilityRole="button"
@@ -1507,13 +1508,13 @@ export default function SerumCurveScreen({ embedded = false }) {
                 );
               })}
               {model.series.some(ser => ser.fromBlend) && (
-                <Text style={[s.foot, s.noteSep]}>{t('blend_curve_caveat')}</Text>
+                <WholeWordText style={[s.foot, s.noteSep]}>{t('blend_curve_caveat')}</WholeWordText>
               )}
             </View>
             </CollapsibleSection>
           )}
 
-          <Text style={s.disclaimer}>{t('curve_disclaimer')}</Text>
+          <WholeWordText style={s.disclaimer}>{t('curve_disclaimer')}</WholeWordText>
         </ScrollView>
       )}
 
@@ -1534,12 +1535,12 @@ export default function SerumCurveScreen({ embedded = false }) {
         <Pressable style={s.modalScrim} onPress={() => setPickerOpen(false)}>
           <Pressable style={[s.sheet, { paddingBottom: pickerPad }]} onPress={() => {}}>
             <View style={s.sheetHeadRow}>
-              <Text style={s.sheetTitle}>{t('curve_choose_title')}</Text>
+              <WholeWordText style={s.sheetTitle}>{t('curve_choose_title')}</WholeWordText>
               <TouchableOpacity onPress={() => setPickerOpen(false)} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Text style={s.sheetDoneText}>{t('curve_done')}</Text>
+                <WholeWordText style={s.sheetDoneText}>{t('curve_done')}</WholeWordText>
               </TouchableOpacity>
             </View>
-            <Text style={s.sheetHint}>{t('curve_choose_hint')}</Text>
+            <WholeWordText style={s.sheetHint}>{t('curve_choose_hint')}</WholeWordText>
             <ScrollView style={s.sheetList} contentContainerStyle={s.actlist}>
               {protocols.map((p, i) => {
                 const on = selectedIds.includes(p.id);
@@ -1555,15 +1556,15 @@ export default function SerumCurveScreen({ embedded = false }) {
                   >
                     <View style={[s.dot, { backgroundColor: displayColor(p.color) || colors.data }]} />
                     <View style={s.optionMain}>
-                      <Text style={s.optionName} numberOfLines={2}>{seriesName(p, t)}</Text>
-                      <Text style={s.optionSub}>t½ {halfLifeLabel(entry.hours, language, du)} · {tierCfg[entry.tier].label}{curveUnit(entry) === 'IU' ? ` · ${unitText('IU', language)}` : ''}</Text>
+                      <WholeWordText style={s.optionName} numberOfLines={2}>{seriesName(p, t)}</WholeWordText>
+                      <WholeWordText style={s.optionSub}>t½ {halfLifeLabel(entry.hours, language, du)} · {tierCfg[entry.tier].label}{curveUnit(entry) === 'IU' ? ` · ${unitText('IU', language)}` : ''}</WholeWordText>
                     </View>
                     {on ? <CheckMark size={22} color={colors.ink} /> : <View style={{ width: 22 }} />}
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
-            {notChartedLines().map(line => <Text key={`sheet-${line}`} style={s.sheetFoot}>{line}</Text>)}
+            {notChartedLines().map(line => <WholeWordText key={`sheet-${line}`} style={s.sheetFoot}>{line}</WholeWordText>)}
           </Pressable>
         </Pressable>
       </Modal>

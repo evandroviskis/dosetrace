@@ -29,5 +29,5 @@ test('DV-149: the Progress hero shows the measured burn without the formula inpu
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/components/CalculatorSection.js'), 'utf8');
   assert.match(src, /\{plan \|\| scoreCheck \? \(/);
   assert.match(src, /\{fmtInt\(round10\(scoreCheck \? scoreCheck\.tdee : plan\.tdeeVal\)\)\}/);
-  assert.match(src, /: scoreCheck \? \(\s*<Text style=\{\[s\.foot2, s\.tnum\]\}>\{t\('cal_measured_from_check'\)\}<\/Text>/);
+  assert.match(src, /: scoreCheck \? \(\s*<(?:Text|WholeWordText) style=\{\[s\.foot2, s\.tnum\]\}>\{t\('cal_measured_from_check'\)\}<\/(?:Text|WholeWordText)>/);
 });

@@ -91,6 +91,6 @@ test('S25: the dose edit sheet writes the international unit in the app language
   const src = read('screens/components/DoseEditSheet.js');
   assert.match(src, /const unitShown = unitText\(unit, language\);/);
   assert.match(src, /\\u00A0\$\{unitShown\}/);
-  assert.match(src, /\{unit \? <Text style=\{s\.unit\}>\{unitShown\}<\/Text> : null\}/);
+  assert.match(src, /\{unit \? <(?:Text|WholeWordText) style=\{s\.unit\}>\{unitShown\}<\/(?:Text|WholeWordText)> : null\}/);
   assert.match(src, /onSave\('dose', \{ amount: r\.amount, unit: unitForDoseEdit\(log\) \}\)/, 'the saved unit is untouched');
 });

@@ -146,7 +146,7 @@ test('SX-1: the shared component — link with chevron, opens the full text in a
 
 test('SX-2 / SX-3: Edit profile — help line, then the link (B); the note (C) between the bar and the help line, only for a changed saved value', () => {
   const src = read('screens', 'SettingsScreen.js');
-  const i = src.indexOf("<Text style={s.editLabel}>{t('profile_sex')}</Text>");
+  const i = src.indexOf("<WholeWordText style={s.editLabel}>{t('profile_sex')}</WholeWordText>");
   assert.ok(i > 0);
   const block = src.slice(i, src.indexOf("t('profile_country')", i));
   const bar = block.indexOf('<SegmentedBar');

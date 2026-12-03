@@ -160,7 +160,7 @@ function TakeButton({ label, takenLabel, onTake, s, colors, askFirst, confirmFir
               <APath d="M3.5 8.5 L6.8 11.5 L12.5 5" fill="none" stroke={colors.successSoftText} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={16} animatedProps={chkProps} />
             </Svg>
           )}
-          <Text style={[s.doseBtnPrimaryText, s.doseBtnLabel, ok && { color: colors.successSoftText }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{ok ? takenLabel : label}</Text>
+          <WholeWordText style={[s.doseBtnPrimaryText, s.doseBtnLabel, ok && { color: colors.successSoftText }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{ok ? takenLabel : label}</WholeWordText>
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -176,6 +176,7 @@ import CheckMark from '../components/CheckMark';
 import { pluralKey } from '../lib/plural';
 import { protocolDisplayName } from '../lib/protocolName';
 import { localISO } from '../lib/localDate';
+import WholeWordText from '../components/WholeWordText';
 
 const localDayKey = (ms) => { const d = new Date(ms); return localISO(d); };
 // The tables whose arrival during a sync pass reloads Today at once (pull_table, lib/sync): a renamed
@@ -2313,10 +2314,10 @@ export default function TodayScreen() {
         : null;
     const noticeEl = nt ? (
       <View style={s.noVial}>
-        <Text style={s.noVialTitle}>{nt.title}</Text>
-        <Text style={s.noVialBody}>{nt.body}</Text>
+        <WholeWordText style={s.noVialTitle}>{nt.title}</WholeWordText>
+        <WholeWordText style={s.noVialBody}>{nt.body}</WholeWordText>
         <TouchableOpacity style={s.noVialBtn} onPress={nt.onAdd} accessibilityRole="button">
-          <Text style={s.noVialBtnText}>{nt.add}</Text>
+          <WholeWordText style={s.noVialBtnText}>{nt.add}</WholeWordText>
         </TouchableOpacity>
       </View>
     ) : null;
@@ -2324,10 +2325,10 @@ export default function TodayScreen() {
       <>
         <View style={s.pageHead}>
           <TouchableOpacity style={s.pageBack} onPress={() => bookSelect('log')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Text style={s.pageBackText} numberOfLines={1}>‹ {t('log_title')}</Text>
+            <WholeWordText style={s.pageBackText} numberOfLines={1}>‹ {t('log_title')}</WholeWordText>
           </TouchableOpacity>
           <TouchableOpacity style={s.pageEdit} onPress={toProtocol} accessibilityRole="button">
-            <Text style={s.pageEditText}>{t('protocols_edit')}</Text>
+            <WholeWordText style={s.pageEditText}>{t('protocols_edit')}</WholeWordText>
           </TouchableOpacity>
         </View>
         <ScrollView {...pageLift.scrollProps} showsVerticalScrollIndicator={false} contentContainerStyle={s.pageScroll}>
@@ -2405,24 +2406,24 @@ export default function TodayScreen() {
         >
           <View style={[s.ddot, { backgroundColor: displayColor(p.color) || colors.data }]} />
           <View style={s.dinfo}>
-            <Text style={s.dname}>{name}</Text>
-            <Text style={s.dfreq}><Text style={s.damt}>{decimalText(p.dose, language)}{'\u00A0'}{unitText(p.dose_unit, language)}</Text> · {frequencyLabelFor(p.interval_days, t)}</Text>
+            <WholeWordText style={s.dname}>{name}</WholeWordText>
+            <WholeWordText style={s.dfreq}><Text style={s.damt}>{decimalText(p.dose, language)}{'\u00A0'}{unitText(p.dose_unit, language)}</Text> · {frequencyLabelFor(p.interval_days, t)}</WholeWordText>
           </View>
           <View style={s.dright}>
             <View style={s.dtimeRow}>
               {p.reminder_time ? (
-                <Text style={s.dtime}>{p.reminder_time.split(',').filter(Boolean).map(t24 => formatTimeAMPM(t24)).join(' · ')}</Text>
+                <WholeWordText style={s.dtime}>{p.reminder_time.split(',').filter(Boolean).map(t24 => formatTimeAMPM(t24)).join(' · ')}</WholeWordText>
               ) : null}
               <RowChevron color={colors.tick} />
             </View>
             {due ? (
               <View style={s.dueTag}>
                 <View style={s.dueDot} />
-                <Text style={s.dueText}>{t('today_due')}</Text>
+                <WholeWordText style={s.dueText}>{t('today_due')}</WholeWordText>
               </View>
             ) : cp.next && p.reminder_time ? (
               <View style={s.tagLater}>
-                <Text style={s.tagLaterText}>{t('today_reminder_tag')}</Text>
+                <WholeWordText style={s.tagLaterText}>{t('today_reminder_tag')}</WholeWordText>
               </View>
             ) : null}
           </View>
@@ -2436,7 +2437,7 @@ export default function TodayScreen() {
             ? formatTimeAMPM(new Date(sk.slotMs).toTimeString().slice(0, 5)) : null;
           return (
             <View key={`sk-${sk.flipRowId}`} style={s.skipLine}>
-              <Text style={s.skipLineText}>{skTime ? `${skTime} · ` : ''}{t('today_skipped_today')}</Text>
+              <WholeWordText style={s.skipLineText}>{skTime ? `${skTime} · ` : ''}{t('today_skipped_today')}</WholeWordText>
               {sk.canTake && (
                 <TouchableOpacity
                   style={s.skipLineBtn}
@@ -2444,26 +2445,26 @@ export default function TodayScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={skTime ? `${t('today_mark_taken')}, ${skTime}` : t('today_mark_taken')}
                 >
-                  <Text style={s.skipLineBtnText}>{t('today_mark_taken')}</Text>
+                  <WholeWordText style={s.skipLineBtnText}>{t('today_mark_taken')}</WholeWordText>
                 </TouchableOpacity>
               )}
             </View>
           );
         })}
-        {dosesTakenToday > 0 && dosesNeeded > 1 && <Text style={s.dsub}>{dosesTakenToday}/{dosesNeeded} {t('today_taken_partial')}</Text>}
+        {dosesTakenToday > 0 && dosesNeeded > 1 && <WholeWordText style={s.dsub}>{dosesTakenToday}/{dosesNeeded} {t('today_taken_partial')}</WholeWordText>}
         {draw && draw.drawUnits && !draw.unitMismatch && (
           <View style={s.draw}>
             <View style={s.drawHead}>
-              <Text style={s.drawLabel}>{t('protocols_syringe_draw_to')}</Text>
-              <Text style={s.drawVal}>{drawLine(draw, syr, language).big}<Text style={s.drawUnit}>{drawLine(draw, syr, language).small}</Text>{drawNote ? <Text style={s.calcMark}>*</Text> : null}</Text>
+              <WholeWordText style={s.drawLabel}>{t('protocols_syringe_draw_to')}</WholeWordText>
+              <WholeWordText style={s.drawVal}>{drawLine(draw, syr, language).big}<Text style={s.drawUnit}>{drawLine(draw, syr, language).small}</Text>{drawNote ? <Text style={s.calcMark}>*</Text> : null}</WholeWordText>
             </View>
             <SyringeScale units={Number(draw.drawUnits)} size={syr} width={290} />
             {draw.exceedsSyringe && (
-              <Text style={s.drawWarn}>{exceedsMessage(t, draw, syr, language)}</Text>
+              <WholeWordText style={s.drawWarn}>{exceedsMessage(t, draw, syr, language)}</WholeWordText>
             )}
             {/* A-166: the computed draw is starred; its arithmetic in the user's numbers. */}
-            {drawNote ? <Text style={s.calcNote}>{drawNote}</Text> : null}
-            {drawNote ? <Text style={s.calcNote}>{t('today_calc_line')}</Text> : null}
+            {drawNote ? <WholeWordText style={s.calcNote}>{drawNote}</WholeWordText> : null}
+            {drawNote ? <WholeWordText style={s.calcNote}>{t('today_calc_line')}</WholeWordText> : null}
           </View>
         )}
         {/* Part 7: Day X of Y, the last site (full name) and the streak on one line that
@@ -2471,17 +2472,17 @@ export default function TodayScreen() {
         {(progress || lastSiteName || pStreak > 0) && (
           <View style={s.dmeta}>
             {progress && (
-              <Text style={s.dmetaText}>{t('today_day_of').replace('{current}', progress.current).replace('{total}', progress.total)}</Text>
+              <WholeWordText style={s.dmetaText}>{t('today_day_of').replace('{current}', progress.current).replace('{total}', progress.total)}</WholeWordText>
             )}
             {lastSiteName && (
-              <Text style={s.dmetaText}>
+              <WholeWordText style={s.dmetaText}>
                 {(lastSite.daysAgo === 0 ? t('today_last_site_today') : t('today_last_site')).replace('{site}', lastSiteName).replace('{days}', String(lastSite.daysAgo))}
-              </Text>
+              </WholeWordText>
             )}
             {pStreak > 0 && (
               <View style={s.dmetaRow}>
                 <FeatureIcon name="flame" size={14} color={colors.attention} />
-                <Text style={s.dmetaText}>{pStreak} {t(pluralKey('today_streak_doses', pStreak, language))}</Text>
+                <WholeWordText style={s.dmetaText}>{pStreak} {t(pluralKey('today_streak_doses', pStreak, language))}</WholeWordText>
               </View>
             )}
           </View>
@@ -2496,7 +2497,7 @@ export default function TodayScreen() {
             <View style={s.vialRow}>
               {/* Part 8: one cell per dose (prototype cells()), the remaining ones in data. */}
               {remaining != null && <VialCells total={capacity} left={remaining} />}
-              <Text style={s.vialText}>
+              <WholeWordText style={s.vialText}>
                 {t('today_vial_mixed')} {formatVialDate(vial.mixed_on)}
                 {remaining != null ? ` · ${vialRemainingLabel(remaining, t)}` : ''}
                 {daysLeft != null ? ' · ' : ''}
@@ -2507,7 +2508,7 @@ export default function TodayScreen() {
                     {daysLeft <= 0 ? t('protocols_vial_past') : t(pluralKey('protocols_vial_days_left', daysLeft, language)).replace('{n}', String(daysLeft))}
                   </Text>
                 )}
-              </Text>
+              </WholeWordText>
               {pastWindow && (
                 <TouchableOpacity style={s.newVialBtn} onPress={() => showVialPromptFor(p)} accessibilityRole="button">
                   <DecoratedText style={s.addVialText}>{t('today_new_vial')}</DecoratedText>
@@ -2564,8 +2565,8 @@ export default function TodayScreen() {
         >
           <View style={[s.updot, { backgroundColor: displayColor(p.color) || colors.data }]} />
           <View style={s.upMain}>
-            <Text style={s.upName} numberOfLines={2}>{name} · {time}</Text>
-            <Text style={s.upAmt}><Text style={s.upAmtVal}>{amount}</Text> · {inLabel}</Text>
+            <WholeWordText style={s.upName} numberOfLines={2}>{name} · {time}</WholeWordText>
+            <WholeWordText style={s.upAmt}><Text style={s.upAmtVal}>{amount}</Text> · {inLabel}</WholeWordText>
           </View>
         </TouchableOpacity>
         <TouchableOpacity
@@ -2574,7 +2575,7 @@ export default function TodayScreen() {
           accessibilityRole="button"
           accessibilityLabel={`${t('today_mark_taken')}, ${name}, ${time}`}
         >
-          <Text style={s.skipLineBtnText}>{t('today_mark_taken')}</Text>
+          <WholeWordText style={s.skipLineBtnText}>{t('today_mark_taken')}</WholeWordText>
         </TouchableOpacity>
       </View>
     );
@@ -2590,8 +2591,8 @@ export default function TodayScreen() {
     return (
       <View key={key} style={key === 'n5' && tomorrowCards.length > 0 ? s.foldSep : null}>
         <TouchableOpacity style={s.foldHead} onPress={() => setFold(prev => ({ ...prev, [key]: !prev[key] }))} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-          <Text style={s.foldTitle}>{title}</Text>
-          <Text style={s.foldCount}>{doseCountLabel(items.length, t)}</Text>
+          <WholeWordText style={s.foldTitle}>{title}</WholeWordText>
+          <WholeWordText style={s.foldCount}>{doseCountLabel(items.length, t)}</WholeWordText>
           <FoldChevron open={open} color={colors.ink3} />
         </TouchableOpacity>
         {open && items.map(({ p, at }) => {
@@ -2608,13 +2609,13 @@ export default function TodayScreen() {
               accessibilityState={book ? { selected: pickedUp } : undefined}
             >
               <View style={[s.upTimeCol, { minWidth: upColW }]}>
-                {key === 'n5' && <Text style={[s.upDay, s.measureSelf]} numberOfLines={1} onLayout={onUpColLayout}>{formatDate(d, language, 'weekdayDayMonth')}</Text>}
-                <Text style={s.upTime}>{formatTimeAMPM(hhmm)}</Text>
+                {key === 'n5' && <WholeWordText style={[s.upDay, s.measureSelf]} numberOfLines={1} onLayout={onUpColLayout}>{formatDate(d, language, 'weekdayDayMonth')}</WholeWordText>}
+                <WholeWordText style={s.upTime}>{formatTimeAMPM(hhmm)}</WholeWordText>
               </View>
               <View style={[s.updot, { backgroundColor: displayColor(p.color) || colors.data }]} />
               <View style={s.upMain}>
-                <Text style={s.upName}>{p.compound_id ? t(p.compound_id) : p.name}</Text>
-                <Text style={s.upAmt}><Text style={s.upAmtVal}>{decimalText(p.dose, language)}{'\u00A0'}{unitText(p.dose_unit, language)}</Text> · {frequencyLabelFor(p.interval_days, t)}</Text>
+                <WholeWordText style={s.upName}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
+                <WholeWordText style={s.upAmt}><Text style={s.upAmtVal}>{decimalText(p.dose, language)}{'\u00A0'}{unitText(p.dose_unit, language)}</Text> · {frequencyLabelFor(p.interval_days, t)}</WholeWordText>
               </View>
               <RowChevron color={colors.tick} />
             </TouchableOpacity>
@@ -2663,7 +2664,7 @@ export default function TodayScreen() {
         {/* App search B2: the magnifier in the one corner of the five tab roots (SearchCorner). */}
         <View style={[s.header, s.headerRow, titleFit.stacked && HEADER_STACKED]}>
           <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>
-            <Text style={s.date}>{today}</Text>
+            <WholeWordText style={s.date}>{today}</WholeWordText>
             <Text style={titleFit.cap(s.title)}>{t('tab_today')}</Text>
           </View>
           <SearchCorner tab="Today" alignEnd={titleFit.stacked} onSlotLayout={titleFit.onSlotLayout} measure={titleFit.measure(s.title)} />
@@ -2677,7 +2678,7 @@ export default function TodayScreen() {
         {ready.doses && focusCard && (
           // A-44: the dose its reminder was about, at the top, highlighted (ink outline).
           <View style={s.block}>
-            <View style={s.lab}><Text style={s.labText}>{t('today_notif_focus_title')}</Text></View>
+            <View style={s.lab}><WholeWordText style={s.labText}>{t('today_notif_focus_title')}</WholeWordText></View>
             {/* DV-036 (DL-10): a reminder's card takes what the reminder's button would. */}
             {renderDoseCard(focusCard, { highlight: true, takeSlot: reminderPlan && reminderPlan.kind === 'open' ? reminderPlan.slot : null, cancelUpTo: reminderPlan && reminderPlan.kind === 'open' ? reminderPlan.cancelUpTo : null })}
           </View>
@@ -2690,8 +2691,8 @@ export default function TodayScreen() {
         {ready.alerts && alerts.length > 0 && (
           <View style={s.block} onLayout={onBlock('alerts', s.block)}>
             <View style={s.lab}>
-              <Text style={s.labText}>{t('today_alerts_title')}</Text>
-              <Text style={s.labCount}>{alerts.length}</Text>
+              <WholeWordText style={s.labText}>{t('today_alerts_title')}</WholeWordText>
+              <WholeWordText style={s.labCount}>{alerts.length}</WholeWordText>
             </View>
             <View style={s.alist}>
               {alerts.map((a, i) => (
@@ -2701,10 +2702,10 @@ export default function TodayScreen() {
                       <FeatureIcon name={a.iconName} size={22} color={colors.ink2} />
                       <View style={s.atext}>
                         <View style={s.atitleRow}>
-                          <Text style={s.atitle}>{a.title}</Text>
+                          <WholeWordText style={s.atitle}>{a.title}</WholeWordText>
                           {a.due && <View style={s.adot} />}
                         </View>
-                        <Text style={s.abody}>{a.body}</Text>
+                        <WholeWordText style={s.abody}>{a.body}</WholeWordText>
                       </View>
                     </TouchableOpacity>
                     {/* Prototype: every alert has the snooze round; it opens "Tomorrow / In 3
@@ -2723,7 +2724,7 @@ export default function TodayScreen() {
                     <View style={s.snz}>
                       {SNOOZE_KINDS.map((kind) => (
                         <TouchableOpacity key={kind} style={s.pill} onPress={() => snoozeAlert(a.snoozeId, kind)} accessibilityRole="button">
-                          <Text style={s.pillText}>{kind === 'in3' ? t('alert_snooze_days').replace('{n}', '3') : t('alert_snooze_tomorrow')}</Text>
+                          <WholeWordText style={s.pillText}>{kind === 'in3' ? t('alert_snooze_days').replace('{n}', '3') : t('alert_snooze_tomorrow')}</WholeWordText>
                         </TouchableOpacity>
                       ))}
                     </View>
@@ -2740,7 +2741,7 @@ export default function TodayScreen() {
         {skel('pending')}
         {ready.pending && pendingYest.length > 0 && (
           <View style={s.block} onLayout={(e) => { onBlock('pending', s.block)(e); onBlockY('pending')(e); }}>
-            <View style={s.lab}><Text style={s.labText}>{t('today_pending_title')}</Text></View>
+            <View style={s.lab}><WholeWordText style={s.labText}>{t('today_pending_title')}</WholeWordText></View>
             {pendingYest.map((item) => {
               const pr = protocols.find((x) => x.id === item.protocolId);
               if (!pr) return null;
@@ -2761,20 +2762,20 @@ export default function TodayScreen() {
                       accessibilityState={{ selected: pickedPend }}
                     >
                       <View style={s.adot} />
-                      <Text style={s.pendText}>{when}</Text>
+                      <WholeWordText style={s.pendText}>{when}</WholeWordText>
                     </TouchableOpacity>
                   ) : (
                     <View style={s.pendRow}>
                       <View style={s.adot} />
-                      <Text style={s.pendText}>{when}</Text>
+                      <WholeWordText style={s.pendText}>{when}</WholeWordText>
                     </View>
                   )}
                   <View style={s.acts2}>
                     <TouchableOpacity style={s.btnSkip} onPress={() => skipPending(item)} accessibilityRole="button">
-                      <Text style={s.btnSkipText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{t('today_pending_skip')}</Text>
+                      <WholeWordText style={s.btnSkipText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{t('today_pending_skip')}</WholeWordText>
                     </TouchableOpacity>
                     <TouchableOpacity style={s.btnAct} onPress={() => takePending(item)} accessibilityRole="button">
-                      <Text style={s.btnActText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{t('today_pending_take')}</Text>
+                      <WholeWordText style={s.btnActText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{t('today_pending_take')}</WholeWordText>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -2807,10 +2808,10 @@ export default function TodayScreen() {
         {ready.doses && protocols.length === 0 && !loading && (
           <View style={s.empty} onLayout={onBlock('empty', s.empty)}>
             <FeatureIcon name="syringe" size={44} color={colors.ink2} />
-            <Text style={s.emptyTitle}>{t('today_empty_title')}</Text>
-            <Text style={s.emptySub}>{t('today_empty_sub')}</Text>
+            <WholeWordText style={s.emptyTitle}>{t('today_empty_title')}</WholeWordText>
+            <WholeWordText style={s.emptySub}>{t('today_empty_sub')}</WholeWordText>
             <TouchableOpacity style={s.btnActWide} onPress={() => navigation.navigate('Protocols')} accessibilityRole="button">
-              <Text style={s.btnActText}>{t('today_add_protocol')}</Text>
+              <WholeWordText style={s.btnActText}>{t('today_add_protocol')}</WholeWordText>
             </TouchableOpacity>
           </View>
         )}
@@ -2822,23 +2823,23 @@ export default function TodayScreen() {
         {ready.doses && protocols.length > 0 && (
           <View style={s.block} onLayout={(e) => { onBlock('doses', s.block)(e); onBlockY('doses')(e); }}>
             <View style={s.lab}>
-              <Text style={s.sectionTitle}>{t('today_doses').charAt(0).toUpperCase() + t('today_doses').slice(1)}</Text>
-              {totalDoses > 0 && <Text style={s.labCount}>{dosesTakenLabel(doneDoses, totalDoses, t, language)}</Text>}
+              <WholeWordText style={s.sectionTitle}>{t('today_doses').charAt(0).toUpperCase() + t('today_doses').slice(1)}</WholeWordText>
+              {totalDoses > 0 && <WholeWordText style={s.labCount}>{dosesTakenLabel(doneDoses, totalDoses, t, language)}</WholeWordText>}
             </View>
             {/* Early dose (option B): "Agora" is labelled only beside "Mais tarde hoje"; each block
                 with its own count. */}
             {nowCards.length > 0 && laterDoses.length > 0 && (
               <View style={s.lab}>
-                <Text style={s.subLabText} accessibilityRole="header">{t('today_now_title')}</Text>
-                <Text style={s.labCount}>{nowCards.length}</Text>
+                <WholeWordText style={s.subLabText} accessibilityRole="header">{t('today_now_title')}</WholeWordText>
+                <WholeWordText style={s.labCount}>{nowCards.length}</WholeWordText>
               </View>
             )}
             {nowCards.map(p => renderDoseCard(p))}
             {laterDoses.length > 0 && (
               <>
                 <View style={[s.lab, nowCards.length > 0 && s.laterLab]}>
-                  <Text style={s.subLabText} accessibilityRole="header">{t('today_later_title')}</Text>
-                  <Text style={s.labCount}>{laterDoses.length}</Text>
+                  <WholeWordText style={s.subLabText} accessibilityRole="header">{t('today_later_title')}</WholeWordText>
+                  <WholeWordText style={s.labCount}>{laterDoses.length}</WholeWordText>
                 </View>
                 <View style={s.laterList}>{laterDoses.map((it, i) => renderLaterRow(it, i))}</View>
               </>
@@ -2850,7 +2851,7 @@ export default function TodayScreen() {
               <View style={s.doneCard}>
                 <View style={s.doneRow}>
                   <CheckMark size={22} color={colors.ok} />
-                  <Text style={s.doneText}>{t('today_all_done')}</Text>
+                  <WholeWordText style={s.doneText}>{t('today_all_done')}</WholeWordText>
                 </View>
                 {caughtSkipped.map((sp) => {
                   const pr = sp.protocol;
@@ -2859,7 +2860,7 @@ export default function TodayScreen() {
                   const prName = pr.compound_id ? t(pr.compound_id) : pr.name;
                   return (
                     <View key={`csk-${pr.id}-${sp.slot.flipRowId}`} style={s.doneSkip}>
-                      <Text style={s.doneSkipText}><Text style={s.doneSkipName}>{prName}</Text>{' · '}{skTime ? `${skTime} · ` : ''}{t('today_skipped_today')}</Text>
+                      <WholeWordText style={s.doneSkipText}><Text style={s.doneSkipName}>{prName}</Text>{' · '}{skTime ? `${skTime} · ` : ''}{t('today_skipped_today')}</WholeWordText>
                       {sp.slot.canTake && (
                         <TouchableOpacity
                           style={s.skipLineBtn}
@@ -2867,7 +2868,7 @@ export default function TodayScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`${t('today_mark_taken')}, ${prName}${skTime ? `, ${skTime}` : ''}`}
                         >
-                          <Text style={s.skipLineBtnText}>{t('today_mark_taken')}</Text>
+                          <WholeWordText style={s.skipLineBtnText}>{t('today_mark_taken')}</WholeWordText>
                         </TouchableOpacity>
                       )}
                     </View>
@@ -2881,7 +2882,7 @@ export default function TodayScreen() {
               <View style={s.takenList}>
                 <TouchableOpacity style={s.takenHead} onPress={() => setTakenOpen(false)} accessibilityRole="button" accessibilityState={{ expanded: true }}>
                   <CheckMark size={20} color={colors.ok} />
-                  <Text style={[s.takenTitle, s.takenGrow]}>{t('today_taken_list')}</Text>
+                  <WholeWordText style={[s.takenTitle, s.takenGrow]}>{t('today_taken_list')}</WholeWordText>
                   <FoldChevron open={takenOpen} color={colors.ink3} />
                 </TouchableOpacity>
                 {todayTaken.map(l => {
@@ -2897,15 +2898,15 @@ export default function TodayScreen() {
                     <TouchableOpacity key={l.id} style={s.takenRow} onPress={() => openDoseFromToday(l)} accessibilityRole="button" accessibilityLabel={[prName, formatTimeAMPM(hhmm), obs].filter(Boolean).join(', ')}>
                       <View style={[s.takenDot, { backgroundColor: displayColor(pr.color) || colors.data }]} />
                       <View style={s.takenMainCol}>
-                        <Text style={s.takenName} numberOfLines={1}>{prName}</Text>
+                        <WholeWordText style={s.takenName} numberOfLines={1}>{prName}</WholeWordText>
                         {obs ? (
                           <View style={s.takenObs}>
                             <FeatureIcon name="tag" size={12} color={colors.ink3} />
-                            <Text style={s.takenObsText} numberOfLines={1}>{obs}</Text>
+                            <WholeWordText style={s.takenObsText} numberOfLines={1}>{obs}</WholeWordText>
                           </View>
                         ) : null}
                       </View>
-                      <Text style={s.takenWhen} numberOfLines={2}>{site ? `${formatTimeAMPM(hhmm)} · ${site}` : formatTimeAMPM(hhmm)}</Text>
+                      <WholeWordText style={s.takenWhen} numberOfLines={2}>{site ? `${formatTimeAMPM(hhmm)} · ${site}` : formatTimeAMPM(hhmm)}</WholeWordText>
                       <RowChevron color={colors.tick} />
                     </TouchableOpacity>
                   );
@@ -2917,8 +2918,8 @@ export default function TodayScreen() {
               <TouchableOpacity style={s.takenLine} onPress={() => setTakenOpen(true)} accessibilityRole="button" accessibilityState={{ expanded: false }}>
                 <View style={s.takenMark}><CheckMark size={20} color={colors.ok} /></View>
                 <View style={s.takenMain}>
-                  <Text style={s.takenTitle}>{t('today_taken_list')}</Text>
-                  <Text style={s.takenItem} numberOfLines={2}>{takenNames.join(', ')}</Text>
+                  <WholeWordText style={s.takenTitle}>{t('today_taken_list')}</WholeWordText>
+                  <WholeWordText style={s.takenItem} numberOfLines={2}>{takenNames.join(', ')}</WholeWordText>
                 </View>
                 <View style={s.takenFold}><FoldChevron open={takenOpen} color={colors.ink3} /></View>
               </TouchableOpacity>
@@ -2935,13 +2936,13 @@ export default function TodayScreen() {
               {foldRow('tom', t('today_section_tomorrow'), tomorrowCards)}
               {foldRow('n5', t('today_section_next5'), next5Cards, laterCount > 0 ? (
                 <View style={s.laterRow}>
-                  <Text style={s.laterHint}>{t(pluralKey('today_more_later', laterCount, language)).replace('{count}', laterCount)}</Text>
+                  <WholeWordText style={s.laterHint}>{t(pluralKey('today_more_later', laterCount, language)).replace('{count}', laterCount)}</WholeWordText>
                 </View>
               ) : null)}
               {/* Nothing in the next 5 days: the "later" line stays visible under Tomorrow. */}
               {next5Cards.length === 0 && laterCount > 0 && (
                 <View style={s.laterRow}>
-                  <Text style={s.laterHint}>{t(pluralKey('today_more_later', laterCount, language)).replace('{count}', laterCount)}</Text>
+                  <WholeWordText style={s.laterHint}>{t(pluralKey('today_more_later', laterCount, language)).replace('{count}', laterCount)}</WholeWordText>
                 </View>
               )}
             </View>
@@ -2951,7 +2952,7 @@ export default function TodayScreen() {
   );
   const disclaimerEl = (
     <>
-        {ready.doses && protocols.length > 0 && <Text style={s.disclaimer}>{t('today_disclaimer')}</Text>}
+        {ready.doses && protocols.length > 0 && <WholeWordText style={s.disclaimer}>{t('today_disclaimer')}</WholeWordText>}
     </>
   );
   const leftPage = (
@@ -2998,7 +2999,7 @@ export default function TodayScreen() {
         visible wherever the list is scrolled (S-02). */}
       {undoData && (
         <View style={toast.undoBar}>
-          <Text style={s.undoBarText} numberOfLines={2}>{undoData.text || t('today_dose_logged')}</Text>
+          <WholeWordText style={s.undoBarText} numberOfLines={2}>{undoData.text || t('today_dose_logged')}</WholeWordText>
           <View style={s.undoBarActions}>
             <TouchableOpacity onPress={undoTake}>
               <DecoratedText style={s.undoBarAction}>{t('today_undo')}</DecoratedText>
@@ -3015,14 +3016,14 @@ export default function TodayScreen() {
       {/* S-20: the dose was undone from the site picker (Cancel / back) — say so. */}
       {takeNotice && !undoData && (
         <View style={toast.takeNoticeBar} accessibilityLiveRegion="polite">
-          <Text style={s.takeNoticeText}>{t('today_take_undone')}</Text>
+          <WholeWordText style={s.takeNoticeText}>{t('today_take_undone')}</WholeWordText>
         </View>
       )}
 
       {/* DV-036 (AD-79 item 9, option A): a reminder tap on a dose already logged — the same ink toast. */}
       {focusNotice && !undoData && !takeNotice && (
         <View style={toast.takeNoticeBar} accessibilityLiveRegion="polite">
-          <Text style={s.takeNoticeText}>{focusNotice}</Text>
+          <WholeWordText style={s.takeNoticeText}>{focusNotice}</WholeWordText>
         </View>
       )}
 
@@ -3069,16 +3070,16 @@ export default function TodayScreen() {
         <View style={s.promptOverlay}>
           {inactiveProtocol && inactiveKind === 'course_end' ? (
             <View style={s.promptCard}>
-              <Text style={s.promptTitle} accessibilityRole="header">
+              <WholeWordText style={s.promptTitle} accessibilityRole="header">
                 {t('today_course_end_title').replace('{name}', inactiveProtocol.compound_id ? t(inactiveProtocol.compound_id) : inactiveProtocol.name)}
-              </Text>
-              <Text style={s.promptSub}>{courseEndBody(inactiveProtocol)}</Text>
+              </WholeWordText>
+              <WholeWordText style={s.promptSub}>{courseEndBody(inactiveProtocol)}</WholeWordText>
               <View style={s.promptActions}>
                 <TouchableOpacity style={s.promptBtnSecondary} onPress={continueCourse} accessibilityRole="button">
-                  <Text style={s.promptBtnSecondaryText}>{t('today_course_end_continue')}</Text>
+                  <WholeWordText style={s.promptBtnSecondaryText}>{t('today_course_end_continue')}</WholeWordText>
                 </TouchableOpacity>
                 <TouchableOpacity style={s.promptBtnPrimary} onPress={endCourse} accessibilityRole="button">
-                  <Text style={s.promptBtnPrimaryText}>{t('today_course_end_end')}</Text>
+                  <WholeWordText style={s.promptBtnPrimaryText}>{t('today_course_end_end')}</WholeWordText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -3100,24 +3101,24 @@ export default function TodayScreen() {
             </View>
           ) : (
             <View style={s.promptCard}>
-              <Text style={s.promptTitle} accessibilityRole="header">{t('today_tx_over_title')}</Text>
+              <WholeWordText style={s.promptTitle} accessibilityRole="header">{t('today_tx_over_title')}</WholeWordText>
               {inactiveProtocol && (
-                <Text style={s.promptProtocolName}>
+                <WholeWordText style={s.promptProtocolName}>
                   {inactiveProtocol.compound_id ? t(inactiveProtocol.compound_id) : inactiveProtocol.name}
-                </Text>
+                </WholeWordText>
               )}
-              <Text style={s.promptSub}>{t('today_tx_over_body')}</Text>
-              <Text style={s.promptSub}>{t('today_tx_over_body2')}</Text>
+              <WholeWordText style={s.promptSub}>{t('today_tx_over_body')}</WholeWordText>
+              <WholeWordText style={s.promptSub}>{t('today_tx_over_body2')}</WholeWordText>
               {/* Three choices stacked (two side by side no longer fit), top to bottom (SG-1). */}
               <View style={s.promptStack}>
                 <TouchableOpacity style={[s.promptBtnPrimary, s.promptStackBtn]} onPress={endInactiveProtocol} accessibilityRole="button">
-                  <Text style={s.promptBtnPrimaryText}>{t('today_tx_over_end')}</Text>
+                  <WholeWordText style={s.promptBtnPrimaryText}>{t('today_tx_over_end')}</WholeWordText>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.promptBtnSecondary, s.promptStackBtn]} onPress={openUntilDate} accessibilityRole="button">
-                  <Text style={s.promptBtnSecondaryText}>{t('today_tx_over_until')}</Text>
+                  <WholeWordText style={s.promptBtnSecondaryText}>{t('today_tx_over_until')}</WholeWordText>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.promptBtnSecondary, s.promptStackBtn]} onPress={snoozeInactiveProtocol} accessibilityRole="button">
-                  <Text style={s.promptBtnSecondaryText}>{t('today_tx_over_keep')}</Text>
+                  <WholeWordText style={s.promptBtnSecondaryText}>{t('today_tx_over_keep')}</WholeWordText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -3306,7 +3307,7 @@ const todayV21Styles = (c) => ({
   date: { ...TODAY_HEADER.date, color: c.ink2 },
   title: { ...TODAY_HEADER.title, color: c.ink },
   block: { paddingHorizontal: 16, marginBottom: 26, gap: 10 },
-  lab: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4, gap: 8 },
+  lab: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4, gap: 8 },
   labText: { fontSize: 17, fontWeight: '600', color: c.ink },
   labCount: { fontSize: 15, fontWeight: '500', color: c.ink3, fontVariant: ['tabular-nums'] },
   // Early dose (option B): the "Agora" / "Mais tarde hoje" labels inside the doses block and the
@@ -3361,7 +3362,7 @@ const todayV21Styles = (c) => ({
   tagLater: { flexDirection: 'row', alignItems: 'center', minHeight: 24, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1, borderColor: c.line },
   tagLaterText: { fontSize: 12, color: c.ink3, fontWeight: '500' },
   draw: { backgroundColor: c.well, borderRadius: 16, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10, gap: 6 },
-  drawHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  drawHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   drawLabel: { fontSize: 15, color: c.ink2 },
   drawVal: { fontSize: 22, fontWeight: '500', color: c.ink, fontVariant: ['tabular-nums'] },
   drawUnit: { fontSize: 13, fontWeight: '400', color: c.ink3 },

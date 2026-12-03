@@ -28,7 +28,7 @@ test('A-208 Evolução › Progresso: the locked estimate opens the reality prev
 
 test('A-208 Meu corpo: the lab journal Premium card and PDF export open their animated previews', () => {
   const src = read('screens/BodyScreen.js');
-  assert.match(src, /onPress=\{\(\) => setPreviewKey\('labs'\)\}>\s*<Text style=\{\[s\.btnPText, s\.btnSmText\]\}>\{t\('blood_upgrade'\)\}/);
+  assert.match(src, /onPress=\{\(\) => setPreviewKey\('labs'\)\}>\s*<(?:Text|WholeWordText) style=\{\[s\.btnPText, s\.btnSmText\]\}>\{t\('blood_upgrade'\)\}/);
   assert.doesNotMatch(src, /showUpgradeModal/, 'the old text-only upgrade sheet is replaced, not kept');
   const exp = src.slice(src.indexOf('async function doExport('), src.indexOf('async function doExport(') + 900);
   assert.match(exp, /if \(kind === 'pdf' && !\(await hasPremium\(\)\)\) \{\s*setExportModalOpen\(false\);\s*\/\/ A-208[^\n]*\n\s*setTimeout\(\(\) => setPreviewKey\('pdf'\), 300\);\s*return;/);

@@ -80,7 +80,7 @@ test('(3)(4) what an Ended page hides: vial, Add reminder, End, the dose-details
   assert.match(DETAIL, /const endShown = !!onEndProtocol && p\.active === 1 && !p\.deleted_at;/, 'End only on an active protocol (unchanged)');
   // the note: a read-only text, never a TextInput, and no note at all when none was saved
   const note = DETAIL.slice(DETAIL.indexOf('{ended ? (p.note ?'), DETAIL.indexOf('<NoteFrame'));
-  assert.match(note, /<Text style=\{s\.noteRead\}>\{p\.note\}<\/Text>/);
+  assert.match(note, /<(?:Text|WholeWordText) style=\{s\.noteRead\}>\{p\.note\}<\/(?:Text|WholeWordText)>/);
   assert.doesNotMatch(note, /TextInput/);
   assert.match(DETAIL, /\) : \(\s*<NoteFrame /, 'the editable note only when not ended');
   // the calculator's foot link shows only with an edit to open

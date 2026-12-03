@@ -69,7 +69,7 @@ test('the pending-from-yesterday skip label fits its half of the row (German may
 
 test('the Skip text keeps one line and may shrink to 0.8, never wraps inside a word', () => {
   const src = fs.readFileSync(path.join(__dirname, '../screens/TodayScreen.js'), 'utf8');
-  const uses = src.match(/<Text style=\{s\.btnSkipText\}[^>]*>/g) || [];
+  const uses = src.match(/<(?:Text|WholeWordText) style=\{s\.btnSkipText\}[^>]*>/g) || [];
   assert.ok(uses.length >= 2, 'dose card and pending card');
   for (const u of uses) {
     assert.match(u, /numberOfLines=\{[12]\}/, u); // the pending card may take a second line (council 2026-10-28), never a break inside a word
@@ -95,5 +95,5 @@ test('the pending card\'s take button says the action and fits its half (0.8 shr
     assert.ok(TAKE_W[v] * MIN_SCALE <= pendRoom(375), `${l}: ${TAKE_W[v]} × 0.8 over ${pendRoom(375)}`);
   }
   const src = fs.readFileSync(path.join(__dirname, '../screens/TodayScreen.js'), 'utf8');
-  assert.match(src, /<Text style=\{s\.btnActText\} numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>\{t\('today_pending_take'\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.btnActText\} numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>\{t\('today_pending_take'\)\}<\/(?:Text|WholeWordText)>/);
 });

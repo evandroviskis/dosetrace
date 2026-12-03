@@ -9,6 +9,6 @@ const path = require('node:path');
 
 test('A-210: the value of a tap row is capped once (the end box), never twice', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/ProtocolsScreen.js'), 'utf8');
-  assert.match(src, /<Text style=\{\[s\.rwVal, s\.rwValInTap, r\.muted && s\.rwValMuted\]\}>\{r\.value\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{\[s\.rwVal, s\.rwValInTap, r\.muted && s\.rwValMuted\]\}>\{r\.value\}<\/(?:Text|WholeWordText)>/);
   assert.match(src, /rwValInTap: \{ maxWidth: '100%', flexShrink: 1 \},/);
 });

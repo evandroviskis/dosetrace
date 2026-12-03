@@ -31,6 +31,7 @@ import { createBusyGuard } from '../lib/busyGuard';
 import FeatureIcon from '../components/FeatureIcon';
 import { DTSheet, DTPickerSheet, DTWheel } from './components/ProtocolParts';
 import FoldChevron from '../components/FoldChevron';
+import WholeWordText from '../components/WholeWordText';
 
 export default function AgeConfirmScreen({ session }) {
   const { t, language, timeFormat } = useLanguage();
@@ -174,28 +175,28 @@ export default function AgeConfirmScreen({ session }) {
       <ScrollView contentContainerStyle={s.center} bounces={false}>
         <View style={s.sheet} accessibilityViewIsModal>
           <View style={s.icon}><FeatureIcon name="shield" size={26} color={colors.ink} /></View>
-          <Text style={s.title} accessibilityRole="header">{t('age_gate_title')}</Text>
-          <Text style={s.body}>{t('age_gate_body').replace('{year}', storedY != null ? String(storedY) : '')}</Text>
+          <WholeWordText style={s.title} accessibilityRole="header">{t('age_gate_title')}</WholeWordText>
+          <WholeWordText style={s.body}>{t('age_gate_body').replace('{year}', storedY != null ? String(storedY) : '')}</WholeWordText>
           <View style={s.field}>
-            <Text style={s.fieldLabel}>{t('profile_birth_year')}</Text>
+            <WholeWordText style={s.fieldLabel}>{t('profile_birth_year')}</WholeWordText>
             <TouchableOpacity style={s.select} onPress={() => { setWheelIndex(year != null ? Math.max(0, years.indexOf(year)) : 0); setWheelOpen(true); }} disabled={!!busy} accessibilityRole="button" accessibilityLabel={t('profile_birth_year')}>
-              <Text style={[s.selectText, year == null && s.selectEmpty]}>{year != null ? String(year) : t('age_gate_year_ph')}</Text>
+              <WholeWordText style={[s.selectText, year == null && s.selectEmpty]}>{year != null ? String(year) : t('age_gate_year_ph')}</WholeWordText>
               <FoldChevron open={false} color={colors.ink3} />
             </TouchableOpacity>
           </View>
           <TouchableOpacity style={[s.btn, s.btnPrimary, (year == null) && s.btnDim]} onPress={confirmAdult} disabled={!!busy || year == null} accessibilityRole="button" accessibilityState={{ disabled: !!busy || year == null }}>
-            {spin('confirm') || <Text style={[s.btnText, s.btnTextPrimary]}>{t('age_gate_confirm')}</Text>}
+            {spin('confirm') || <WholeWordText style={[s.btnText, s.btnTextPrimary]}>{t('age_gate_confirm')}</WholeWordText>}
           </TouchableOpacity>
           <TouchableOpacity style={[s.btn, s.btnSecondary]} onPress={exportData} disabled={!!busy} accessibilityRole="button">
-            {spin('export') || <Text style={s.btnText}>{t('settings_export_title')}</Text>}
+            {spin('export') || <WholeWordText style={s.btnText}>{t('settings_export_title')}</WholeWordText>}
           </TouchableOpacity>
           <TouchableOpacity style={[s.btn, s.btnDanger]} onPress={askDelete} disabled={!!busy} accessibilityRole="button">
-            {spin('delete') || <Text style={[s.btnText, s.btnTextDanger]}>{t('settings_delete')}</Text>}
+            {spin('delete') || <WholeWordText style={[s.btnText, s.btnTextDanger]}>{t('settings_delete')}</WholeWordText>}
           </TouchableOpacity>
           <TouchableOpacity style={s.link} onPress={askSignOut} disabled={!!busy} accessibilityRole="button">
             {spin('signout') || <DecoratedText style={s.linkText}>{t('settings_signout')}</DecoratedText>}
           </TouchableOpacity>
-          <Text style={s.note}>{t('age_gate_note')}</Text>
+          <WholeWordText style={s.note}>{t('age_gate_note')}</WholeWordText>
         </View>
       </ScrollView>
       <DTPickerSheet visible={wheelOpen} title={t('profile_birth_year')} doneLabel={t('done')} onDone={() => { setYear(years[wheelIndex]); setWheelOpen(false); }}>

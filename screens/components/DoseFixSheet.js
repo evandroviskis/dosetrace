@@ -14,6 +14,7 @@ import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { pluralKey } from '../../lib/plural';
 import { MONO } from '../../lib/fonts';
+import WholeWordText from '../../components/WholeWordText';
 
 const SHOW_FIRST = 8;
 
@@ -43,8 +44,8 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
 
   const Opt = ({ k, title, sub, children }) => (
     <TouchableOpacity style={[s.opt, mode === k ? s.optOn : null]} onPress={() => setMode(k)} accessibilityRole="radio" accessibilityState={{ selected: mode === k }}>
-      <Text style={s.optTitle}>{t(title)}</Text>
-      <Text style={s.optSub}>{sub}</Text>
+      <WholeWordText style={s.optTitle}>{t(title)}</WholeWordText>
+      <WholeWordText style={s.optSub}>{sub}</WholeWordText>
       {children}
     </TouchableOpacity>
   );
@@ -54,8 +55,8 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
       <Pressable style={s.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}>
         <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessibilityViewIsModal>
           <ScrollView style={s.scroll} contentContainerStyle={s.scrollIn} bounces={false}>
-            <Text style={s.title} accessibilityRole="header">{fill(t('dosefix_title'), 0)}</Text>
-            <Text style={s.sub}>{fill(t('dosefix_sub'), 0)}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{fill(t('dosefix_title'), 0)}</WholeWordText>
+            <WholeWordText style={s.sub}>{fill(t('dosefix_sub'), 0)}</WholeWordText>
             <View style={s.opts} accessibilityRole="radiogroup">
               <Opt k="now" title="dosefix_now" sub={fill(t('dosefix_now_sub'), 0)} />
               <Opt k="start" title="dosefix_start" sub={startSub} />
@@ -66,7 +67,7 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
                       {rows.map((r, i) => (
                         <TouchableOpacity key={r.id} disabled={!r.atOld} onPress={() => setFromId(r.id)}
                           style={[s.row, lit(r, i) ? s.rowLit : null]} accessibilityRole="button" accessibilityState={{ disabled: !r.atOld, selected: lit(r, i) }}>
-                          <Text style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>{r.date}</Text>
+                          <WholeWordText style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>{r.date}</WholeWordText>
                           <DecoratedText style={[s.rowText, !r.atOld ? s.rowOff : null, lit(r, i) ? s.rowTextLit : null]}>
                             {lit(r, i) ? <Text style={s.strike}>{r.amount}</Text> : r.amount}{lit(r, i) ? `  ${ask.newDose}` : ''}
                           </DecoratedText>
@@ -74,7 +75,7 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
                       ))}
                       {!all && ask.rows.length > SHOW_FIRST ? (
                         <TouchableOpacity onPress={() => setAll(true)} accessibilityRole="button">
-                          <Text style={s.more}>{tk('dosefix_see_all', ask.rows.length)}</Text>
+                          <WholeWordText style={s.more}>{tk('dosefix_see_all', ask.rows.length)}</WholeWordText>
                         </TouchableOpacity>
                       ) : null}
                     </View>
@@ -84,26 +85,26 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
             </View>
             {sum ? (
               <View style={s.sum} accessibilityLiveRegion="polite">
-                <Text style={s.sumText}>
+                <WholeWordText style={s.sumText}>
                   {mode === 'now' ? [fill(t('dosefix_sum_now'), 0), sum.vialLeft != null ? tk('dosefix_sum_vial', sum.vialLeft) : null].filter(Boolean).join(' ')
                     : [sum.n > 0 ? tk('dosefix_sum_fix', sum.n).replace('{from}', sum.from || '').replace('{to}', sum.to || '') : null,
                       mode === 'start' && ask.estimated ? fill(t('dosefix_sum_est'), 0) : null,
                       sum.vialLeft != null ? tk('dosefix_sum_vial', sum.vialLeft) : null].filter(Boolean).join(' ')}
-                </Text>
+                </WholeWordText>
               </View>
             ) : null}
             {onLink ? (
               <TouchableOpacity onPress={onLink} accessibilityRole="link">
-                <Text style={s.link}>{t('dosefix_link')}</Text>
+                <WholeWordText style={s.link}>{t('dosefix_link')}</WholeWordText>
               </TouchableOpacity>
             ) : null}
           </ScrollView>
           <TouchableOpacity style={[s.btn, s.btnPri, !ready ? s.btnOff : null]} disabled={!ready}
             onPress={() => onChoose({ mode, fromId: mode === 'from' ? fromId : null })} accessibilityRole="button" accessibilityState={{ disabled: !ready }}>
-            <Text style={s.btnPriText}>{t('save')}</Text>
+            <WholeWordText style={s.btnPriText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <TouchableOpacity style={[s.btn, s.btnSec]} onPress={onClose} accessibilityRole="button">
-            <Text style={s.btnSecText}>{t('cancel')}</Text>
+            <WholeWordText style={s.btnSecText}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
         </Pressable>
       </Pressable>

@@ -61,7 +61,7 @@ test('Protocols volume and concentration render sites go through trimZeros', () 
   // has its note (council (4), 2026-10-22).
   assert.match(PROTOCOLS, /<ReadValue s=\{s\} mark=\{!!note\} text=\{`\$\{decimalText\(trimZeros\(draw\.drawML\), language\)\}\\u00A0ml`\} \/>/); // no-break before the unit (m2); A-136 (4) ReadValue
   // zoomed syringe sheet readout: units untouched, ml trimmed
-  assert.match(PROTOCOLS, /\{decimalText\(draw\.drawUnits, language\)\}u<\/Text> · \{decimalText\(trimZeros\(draw\.drawML\), language\)\} ml/);
+  assert.match(PROTOCOLS, /\{decimalText\(draw\.drawUnits, language\)\}u<\/(?:Text|WholeWordText)> · \{decimalText\(trimZeros\(draw\.drawML\), language\)\} ml/);
   // dose details (recon): diluent amount and concentration
   assert.match(PROTOCOLS, /value: `\$\{decimalText\(trimZeros\(p\.water\), language\)\} ml`/);
   // A-166 (2026-10-22): both concentration rows read lib/calcNote concentrationText, the text the
@@ -79,7 +79,7 @@ test('Protocols volume and concentration render sites go through trimZeros', () 
   // collapsed card size fallback (rtu concentration)
   assert.match(PROTOCOLS, /return `\$\{decimalText\(trimZeros\(p\.concentration\), language\)\}\\u00A0\$\{unitText\(p\.concentration_unit \|\| 'mg', language\)\}\/ml`;/);
   // wizard dose step live result and summary
-  assert.match(PROTOCOLS, /<Text style=\{s\.liveMl\}>\{decimalText\(trimZeros\(drawML\), language\)\} ml<\/Text>/);
+  assert.match(PROTOCOLS, /<(?:Text|WholeWordText) style=\{s\.liveMl\}>\{decimalText\(trimZeros\(drawML\), language\)\} ml<\/(?:Text|WholeWordText)>/);
   assert.match(PROTOCOLS, /value: water \? `\$\{decimalText\(trimZeros\(water\), language\)\} ml` : '—'/);
   assert.match(PROTOCOLS, /value: `\$\{decimalText\(trimZeros\(drawML\), language\)\} ml \(\$\{decimalText\(drawUnits, language\)\} \$\{t\('protocols_units'\)\}\)`/);
   // no untrimmed volume or concentration left behind
@@ -93,8 +93,8 @@ test('the draw units are never trimmed anywhere', () => {
     assert.doesNotMatch(src, /trimZeros\((draw\.)?drawUnits\)/, `${name} must keep the units decimal`);
   }
   // AP-21 (2026-10-03): through drawReading — units as computed, ml (trimmed) only on an ml syringe
-  assert.match(PROTOCOLS, /<Text style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/Text>/);
-  assert.match(PROTOCOLS, /<Text style=\{\[s\.drawBig, drawOver && s\.drawBigRisk\]\}>\{decimalText\(drawLive\.ml \? trimZeros\(drawLive\.value\) : drawLive\.value, language\)\}<\/Text>/);
+  assert.match(PROTOCOLS, /<(?:Text|WholeWordText) style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(PROTOCOLS, /<(?:Text|WholeWordText) style=\{\[s\.drawBig, drawOver && s\.drawBigRisk\]\}>\{decimalText\(drawLive\.ml \? trimZeros\(drawLive\.value\) : drawLive\.value, language\)\}<\/(?:Text|WholeWordText)>/);
   const { drawReading } = require('../lib/syringes');
   assert.equal(drawReading({ drawUnits: '50.0', drawML: '0.50' }, 100).value, '50.0');
 });
@@ -102,7 +102,7 @@ test('the draw units are never trimmed anywhere', () => {
 test('Today and the dose page trim only the ml part of "50.0 u · 0.5 ml"', () => {
   // AP-21 (2026-10-03): both read the line from lib/syringes drawLine (ml alone on an ml syringe)
   for (const [name, src] of [['TodayScreen', TODAY]]) {
-    assert.match(src, /\{drawLine\(draw, (syr|syringeSize), language\)\.big\}<Text style=\{s\.drawUnit\}>\{drawLine\(draw, (syr|syringeSize), language\)\.small\}<\/Text>/, name);
+    assert.match(src, /\{drawLine\(draw, (syr|syringeSize), language\)\.big\}<(?:Text|WholeWordText) style=\{s\.drawUnit\}>\{drawLine\(draw, (syr|syringeSize), language\)\.small\}<\/(?:Text|WholeWordText)>/, name);
     assert.doesNotMatch(src, /\{draw\.drawML\} ml/, name);
   }
   const { drawLine } = require('../lib/syringes');

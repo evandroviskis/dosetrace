@@ -52,7 +52,7 @@ test('MB-1 (A-125): the hub is Lab test journal, Vaccine journal, Dose accumulat
   const hub = fnCode(BODY, 'renderHubItems');
   const order = ['{renderLabTile()}', '{renderVaxTile()}', '{renderDoseCard('].map((x) => hub.indexOf(x));
   assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2], 'Lab, Vaccine, Dose in order');
-  assert.ok(hub.indexOf('<Text style={s.hubFootnote}>') > order[2], 'the footnote last');
+  assert.ok(hub.indexOf('<WholeWordText style={s.hubFootnote}>') > order[2], 'the footnote last');
   const foot = styleOf(BODY, 'hubFootnote');
   assert.doesNotMatch(foot, /textAlign: 'center'/, 'left-aligned (prototype B6)');
   assert.match(foot, /color: c\.ink2/);
@@ -73,7 +73,7 @@ test('MB-4 (amended 2026-10-15): Dose accumulation is icon, title, description a
   assert.match(card, /t\('body_card_dosing_title'\)/);
   assert.match(card, /t\('body_card_dosing_desc'\)/);
   assert.match(card, /\{premium \? \(\s*<Chevron color=\{colors\.tick\} \/>/);
-  assert.match(card, /<View style=\{s\.otag\}><Text style=\{s\.otagText\}>\{t\('paywall_premium'\)\}<\/Text><\/View>\s*<FeatureIcon name="lock" size=\{18\} color=\{colors\.ink3\} \/>/);
+  assert.match(card, /<View style=\{s\.otag\}><(?:Text|WholeWordText) style=\{s\.otagText\}>\{t\('paywall_premium'\)\}<\/(?:Text|WholeWordText)><\/View>\s*<FeatureIcon name="lock" size=\{18\} color=\{colors\.ink3\} \/>/);
   assert.doesNotMatch(card, /level|curve_current_level|displayColor|levelLabel/i, 'no level line on the card');
   // No level computation runs for My Body.
   const code = strip(BODY);
@@ -206,8 +206,8 @@ test('MB-16: the marker card reads "Latest · {date}" over a light 56-pt number 
   assert.match(code, /t\('blood_latest_on'\)\.replace\('\{date\}', formatDate\(markerDetail\.latest\.date\)\)/);
   // A-203 (founder 2026-10-31): the big number keeps s.display; a latest reading in words uses the
   // same light face at a phrase size (s.displayWords), so the style is chosen by the reading.
-  assert.match(code, /<Text style=\{latestWords \? s\.displayWords : s\.display\}>/);
-  assert.match(code, /<Text style=\{s\.unitAfter\}>\{markerDetail\.unit\}<\/Text>/);
+  assert.match(code, /<(?:Text|WholeWordText) style=\{latestWords \? s\.displayWords : s\.display\}>/);
+  assert.match(code, /<(?:Text|WholeWordText) style=\{s\.unitAfter\}>\{markerDetail\.unit\}<\/(?:Text|WholeWordText)>/);
   const d = styleOf(BODY, 'display');
   assert.match(d, /fontSize: 56/);
   assert.match(d, /fontWeight: '300'/);
@@ -251,7 +251,7 @@ test('MB-19: the export sheet hugs its content, rows say only "N readings", and 
 
 test('MB-20 / MB-23: one "Reading your record…" card while a record is read; the button shows no spinner', () => {
   assert.equal((VAX.match(/<ActivityIndicator/g) || []).length, 1);
-  assert.match(VAX, /\{uploading && \(\s*<View style=\{\[s\.card, s\.rowCard\]\}>\s*<ActivityIndicator size="small" color=\{colors\.ink\} \/>\s*<Text style=\{\[s\.body, s\.grow\]\}>\{t\('vax_scanning'\)\}<\/Text>/);
+  assert.match(VAX, /\{uploading && \(\s*<View style=\{\[s\.card, s\.rowCard\]\}>\s*<ActivityIndicator size="small" color=\{colors\.ink\} \/>\s*<(?:Text|WholeWordText) style=\{\[s\.body, s\.grow\]\}>\{t\('vax_scanning'\)\}<\/(?:Text|WholeWordText)>/);
   const choice = fnCode(VAX, 'openScanChoice');
   assert.match(choice, /heading: t\('vax_scan_choose_title'\)/);
   assert.match(choice, /\{ label: t\('blood_source_pdf'\), onPress: \(\) => pickPdfAndExtract\(\) \}/);

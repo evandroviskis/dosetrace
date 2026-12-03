@@ -21,7 +21,7 @@ test('a chip never shrinks inside the row, so the row wraps it to its own line',
 });
 
 test('every chip label uses the simple break strategy and is never cut (RS-11)', () => {
-  const texts = src.match(/<Text style=\{\[s\.chipText, chip\.primary && s\.chipTextPrimary\]\}[^>]*>/g) || [];
+  const texts = src.match(/<(?:Text|WholeWordText) style=\{\[s\.chipText, chip\.primary && s\.chipTextPrimary\]\}[^>]*>/g) || [];
   assert.ok(texts.length >= 2, 'both chip renderers found');
   for (const tag of texts) {
     assert.match(tag, /textBreakStrategy="simple"/, tag);

@@ -22,6 +22,7 @@ import { referralCardModel, removeErrorKey, pastedFieldText, referralEntryView }
 import { hasEverPurchased } from '../lib/entitlement';
 import FeatureIcon from './FeatureIcon';
 import CheckMark from './CheckMark';
+import WholeWordText from './WholeWordText';
 
 // The message for each way Aplicar can fail (lib/referralCode applyReferralCode reasons).
 // 'locked' is not here: it turns the card locked (frame 5), never a generic error line.
@@ -180,13 +181,13 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
         {showTitle ? (
           <View style={s.couponHead}>
             <FeatureIcon name="star" size={18} color={colors.ink2} />
-            <Text style={s.couponHeadText} accessibilityRole="header">{t('eo_ref_label')}</Text>
+            <WholeWordText style={s.couponHeadText} accessibilityRole="header">{t('eo_ref_label')}</WholeWordText>
           </View>
         ) : null}
         {card.applied ? (
           <View style={s.okLine}>
             <CheckMark size={16} color={colors.ok} />
-            <Text style={s.couponTitle}>{t(card.appliedKey).replace('{code}', refCode)}</Text>
+            <WholeWordText style={s.couponTitle}>{t(card.appliedKey).replace('{code}', refCode)}</WholeWordText>
             {card.showRemove ? (
               <TouchableOpacity style={s.linkBtn} onPress={removeCode} disabled={busy || removing} accessibilityRole="button" accessibilityState={{ busy: removing }}>
                 {removing ? <ActivityIndicator size="small" color={colors.ink2} /> : <DecoratedText style={s.link}>{t('eo_ref_remove')}</DecoratedText>}
@@ -194,9 +195,9 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
             ) : null}
           </View>
         ) : null}
-        {card.noneKey ? <Text style={s.couponTitle}>{t(card.noneKey)}</Text> : null}
-        {card.benefit ? <Text style={s.couponBenefit}>{card.benefit}</Text> : null}
-        {card.lockedKey ? <Text style={s.couponLocked}>{t(card.lockedKey)}</Text> : null}
+        {card.noneKey ? <WholeWordText style={s.couponTitle}>{t(card.noneKey)}</WholeWordText> : null}
+        {card.benefit ? <WholeWordText style={s.couponBenefit}>{card.benefit}</WholeWordText> : null}
+        {card.lockedKey ? <WholeWordText style={s.couponLocked}>{t(card.lockedKey)}</WholeWordText> : null}
         {card.showField ? (
           <View style={s.fieldRow}>
             <TextInput
@@ -214,12 +215,12 @@ export default function ReferralCodeCard({ kb, busy = false, showTitle = true, c
               placeholderTextColor={colors.ink3}
             />
             <TouchableOpacity style={[s.applyBtn, !card.canApply && s.busy]} onPress={applyCode} disabled={!card.canApply} accessibilityRole="button">
-              {refChecking ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.applyText}>{t('eo_ref_apply')}</Text>}
+              {refChecking ? <ActivityIndicator size="small" color={colors.ink2} /> : <WholeWordText style={s.applyText}>{t('eo_ref_apply')}</WholeWordText>}
             </TouchableOpacity>
           </View>
         ) : null}
-        {refError ? <Text style={s.fieldError}>{refError}</Text> : null}
-        {card.hintKey ? <Text style={s.couponHint}>{t(card.hintKey)}</Text> : null}
+        {refError ? <WholeWordText style={s.fieldError}>{refError}</WholeWordText> : null}
+        {card.hintKey ? <WholeWordText style={s.couponHint}>{t(card.hintKey)}</WholeWordText> : null}
         {card.showPaste ? (
           <View style={s.pasteRow}>
             <ClipboardPasteButton

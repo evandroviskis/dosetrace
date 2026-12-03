@@ -29,6 +29,7 @@ import { MONO } from '../lib/fonts';
 import {
   FX_W, eBack, kf, groupNum, numGroup, useFxClock, FxCanvas, Box, Anim, Bar, Rect, T, Count, Typed, OkMark, LiveText, fmtDate,
 } from './previewFx';
+import WholeWordText from './WholeWordText';
 
 const ACircle = Animated.createAnimatedComponent(Circle);
 const BODY = { male: require('../assets/body/m_front.png'), female: require('../assets/body/f_front.png') };
@@ -484,25 +485,25 @@ export function FeatureExplainerSheet({ featureKey, onClose, onTry }) {
           <Animated.View entering={SlideInDown.duration(280)} style={[s.sheet, { width: sheetW, marginBottom: Math.max(insets.bottom, 8) + 22 }]}>
             <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} bounces={false}>
               <View style={s.head}>
-                <Text style={s.title} accessibilityRole="header">{t(xp.titleKey)}</Text>
+                <WholeWordText style={s.title} accessibilityRole="header">{t(xp.titleKey)}</WholeWordText>
                 <TouchableOpacity onPress={onClose} style={s.close} accessibilityRole="button" accessibilityLabel={t('today_vial_not_now')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                   <CrossMark size={18} color={colors.ink} />
                 </TouchableOpacity>
               </View>
               <View style={s.card}>
-                <View style={s.tag}><Text style={s.tagText}>{t('paywall_hero_example')}</Text></View>
+                <View style={s.tag}><WholeWordText style={s.tagText}>{t('paywall_hero_example')}</WholeWordText></View>
                 <Fx key={language} c={colors} t={t} width={inner} label={`${t('paywall_hero_example')}: ${t(xp.titleKey)}`} language={language} timeFormat={timeFormat} />
               </View>
-              <Text style={s.text}>{t(xp.bodyKey)}</Text>
+              <WholeWordText style={s.text}>{t(xp.bodyKey)}</WholeWordText>
               <View style={s.btns}>
                 <TouchableOpacity style={s.btnNo} onPress={onClose} accessibilityRole="button">
-                  <Text style={s.btnNoText}>{t('today_vial_not_now')}</Text>
+                  <WholeWordText style={s.btnNoText}>{t('today_vial_not_now')}</WholeWordText>
                 </TouchableOpacity>
                 <TouchableOpacity style={s.btnTry} onPress={onTry || onClose} accessibilityRole="button">
-                  <Text style={s.btnTryText}>{t('xp_try')}</Text>
+                  <WholeWordText style={s.btnTryText}>{t('xp_try')}</WholeWordText>
                 </TouchableOpacity>
               </View>
-              <Text style={s.note}>{t('xp_note')}</Text>
+              <WholeWordText style={s.note}>{t('xp_note')}</WholeWordText>
             </ScrollView>
           </Animated.View>
         )}

@@ -97,7 +97,7 @@ test('FE-1: while active the card draws the 2 pt emph border, the sparkle in a r
   assert.match(style(HERO, 'emphCta'), /alignSelf: 'stretch'/);
   assert.match(style(HERO, 'emphCta'), /minHeight: 48, borderRadius: 24/);
   assert.match(style(HERO, 'emphCtaText'), /fontSize: 17, fontWeight: '700'/);
-  assert.match(body, /\{emph && \(\s*<TouchableOpacity style=\{s\.emphCta\}[^>]*>\s*<Text style=\{s\.emphCtaText\}>\{t\('nutri_hero_cta'\)\}<\/Text>/);
+  assert.match(body, /\{emph && \(\s*<TouchableOpacity style=\{s\.emphCta\}[^>]*>\s*<(?:Text|WholeWordText) style=\{s\.emphCtaText\}>\{t\('nutri_hero_cta'\)\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('FE-1: "Registrar comida" is the existing nutri_hero_cta, in all 6 languages', () => {
@@ -113,7 +113,7 @@ test('FE-4: when not active nothing changes — no ring, no blue button, the pla
     assert.ok(at > 0, `${piece} used`);
     assert.match(body.slice(Math.max(0, at - 120), at), /emph/, `${piece} only when emph`);
   }
-  assert.match(body, /\{locked && <View style=\{s\.cta\}><Text style=\{s\.ctaText\}>\{t\('nutri_locked_cta'\)\}<\/Text><\/View>\}/);
+  assert.match(body, /\{locked && <View style=\{s\.cta\}><(?:Text|WholeWordText) style=\{s\.ctaText\}>\{t\('nutri_locked_cta'\)\}<\/(?:Text|WholeWordText)><\/View>\}/);
   assert.match(style(HERO, 'card'), /backgroundColor: c\.raised, borderRadius: 24, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 16, gap: 8 \}/, 'card itself unchanged (no border on it)');
 });
 

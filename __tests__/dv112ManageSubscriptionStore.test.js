@@ -81,5 +81,5 @@ test('F4: Settings passes the platform and shows the line where the button was',
   const btn = sub.indexOf('card.manage && (');
   const line = sub.indexOf('card.elsewhere ? (');
   assert.ok(btn > 0 && line > btn, 'the line sits where the button would be');
-  assert.match(sub, /card\.elsewhere \? \(\s*<View style=\{s\.row\}[^>]*>\s*<Text style=\{\[s\.rowSub, \{ flex: 1 \}\]\}>\{card\.elsewhere\}<\/Text>/);
+  assert.match(sub, /card\.elsewhere \? \(\s*<View style=\{s\.row\}[^>]*>\s*<(?:Text|WholeWordText) style=\{\[s\.rowSub, \{ flex: 1 \}\]\}>\{card\.elsewhere\}<\/(?:Text|WholeWordText)>/);
 });

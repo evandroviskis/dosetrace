@@ -89,5 +89,5 @@ test('marker page: no chart (and no Premium tile) without a time chart; the "add
   assert.match(detail, /const chartable = hasTimeChart\(chartPoints\(markerDetail\.points\), markerDetail\.unit\);/);
   assert.match(detail, /chartable && premium === true \? \(\s*<MarkerChart /);
   assert.match(detail, /chartable && premium === false \? \(/);
-  assert.match(detail, /!chartable && chartCount >= 1 \? \(\s*<Text style=\{s\.sec\}>\{t\('blood_need_more'\)\}/);
+  assert.match(detail, /!chartable && chartCount >= 1 \? \(\s*<(?:Text|WholeWordText) style=\{s\.sec\}>\{t\('blood_need_more'\)\}/);
 });

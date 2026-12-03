@@ -20,7 +20,7 @@ test('F2: the Skipped sheet offers "Não houve dose" after Mark taken, before De
   const nd = block.indexOf("onPress={() => noDoseFromSheet(shownSheet)}");
   const del = block.indexOf("t('log_delete_dose')");
   assert.ok(take > 0 && line > take && nd > line && del > nd, 'order: mark taken, line, no dose, delete');
-  assert.match(block, /noDoseFromSheet\(shownSheet\)\}[^>]*>\s*<Text style=\{s\.noDoseBtnText\}>\{t\('log_no_dose'\)\}<\/Text>/);
+  assert.match(block, /noDoseFromSheet\(shownSheet\)\}[^>]*>\s*<(?:Text|WholeWordText) style=\{s\.noDoseBtnText\}>\{t\('log_no_dose'\)\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('F2: the write is the Missed sheet\'s path — the same row becomes NoDose, after the sheet leaves', () => {

@@ -109,6 +109,7 @@ import LearnBlock from './LearnBlock';
 import { requestLearn } from '../../lib/appSearchStore';
 import useKeyboardLift from '../../components/useKeyboardLift';
 import useClock from '../../components/useClock';
+import WholeWordText from '../../components/WholeWordText';
 
 // LOCAL date (journey-review F1): a UTC date shifted check starts/snapshots by a day.
 const todayISO = () => localISO();
@@ -1394,26 +1395,26 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     return (
       <View style={s.tgtMetric} key={kind}>
         <View style={s.rowCenter}>
-          <Text style={[s.sec2, s.grow]}>{isW ? t('cal_snap_weight') : t('cal_snap_bodyfat')}</Text>
-          <Text style={s.val15}>{one(cur)} → {one(tgt)}{'\u00A0'}{unitLabel}</Text>
+          <WholeWordText style={[s.sec2, s.grow]}>{isW ? t('cal_snap_weight') : t('cal_snap_bodyfat')}</WholeWordText>
+          <WholeWordText style={s.val15}>{one(cur)} → {one(tgt)}{'\u00A0'}{unitLabel}</WholeWordText>
         </View>
         {frac != null ? (
           <TargetScale start={disp(startCanon)} goal={tgt} frac={frac} colors={colors} width={CHART_WIDTH} label={one} />
         ) : null}
         {pace ? (
-          <Text style={[s.body, s.tnum]}>{t('cal_tgt_pace').replace('{change}', signed(toDisplayW(pace.kgPerWeek))).replace('{unit}', wUnit).replace('{pct}', signed(pace.pctPerWeek))}</Text>
+          <WholeWordText style={[s.body, s.tnum]}>{t('cal_tgt_pace').replace('{change}', signed(toDisplayW(pace.kgPerWeek))).replace('{unit}', wUnit).replace('{pct}', signed(pace.pctPerWeek))}</WholeWordText>
         ) : null}
         {/* reached is a pure current-vs-target fact — free. */}
         {proj.state === 'reached' ? (
-          <Text style={s.body}>{t('cal_tgt_reached')}</Text>
+          <WholeWordText style={s.body}>{t('cal_tgt_reached')}</WholeWordText>
         ) : belowRange ? null /* status line suppressed; the range note below carries it */
         : showEta ? (
           proj.state === 'eta' && eta ? (
-            <Text style={[s.body, s.tnum]}>{t(pluralKey('cal_tgt_eta', eta.weeks, language)).replace('{weeks}', String(eta.weeks)).replace('{when}', eta.when)}</Text>
+            <WholeWordText style={[s.body, s.tnum]}>{t(pluralKey('cal_tgt_eta', eta.weeks, language)).replace('{weeks}', String(eta.weeks)).replace('{when}', eta.when)}</WholeWordText>
           ) : proj.state === 'away' ? (
-            <Text style={s.body}>{t('cal_tgt_away')}</Text>
+            <WholeWordText style={s.body}>{t('cal_tgt_away')}</WholeWordText>
           ) : (
-            <Text style={s.body}>{t('cal_tgt_no_rate')}</Text>
+            <WholeWordText style={s.body}>{t('cal_tgt_no_rate')}</WholeWordText>
           )
         ) : (
           // Free: no measured pace — teaser to Premium.
@@ -1422,12 +1423,12 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           </TouchableOpacity>
         )}
         {showEta && !belowRange && proj.state === 'eta' && rateInfo ? (
-          <Text style={[s.foot2, s.tnum]}>{t('cal_tgt_basis').replace('{from}', fmtDate(rateInfo.firstDate)).replace('{to}', fmtDate(rateInfo.lastDate))}</Text>
+          <WholeWordText style={[s.foot2, s.tnum]}>{t('cal_tgt_basis').replace('{from}', fmtDate(rateInfo.firstDate)).replace('{to}', fmtDate(rateInfo.lastDate))}</WholeWordText>
         ) : null}
         {belowRange ? (
-          <Text style={s.tnote}>{healthyText('cal_tgt_below_range')}</Text>
+          <WholeWordText style={s.tnote}>{healthyText('cal_tgt_below_range')}</WholeWordText>
         ) : isW && plan?.healthyRange ? (
-          <Text style={[s.foot2, s.tnum]}>{healthyText('cal_tgt_healthy')}</Text>
+          <WholeWordText style={[s.foot2, s.tnum]}>{healthyText('cal_tgt_healthy')}</WholeWordText>
         ) : null}
       </View>
     );
@@ -1450,25 +1451,25 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     <View key="hero" style={s.gap12}>
       <View style={s.heroPair}>
         <View style={[s.heroCol, fontScale >= 1.3 && s.heroColStack]}>
-          <Text style={s.foot2}>{trend.avg7 != null ? t('cal_weight_avg7') : t('cal_weight')}</Text>
+          <WholeWordText style={s.foot2}>{trend.avg7 != null ? t('cal_weight_avg7') : t('cal_weight')}</WholeWordText>
           {heroWeight != null ? (
             <Text style={s.display} numberOfLines={1} adjustsFontSizeToFit>
               {heroWeight}<Text style={s.unit}> {wUnit}</Text>
             </Text>
           ) : <Text style={[s.display, s.displayEmpty]}>—</Text>}
           {trend.avg7 != null && trend.latest ? (
-            <Text style={[s.foot2, s.tnum]}>
+            <WholeWordText style={[s.foot2, s.tnum]}>
               {t(trend.latest.date === todayISO() ? 'cal_scale_today' : 'cal_scale_last').replace('{date}', fmtShort(trend.latest.date)).replace('{w}', `${fmtW(trend.latest.kg)}\u00A0${wUnit}`)}
-            </Text>
+            </WholeWordText>
           ) : null}
           {trend.avg7 != null && trend.weekChange != null ? (
-            <Text style={[s.foot2, s.tnum]}>
+            <WholeWordText style={[s.foot2, s.tnum]}>
               {t('cal_week_change').replace('{d}', `${signed(Math.round((unit === 'imperial' ? kgToLb(trend.weekChange) : trend.weekChange) * 10) / 10)}\u00A0${wUnit}`)}
-            </Text>
+            </WholeWordText>
           ) : null}
         </View>
         <View style={[s.heroCol, fontScale >= 1.3 && s.heroColStack]}>
-          <Text style={s.foot2}>{t('cal_tdee')}</Text>
+          <WholeWordText style={s.foot2}>{t('cal_tdee')}</WholeWordText>
           {/* DV-149 (AD-93): the measured burn shows whenever it exists; the estimate keeps the inputs gate. */}
           {plan || scoreCheck ? (
             <>
@@ -1476,7 +1477,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
                 {fmtInt(round10(scoreCheck ? scoreCheck.tdee : plan.tdeeVal))}<Text style={s.unit}> {t('cal_kcal')}</Text>
               </Text>
               <View style={[s.chip, scoreCheck && s.chipMeas]}>
-                <Text style={[s.chipText, scoreCheck && s.chipMeasText]}>{scoreCheck ? t('hy_rc_measured_chip') : t('hy_estimated')}</Text>
+                <WholeWordText style={[s.chipText, scoreCheck && s.chipMeasText]}>{scoreCheck ? t('hy_rc_measured_chip') : t('hy_estimated')}</WholeWordText>
               </View>
             </>
           ) : <Text style={[s.display, s.displayEmpty]}>—</Text>}
@@ -1488,8 +1489,8 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         <View style={s.gap6}>
           <View style={s.bcRow}>
             <View style={s.grow} />
-            <Text style={[s.foot2, s.tnum, s.bcCell]}>{t(comp.now.date === todayISO() ? 'cal_bc_today' : 'cal_bc_on').replace('{date}', fmtShort(comp.now.date))}</Text>
-            {comp.change ? <Text style={[s.foot2, s.tnum, s.bcChg]}>{t('cal_bc_since').replace('{date}', fmtShort(comp.change.since))}</Text> : null}
+            <WholeWordText style={[s.foot2, s.tnum, s.bcCell]}>{t(comp.now.date === todayISO() ? 'cal_bc_today' : 'cal_bc_on').replace('{date}', fmtShort(comp.now.date))}</WholeWordText>
+            {comp.change ? <WholeWordText style={[s.foot2, s.tnum, s.bcChg]}>{t('cal_bc_since').replace('{date}', fmtShort(comp.change.since))}</WholeWordText> : null}
           </View>
           {[
             ['weight', t('cal_snap_weight'), `${fmtW(comp.now.weightKg)}\u00A0${wUnit}`, comp.change ? comp.change.weightKg : null],
@@ -1497,34 +1498,34 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
             ['lean', t('cal_bc_lean'), `${fmtW(comp.now.leanKg)}\u00A0${wUnit}`, comp.change ? comp.change.leanKg : null],
           ].map(([k, label, now, d]) => (
             <View key={k} style={s.bcRow}>
-              <Text style={[s.sec2, s.grow]}>{label}</Text>
-              <Text style={[s.val15, s.bcCell]}>{now}</Text>
-              {comp.change ? <Text style={[s.val15, s.ink2Text, s.bcChg]}>{`${signed(Math.round((unit === 'imperial' ? kgToLb(d) : d) * 10) / 10)}\u00A0${wUnit}`}</Text> : null}
+              <WholeWordText style={[s.sec2, s.grow]}>{label}</WholeWordText>
+              <WholeWordText style={[s.val15, s.bcCell]}>{now}</WholeWordText>
+              {comp.change ? <WholeWordText style={[s.val15, s.ink2Text, s.bcChg]}>{`${signed(Math.round((unit === 'imperial' ? kgToLb(d) : d) * 10) / 10)}\u00A0${wUnit}`}</WholeWordText> : null}
             </View>
           ))}
-          <Text style={s.foot2}>{t('cal_bc_note')}</Text>
+          <WholeWordText style={s.foot2}>{t('cal_bc_note')}</WholeWordText>
         </View>
       ) : null}
       <View style={s.gap6}>
         {progressSummary ? (
-          <Text style={[s.sec2, s.tnum]}>
+          <WholeWordText style={[s.sec2, s.tnum]}>
             {t('cal_since_date').replace('{date}', fmtShort(progressSummary.firstDate))} {t('cal_snap_weight')} <Text style={s.mono}>{progressSummary.wDelta != null ? `${signed(progressSummary.wDelta)}\u00A0${wUnit}` : '—'}</Text>
             {progressSummary.waistDelta != null ? <>{' · '}{t('cal_snap_waist')} <Text style={s.mono}>{signed(progressSummary.waistDelta)} {hUnit}</Text></> : null}
-          </Text>
+          </WholeWordText>
         ) : null}
         {plan ? (
-          <Text style={[s.foot2, s.tnum]}>
+          <WholeWordText style={[s.foot2, s.tnum]}>
             {scoreCheck
               ? `${t('cal_measured_from_check')} · ${t('cal_est')} ${fmtInt(round10(plan.tdeeVal))}`
               : `${t(`cal_eq_${plan.method}`)} · ${t('cal_bmr')} ${fmtInt(round10(plan.bmr))}`}
-          </Text>
+          </WholeWordText>
         ) : scoreCheck ? (
-          <Text style={[s.foot2, s.tnum]}>{t('cal_measured_from_check')}</Text>
+          <WholeWordText style={[s.foot2, s.tnum]}>{t('cal_measured_from_check')}</WholeWordText>
         ) : (
-          <Text style={s.sec2}>{t('cal_fill_numbers')}</Text>
+          <WholeWordText style={s.sec2}>{t('cal_fill_numbers')}</WholeWordText>
         )}
         {plan && !scoreCheck ? (
-          <Text style={s.foot2}>{t('cal_burn_measured_when')}</Text>
+          <WholeWordText style={s.foot2}>{t('cal_burn_measured_when')}</WholeWordText>
         ) : null}
         {(plan || scoreCheck) && !burnGate.complete ? (
           <TouchableOpacity onPress={() => setNumbersOpen(true)} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
@@ -1548,7 +1549,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     <View key="target" style={s.tgtBlock}>
       <View style={s.sep} />
       <View style={s.rowCenter}>
-        <Text style={[s.head, s.grow]}>{t('cal_tgt_title')}</Text>
+        <WholeWordText style={[s.head, s.grow]}>{t('cal_tgt_title')}</WholeWordText>
         <TouchableOpacity onPress={beginEditTarget} activeOpacity={0.7} style={s.linkHit} accessibilityRole="button">
           <DecoratedText style={s.linkU}>{target ? t('cal_tgt_edit') : t('hy_set_target')}</DecoratedText>
         </TouchableOpacity>
@@ -1556,7 +1557,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {target && weightProj ? renderTargetMetric('weight', weightProj, currentWeightKg, target.target_weight_kg, usableWeightRate, premium) : null}
       {target && bfProj ? renderTargetMetric('bodyfat', bfProj, currentBF, target.target_body_fat_pct, usableBfRate, premium) : null}
       {target && target.target_date ? (
-        <Text style={[s.foot2, s.tnum]}>{t('cal_tgt_date_line').replace('{date}', fmtDate(target.target_date))}</Text>
+        <WholeWordText style={[s.foot2, s.tnum]}>{t('cal_tgt_date_line').replace('{date}', fmtDate(target.target_date))}</WholeWordText>
       ) : null}
     </View>
   );
@@ -1565,8 +1566,8 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const foldRow = (key, title, sub, open, onPress) => (
     <TouchableOpacity key={`${key}Head`} style={s.foldRowCard} activeOpacity={0.7} onPress={onPress} accessibilityRole="button" accessibilityState={{ expanded: open }}>
       <View style={[s.grow, s.gap2]}>
-        <Text style={s.head}>{title}</Text>
-        {sub ? <Text style={[s.foot2, s.tnum]} numberOfLines={2}>{sub}</Text> : null}
+        <WholeWordText style={s.head}>{title}</WholeWordText>
+        {sub ? <WholeWordText style={[s.foot2, s.tnum]} numberOfLines={2}>{sub}</WholeWordText> : null}
       </View>
       <FoldChevron open={open} color={colors.ink3} />
     </TouchableOpacity>
@@ -1577,47 +1578,47 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // maintenance through the floored engine (effectiveGoals), so the calorie floor holds.
   const planEl = plan ? (
     <View key="plan" style={s.card}>
-      <Text style={s.title}>{t('hy_daily_plan')}</Text>
+      <WholeWordText style={s.title}>{t('hy_daily_plan')}</WholeWordText>
       <View style={s.goals}>
         {['lose', 'maintain', 'gain'].map(g => {
           const on = goal === g;
           const gc = (effectiveGoals || plan.allGoals)[g];
           return (
             <TouchableOpacity key={g} style={[s.goal, on && s.goalOn]} onPress={() => setGoal(g)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ selected: on }}>
-              <Text style={s.cap2}>{t(`cal_goal_${g}`)}</Text>
-              <Text style={s.val}>{fmtInt(round10(gc.mid))}</Text>
-              <Text style={[s.cap2, s.tnum]}>{g === 'lose' ? '−15–20%' : g === 'gain' ? '+10–15%' : t('cal_tdee')}</Text>
+              <WholeWordText style={s.cap2}>{t(`cal_goal_${g}`)}</WholeWordText>
+              <WholeWordText style={s.val}>{fmtInt(round10(gc.mid))}</WholeWordText>
+              <WholeWordText style={[s.cap2, s.tnum]}>{g === 'lose' ? '−15–20%' : g === 'gain' ? '+10–15%' : t('cal_tdee')}</WholeWordText>
             </TouchableOpacity>
           );
         })}
       </View>
       <View style={s.cell}>
-        <Text style={s.cap2}>{t('cal_protein')}</Text>
-        <Text style={s.val}>{round5(plan.protein.rec)} {t('cal_g_day')}</Text>
-        <Text style={[s.foot2, s.tnum]}>{round5(plan.protein.low)}–{round5(plan.protein.high)} · {t(`cal_protein_basis_${plan.protein.basis}${unit === 'imperial' ? '_imp' : ''}`)}</Text>
+        <WholeWordText style={s.cap2}>{t('cal_protein')}</WholeWordText>
+        <WholeWordText style={s.val}>{round5(plan.protein.rec)} {t('cal_g_day')}</WholeWordText>
+        <WholeWordText style={[s.foot2, s.tnum]}>{round5(plan.protein.low)}–{round5(plan.protein.high)} · {t(`cal_protein_basis_${plan.protein.basis}${unit === 'imperial' ? '_imp' : ''}`)}</WholeWordText>
       </View>
       {/* Context chips — BMI + macros */}
       <View style={s.chips}>
         {plan.bmi != null && plan.healthyRange && (
-          <View style={s.chipBox}><Text style={[s.cap2, s.tnum]}>{t('cal_bmi')} {formatNumber(Math.round(plan.bmi * 10) / 10, language, { digits: 1 })} · {t('cal_healthy_range')} {Math.round(toDisplayW(plan.healthyRange.min))}–{Math.round(toDisplayW(plan.healthyRange.max))}{'\u00A0'}{wUnit}</Text></View>
+          <View style={s.chipBox}><WholeWordText style={[s.cap2, s.tnum]}>{t('cal_bmi')} {formatNumber(Math.round(plan.bmi * 10) / 10, language, { digits: 1 })} · {t('cal_healthy_range')} {Math.round(toDisplayW(plan.healthyRange.min))}–{Math.round(toDisplayW(plan.healthyRange.max))}{'\u00A0'}{wUnit}</WholeWordText></View>
         )}
         {planNow && planNow.fat_g != null && (
-          <View style={s.chipBox}><Text style={[s.cap2, s.tnum]}>{t('cal_fat_g')} ≈ {fmtInt(planNow.fat_g)} g · {t('cal_carbs_g')} ≈ {fmtInt(planNow.carb_g || 0)} g</Text></View>
+          <View style={s.chipBox}><WholeWordText style={[s.cap2, s.tnum]}>{t('cal_fat_g')} ≈ {fmtInt(planNow.fat_g)} g · {t('cal_carbs_g')} ≈ {fmtInt(planNow.carb_g || 0)} g</WholeWordText></View>
         )}
       </View>
       {/* Safety notes from the engine; the floor warning from the goals the cards show (formula or
           measured maintenance), once, with the card's number (S25 2026-11-07, lib/energyCalc). */}
       {planWarnings(plan.warnings, effectiveGoals || plan.allGoals).map(w => {
         const txt = warnText(w);
-        return txt ? <View key={w.code} style={s.warnbox}><Text style={s.warnText}>{txt}</Text></View> : null;
+        return txt ? <View key={w.code} style={s.warnbox}><WholeWordText style={s.warnText}>{txt}</WholeWordText></View> : null;
       })}
       {/* PA-4 (picture food-goals-progress part 1): what was logged today beside the plan, and the way to the
           food chat. Numbers only — never "eat more / less". */}
       <View style={s.todayBlock}>
-        <Text style={s.todayCap}>{t('pa_today_logged')}</Text>
+        <WholeWordText style={s.todayCap}>{t('pa_today_logged')}</WholeWordText>
         <PlanBars rows={todayRows} />
         <TouchableOpacity style={s.todayLink} onPress={() => navigation.navigate('FoodChat')} accessibilityRole="button" activeOpacity={0.7}>
-          <Text style={s.todayLinkText}>{t('nutri_hero_cta')}</Text>
+          <WholeWordText style={s.todayLinkText}>{t('nutri_hero_cta')}</WholeWordText>
           <RowChevron color={colors.data} />
         </TouchableOpacity>
       </View>
@@ -1628,11 +1629,11 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         style={s.foldRowSm}
         activeOpacity={0.7}
       >
-        <Text style={[s.sec, s.grow]}>{t('cal_intro_title')}</Text>
+        <WholeWordText style={[s.sec, s.grow]}>{t('cal_intro_title')}</WholeWordText>
         <FoldChevron open={introOpen} color={colors.ink3} />
       </TouchableOpacity>
-      {introOpen && <Text style={s.sec2}>{t('cal_intro_body')}</Text>}
-      <Text style={s.foot2}>{t('cal_estimate_note')}</Text>
+      {introOpen && <WholeWordText style={s.sec2}>{t('cal_intro_body')}</WholeWordText>}
+      <WholeWordText style={s.foot2}>{t('cal_estimate_note')}</WholeWordText>
     </View>
   ) : null;
 
@@ -1647,29 +1648,29 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         onChange={changeUnit}
         style={s.unitBar}
       />
-      {!plan ? <Text style={s.sec2}>{t('cal_numbers_prompt')}</Text> : null}
+      {!plan ? <WholeWordText style={s.sec2}>{t('cal_numbers_prompt')}</WholeWordText> : null}
       {result && result.invalid ? (
-        <View style={s.warnbox}><Text style={s.warnText}>{t('cal_check_inputs')}</Text></View>
+        <View style={s.warnbox}><WholeWordText style={s.warnText}>{t('cal_check_inputs')}</WholeWordText></View>
       ) : null}
       <View style={s.fieldRow}>
         <View style={s.fldHalf}>
-          <Text style={s.fieldLab}>{t('cal_weight')} ({wUnit})</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_weight')} ({wUnit})</WholeWordText>
           <TextInput style={s.input} value={weightField} onChangeText={onWeightChange} {...pageLift.fieldProps('weight', { next: 'height', onFocus: () => { weightFocusRef.current = weightField; } })} onEndEditing={commitWeightField} keyboardType="decimal-pad" placeholder={eg(ex.weight)} placeholderTextColor={colors.ink3} />
-          {weightBad ? <Text style={s.tnote}>{t('cal_wi_invalid')}</Text> : null}
+          {weightBad ? <WholeWordText style={s.tnote}>{t('cal_wi_invalid')}</WholeWordText> : null}
         </View>
         <View style={s.fldHalf}>
-          <Text style={s.fieldLab}>{t('cal_height')} ({hUnit})</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_height')} ({hUnit})</WholeWordText>
           <TextInput {...pageLift.fieldProps('height', { next: ageFromProfile ? 'bodyFat' : 'age' })} style={s.input} value={height} onChangeText={setHeight} keyboardType="decimal-pad" placeholder={eg(ex.height)} placeholderTextColor={colors.ink3} />
         </View>
       </View>
       <View style={s.fieldRow}>
         <View style={s.fldHalf}>
-          <Text style={s.fieldLab}>{t('cal_age')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_age')}</WholeWordText>
           <TextInput {...pageLift.fieldProps('age', { next: 'bodyFat' })} style={[s.input, ageFromProfile && s.inputLocked]} value={age} onChangeText={setAge} editable={!ageFromProfile} keyboardType="number-pad" placeholder={eg('38')} placeholderTextColor={colors.ink3} />
         </View>
         <View style={s.fldHalf}>
           {/* A-139 E: the profile's own terms (Sex at birth, Male / Female as in Edit profile). */}
-          <Text style={s.fieldLab}>{t('profile_sex')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('profile_sex')}</WholeWordText>
           <SegmentedBar
             accessibilityLabel={t('profile_sex')}
             items={['male', 'female'].map(sx => ({ key: sx, label: t(`profile_gender_${sx}`) }))}
@@ -1682,31 +1683,31 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SexWhy style={s.sexWhy} />
       <View style={s.fieldRow}>
         <View style={s.fldHalf}>
-          <Text style={s.fieldLab}>{t('cal_bodyfat')} (%) · {t('cal_optional')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_bodyfat')} (%) · {t('cal_optional')}</WholeWordText>
           <TextInput {...pageLift.fieldProps('bodyFat', { next: 'waist' })} style={s.input} value={bodyFat} onChangeText={setBodyFat} keyboardType="decimal-pad" placeholder={eg(ex.bodyFat)} placeholderTextColor={colors.ink3} />
         </View>
         <View style={s.fldHalf}>
-          <Text style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</WholeWordText>
           <TextInput {...pageLift.fieldProps('waist')} style={s.input} value={waist} onChangeText={setWaist} keyboardType="decimal-pad" placeholder={eg(ex.waist)} placeholderTextColor={colors.ink3} />
         </View>
       </View>
-      <Text style={s.fieldHint}>{t('cal_waist_hint')}</Text>
+      <WholeWordText style={s.fieldHint}>{t('cal_waist_hint')}</WholeWordText>
       <View style={s.fld}>
-        <Text style={s.fieldLab}>{t('cal_bf_source')}</Text>
+        <WholeWordText style={s.fieldLab}>{t('cal_bf_source')}</WholeWordText>
         <View style={s.pills}>
           {BF_SOURCES.map(src => (
             <TouchableOpacity key={src} style={[s.pill, bfSource === src && s.pillOn]} onPress={() => setBfSource(src)} accessibilityRole="button" accessibilityState={{ selected: bfSource === src }}>
-              <Text style={[s.pillText, bfSource === src && s.pillTextOn]}>{t(`cal_bf_${src}`)}</Text>
+              <WholeWordText style={[s.pillText, bfSource === src && s.pillTextOn]}>{t(`cal_bf_${src}`)}</WholeWordText>
             </TouchableOpacity>
           ))}
         </View>
-        <Text style={s.fieldHint}>{t(`cal_bf_${bfSource}_hint`)}</Text>
+        <WholeWordText style={s.fieldHint}>{t(`cal_bf_${bfSource}_hint`)}</WholeWordText>
       </View>
       {/* Activity is an input too — it folds with "Your numbers". */}
       <View style={s.fld}>
         <View style={s.actHead}>
           <FeatureIcon name="calc_bolt" size={18} color={colors.ink2} />
-          <Text style={s.head}>{t('cal_activity')}</Text>
+          <WholeWordText style={s.head}>{t('cal_activity')}</WholeWordText>
         </View>
         <View style={s.actlist}>
           {ACTIVITY_LEVELS.map((a, i) => {
@@ -1718,8 +1719,8 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
                 {i > 0 ? <View style={[s.actSep, (on || prevOn) && s.actSepHidden]} /> : null}
                 <TouchableOpacity style={[s.actRow, on && s.actRowOn]} onPress={() => chooseActivity(a.value)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ selected: on }}>
                   <View style={[s.grow, s.gap2]}>
-                    <Text style={s.head}>{parts[0]}</Text>
-                    {parts.length > 1 ? <Text style={s.sec2}>{parts[1]}</Text> : null}
+                    <WholeWordText style={s.head}>{parts[0]}</WholeWordText>
+                    {parts.length > 1 ? <WholeWordText style={s.sec2}>{parts[1]}</WholeWordText> : null}
                   </View>
                   {on ? <CheckMark size={22} color={colors.ink} /> : null}
                 </TouchableOpacity>
@@ -1734,7 +1735,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     <View key="numbers" style={s.foldBlock} onLayout={onPartLayout('numbers')}>
       {numbersFoldable
         ? foldRow('numbers', t('cal_your_numbers'), youNowSummary, numbersOpenEff, () => setNumbersOpen(!numbersOpenEff))
-        : <View key="numbersHead" style={s.foldRowCard}><Text style={[s.head, s.grow]}>{t('cal_your_numbers')}</Text></View>}
+        : <View key="numbersHead" style={s.foldRowCard}><WholeWordText style={[s.head, s.grow]}>{t('cal_your_numbers')}</WholeWordText></View>}
       {numbersOpenEff ? numbersForm : null}
     </View>
   );
@@ -1744,13 +1745,13 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const rcHead = (
     <View style={s.rowC}>
       <FeatureIcon name="type_glp1" size={22} color={colors.ink2} />
-      <Text style={[s.title, s.grow]}>{t('cal_rc_title')}</Text>
-      {!rcAllowed ? <Text style={s.otag}>{t('paywall_premium')}</Text> : null}
+      <WholeWordText style={[s.title, s.grow]}>{t('cal_rc_title')}</WholeWordText>
+      {!rcAllowed ? <WholeWordText style={s.otag}>{t('paywall_premium')}</WholeWordText> : null}
     </View>
   );
   const howRow = (
     <TouchableOpacity style={s.foldRow} activeOpacity={0.7} onPress={() => setRcExplain(true)} accessibilityRole="button">
-      <Text style={[s.head, s.grow]}>{t('nutri_how')}</Text>
+      <WholeWordText style={[s.head, s.grow]}>{t('nutri_how')}</WholeWordText>
       <RowChevron color={colors.tick} />
     </TouchableOpacity>
   );
@@ -1765,28 +1766,28 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const st = checkAlert(outcome, foodRun, { result: outcomeResult, canSeeResult: rcAccess.canSeeResult });
   const rcStatusLines = rcStart ? (
     <>
-      <Text style={[s.body, s.tnum]}>
+      <WholeWordText style={[s.body, s.tnum]}>
         {outcome.state === 'due' ? t('cal_rc_due')
           : st && st.body === 'needs_food' ? t(pluralKey('today_alert_rc_needs_food', st.left, language)).replace('{n}', String(st.left))
           : st && st.body === 'no_result' ? t('cal_rc_sb_closed')
           : st && st.body === 'locked' ? t('cal_rc_sb_ready_locked')
           : st && st.body === 'ready' ? t('cal_rc_sb_ready')
           : t('cal_rc_sb_progress').replace('{date}', fmtDate(rcRemindOn))}
-      </Text>
-      <Text style={[s.sec2, s.tnum]}>
+      </WholeWordText>
+      <WholeWordText style={[s.sec2, s.tnum]}>
         ①  <Text style={s.mono}>{fmtW(rcStart.weightKg)}{'\u00A0'}{wUnit}</Text> · {fmtShort(rcStart.date)}
-      </Text>
+      </WholeWordText>
       {outcomeResult && outcomeResult.status !== 'ok' ? (
-        <Text style={s.sec2}>{t(rcStatusKey(outcomeResult))}</Text>
+        <WholeWordText style={s.sec2}>{t(rcStatusKey(outcomeResult))}</WholeWordText>
       ) : foodRun && foodRun.ok ? (
         <>
-          <Text style={[s.sec2, s.tnum]}>{t('nutri_run_summary').replace('{avg}', fmtInt(foodRun.avgKcal)).replace('{d}', String(foodRun.days))}</Text>
-          {typedKcal != null ? <Text style={[s.foot2, s.tnum]}>{t('cal_rc_kcal_both').replace('{kcal}', fmtInt(typedKcal))}</Text> : null}
+          <WholeWordText style={[s.sec2, s.tnum]}>{t('nutri_run_summary').replace('{avg}', fmtInt(foodRun.avgKcal)).replace('{d}', String(foodRun.days))}</WholeWordText>
+          {typedKcal != null ? <WholeWordText style={[s.foot2, s.tnum]}>{t('cal_rc_kcal_both').replace('{kcal}', fmtInt(typedKcal))}</WholeWordText> : null}
         </>
       ) : typedKcal != null ? (
-        <Text style={[s.sec2, s.tnum]}>{t('cal_rc_kcal_typed').replace('{kcal}', fmtInt(typedKcal))}</Text>
+        <WholeWordText style={[s.sec2, s.tnum]}>{t('cal_rc_kcal_typed').replace('{kcal}', fmtInt(typedKcal))}</WholeWordText>
       ) : (
-        <Text style={[s.sec2, s.tnum]}>{t('nutri_run_progress').replace('{n}', String(Math.min(foodRun ? foodRun.current : 0, MIN_RUN_DAYS)))}</Text>
+        <WholeWordText style={[s.sec2, s.tnum]}>{t('nutri_run_progress').replace('{n}', String(Math.min(foodRun ? foodRun.current : 0, MIN_RUN_DAYS)))}</WholeWordText>
       )}
     </>
   ) : null;
@@ -1801,17 +1802,17 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     // "Encerrada · sem resultado", the start weigh-in, the reason, then Começar de novo (the start sheet);
     // a free user past the free days gets the explainer row (with its Unlock) instead.
     <>
-      <Text style={s.body}>{t('cal_rc_sb_closed')}</Text>
+      <WholeWordText style={s.body}>{t('cal_rc_sb_closed')}</WholeWordText>
       {closedCheck.weightKg != null ? (
-        <Text style={[s.sec2, s.tnum]}>
+        <WholeWordText style={[s.sec2, s.tnum]}>
           ①  <Text style={s.mono}>{fmtW(closedCheck.weightKg)}{' '}{wUnit}</Text> · {fmtShort(closedCheck.start)}
-        </Text>
+        </WholeWordText>
       ) : null}
-      <Text style={s.sec2}>{t(rcStatusKey(closedCheck))}</Text>
-      <Text style={s.sec2}>{t('cal_rc_closed_note')}</Text>
+      <WholeWordText style={s.sec2}>{t(rcStatusKey(closedCheck))}</WholeWordText>
+      <WholeWordText style={s.sec2}>{t('cal_rc_closed_note')}</WholeWordText>
       {rcAccess.canStart ? (
         <TouchableOpacity style={s.btnP} onPress={openRcStart} activeOpacity={0.85} accessibilityRole="button">
-          <Text style={s.btnPText}>{t('cal_rc_reset')}</Text>
+          <WholeWordText style={s.btnPText}>{t('cal_rc_reset')}</WholeWordText>
         </TouchableOpacity>
       ) : howRow}
     </>
@@ -1824,14 +1825,14 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         // already running keeps its weigh-in (FX-15) and Stop (never behind the paywall).
         // DV-058: once its result is ready (locked), Ver Premium opens the paywall in place of the weigh-in.
         <>
-          {rcStatusLines || <Text style={s.sec2}>{t('cal_rc_sub')}</Text>}
+          {rcStatusLines || <WholeWordText style={s.sec2}>{t('cal_rc_sub')}</WholeWordText>}
           {st && st.body === 'locked' ? (
             <TouchableOpacity style={s.btnP} onPress={() => navigation.navigate('Paywall', { source: 'reality_check' })} activeOpacity={0.85} accessibilityRole="button">
-              <Text style={s.btnPText}>{t('nutri_grace_cta')}</Text>
+              <WholeWordText style={s.btnPText}>{t('nutri_grace_cta')}</WholeWordText>
             </TouchableOpacity>
           ) : rcStart && rcAccess.canLogWeighIn ? (
             <TouchableOpacity style={s.btnO} onPress={openWeighIn} activeOpacity={0.75} accessibilityRole="button">
-              <Text style={s.btnOText}>{t('cal_log_today_weight')}</Text>
+              <WholeWordText style={s.btnOText}>{t('cal_log_today_weight')}</WholeWordText>
             </TouchableOpacity>
           ) : null}
           {howRow}
@@ -1847,26 +1848,26 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity style={s.foldRow} activeOpacity={0.7} onPress={() => setSoFarOpen(o => !o)} accessibilityRole="button" accessibilityState={{ expanded: soFarOpen }}>
-            <Text style={[s.body, s.grow]}>{t('nutri_check_label')}</Text>
+            <WholeWordText style={[s.body, s.grow]}>{t('nutri_check_label')}</WholeWordText>
             <FoldChevron open={soFarOpen} color={colors.ink3} />
           </TouchableOpacity>
           {soFarOpen && soFar ? (
             soFarEmpty && soFar.rows.length === 1 ? (
-              <Text style={s.sec2}>{t('cal_rc_sofar_day1').replace('{n}', String(rcDayN)).replace('{total}', String(REALITY_CHECK_DAYS))}</Text>
+              <WholeWordText style={s.sec2}>{t('cal_rc_sofar_day1').replace('{n}', String(rcDayN)).replace('{total}', String(REALITY_CHECK_DAYS))}</WholeWordText>
             ) : (
               <View>
                 {soFar.rows.map((r, i) => (
                   <View key={r.date} style={[s.dayRow, i > 0 && s.dayRowSep]}>
-                    <View style={[s.dayDate, { minWidth: dateColW }]}><Text style={[s.sec, s.tnum, s.measureSelf]} numberOfLines={1} onLayout={onDateColLayout}>{formatDate(r.date, language, 'dayMonth')}</Text></View>
-                    <Text style={[s.sec2, s.tnum, s.grow]}>
+                    <View style={[s.dayDate, { minWidth: dateColW }]}><WholeWordText style={[s.sec, s.tnum, s.measureSelf]} numberOfLines={1} onLayout={onDateColLayout}>{formatDate(r.date, language, 'dayMonth')}</WholeWordText></View>
+                    <WholeWordText style={[s.sec2, s.tnum, s.grow]}>
                       {r.state === 'food'
                         ? t(r.items === 1 ? 'cal_rc_sofar_row_one' : 'cal_rc_sofar_row').replace('{kcal}', fmtInt(r.kcal)).replace('{n}', String(r.items))
                         : r.state === 'not_recorded' ? t('nutri_marked_not_recorded') : t('nutri_nothing_logged')}
-                    </Text>
+                    </WholeWordText>
                   </View>
                 ))}
                 {soFar.run.days > 0 ? (
-                  <Text style={[s.foot2, s.tnum, s.runLine]}>{t(pluralKey('cal_rc_sofar_run', soFar.run.days, language)).replace('{d}', String(soFar.run.days)).replace('{kcal}', fmtInt(soFar.run.avgKcal))}</Text>
+                  <WholeWordText style={[s.foot2, s.tnum, s.runLine]}>{t(pluralKey('cal_rc_sofar_run', soFar.run.days, language)).replace('{d}', String(soFar.run.days)).replace('{kcal}', fmtInt(soFar.run.avgKcal))}</WholeWordText>
                 ) : null}
               </View>
             )
@@ -1882,26 +1883,26 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       ) : scoreCheck ? (
         // Part 10: the result as a sentence, the checks over time, and the next check.
         <>
-          <Text style={[s.body, s.tnum]}>{t('cal_rc_result_prefix')} <Text style={s.mono}>{fmtInt(round10(scoreCheck.tdee))} {t('cal_kcal')}/{t('cal_day')}</Text>.</Text>
+          <WholeWordText style={[s.body, s.tnum]}>{t('cal_rc_result_prefix')} <Text style={s.mono}>{fmtInt(round10(scoreCheck.tdee))} {t('cal_kcal')}/{t('cal_day')}</Text>.</WholeWordText>
           {latestSource ? (
-            <Text style={s.foot2}>{t(latestSource === 'typed' ? 'cal_rc_src_typed' : 'cal_rc_src_food')}</Text>
+            <WholeWordText style={s.foot2}>{t(latestSource === 'typed' ? 'cal_rc_src_typed' : 'cal_rc_src_food')}</WholeWordText>
           ) : null}
           {/* BF-8 (docs/specs/body-fat-burn.md): which math gave the number above. */}
           {latestMath && latestMath.method === 'fat' ? (
             <View style={s.gap6}>
               <View style={s.bcRow}>
-                <Text style={[s.foot2, s.grow]}>{t('cal_bfm_weight_only')}</Text>
-                <Text style={[s.foot2, s.tnum]}>{latestMath.weightOnly != null ? `${fmtInt(round10(latestMath.weightOnly))}\u00A0${t('cal_kcal')}` : '—'}</Text>
+                <WholeWordText style={[s.foot2, s.grow]}>{t('cal_bfm_weight_only')}</WholeWordText>
+                <WholeWordText style={[s.foot2, s.tnum]}>{latestMath.weightOnly != null ? `${fmtInt(round10(latestMath.weightOnly))}\u00A0${t('cal_kcal')}` : '—'}</WholeWordText>
               </View>
               <View style={s.bcRow}>
-                <Text style={[s.sec, s.grow]}>{t('cal_bfm_with_fat')}</Text>
-                <Text style={s.val15}>{fmtInt(round10(latestMath.withFat))}{'\u00A0'}{t('cal_kcal')}</Text>
+                <WholeWordText style={[s.sec, s.grow]}>{t('cal_bfm_with_fat')}</WholeWordText>
+                <WholeWordText style={s.val15}>{fmtInt(round10(latestMath.withFat))}{'\u00A0'}{t('cal_kcal')}</WholeWordText>
               </View>
-              <Text style={[s.foot2, s.tnum]}>{t('cal_bfm_fat_line').replace('{a}', String(latestMath.startN)).replace('{b}', String(latestMath.endN)).replace('{n}', String(latestMath.days)).replace('{kcal}', fmtInt(latestMath.avgKcal))}</Text>
-              <Text style={s.foot2}>{t('cal_bfm_why')}</Text>
+              <WholeWordText style={[s.foot2, s.tnum]}>{t('cal_bfm_fat_line').replace('{a}', String(latestMath.startN)).replace('{b}', String(latestMath.endN)).replace('{n}', String(latestMath.days)).replace('{kcal}', fmtInt(latestMath.avgKcal))}</WholeWordText>
+              <WholeWordText style={s.foot2}>{t('cal_bfm_why')}</WholeWordText>
             </View>
           ) : latestMath && latestMath.method === 'weight' ? (
-            <Text style={s.foot2}>{t(latestMath.reason === 'range' ? 'cal_bfm_weight_line_range' : 'cal_bfm_weight_line_readings')}</Text>
+            <WholeWordText style={s.foot2}>{t(latestMath.reason === 'range' ? 'cal_bfm_weight_line_range' : 'cal_bfm_weight_line_readings')}</WholeWordText>
           ) : null}
           {/* Founder 2026-10-27 (collapse rule): the history arrives closed; the result above stays. */}
           {foldRow('rcLog', t('cal_rc_log_title'), t(pluralKey('cal_rc_log_n', realityLog.length, language)).replace('{n}', String(realityLog.length)), rcLogOpen, () => setRcLogOpen((o) => !o))}
@@ -1909,19 +1910,19 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           <View style={s.gap6}>
             {[...realityLog].reverse().map((c) => (
               <View key={c.date} style={s.logRow}>
-                <Text style={[s.sec, s.tnum, s.grow]}>{fmtShort(c.date)}</Text>
-                <Text style={[s.val15, s.ink2Text]}>
+                <WholeWordText style={[s.sec, s.tnum, s.grow]}>{fmtShort(c.date)}</WholeWordText>
+                <WholeWordText style={[s.val15, s.ink2Text]}>
                   {c.ratePerWeekKg != null
                     ? `${c.ratePerWeekKg >= 0 ? '−' : '+'}${decimalText(rateDisplay(c.ratePerWeekKg), language)}\u00A0${wUnit}/${t('cal_week')}`
                     : '—'}
-                </Text>
-                <Text style={s.val15}>{fmtInt(round10(c.tdee))} {t('cal_kcal')}</Text>
+                </WholeWordText>
+                <WholeWordText style={s.val15}>{fmtInt(round10(c.tdee))} {t('cal_kcal')}</WholeWordText>
               </View>
             ))}
           </View>
           ) : null}
           <TouchableOpacity style={s.btnO} onPress={openRcStart} activeOpacity={0.75} accessibilityRole="button">
-            <Text style={s.btnOText}>{t('cal_rc_next').replace('{n}', String(REALITY_CHECK_DAYS))}</Text>
+            <WholeWordText style={s.btnOText}>{t('cal_rc_next').replace('{n}', String(REALITY_CHECK_DAYS))}</WholeWordText>
           </TouchableOpacity>
           {/* AD-91: Stop only while a check is open. A check open yet counted as saved (checkSaved)
               shows this view, so it keeps its Stop; a finished result with nothing running has none. */}
@@ -1930,9 +1931,9 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       ) : (
         // Part 9: not run yet — the row opens the start sheet.
         <>
-          <Text style={s.sec2}>{t('cal_rc_sub')}</Text>
+          <WholeWordText style={s.sec2}>{t('cal_rc_sub')}</WholeWordText>
           <TouchableOpacity style={s.foldRow} activeOpacity={0.7} onPress={openRcStart} accessibilityRole="button">
-            <Text style={[s.body, s.grow]}>{t('cal_rc_sb_run')}</Text>
+            <WholeWordText style={[s.body, s.grow]}>{t('cal_rc_sb_run')}</WholeWordText>
             <RowChevron color={colors.tick} />
           </TouchableOpacity>
         </>
@@ -1951,31 +1952,31 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           {snapPointCount >= 2 ? (
             <ProgressChart series={chartSeries} language={language} width={CHART_WIDTH} />
           ) : (
-            <Text style={s.sec2}>{t('cal_weighins_need_more')}</Text>
+            <WholeWordText style={s.sec2}>{t('cal_weighins_need_more')}</WholeWordText>
           )}
           {/* The weigh-ins as rows (date · weight · body fat · waist); all of them are on the chart. */}
           {histRows.length > 0 ? (
             <View>
               <View style={s.histHead}>
-                <Text style={[s.cap2, s.histDate]}>{t('cal_tgt_backfill_date')}</Text>
-                <Text style={[s.cap2, s.histW]}>{t('cal_snap_weight')}</Text>
-                <Text style={[s.cap2, s.histB]}>{t('cal_snap_bodyfat')}</Text>
-                <Text style={[s.cap2, s.histC]}>{t('cal_snap_waist')}</Text>
+                <WholeWordText style={[s.cap2, s.histDate]}>{t('cal_tgt_backfill_date')}</WholeWordText>
+                <WholeWordText style={[s.cap2, s.histW]}>{t('cal_snap_weight')}</WholeWordText>
+                <WholeWordText style={[s.cap2, s.histB]}>{t('cal_snap_bodyfat')}</WholeWordText>
+                <WholeWordText style={[s.cap2, s.histC]}>{t('cal_snap_waist')}</WholeWordText>
                 <View style={s.histCv} />
               </View>
               {/* PO-19: every row opens "Weigh-in" (fix or delete), a chevron at its end. */}
               {histRows.map(r => (
                 <TouchableOpacity key={r.date} style={s.histRow} onPress={() => openWeighInEdit(r.date)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`${fmtShort(r.date)} · ${r.weightKg != null ? `${fmtW(r.weightKg)}\u00A0${wUnit}` : '—'}`}>
-                  <Text style={[s.sec, s.tnum, s.histDate]}>{fmtShort(r.date)}</Text>
-                  <Text style={[s.val15, s.histW]}>{r.weightKg != null ? `${fmtW(r.weightKg)}\u00A0${wUnit}` : '—'}</Text>
-                  <Text style={[s.val15, s.histB]}>{r.bodyFatPct != null ? `${decimalText(Math.round(r.bodyFatPct * 10) / 10, language)}%` : '—'}</Text>
-                  <Text style={[s.val15, s.histC]}>{r.waistCm != null ? `${decimalText(Math.round((unit === 'imperial' ? cmToIn(r.waistCm) : r.waistCm) * 10) / 10, language)} ${hUnit}` : '—'}</Text>
+                  <WholeWordText style={[s.sec, s.tnum, s.histDate]}>{fmtShort(r.date)}</WholeWordText>
+                  <WholeWordText style={[s.val15, s.histW]}>{r.weightKg != null ? `${fmtW(r.weightKg)}\u00A0${wUnit}` : '—'}</WholeWordText>
+                  <WholeWordText style={[s.val15, s.histB]}>{r.bodyFatPct != null ? `${decimalText(Math.round(r.bodyFatPct * 10) / 10, language)}%` : '—'}</WholeWordText>
+                  <WholeWordText style={[s.val15, s.histC]}>{r.waistCm != null ? `${decimalText(Math.round((unit === 'imperial' ? cmToIn(r.waistCm) : r.waistCm) * 10) / 10, language)} ${hUnit}` : '—'}</WholeWordText>
                   <View style={s.histCv}><RowChevron color={colors.ink3} /></View>
                 </TouchableOpacity>
               ))}
             </View>
           ) : null}
-          {histRows.length > 0 ? <Text style={s.foot2}>{t('cal_wedit_hint')}</Text> : null}
+          {histRows.length > 0 ? <WholeWordText style={s.foot2}>{t('cal_wedit_hint')}</WholeWordText> : null}
           {/* Backfill a past weigh-in — for someone who started before installing. */}
           <View style={s.rowCenter}>
             <TouchableOpacity onPress={() => setBfOpen(true)} activeOpacity={0.7} style={[s.linkHit, s.grow]} accessibilityRole="button">
@@ -1997,7 +1998,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     target: targetPart,
     logWeight: (
       <TouchableOpacity key="logWeight" style={s.btnP} onPress={openWeighIn} activeOpacity={0.85} accessibilityRole="button">
-        <Text style={s.btnPText}>{t('cal_log_today_weight')}</Text>
+        <WholeWordText style={s.btnPText}>{t('cal_log_today_weight')}</WholeWordText>
       </TouchableOpacity>
     ),
     weighIns: weighPart,
@@ -2021,7 +2022,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {loaded ? layout.screen.map(k => screenParts[k]) : null}
 
       {/* The disclaimer qualifies every number on this screen. */}
-      <Text style={s.disclaimer}>{t('cal_disclaimer')}</Text>
+      <WholeWordText style={s.disclaimer}>{t('cal_disclaimer')}</WholeWordText>
       {pageLift.spacer}
 
       {/* Understand the numbers + Sources & references (shared with the Journey dashboard). */}
@@ -2032,31 +2033,31 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {/* Log today's weight (part 6, prototype weighin sheet). */}
       <SheetModal visible={wiOpen} onClose={closeWeighIn} s={s}>
         <View style={s.sheetHeadL}>
-          <Text style={[s.title, s.grow]}>{t('cal_log_today_weight')}</Text>
+          <WholeWordText style={[s.title, s.grow]}>{t('cal_log_today_weight')}</WholeWordText>
           <TouchableOpacity onPress={closeWeighIn} style={s.sheetSideEnd} accessibilityRole="button">
-            <Text style={s.txtBtn}>{t('cancel')}</Text>
+            <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
         </View>
         <View style={s.fieldRow}>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</WholeWordText>
             <TextInput style={s.input} value={wiWeight} onChangeText={(v) => { setWiWeight(v); setWiBad(false); }} keyboardType="decimal-pad" placeholder={fmtW(currentWeightKg) || '—'} placeholderTextColor={colors.ink3} />
           </View>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</WholeWordText>
             <TextInput style={s.input} value={wiBf} onChangeText={(v) => { setWiBf(v); setWiBad(false); }} keyboardType="decimal-pad" placeholder={currentBF != null ? decimalText(Math.round(currentBF * 10) / 10, language) : '—'} placeholderTextColor={colors.ink3} />
           </View>
         </View>
         {/* BF-9 (docs/specs/body-fat-burn.md): how to compare one reading with another. */}
-        <Text style={s.foot2}>{t('cal_bf_hint')}</Text>
+        <WholeWordText style={s.foot2}>{t('cal_bf_hint')}</WholeWordText>
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</WholeWordText>
           <TextInput style={s.input} value={wiWaist} onChangeText={(v) => { setWiWaist(v); setWiBad(false); }} keyboardType="decimal-pad" placeholder={waist || '—'} placeholderTextColor={colors.ink3} />
         </View>
-        {wiBad ? <Text style={s.tnote}>{t('cal_wi_invalid')}</Text> : null}
-        <Text style={s.foot2}>{t('cal_log_today_note')}</Text>
+        {wiBad ? <WholeWordText style={s.tnote}>{t('cal_wi_invalid')}</WholeWordText> : null}
+        <WholeWordText style={s.foot2}>{t('cal_log_today_note')}</WholeWordText>
         <TouchableOpacity style={[s.btnP, !wiCanSave && s.btnDim]} onPress={saveTodayWeighIn} disabled={!wiCanSave} accessibilityRole="button" accessibilityState={{ disabled: !wiCanSave }}>
-          <Text style={s.btnPText}>{t('save')}</Text>
+          <WholeWordText style={s.btnPText}>{t('save')}</WholeWordText>
         </TouchableOpacity>
       </SheetModal>
 
@@ -2064,34 +2065,34 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SheetModal visible={rcStartOpen} onClose={() => setRcStartOpen(false)} s={s}>
         <View style={s.sheetHead}>
           <TouchableOpacity onPress={() => setRcStartOpen(false)} style={s.sheetSide} accessibilityRole="button">
-            <Text style={s.txtBtn}>{t('cancel')}</Text>
+            <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
-          <Text style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_title')}</Text>
+          <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_title')}</WholeWordText>
           <View style={s.sheetSide} />
         </View>
-        <Text style={s.sec2}>{t('cal_rc_sub')}</Text>
+        <WholeWordText style={s.sec2}>{t('cal_rc_sub')}</WholeWordText>
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_rc_start_on')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_rc_start_on')}</WholeWordText>
           <View style={s.stepper}>
             <TouchableOpacity style={[s.stepBtn, atEarliest && s.stepOff]} onPress={() => shiftRcStartDate(-1)} disabled={atEarliest} accessibilityRole="button" accessibilityLabel={t('nutri_date_earlier')}>
               <StepChev dir="left" color={colors.ink} />
             </TouchableOpacity>
-            <Text style={s.stepVal}>{rcStartDate ? fmtDate(rcStartDate) : t('nutri_day_today')}</Text>
+            <WholeWordText style={s.stepVal}>{rcStartDate ? fmtDate(rcStartDate) : t('nutri_day_today')}</WholeWordText>
             <TouchableOpacity style={[s.stepBtn, !rcStartDate && s.stepOff]} onPress={() => shiftRcStartDate(1)} disabled={!rcStartDate} accessibilityRole="button" accessibilityLabel={t('nutri_date_later')}>
               <StepChev dir="right" color={colors.ink} />
             </TouchableOpacity>
           </View>
-          <Text style={s.fieldLab}>{t('cal_rc_start_on_hint')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_rc_start_on_hint')}</WholeWordText>
         </View>
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</WholeWordText>
           <TextInput style={s.input} value={rcThen} onChangeText={(v) => { setRcThen(v); setRcBad(false); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
         </View>
-        {rcBad ? <Text style={s.tnote}>{t('cal_wi_invalid')}</Text> : null}
+        {rcBad ? <WholeWordText style={s.tnote}>{t('cal_wi_invalid')}</WholeWordText> : null}
         <TouchableOpacity style={[s.btnP, num(rcThen) == null && s.btnDim]} onPress={startRealityCheck} disabled={num(rcThen) == null} accessibilityRole="button">
-          <Text style={s.btnPText}>{t('cal_rc_start_btn')}</Text>
+          <WholeWordText style={s.btnPText}>{t('cal_rc_start_btn')}</WholeWordText>
         </TouchableOpacity>
-        <Text style={s.foot2}>{t('cal_rc_start_hint').replace('{n}', String(REALITY_CHECK_DAYS))}</Text>
+        <WholeWordText style={s.foot2}>{t('cal_rc_start_hint').replace('{n}', String(REALITY_CHECK_DAYS))}</WholeWordText>
         {/* A-212: "Atualizar a pesagem de {date}?" asks inside the sheet so it shows over it. */}
         <DTSheet config={rcStartOpen ? confirm : null} onClose={closeConfirm} />
       </SheetModal>
@@ -2103,18 +2104,18 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SheetModal visible={kcalOpen} onClose={closeTypedKcal} s={s}>
         <View style={s.sheetHead}>
           <TouchableOpacity onPress={closeTypedKcal} style={s.sheetSide} accessibilityRole="button">
-            <Text style={s.txtBtn}>{t('cancel')}</Text>
+            <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
-          <Text style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_kcal_title')}</Text>
+          <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_kcal_title')}</WholeWordText>
           <View style={s.sheetSide} />
         </View>
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_rc_kcal_field')} ({t('cal_kcal')})</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_rc_kcal_field')} ({t('cal_kcal')})</WholeWordText>
           <TextInput style={s.input} value={kcalText} onChangeText={setKcalText} keyboardType="number-pad" placeholder="—" placeholderTextColor={colors.ink3} />
         </View>
-        <Text style={s.foot2}>{t('cal_rc_kcal_hint')}</Text>
+        <WholeWordText style={s.foot2}>{t('cal_rc_kcal_hint')}</WholeWordText>
         <TouchableOpacity style={[s.btnP, kcalParsed == null && s.btnDim]} onPress={() => saveTypedKcal(kcalParsed)} disabled={kcalParsed == null} accessibilityRole="button" accessibilityState={{ disabled: kcalParsed == null }}>
-          <Text style={s.btnPText}>{t('save')}</Text>
+          <WholeWordText style={s.btnPText}>{t('save')}</WholeWordText>
         </TouchableOpacity>
         {typedKcal != null ? (
           <TouchableOpacity onPress={() => saveTypedKcal(null)} style={s.linkHit} activeOpacity={0.7} accessibilityRole="button">
@@ -2129,40 +2130,40 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           <>
             <View style={s.sheetHead}>
               <TouchableOpacity onPress={closeWeighInEdit} style={s.sheetSide} accessibilityRole="button">
-                <Text style={s.txtBtn}>{t('cancel')}</Text>
+                <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
               </TouchableOpacity>
-              <Text style={s.sheetTitle} numberOfLines={2}>{t('cal_wi_title')}</Text>
+              <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_wi_title')}</WholeWordText>
               <View style={s.sheetSide} />
             </View>
             <View style={s.fld}>
-              <Text style={s.fieldLab}>{t('cal_tgt_backfill_date')}</Text>
-              <Text style={[s.body, s.fixedDate]}>{fmtDate(weEdit.date)}</Text>
+              <WholeWordText style={s.fieldLab}>{t('cal_tgt_backfill_date')}</WholeWordText>
+              <WholeWordText style={[s.body, s.fixedDate]}>{fmtDate(weEdit.date)}</WholeWordText>
             </View>
             <View style={s.fieldRow}>
               <View style={s.fldHalf}>
-                <Text style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</Text>
+                <WholeWordText style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</WholeWordText>
                 <TextInput style={s.input} value={weEdit.weight} onChangeText={v => { setWeBad(false); setWeEdit(e => ({ ...e, weight: v })); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
               </View>
               <View style={s.fldHalf}>
-                <Text style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</Text>
+                <WholeWordText style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</WholeWordText>
                 <TextInput style={s.input} value={weEdit.bodyFat} onChangeText={v => { setWeBad(false); setWeEdit(e => ({ ...e, bodyFat: v })); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
               </View>
             </View>
             <View style={s.fld}>
-              <Text style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</Text>
+              <WholeWordText style={s.fieldLab}>{t('cal_waist')} ({hUnit}) · {t('cal_optional')}</WholeWordText>
               <TextInput style={s.input} value={weEdit.waist} onChangeText={v => { setWeBad(false); setWeEdit(e => ({ ...e, waist: v })); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
             </View>
-            {weBad ? <Text style={s.tnote}>{t('cal_wi_invalid')}</Text> : null}
-            <Text style={s.foot2}>{t('cal_wi_note')}</Text>
+            {weBad ? <WholeWordText style={s.tnote}>{t('cal_wi_invalid')}</WholeWordText> : null}
+            <WholeWordText style={s.foot2}>{t('cal_wi_note')}</WholeWordText>
             <TouchableOpacity style={s.btnP} onPress={saveWeighInEdit} accessibilityRole="button">
-              <Text style={s.btnPText}>{t('save')}</Text>
+              <WholeWordText style={s.btnPText}>{t('save')}</WholeWordText>
             </TouchableOpacity>
             {weAct.canDelete ? (
               <TouchableOpacity style={s.dangerBtn} onPress={confirmDeleteWeighIn} activeOpacity={0.7} accessibilityRole="button">
-                <Text style={s.dangerText}>{t('cal_wi_delete')}</Text>
+                <WholeWordText style={s.dangerText}>{t('cal_wi_delete')}</WholeWordText>
               </TouchableOpacity>
             ) : (
-              <Text style={[s.foot2, s.centerNote]}>{t('cal_wi_rc_start')}</Text>
+              <WholeWordText style={[s.foot2, s.centerNote]}>{t('cal_wi_rc_start')}</WholeWordText>
             )}
           </>
         ) : null}
@@ -2174,37 +2175,37 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SheetModal visible={bfOpen} onClose={closeBackfill} s={s}>
         <View style={s.sheetHead}>
           <TouchableOpacity onPress={closeBackfill} style={s.sheetSide} accessibilityRole="button">
-            <Text style={s.txtBtn}>{bfMsg ? t('done') : t('cancel')}</Text>
+            <WholeWordText style={s.txtBtn}>{bfMsg ? t('done') : t('cancel')}</WholeWordText>
           </TouchableOpacity>
-          <Text style={s.sheetTitle} numberOfLines={2}>{String(t('cal_tgt_backfill_add')).replace(/^\+\s*/, '')}</Text>
+          <WholeWordText style={s.sheetTitle} numberOfLines={2}>{String(t('cal_tgt_backfill_add')).replace(/^\+\s*/, '')}</WholeWordText>
           <View style={s.sheetSide} />
         </View>
-        <Text style={s.sec2}>{t('cal_tgt_backfill_hint')}</Text>
+        <WholeWordText style={s.sec2}>{t('cal_tgt_backfill_hint')}</WholeWordText>
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_tgt_backfill_date')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_tgt_backfill_date')}</WholeWordText>
           <TouchableOpacity style={s.datebtn} onPress={() => setShowBfDatePicker(true)} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.body}>{fmtLong(bfDate)}</Text>
+            <WholeWordText style={s.body}>{fmtLong(bfDate)}</WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>
         </View>
         <View style={s.fieldRow}>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_snap_weight')} ({wUnit})</WholeWordText>
             <TextInput style={s.input} value={bfWeight} onChangeText={(v) => { setBfWeight(v); setBfBad(false); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
           </View>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_snap_bodyfat')} (%) · {t('cal_tgt_optional')}</WholeWordText>
             <TextInput style={s.input} value={bfBodyFat} onChangeText={(v) => { setBfBodyFat(v); setBfBad(false); }} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
           </View>
         </View>
-        {bfBad ? <Text style={s.tnote}>{t('cal_wi_invalid')}</Text> : null}
+        {bfBad ? <WholeWordText style={s.tnote}>{t('cal_wi_invalid')}</WholeWordText> : null}
         <TouchableOpacity style={s.btnP} onPress={saveBackfillWeighIn} accessibilityRole="button">
           {bfMsg ? (
             <View style={s.savedRow}>
               <CheckMark style={s.btnPText} />
-              <Text style={s.btnPText}>{t('cal_snap_saved')}</Text>
+              <WholeWordText style={s.btnPText}>{t('cal_snap_saved')}</WholeWordText>
             </View>
-          ) : <Text style={s.btnPText}>{t('cal_tgt_backfill_save')}</Text>}
+          ) : <WholeWordText style={s.btnPText}>{t('cal_tgt_backfill_save')}</WholeWordText>}
         </TouchableOpacity>
         {Platform.OS === 'android' ? (
           <AndroidDateDialog visible={showBfDatePicker} iso={bfDate} maxISO={todayISO()} onPick={(iso) => setBfDate(clampPast(iso))} onClose={() => setShowBfDatePicker(false)} />
@@ -2222,30 +2223,30 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SheetModal visible={targetEditing} onClose={closeTarget} s={s}>
         <View style={s.sheetHead}>
           <TouchableOpacity onPress={closeTarget} style={s.sheetSide} accessibilityRole="button">
-            <Text style={s.txtBtn}>{t('cancel')}</Text>
+            <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
-          <Text style={s.sheetTitle} numberOfLines={2}>{t('cal_tgt_title')}</Text>
+          <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_tgt_title')}</WholeWordText>
           {/* Save stays off until at least one target field is valid (no silent no-op loop). */}
           <TouchableOpacity onPress={saveTarget} disabled={!tgtValid} style={[s.sheetSide, s.sheetSideEnd]} accessibilityRole="button" accessibilityState={{ disabled: !tgtValid }}>
-            <Text style={[s.txtBtnStrong, !tgtValid && s.txtOff]}>{t('save')}</Text>
+            <WholeWordText style={[s.txtBtnStrong, !tgtValid && s.txtOff]}>{t('save')}</WholeWordText>
           </TouchableOpacity>
         </View>
-        <Text style={s.sec2}>{t('cal_tgt_sub')}</Text>
+        <WholeWordText style={s.sec2}>{t('cal_tgt_sub')}</WholeWordText>
         <View style={s.fieldRow}>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_tgt_weight')} ({wUnit}) · {t('cal_tgt_optional')}</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_tgt_weight')} ({wUnit}) · {t('cal_tgt_optional')}</WholeWordText>
             <TextInput style={s.input} value={tgtWeight} onChangeText={setTgtWeight} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
           </View>
           <View style={s.fldHalf}>
-            <Text style={s.fieldLab}>{t('cal_tgt_bodyfat')} (%) · {t('cal_tgt_optional')}</Text>
+            <WholeWordText style={s.fieldLab}>{t('cal_tgt_bodyfat')} (%) · {t('cal_tgt_optional')}</WholeWordText>
             <TextInput style={s.input} value={tgtBF} onChangeText={setTgtBF} keyboardType="decimal-pad" placeholder="—" placeholderTextColor={colors.ink3} />
           </View>
         </View>
-        {tgtLow ? <Text style={s.tnote}>{healthyText('cal_tgt_below_range')}</Text> : null}
+        {tgtLow ? <WholeWordText style={s.tnote}>{healthyText('cal_tgt_below_range')}</WholeWordText> : null}
         <View style={s.fld}>
-          <Text style={s.fieldLab}>{t('cal_tgt_date')}</Text>
+          <WholeWordText style={s.fieldLab}>{t('cal_tgt_date')}</WholeWordText>
           <TouchableOpacity style={s.datebtn} onPress={() => setShowTgtDatePicker(true)} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.body}>{tgtDate ? fmtLong(tgtDate) : t('cal_tgt_no_date')}</Text>
+            <WholeWordText style={s.body}>{tgtDate ? fmtLong(tgtDate) : t('cal_tgt_no_date')}</WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>
           {tgtDate ? (
@@ -2256,7 +2257,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         </View>
         {target ? (
           <TouchableOpacity style={s.dangerBtn} onPress={clearTargetConfirm} activeOpacity={0.7} accessibilityRole="button">
-            <Text style={s.dangerText}>{t('cal_tgt_remove')}</Text>
+            <WholeWordText style={s.dangerText}>{t('cal_tgt_remove')}</WholeWordText>
           </TouchableOpacity>
         ) : null}
         {Platform.OS === 'android' ? (

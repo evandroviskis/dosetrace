@@ -47,7 +47,7 @@ test('the other places: protocol dose details and an empty note, the curve date 
   assert.doesNotMatch(C, /<CollapsibleSection title=\{t\('curve_readout_title'\)\}/, 'council 2026-10-27: the date estimate stays open');
   assert.match(C, /<CollapsibleSection title=\{t\('curve_model_title'\)\}/);
   assert.doesNotMatch(C, /'▴' : '▾'/, 'the source toggle draws the fold arrow, never a text glyph');
-  assert.match(C, /<Text style=\{s\.disclaimer\}>\{t\('curve_disclaimer'\)\}<\/Text>/, 'the disclaimer stays open');
+  assert.match(C, /<(?:Text|WholeWordText) style=\{s\.disclaimer\}>\{t\('curve_disclaimer'\)\}<\/(?:Text|WholeWordText)>/, 'the disclaimer stays open');
   const K = read('screens/components/CalculatorSection.js');
   assert.match(K, /foldRow\('rcLog', t\('cal_rc_log_title'\)/);
   assert.match(K, /useState\(false\); \/\/ founder 2026-10-27: the history arrives closed/);

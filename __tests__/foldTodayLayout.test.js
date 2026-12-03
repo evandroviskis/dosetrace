@@ -68,7 +68,7 @@ test('FT-1: the left page is the Today title, alerts and rings above the embedde
   const outsideSheet = LOG.slice(0, LOG.indexOf('{/* The dose sheet')) + LOG.slice(LOG.indexOf('<DoseEditSheet'));
   assert.equal(/<ScrollView/.test(outsideSheet), false, 'no second container for the lead');
   assert.match(LOG, /\{!lead && \(\s*<View style=\{\[s\.nav, embedded && s\.navEmbedded\]\}>/, 'with a lead the curve button rides in the title row');
-  assert.match(LOG, /<View style=\{s\.leadTitleRow\}>\s*<Text style=\{\[s\.title, s\.titleLead\]\}>\{t\('log_title'\)\}<\/Text>\s*\{curveBtn\}/);
+  assert.match(LOG, /<View style=\{s\.leadTitleRow\}>\s*<(?:Text|WholeWordText) style=\{\[s\.title, s\.titleLead\]\}>\{t\('log_title'\)\}<\/(?:Text|WholeWordText)>\s*\{curveBtn\}/);
   assert.match(LOG, /\n\s*leadBleed: \{ marginHorizontal: -16 \}/, 'Today blocks keep their own side margins inside the list padding');
 });
 

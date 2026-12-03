@@ -81,6 +81,7 @@ import { movedCardKey, applyLabelMoves } from '../lib/labDateMove';
 import CollapsibleSection from '../components/CollapsibleSection';
 import { imageMediaType } from '../lib/imageType';
 import { breakAfterHyphens } from '../lib/textBreaks';
+import WholeWordText from '../components/WholeWordText';
 
 // Small monoline controls of the Lab test journal (prototype CHEV / BI.star / BI.pen,
 // 24-grid, 1.8 stroke). Colors always come from the theme.
@@ -134,7 +135,7 @@ function TagsFrame({ hasTags, s, title, empty, children }) {
   if (hasTags) {
     return (
       <View style={s.card}>
-        <Text style={s.head}>{title}</Text>
+        <WholeWordText style={s.head}>{title}</WholeWordText>
         {children}
       </View>
     );
@@ -1124,7 +1125,7 @@ export default function BodyScreen({ navigation, route }) {
           {renderVaxTile()}
         </View>
         {renderDoseCard(inBook && rightPage?.type === 'curve')}
-        <Text style={s.hubFootnote}>{t('body_hub_footnote')}</Text>
+        <WholeWordText style={s.hubFootnote}>{t('body_hub_footnote')}</WholeWordText>
       </>
     );
   }
@@ -1143,9 +1144,9 @@ export default function BodyScreen({ navigation, route }) {
       >
         {labTile.tests > 0 ? (
           <View style={s.num}>
-            <Text style={s.big}>{labTile.tests}<Text style={s.unit}> {labTile.tests === 1 ? t('body_stat_test') : t('body_stat_tests')}</Text></Text>
-            <Text style={s.foot}>{t('body_tile_lab_latest').replace('{date}', localeDate(labTile.latestDate, language, 'dayMonthAuto'))}</Text>
-            <Text style={[s.foot, s.tnum]}>{labTile.latestMarkers} {t(pluralKey('blood_markers', labTile.latestMarkers, language))}</Text>
+            <WholeWordText style={s.big}>{labTile.tests}<Text style={s.unit}> {labTile.tests === 1 ? t('body_stat_test') : t('body_stat_tests')}</Text></WholeWordText>
+            <WholeWordText style={s.foot}>{t('body_tile_lab_latest').replace('{date}', localeDate(labTile.latestDate, language, 'dayMonthAuto'))}</WholeWordText>
+            <WholeWordText style={[s.foot, s.tnum]}>{labTile.latestMarkers} {t(pluralKey('blood_markers', labTile.latestMarkers, language))}</WholeWordText>
           </View>
         ) : renderEmptyTile('body_card_labs_desc')}
       </DashTile>
@@ -1168,13 +1169,13 @@ export default function BodyScreen({ navigation, route }) {
         {n > 0 ? (
           <>
             <View style={s.num}>
-              <Text style={s.big}>{n}<Text style={s.unit}> {n === 1 ? t('body_stat_vaccine') : t('body_stat_vaccines')}</Text></Text>
+              <WholeWordText style={s.big}>{n}<Text style={s.unit}> {n === 1 ? t('body_stat_vaccine') : t('body_stat_vaccines')}</Text></WholeWordText>
             </View>
             {lastVax ? (
               <View style={[s.num, s.numSep]}>
-                <Text style={s.cap}>{t('body_tile_vax_latest')}</Text>
-                <Text style={s.tileName} numberOfLines={1}>{lastVax.name}</Text>
-                {lastVax.date ? <Text style={s.foot}>{localeDate(lastVax.date, language, 'dayMonthAuto')}</Text> : null}
+                <WholeWordText style={s.cap}>{t('body_tile_vax_latest')}</WholeWordText>
+                <WholeWordText style={s.tileName} numberOfLines={1}>{lastVax.name}</WholeWordText>
+                {lastVax.date ? <WholeWordText style={s.foot}>{localeDate(lastVax.date, language, 'dayMonthAuto')}</WholeWordText> : null}
               </View>
             ) : null}
           </>
@@ -1186,8 +1187,8 @@ export default function BodyScreen({ navigation, route }) {
   function renderEmptyTile(descKey) {
     return (
       <>
-        <Text style={[s.desc, s.descInk]}>{t('body_stat_none')}</Text>
-        <Text style={s.desc}>{t(descKey)}</Text>
+        <WholeWordText style={[s.desc, s.descInk]}>{t('body_stat_none')}</WholeWordText>
+        <WholeWordText style={s.desc}>{t(descKey)}</WholeWordText>
       </>
     );
   }
@@ -1206,17 +1207,17 @@ export default function BodyScreen({ navigation, route }) {
       >
         <View style={s.doseTop}>
           <FeatureIcon name="curve_loose" size={22} color={colors.data} />
-          <Text style={[s.title, s.grow]}>{t('body_card_dosing_title')}</Text>
+          <WholeWordText style={[s.title, s.grow]}>{t('body_card_dosing_title')}</WholeWordText>
           {premium ? (
             <Chevron color={colors.tick} />
           ) : (
             <>
-              <View style={s.otag}><Text style={s.otagText}>{t('paywall_premium')}</Text></View>
+              <View style={s.otag}><WholeWordText style={s.otagText}>{t('paywall_premium')}</WholeWordText></View>
               <FeatureIcon name="lock" size={18} color={colors.ink3} />
             </>
           )}
         </View>
-        <Text style={s.sec}>{t('body_card_dosing_desc')}</Text>
+        <WholeWordText style={s.sec}>{t('body_card_dosing_desc')}</WholeWordText>
       </TouchableOpacity>
     );
   }
@@ -1229,8 +1230,8 @@ export default function BodyScreen({ navigation, route }) {
          (tap to edit), and deleting the whole upload. */
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={s.titleBlock}>
-          <Text style={s.screenTitle} accessibilityRole={inBook ? 'header' : undefined}>{formatDate(reportDetail.date)}</Text>
-          <Text style={[s.sec, s.tnum]}>{markerCount(reportDetail.markers)} {t(pluralKey('blood_markers', markerCount(reportDetail.markers), language))}</Text>
+          <WholeWordText style={s.screenTitle} accessibilityRole={inBook ? 'header' : undefined}>{formatDate(reportDetail.date)}</WholeWordText>
+          <WholeWordText style={[s.sec, s.tnum]}>{markerCount(reportDetail.markers)} {t(pluralKey('blood_markers', markerCount(reportDetail.markers), language))}</WholeWordText>
           {(() => {
             // UP-34 (founder answer 1, 2026-11-04): a link only — the red "Perdida" doses of the 14 days before
             // this test; it never reads a value and says nothing about the test (AI line).
@@ -1250,7 +1251,7 @@ export default function BodyScreen({ navigation, route }) {
             <View style={s.chips}>
               {(reportTags[reportDetail.date] || []).map((tg, k) => (
                 <TouchableOpacity key={k} style={s.tagPill} onPress={() => removeReportTag(reportDetail.date, tg)} accessibilityRole="button">
-                  <Text style={s.tagPillText}>{tg}</Text>
+                  <WholeWordText style={s.tagPillText}>{tg}</WholeWordText>
                   <CrossMark size={14} color={colors.ink} strokeWidth={1.8} />
                 </TouchableOpacity>
               ))}
@@ -1268,7 +1269,7 @@ export default function BodyScreen({ navigation, route }) {
               autoCapitalize="none"
             />
             <TouchableOpacity style={[s.btnO, s.btnSm]} onPress={() => addReportTag(reportDetail.date)}>
-              <Text style={[s.btnOText, s.btnSmText]}>{t('blood_tag_add')}</Text>
+              <WholeWordText style={[s.btnOText, s.btnSmText]}>{t('blood_tag_add')}</WholeWordText>
             </TouchableOpacity>
           </View>
         </TagsFrame>
@@ -1276,24 +1277,24 @@ export default function BodyScreen({ navigation, route }) {
         <View style={s.list}>
           {reportDetail.markers.map((m, j) => (
             <TouchableOpacity key={m.id ?? j} style={[s.li, j > 0 && s.liLine]} onPress={() => openMarkerEdit(m)}>
-              <Text style={[s.body, s.grow]}>{markerLabel(m.marker, language)}</Text>
-              <Text style={isWordResult(m) ? s.valueWords : s.value}>{labValueText(m, language)}</Text>
+              <WholeWordText style={[s.body, s.grow]}>{markerLabel(m.marker, language)}</WholeWordText>
+              <WholeWordText style={isWordResult(m) ? s.valueWords : s.value}>{labValueText(m, language)}</WholeWordText>
               <PenGlyph color={colors.ink3} />
             </TouchableOpacity>
           ))}
         </View>
 
         <TouchableOpacity style={s.moveBtn} onPress={() => openAddValue(reportDetail)} accessibilityRole="button">
-          <Text style={s.btnOText}>{t('blood_add_value_btn')}</Text>
+          <WholeWordText style={s.btnOText}>{t('blood_add_value_btn')}</WholeWordText>
         </TouchableOpacity>
         <TouchableOpacity style={s.moveBtn} onPress={() => openDateMove(reportDetail)} accessibilityRole="button">
           <FeatureIcon name="calendar" size={18} color={colors.ink} />
-          <Text style={s.btnOText}>{t('blood_date_move')}</Text>
+          <WholeWordText style={s.btnOText}>{t('blood_date_move')}</WholeWordText>
         </TouchableOpacity>
         <TouchableOpacity style={s.dangerBtn} onPress={() => deleteReport(reportDetail)}>
-          <Text style={s.dangerText}>{t('blood_report_delete')}</Text>
+          <WholeWordText style={s.dangerText}>{t('blood_report_delete')}</WholeWordText>
         </TouchableOpacity>
-        <Text style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</Text>
+        <WholeWordText style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</WholeWordText>
       </ScrollView>
     );
   }
@@ -1314,7 +1315,7 @@ export default function BodyScreen({ navigation, route }) {
           {withStar ? (
             /* Book right page: no nav row, so the favorite star sits beside the title. */
             <View style={s.titleRow}>
-              <Text style={[s.screenTitle, s.grow]} accessibilityRole="header">{markerLabel(markerDetail.marker, language)}</Text>
+              <WholeWordText style={[s.screenTitle, s.grow]} accessibilityRole="header">{markerLabel(markerDetail.marker, language)}</WholeWordText>
               <TouchableOpacity
                 style={s.starBtnLg}
                 onPress={() => toggleFavorite(markerDetail.marker)}
@@ -1326,20 +1327,20 @@ export default function BodyScreen({ navigation, route }) {
               </TouchableOpacity>
             </View>
           ) : (
-            <Text style={s.screenTitle}>{markerLabel(markerDetail.marker, language)}</Text>
+            <WholeWordText style={s.screenTitle}>{markerLabel(markerDetail.marker, language)}</WholeWordText>
           )}
         </View>
 
         <View style={s.card}>
           {/* MB-16: "Latest · {date}" over a light 56 pt number with its unit attached. */}
-          <Text style={[s.foot, s.tnum]}>{t('blood_latest_on').replace('{date}', formatDate(markerDetail.latest.date))}</Text>
+          <WholeWordText style={[s.foot, s.tnum]}>{t('blood_latest_on').replace('{date}', formatDate(markerDetail.latest.date))}</WholeWordText>
           <View style={s.numRow} accessible accessibilityLabel={latestText}>
-            <Text style={latestWords ? s.displayWords : s.display}>{labNumberText(markerDetail.latest, language)}</Text>
-            {markerDetail.unit ? <Text style={s.unitAfter}>{markerDetail.unit}</Text> : null}
+            <WholeWordText style={latestWords ? s.displayWords : s.display}>{labNumberText(markerDetail.latest, language)}</WholeWordText>
+            {markerDetail.unit ? <WholeWordText style={s.unitAfter}>{markerDetail.unit}</WholeWordText> : null}
           </View>
-          <Text style={[s.foot, s.tnum]}>
+          <WholeWordText style={[s.foot, s.tnum]}>
             {markerDetail.points.length} {markerDetail.points.length === 1 ? t('blood_reading') : t('blood_readings')}
-          </Text>
+          </WholeWordText>
           {/* A-203 (NN-2/NN-3): only readings with a number are charted; a marker whose readings are
               all words shows no chart and no "need more" line — only its readings below. */}
           {/* A-211 (DV-108 / AD-24 = B2): the chart is Premium; a free account gets a tile that opens
@@ -1350,12 +1351,12 @@ export default function BodyScreen({ navigation, route }) {
             <TouchableOpacity style={s.chartLock} onPress={() => setPreviewKey('labs')} accessibilityRole="button">
               <FeatureIcon name="calc_bars" size={28} color={colors.ink2} />
               <View style={s.grow}>
-                <Text style={s.head}>{t('pw_prev_labs_title')}</Text>
-                <Text style={s.sec}>{t('cal_rc_sb_locked')}</Text>
+                <WholeWordText style={s.head}>{t('pw_prev_labs_title')}</WholeWordText>
+                <WholeWordText style={s.sec}>{t('cal_rc_sb_locked')}</WholeWordText>
               </View>
             </TouchableOpacity>
           ) : !chartable && chartCount >= 1 ? (
-            <Text style={s.sec}>{t('blood_need_more')}</Text>
+            <WholeWordText style={s.sec}>{t('blood_need_more')}</WholeWordText>
           ) : null}
         </View>
 
@@ -1365,14 +1366,14 @@ export default function BodyScreen({ navigation, route }) {
         <View style={s.foldList}>
           {markerDetail.points.slice().reverse().map((p, j) => (
             <TouchableOpacity key={p.id ?? j} style={[s.li, j > 0 && s.liLine]} onPress={() => openMarkerEdit(p)}>
-              <Text style={[s.body, s.grow, s.tnum]}>{formatDate(p.date)}</Text>
-              <Text style={isWordResult(p) ? s.valueWords : s.value}>{labValueText(p, language)}</Text>
+              <WholeWordText style={[s.body, s.grow, s.tnum]}>{formatDate(p.date)}</WholeWordText>
+              <WholeWordText style={isWordResult(p) ? s.valueWords : s.value}>{labValueText(p, language)}</WholeWordText>
               <PenGlyph color={colors.ink3} />
             </TouchableOpacity>
           ))}
         </View>
         </CollapsibleSection>
-        <Text style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</Text>
+        <WholeWordText style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</WholeWordText>
       </ScrollView>
     );
   }
@@ -1385,9 +1386,9 @@ export default function BodyScreen({ navigation, route }) {
     const line = scanUsageLine({ used: scanUsage?.used, renewsOn: scanUsage?.renewsOn, premium, language, t });
     if (!line) return null;
     return (
-      <Text style={[s.sec, s.tnum]}>
+      <WholeWordText style={[s.sec, s.tnum]}>
         <Text style={line.full ? s.quotaFull : null}>{line.count}</Text>{' '}{line.rest}
-      </Text>
+      </WholeWordText>
     );
   }
 
@@ -1399,21 +1400,21 @@ export default function BodyScreen({ navigation, route }) {
         {uploading && (
           <View style={[s.card, s.rowCard]}>
             <ActivityIndicator size="small" color={colors.ink} />
-            <Text style={[s.body, s.grow]}>{t('blood_uploading')}</Text>
+            <WholeWordText style={[s.body, s.grow]}>{t('blood_uploading')}</WholeWordText>
           </View>
         )}
 
         {!premium && (
           <View style={s.card}>
-            <Text style={s.head}>{t('blood_premium_badge')}</Text>
-            <Text style={s.sec}>
+            <WholeWordText style={s.head}>{t('blood_premium_badge')}</WholeWordText>
+            <WholeWordText style={s.sec}>
               {/* Decision A: free users scan 3 times a month; the line says so until there are markers to chart. */}
               {markerSeries.length > 0
                 ? t(pluralKey('blood_premium_markers', markerSeries.length, language)).replace('{n}', String(markerSeries.length))
                 : t('blood_first_free')}
-            </Text>
+            </WholeWordText>
             <TouchableOpacity style={[s.btnP, s.btnSm, s.selfStart]} onPress={() => setPreviewKey('labs')}>
-              <Text style={[s.btnPText, s.btnSmText]}>{t('blood_upgrade')}</Text>
+              <WholeWordText style={[s.btnPText, s.btnSmText]}>{t('blood_upgrade')}</WholeWordText>
             </TouchableOpacity>
           </View>
         )}
@@ -1422,10 +1423,10 @@ export default function BodyScreen({ navigation, route }) {
           <>
             <View style={[s.card, s.emptyCard]}>
               <FeatureIcon name="droplet" size={44} color={colors.ink3} />
-              <Text style={[s.title, s.center]}>{t('blood_empty_title')}</Text>
-              <Text style={[s.sec, s.center]}>{t(premium === false ? 'blood_empty_sub' : 'blood_empty_sub_premium')}</Text>
+              <WholeWordText style={[s.title, s.center]}>{t('blood_empty_title')}</WholeWordText>
+              <WholeWordText style={[s.sec, s.center]}>{t(premium === false ? 'blood_empty_sub' : 'blood_empty_sub_premium')}</WholeWordText>
               <TouchableOpacity style={[s.btnP, s.selfStretch]} onPress={handleUploadPress}>
-                <Text style={s.btnPText}>{t('blood_upload_report')}</Text>
+                <WholeWordText style={s.btnPText}>{t('blood_upload_report')}</WholeWordText>
               </TouchableOpacity>
             </View>
             {renderTips()}
@@ -1434,7 +1435,7 @@ export default function BodyScreen({ navigation, route }) {
 
         {rows.length > 0 && (
           <>
-            <Text style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</Text>
+            <WholeWordText style={[s.foot, s.padX]}>{t('blood_hub_disclaimer')}</WholeWordText>
 
             <SegmentedBar
               items={[{ key: 'date', label: t('blood_view_by_date') }, { key: 'marker', label: t('blood_view_by_marker') }]}
@@ -1459,7 +1460,7 @@ export default function BodyScreen({ navigation, route }) {
               </View>
               {viewMode === 'date' && (
                 <TouchableOpacity style={s.pill} onPress={() => setNewestFirst(v => !v)}>
-                  <Text style={s.pillText}>{newestFirst ? t('blood_sort_newest') : t('blood_sort_oldest')}</Text>
+                  <WholeWordText style={s.pillText}>{newestFirst ? t('blood_sort_newest') : t('blood_sort_oldest')}</WholeWordText>
                 </TouchableOpacity>
               )}
               {viewMode === 'marker' && (
@@ -1470,16 +1471,16 @@ export default function BodyScreen({ navigation, route }) {
                   accessibilityState={{ selected: favOnly }}
                 >
                   <StarGlyph color={favOnly ? colors.ink : colors.ink2} filled={favOnly} size={15} />
-                  <Text style={[s.pillText, favOnly && s.pillTextOn]}>{t('blood_favorites')}</Text>
+                  <WholeWordText style={[s.pillText, favOnly && s.pillTextOn]}>{t('blood_favorites')}</WholeWordText>
                 </TouchableOpacity>
               )}
             </View>
 
             {viewMode === 'date' && reports.length === 0 && (
-              <Text style={[s.sec, s.padX]}>{t('blood_no_results')}</Text>
+              <WholeWordText style={[s.sec, s.padX]}>{t('blood_no_results')}</WholeWordText>
             )}
             {viewMode === 'marker' && markerSeries.length === 0 && (
-              <Text style={[s.sec, s.padX]}>{t('blood_no_results')}</Text>
+              <WholeWordText style={[s.sec, s.padX]}>{t('blood_no_results')}</WholeWordText>
             )}
 
             {viewMode === 'date' && reports.map(({ key, date, markers }) => (
@@ -1491,12 +1492,12 @@ export default function BodyScreen({ navigation, route }) {
               >
                 <View style={s.cardRow}>
                   <View style={[s.grow, s.col6]}>
-                    <Text style={s.title}>{formatDate(date)}</Text>
-                    <Text style={[s.sec, s.tnum]}>{markerCount(markers)} {t(pluralKey('blood_markers', markerCount(markers), language))}</Text>
+                    <WholeWordText style={s.title}>{formatDate(date)}</WholeWordText>
+                    <WholeWordText style={[s.sec, s.tnum]}>{markerCount(markers)} {t(pluralKey('blood_markers', markerCount(markers), language))}</WholeWordText>
                     {(reportTags[date] || []).length > 0 && (
                       <View style={s.chips}>
                         {(reportTags[date] || []).map((tg, k) => (
-                          <View key={k} style={s.otag}><Text style={s.otagText}>{tg}</Text></View>
+                          <View key={k} style={s.otag}><WholeWordText style={s.otagText}>{tg}</WholeWordText></View>
                         ))}
                       </View>
                     )}
@@ -1525,12 +1526,12 @@ export default function BodyScreen({ navigation, route }) {
                       <StarGlyph color={mk.isFav ? colors.ink : colors.ink3} filled={mk.isFav} size={20} />
                     </TouchableOpacity>
                     <View style={[s.grow, s.col2]}>
-                      <Text style={s.head}>{markerLabel(mk.marker, language)}</Text>
-                      <Text style={[s.foot, s.tnum]}>
+                      <WholeWordText style={s.head}>{markerLabel(mk.marker, language)}</WholeWordText>
+                      <WholeWordText style={[s.foot, s.tnum]}>
                         {mk.points.length} {mk.points.length === 1 ? t('blood_reading') : t('blood_readings')}
-                      </Text>
+                      </WholeWordText>
                     </View>
-                    <Text style={isWordResult(mk.latest) ? s.valueWords : s.value}>{labValueText(mk.latest, language)}</Text>
+                    <WholeWordText style={isWordResult(mk.latest) ? s.valueWords : s.value}>{labValueText(mk.latest, language)}</WholeWordText>
                     <Chevron color={colors.tick} />
                   </TouchableOpacity>
                 ))}
@@ -1550,7 +1551,7 @@ export default function BodyScreen({ navigation, route }) {
           {[t('blood_tip_1'), t('blood_tip_2'), t('blood_tip_3'), t('blood_tip_4'), t('blood_tip_5')].map((tip, i) => (
             <View key={i} style={s.tipRow}>
               <View style={s.tipDot} />
-              <Text style={[s.sec, s.grow]}>{tip}</Text>
+              <WholeWordText style={[s.sec, s.grow]}>{tip}</WholeWordText>
             </View>
           ))}
         </View>
@@ -1567,7 +1568,7 @@ export default function BodyScreen({ navigation, route }) {
         ) : (
           <>
             <FeatureIcon name="arrow_up" size={16} color={colors.ink} />
-            <Text style={s.txtBtnText}>{t('export_records')}</Text>
+            <WholeWordText style={s.txtBtnText}>{t('export_records')}</WholeWordText>
           </>
         )}
       </TouchableOpacity>
@@ -1586,7 +1587,7 @@ export default function BodyScreen({ navigation, route }) {
         <View style={s.bookHero}>
           <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>
             <Text style={titleFit.cap(s.hubGreeting)}>{t('tab_body')}</Text>
-            <Text style={s.hubHeroSub}>{t('body_hub_subtitle')}</Text>
+            <WholeWordText style={s.hubHeroSub}>{t('body_hub_subtitle')}</WholeWordText>
           </View>
           <SearchCorner tab="Body" offsetTop={BODY_BOOK_HEADER_TOP} alignEnd={titleFit.stacked} onSlotLayout={titleFit.onSlotLayout} measure={titleFit.measure(s.hubGreeting)} />
         </View>
@@ -1607,7 +1608,7 @@ export default function BodyScreen({ navigation, route }) {
           accessibilityLabel={t('back')}
         >
           <Chevron color={colors.ink} flip />
-          <Text style={s.backText} numberOfLines={1}>{label}</Text>
+          <WholeWordText style={s.backText} numberOfLines={1}>{label}</WholeWordText>
         </TouchableOpacity>
       </View>
     );
@@ -1619,12 +1620,12 @@ export default function BodyScreen({ navigation, route }) {
     return (
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={[s.titleBlock, s.pageTop]}>
-          <Text style={s.screenTitle} accessibilityRole="header">{breakAfterHyphens(t('body_card_labs_title'))}</Text>
+          <WholeWordText style={s.screenTitle} accessibilityRole="header">{breakAfterHyphens(t('body_card_labs_title'))}</WholeWordText>
           {renderScanUsage()}
         </View>
         <View style={s.bookActions}>
           <TouchableOpacity style={s.addBtn} onPress={handleUploadPress}>
-            <Text style={s.addBtnText}>{t('blood_upload')}</Text>
+            <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
           </TouchableOpacity>
           {canExportLabs && renderExportButton()}
         </View>
@@ -1696,7 +1697,7 @@ export default function BodyScreen({ navigation, route }) {
           <View style={s.hubHero}>
             <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>
               <Text style={titleFit.cap(s.hubGreeting)}>{t('tab_body')}</Text>
-              <Text style={s.hubHeroSub}>{t('body_hub_subtitle')}</Text>
+              <WholeWordText style={s.hubHeroSub}>{t('body_hub_subtitle')}</WholeWordText>
             </View>
             <SearchCorner tab="Body" alignEnd={titleFit.stacked} onSlotLayout={titleFit.onSlotLayout} measure={titleFit.measure(s.hubGreeting)} />
           </View>
@@ -1718,13 +1719,13 @@ export default function BodyScreen({ navigation, route }) {
           accessibilityLabel={t('back')}
         >
           <Chevron color={colors.ink} flip />
-          <Text style={s.backText} numberOfLines={1}>{detail ? t('body_card_labs_title') : t('tab_body')}</Text>
+          <WholeWordText style={s.backText} numberOfLines={1}>{detail ? t('body_card_labs_title') : t('tab_body')}</WholeWordText>
         </TouchableOpacity>
         <View style={s.headerActions}>
           {!detail && ((section === 'labs' && canExportLabs) || (section === 'vaccines' && canExportVax)) && renderExportButton()}
           {!detail && section === 'labs' && (
             <TouchableOpacity style={s.addBtn} onPress={handleUploadPress}>
-              <Text style={s.addBtnText}>{t('blood_upload')}</Text>
+              <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
             </TouchableOpacity>
           )}
           {detail?.type === 'marker' && markerDetail && (
@@ -1751,7 +1752,7 @@ export default function BodyScreen({ navigation, route }) {
       /* LAB TEST JOURNAL (prototype labsScreen) */
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={s.titleBlock}>
-          <Text style={s.screenTitle}>{breakAfterHyphens(t('body_card_labs_title'))}</Text>
+          <WholeWordText style={s.screenTitle}>{breakAfterHyphens(t('body_card_labs_title'))}</WholeWordText>
           {renderScanUsage()}
         </View>
 
@@ -1784,28 +1785,28 @@ export default function BodyScreen({ navigation, route }) {
               disabled={nothingSelected}
               onPress={() => doExport('csv')}
             >
-              <Text style={s.btnOText}>CSV</Text>
+              <WholeWordText style={s.btnOText}>CSV</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[s.btnP, s.grow, nothingSelected && s.btnBlocked]}
               disabled={nothingSelected}
               onPress={() => doExport('pdf')}
             >
-              <Text style={s.btnPText}>PDF</Text>
+              <WholeWordText style={s.btnPText}>PDF</WholeWordText>
               {!premium && (
-                <View style={s.onActTag}><Text style={s.onActTagText}>{t('export_premium_tag')}</Text></View>
+                <View style={s.onActTag}><WholeWordText style={s.onActTagText}>{t('export_premium_tag')}</WholeWordText></View>
               )}
             </TouchableOpacity>
           </>
         )}
       >
         <SheetBar title={t('export_pick_title')} cancelLabel={t('cancel')} onCancel={() => setExportModalOpen(false)} />
-        <Text style={s.sec}>{t('export_pick_sub')}</Text>
+        <WholeWordText style={s.sec}>{t('export_pick_sub')}</WholeWordText>
 
         {exportMarkers.length > 0 && (
           <View>
             <View style={s.exportSecHead}>
-              <Text style={s.head}>{t('export_labs')}</Text>
+              <WholeWordText style={s.head}>{t('export_labs')}</WholeWordText>
               <TouchableOpacity onPress={() => setSelMarkers(selMarkers.size === exportMarkers.length ? new Set() : new Set(exportMarkers.map(m => m.key)))} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <DecoratedText style={s.linkText}>{selMarkers.size === exportMarkers.length ? t('export_none') : t('export_all')}</DecoratedText>
               </TouchableOpacity>
@@ -1822,8 +1823,8 @@ export default function BodyScreen({ navigation, route }) {
                   {selMarkers.has(m.key) ? <CheckMark size={16} color={colors.onInk} /> : null}
                 </View>
                 <View style={[s.grow, s.col2]}>
-                  <Text style={s.head}>{m.display}</Text>
-                  <Text style={[s.foot, s.tnum]}>{m.points.length} {m.points.length === 1 ? t('blood_reading') : t('blood_readings')}</Text>
+                  <WholeWordText style={s.head}>{m.display}</WholeWordText>
+                  <WholeWordText style={[s.foot, s.tnum]}>{m.points.length} {m.points.length === 1 ? t('blood_reading') : t('blood_readings')}</WholeWordText>
                 </View>
               </TouchableOpacity>
             ))}
@@ -1833,7 +1834,7 @@ export default function BodyScreen({ navigation, route }) {
         {vaccineList.length > 0 && (
           <View>
             <View style={s.exportSecHead}>
-              <Text style={s.head}>{t('body_section_vaccines')}</Text>
+              <WholeWordText style={s.head}>{t('body_section_vaccines')}</WholeWordText>
               <TouchableOpacity onPress={() => setSelVaccines(selVaccines.size === vaccineList.length ? new Set() : new Set(vaccineList.map(v => v.id)))} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <DecoratedText style={s.linkText}>{selVaccines.size === vaccineList.length ? t('export_none') : t('export_all')}</DecoratedText>
               </TouchableOpacity>
@@ -1850,8 +1851,8 @@ export default function BodyScreen({ navigation, route }) {
                   {selVaccines.has(v.id) ? <CheckMark size={16} color={colors.onInk} /> : null}
                 </View>
                 <View style={[s.grow, s.col2]}>
-                  <Text style={s.head}>{v.name}</Text>
-                  <Text style={[s.foot, s.tnum]}>{formatDate(v.date_given)}</Text>
+                  <WholeWordText style={s.head}>{v.name}</WholeWordText>
+                  <WholeWordText style={[s.foot, s.tnum]}>{formatDate(v.date_given)}</WholeWordText>
                 </View>
               </TouchableOpacity>
             ))}
@@ -1859,7 +1860,7 @@ export default function BodyScreen({ navigation, route }) {
         )}
 
         {exportMarkers.length === 0 && vaccineList.length === 0 && (
-          <Text style={s.sec}>{t('export_nothing')}</Text>
+          <WholeWordText style={s.sec}>{t('export_nothing')}</WholeWordText>
         )}
         {/* "PDF export is Premium" shows over the sheet (Cancel keeps the choices). */}
         <DTSheet config={exportModalOpen ? exportSheet : null} onClose={() => setExportSheet(null)} />
@@ -1869,38 +1870,38 @@ export default function BodyScreen({ navigation, route }) {
       <BottomSheet visible={!!mEdit} onClose={closeMarkerEdit}>
         <SheetBar title={mAdding ? t('blood_add_value_title') : t('blood_edit_title')} cancelLabel={t('cancel')} onCancel={closeMarkerEdit} actionLabel={t('save')} onAction={saveMarkerEdit} />
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('blood_edit_marker')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('blood_edit_marker')}</WholeWordText>
           <TextInput style={s.input} value={mName} onChangeText={setMName} autoCorrect={false} spellCheck={false} placeholderTextColor={colors.ink3} />
         </View>
         <View style={s.fieldGrid}>
           <View style={[s.fld, s.grow]}>
-            <Text style={s.fieldLabel}>{t('blood_edit_value')}</Text>
+            <WholeWordText style={s.fieldLabel}>{t('blood_edit_value')}</WholeWordText>
             {/* A-203 (NN-4): a sign ("<0,5", ">2000") or the report's words ("Não reagente") — not a
                 decimal-only keypad; iPhone opens on numbers with punctuation and letters a tap away. */}
             <TextInput style={s.input} value={mValue} onChangeText={setMValue} keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'} autoCorrect={false} placeholderTextColor={colors.ink3} />
           </View>
           <View style={[s.fld, s.grow]}>
-            <Text style={s.fieldLabel}>{t('blood_edit_unit')}</Text>
+            <WholeWordText style={s.fieldLabel}>{t('blood_edit_unit')}</WholeWordText>
             <TextInput style={s.input} value={mUnit} onChangeText={setMUnit} autoCapitalize="none" autoCorrect={false} spellCheck={false} placeholderTextColor={colors.ink3} />
           </View>
         </View>
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('blood_edit_date')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('blood_edit_date')}</WholeWordText>
           {mAdding ? (
             /* AV-3: the test's own date; the whole test moves with "Mudar a data deste exame". */
             <View style={s.dateBtn}>
-              <Text style={[s.body, s.tnum]}>{mDate ? formatDate(mDate) : '—'}</Text>
+              <WholeWordText style={[s.body, s.tnum]}>{mDate ? formatDate(mDate) : '—'}</WholeWordText>
             </View>
           ) : (
             <TouchableOpacity style={s.dateBtn} onPress={() => setMDateWheel(true)} accessibilityRole="button">
-              <Text style={[s.body, s.tnum]}>{mDate ? formatDate(mDate) : '—'}</Text>
+              <WholeWordText style={[s.body, s.tnum]}>{mDate ? formatDate(mDate) : '—'}</WholeWordText>
               <FeatureIcon name="calendar" size={20} color={colors.ink2} />
             </TouchableOpacity>
           )}
         </View>
         {!mAdding && (
           <TouchableOpacity style={s.dangerBtn} onPress={askDeleteValue} accessibilityRole="button">
-            <Text style={s.dangerText}>{t('blood_edit_delete')}</Text>
+            <WholeWordText style={s.dangerText}>{t('blood_edit_delete')}</WholeWordText>
           </TouchableOpacity>
         )}
         {/* The Test date wheel (prototype openDate): its own sheet, titled, with Done; never a

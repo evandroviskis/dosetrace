@@ -13,6 +13,7 @@ import { useTheme } from '../../lib/theme';
 import { formatInt } from '../../lib/localeFormat';
 import { isOne } from '../../lib/plural';
 import { barParts } from '../../lib/planActual';
+import WholeWordText from '../../components/WholeWordText';
 
 const LABEL = { kcal: 'pa_kcal', protein: 'pa_protein', carbs: 'pa_carbs' };
 
@@ -27,17 +28,17 @@ export default function PlanBars({ rows, short = false }) {
         const p = barParts(r, opts);
         return (
           <View key={r.key} style={s.row} accessible accessibilityLabel={`${t(LABEL[r.key])}: ${p.of}${p.diff ? ', ' + p.diff : ''}`}>
-            <Text style={s.label} numberOfLines={1}>{t(LABEL[r.key])}</Text>
+            <WholeWordText style={s.label} numberOfLines={1}>{t(LABEL[r.key])}</WholeWordText>
             <View style={s.col}>
               {r.plan != null ? (
                 <View style={s.track}>
                   <View style={[s.fill, r.over && s.fillOver, { width: `${Math.round(r.fill * 1000) / 10}%` }]} />
                 </View>
               ) : null}
-              <Text style={s.value}>
+              <WholeWordText style={s.value}>
                 {p.of}
                 {p.diff ? <Text style={p.above ? s.over : s.diff}>{` · ${p.diff}`}</Text> : null}
-              </Text>
+              </WholeWordText>
             </View>
           </View>
         );

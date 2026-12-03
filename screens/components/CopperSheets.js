@@ -13,6 +13,7 @@ import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { inputNumber } from '../../lib/localeFormat';
 import { formOptions, parseGhkAmount, mgText } from '../../lib/copperCycle';
+import WholeWordText from '../../components/WholeWordText';
 
 // visible, current (the saved copper_form or null), onSave({ copper_form }), onClose.
 export function CopperFormSheet({ visible, current, onSave, onClose, t, language }) {
@@ -24,8 +25,8 @@ export function CopperFormSheet({ visible, current, onSave, onClose, t, language
     <Modal visible={!!visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessibilityRole="button">
         <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
-          <Text style={s.title} accessibilityRole="header">{t('copper_form_row')}</Text>
-          <Text style={s.hint}>{t('copper_form_hint')}</Text>
+          <WholeWordText style={s.title} accessibilityRole="header">{t('copper_form_row')}</WholeWordText>
+          <WholeWordText style={s.hint}>{t('copper_form_hint')}</WholeWordText>
           <View>
             {options.map((o, i) => {
               const on = (current || null) === o.id;
@@ -33,8 +34,8 @@ export function CopperFormSheet({ visible, current, onSave, onClose, t, language
                 <TouchableOpacity key={o.id || 'unknown'} style={[s.opt, i > 0 && s.optSep]} onPress={() => onSave({ copper_form: o.id })}
                   accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${o.label}, ${o.sub}`}>
                   <View style={s.optText}>
-                    <Text style={[s.optLabel, on && s.optLabelOn]}>{o.label}</Text>
-                    <Text style={s.optSub}>{o.sub}</Text>
+                    <WholeWordText style={[s.optLabel, on && s.optLabelOn]}>{o.label}</WholeWordText>
+                    <WholeWordText style={s.optSub}>{o.sub}</WholeWordText>
                   </View>
                   <View style={s.optCheck}>{on ? <CheckMark size={18} color={c.ink} /> : null}</View>
                 </TouchableOpacity>
@@ -43,7 +44,7 @@ export function CopperFormSheet({ visible, current, onSave, onClose, t, language
           </View>
           <View style={s.btnRow}>
             <TouchableOpacity style={[s.btn, s.btnSec]} onPress={onClose} accessibilityRole="button">
-              <Text style={[s.btnText, s.btnSecText]}>{t('cancel')}</Text>
+              <WholeWordText style={[s.btnText, s.btnSecText]}>{t('cancel')}</WholeWordText>
             </TouchableOpacity>
           </View>
         </Pressable>
@@ -82,8 +83,8 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
         <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessibilityRole="button">
           <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => Keyboard.dismiss()} accessibilityViewIsModal>
             <ScrollView bounces={false} keyboardShouldPersistTaps="handled" {...kb.scrollProps} contentContainerStyle={s.scrollBody} showsVerticalScrollIndicator={false}>
-            <Text style={s.title} accessibilityRole="header">{t('copper_ghk_title')}</Text>
-            <Text style={s.body}>{t('copper_ghk_body').replace('{name}', name || '').replace('{total}', total)}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('copper_ghk_title')}</WholeWordText>
+            <WholeWordText style={s.body}>{t('copper_ghk_body').replace('{name}', name || '').replace('{total}', total)}</WholeWordText>
             <View style={s.field}>
               <TextInput
                 style={s.input}
@@ -96,17 +97,17 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
                 placeholderTextColor={c.ink3}
                 selectionColor={c.data}
               />
-              <Text style={s.unit}>{t('copper_ghk_unit').replace('{total}', total)}</Text>
+              <WholeWordText style={s.unit}>{t('copper_ghk_unit').replace('{total}', total)}</WholeWordText>
             </View>
-            {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-            <Text style={s.hint}>{t('copper_ghk_hint')}</Text>
+            {error ? <WholeWordText style={s.error} accessibilityLiveRegion="polite">{error}</WholeWordText> : null}
+            <WholeWordText style={s.hint}>{t('copper_ghk_hint')}</WholeWordText>
             </ScrollView>
             <View style={s.btnRow}>
               <TouchableOpacity style={[s.btn, s.btnFlex, s.btnSec]} onPress={() => { Keyboard.dismiss(); onSave({ ghk_cu_mg: null }); }} accessibilityRole="button">
-                <Text style={[s.btnText, s.btnSecText]}>{t('copper_form_unknown')}</Text>
+                <WholeWordText style={[s.btnText, s.btnSecText]}>{t('copper_form_unknown')}</WholeWordText>
               </TouchableOpacity>
               <TouchableOpacity style={[s.btn, s.btnFlex, s.btnPri]} onPress={save} accessibilityRole="button">
-                <Text style={[s.btnText, s.btnPriText]}>{t('save')}</Text>
+                <WholeWordText style={[s.btnText, s.btnPriText]}>{t('save')}</WholeWordText>
               </TouchableOpacity>
             </View>
           </Pressable>

@@ -68,9 +68,9 @@ test('a measured column starts over on a new language and ignores a stale layout
 
 test('the measured cells report their own text width, never the stretched column', () => {
   const today = read('screens', 'TodayScreen.js');
-  assert.match(today, /<Text style=\{\[s\.upDay, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onUpColLayout\}>/);
+  assert.match(today, /<(?:Text|WholeWordText) style=\{\[s\.upDay, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onUpColLayout\}>/);
   const calc = read('screens', 'components', 'CalculatorSection.js');
-  assert.match(calc, /<View style=\{\[s\.dayDate, \{ minWidth: dateColW \}\]\}><Text style=\{\[s\.sec, s\.tnum, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onDateColLayout\}>/);
+  assert.match(calc, /<View style=\{\[s\.dayDate, \{ minWidth: dateColW \}\]\}><(?:Text|WholeWordText) style=\{\[s\.sec, s\.tnum, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onDateColLayout\}>/);
 });
 
 test('UI-thread numbers and previews remount on a language change', () => {

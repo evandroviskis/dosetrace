@@ -17,7 +17,7 @@ test('the so-far date column has no fixed width: it measures its widest date, at
   assert.doesNotMatch(CALC, /dayDate: \{ width: 64 \}/, 'the fixed 64 pt column is gone');
   assert.match(CALC, /const \[dateColW, onDateColLayout\] = useColumnWidth\(64, language\);/);
   // (review 2026-10-02: the text measures itself inside the min-width cell, so it can shrink back)
-  assert.match(CALC, /<View style=\{\[s\.dayDate, \{ minWidth: dateColW \}\]\}><Text style=\{\[s\.sec, s\.tnum, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onDateColLayout\}>\{formatDate\(r\.date, language, 'dayMonth'\)\}<\/Text><\/View>/);
+  assert.match(CALC, /<View style=\{\[s\.dayDate, \{ minWidth: dateColW \}\]\}><(?:Text|WholeWordText) style=\{\[s\.sec, s\.tnum, s\.measureSelf\]\} numberOfLines=\{1\} onLayout=\{onDateColLayout\}>\{formatDate\(r\.date, language, 'dayMonth'\)\}<\/(?:Text|WholeWordText)><\/View>/);
   assert.match(CALC, /dayDate: \{ flexShrink: 0 \}/);
 });
 

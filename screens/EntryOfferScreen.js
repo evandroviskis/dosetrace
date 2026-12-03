@@ -36,6 +36,7 @@ import LegalModal from '../components/LegalModal';
 import Modal from '../components/PresenceModal';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { DTSheet } from './components/ProtocolParts';
+import WholeWordText from '../components/WholeWordText';
 
 /**
  * The entry offer, right after account creation (docs/design/onboarding-offer.html, PT version 3
@@ -212,17 +213,17 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
         accessibilityState={{ checked: on }}
         disabled={busy}
       >
-        {p.badge ? <View style={s.tag}><Text style={s.tagText}>{p.badge}</Text></View> : <View style={s.tagSpace} />}
+        {p.badge ? <View style={s.tag}><WholeWordText style={s.tagText}>{p.badge}</WholeWordText></View> : <View style={s.tagSpace} />}
         <View style={[s.radio, on && s.radioOn]} />
-        <Text style={s.planName}>{p.name}</Text>
+        <WholeWordText style={s.planName}>{p.name}</WholeWordText>
         {/* Apple 3.1.2: the billed amount is the biggest price; the struck one is smaller, beside it. */}
         <View style={s.planPriceRow}>
           <Text style={s.planPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{p.price}</Text>
           {p.struck ? <DecoratedText style={s.planStruck} numberOfLines={1}>{p.struck}</DecoratedText> : null}
         </View>
-        <Text style={s.planLine}>{p.line1}</Text>
-        {p.line2 ? <Text style={s.planLine}>{p.line2}</Text> : null}
-        {p.equiv ? <Text style={s.planEquiv}>{p.equiv}</Text> : null}
+        <WholeWordText style={s.planLine}>{p.line1}</WholeWordText>
+        {p.line2 ? <WholeWordText style={s.planLine}>{p.line2}</WholeWordText> : null}
+        {p.equiv ? <WholeWordText style={s.planEquiv}>{p.equiv}</WholeWordText> : null}
       </TouchableOpacity>
     );
   };
@@ -241,38 +242,38 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           <FeatureIcon name="close" size={22} color={colors.ink} />
         </TouchableOpacity>
         <TouchableOpacity onPress={handleRestore} disabled={busy} style={[s.navBtn, s.navRight, busy && s.busy]} accessibilityRole="button">
-          {restoring ? <ActivityIndicator size="small" color={colors.ink2} /> : <Text style={s.restoreText} numberOfLines={1}>{t('paywall_restore')}</Text>}
+          {restoring ? <ActivityIndicator size="small" color={colors.ink2} /> : <WholeWordText style={s.restoreText} numberOfLines={1}>{t('paywall_restore')}</WholeWordText>}
         </TouchableOpacity>
       </View>
 
       <ScrollView {...kb.scrollProps} style={s.flex} showsVerticalScrollIndicator={false} contentContainerStyle={s.content}>
           <View style={s.head}>
-            <Text style={s.title} accessibilityRole="header">{t(protocolName ? 'eo_title' : 'paywall_title')}</Text>
-            <Text style={s.titleSub}>{t('eo_title_sub')}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{t(protocolName ? 'eo_title' : 'paywall_title')}</WholeWordText>
+            <WholeWordText style={s.titleSub}>{t('eo_title_sub')}</WholeWordText>
           </View>
 
           {protocolName ? (
             <View style={s.chip}>
               <View style={s.chipText}>
-                <Text style={s.chipName} numberOfLines={1}>{protocolName}</Text>
-                {protocolSummary ? <Text style={s.chipSummary} numberOfLines={2}>{protocolSummary}</Text> : null}
+                <WholeWordText style={s.chipName} numberOfLines={1}>{protocolName}</WholeWordText>
+                {protocolSummary ? <WholeWordText style={s.chipSummary} numberOfLines={2}>{protocolSummary}</WholeWordText> : null}
               </View>
               <View style={s.saved}>
                 <CheckMark size={14} color={colors.ok} />
-                <Text style={s.savedText}>{t('eo_saved')}</Text>
+                <WholeWordText style={s.savedText}>{t('eo_saved')}</WholeWordText>
               </View>
             </View>
           ) : null}
 
           {model.sampleLabel ? (
-            <View style={s.sample}><Text style={s.sampleText}>{model.sampleLabel}</Text></View>
+            <View style={s.sample}><WholeWordText style={s.sampleText}>{model.sampleLabel}</WholeWordText></View>
           ) : null}
 
           {loading ? (
             <View style={s.loadingBox}><ActivityIndicator color={colors.ink2} /></View>
           ) : !hero ? (
             <View style={s.card}>
-              <Text style={s.unavailableText}>{t('paywall_unavailable')}</Text>
+              <WholeWordText style={s.unavailableText}>{t('paywall_unavailable')}</WholeWordText>
               <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
                 <DecoratedText style={s.link}>{t('pw_try_again')}</DecoratedText>
               </TouchableOpacity>
@@ -280,14 +281,14 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           ) : (
             <>
               <View style={s.card}>
-                {hero.badge ? <View style={s.badge}><Text style={s.badgeText}>{hero.badge}</Text></View> : null}
-                <Text style={s.heroTitle}>{hero.title}</Text>
+                {hero.badge ? <View style={s.badge}><WholeWordText style={s.badgeText}>{hero.badge}</WholeWordText></View> : null}
+                <WholeWordText style={s.heroTitle}>{hero.title}</WholeWordText>
                 <View style={s.heroPriceRow}>
                   <Text style={s.heroPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{hero.price}</Text>
                   {hero.struck ? <DecoratedText style={s.heroStruck} numberOfLines={1}>{hero.struck}</DecoratedText> : null}
-                  {hero.per ? <Text style={s.heroPer}>{hero.per}</Text> : null}
+                  {hero.per ? <WholeWordText style={s.heroPer}>{hero.per}</WholeWordText> : null}
                 </View>
-                {hero.normal ? <Text style={s.foot}>{hero.normal}</Text> : null}
+                {hero.normal ? <WholeWordText style={s.foot}>{hero.normal}</WholeWordText> : null}
                 {hero.ticks > 0 ? (
                   <View style={s.ticks} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                     {Array.from({ length: hero.ticks }, (_, i) => (
@@ -295,7 +296,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                     ))}
                   </View>
                 ) : null}
-                {hero.ticksLine ? <Text style={s.foot}>{hero.ticksLine}</Text> : null}
+                {hero.ticksLine ? <WholeWordText style={s.foot}>{hero.ticksLine}</WholeWordText> : null}
               </View>
 
               <View style={s.card}>
@@ -306,8 +307,8 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                       {i < model.timeline.length - 1 ? <View style={s.tlLine} /> : null}
                     </View>
                     <View style={s.tlBody}>
-                      <Text style={s.tlWhen}>{row.when}</Text>
-                      <Text style={s.tlText}>{row.text}</Text>
+                      <WholeWordText style={s.tlWhen}>{row.when}</WholeWordText>
+                      <WholeWordText style={s.tlText}>{row.text}</WholeWordText>
                     </View>
                   </View>
                 ))}
@@ -317,8 +318,8 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
                 {benefitRows(t).map((b, i) => (
                   <View key={b.label} style={[s.benRow, i > 0 && s.rowSep]}>
                     <FeatureIcon name={b.icon} size={24} color={colors.data} />
-                    <Text style={s.benLabel}>{b.label}</Text>
-                    <Text style={s.benValue}>{b.value}</Text>
+                    <WholeWordText style={s.benLabel}>{b.label}</WholeWordText>
+                    <WholeWordText style={s.benValue}>{b.value}</WholeWordText>
                   </View>
                 ))}
               </View>
@@ -330,13 +331,13 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           )}
 
           <TouchableOpacity style={s.allPlans} onPress={() => navigation.navigate('Paywall', { source: 'entry_offer' })} disabled={busy} accessibilityRole="button">
-            <Text style={s.allPlansText}>{t('eo_all_plans')}</Text>
+            <WholeWordText style={s.allPlansText}>{t('eo_all_plans')}</WholeWordText>
           </TouchableOpacity>
 
           {/* The referral code: the one shared card (components/ReferralCodeCard), always open here. */}
           <ReferralCodeCard kb={kb} busy={busy} />
 
-          {model.renewal ? <Text style={s.renewal}>{model.renewal}</Text> : null}
+          {model.renewal ? <WholeWordText style={s.renewal}>{model.renewal}</WholeWordText> : null}
           {model.cta ? (
             <TouchableOpacity
               style={[s.cta, busy && s.busy]}
@@ -345,12 +346,12 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
               activeOpacity={0.85}
               accessibilityRole="button"
             >
-              {purchasing ? <ActivityIndicator color={colors.onAct} /> : <Text style={s.ctaText}>{model.cta}</Text>}
+              {purchasing ? <ActivityIndicator color={colors.onAct} /> : <WholeWordText style={s.ctaText}>{model.cta}</WholeWordText>}
             </TouchableOpacity>
           ) : null}
 
           <TouchableOpacity style={s.freeBtn} onPress={() => finish('free')} disabled={busy} accessibilityRole="button">
-            <Text style={s.freeText}>{t('eo_continue_free')}</Text>
+            <WholeWordText style={s.freeText}>{t('eo_continue_free')}</WholeWordText>
           </TouchableOpacity>
 
           <View style={s.links}>
@@ -418,7 +419,7 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
     ? <CheckMark size={18} color={premium ? colors.data : colors.ink} />
     : v === false
       ? <Text style={s.cmpNo}>—</Text>
-      : <Text style={[s.cmpAmount, premium && s.cmpPremiumText]}>{v}</Text>);
+      : <WholeWordText style={[s.cmpAmount, premium && s.cmpPremiumText]}>{v}</WholeWordText>);
   const row = (r) => (
     <View key={r.label} style={s.cmpRow}>
       <View style={[s.cmpLabelCol, s.cmpLabelWrap]}>
@@ -434,30 +435,30 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
       <SafeAreaView style={s.sheetWrap} edges={['top', 'bottom', 'left', 'right']}>
         <ScrollView keyboardShouldPersistTaps="handled" style={s.flex} contentContainerStyle={s.sheetBody} showsVerticalScrollIndicator={false}>
           <View style={s.sheetHead}>
-            <Text style={s.sheetTitle} accessibilityRole="header">{t('eo_cmp_title')}</Text>
-            <Text style={s.sheetSub}>{t('eo_cmp_sub')}</Text>
+            <WholeWordText style={s.sheetTitle} accessibilityRole="header">{t('eo_cmp_title')}</WholeWordText>
+            <WholeWordText style={s.sheetSub}>{t('eo_cmp_sub')}</WholeWordText>
           </View>
           <View style={s.cmpList}>
             <View style={s.cmpBand} pointerEvents="none" />
             <View style={s.cmpRow}>
               <View style={s.cmpLabelCol} />
-              <Text style={[s.cmpHead, s.cmpFree]}>{t('eo_cmp_free')}</Text>
-              <Text style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</Text>
+              <WholeWordText style={[s.cmpHead, s.cmpFree]}>{t('eo_cmp_free')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</WholeWordText>
             </View>
-            <Text style={s.cmpGroup}>{t('eo_cmp_both')}</Text>
+            <WholeWordText style={s.cmpGroup}>{t('eo_cmp_both')}</WholeWordText>
             {rows.filter((r) => r.group === 'both').map(row)}
             <View style={s.cmpSep} />
-            <Text style={s.cmpGroup}>{t('eo_cmp_changes')}</Text>
+            <WholeWordText style={s.cmpGroup}>{t('eo_cmp_changes')}</WholeWordText>
             {rows.filter((r) => r.group === 'diff').map(row)}
           </View>
         </ScrollView>
         <View style={s.sheetFoot}>
           {cta ? (
             <TouchableOpacity style={[s.cta, busy && s.busy]} onPress={onCta} disabled={busy} activeOpacity={0.85} accessibilityRole="button">
-              <Text style={s.ctaText}>{cta}</Text>
+              <WholeWordText style={s.ctaText}>{cta}</WholeWordText>
             </TouchableOpacity>
           ) : null}
-          {cta && renewal ? <Text style={s.sheetFine}>{renewal}</Text> : null}
+          {cta && renewal ? <WholeWordText style={s.sheetFine}>{renewal}</WholeWordText> : null}
           {terms ? (
             <View style={s.legalRow}>
               <TouchableOpacity
@@ -473,7 +474,7 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
             </View>
           ) : null}
           <TouchableOpacity style={s.sheetBack} onPress={onClose} accessibilityRole="button">
-            <Text style={s.sheetBackText}>{t('back')}</Text>
+            <WholeWordText style={s.sheetBackText}>{t('back')}</WholeWordText>
           </TouchableOpacity>
         </View>
         {terms && terms.kind === 'inApp' ? (

@@ -16,6 +16,7 @@ import FeatureIcon from '../../components/FeatureIcon';
 import GradSwitch from '../../components/GradSwitch';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue } from '../../lib/draftStore';
 import { toggleContext, noteDraftKey, noteDirty, repeatOf, repeatShown, repeatBody, emergencyText, markLabel } from '../../lib/doseObservation';
+import WholeWordText from '../../components/WholeWordText';
 
 // The phone's region ("BR", "US"…), or null when it cannot be read (then 112 + "the local number").
 function deviceRegion() {
@@ -53,8 +54,8 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
     <View style={s.wrap}>
       <View style={s.block}>
         <View style={s.head}>
-          <Text style={s.headText}>{t('dose_obs_marks_title')}</Text>
-          <Text style={s.headOpt}>{t('dose_obs_optional')}</Text>
+          <WholeWordText style={s.headText}>{t('dose_obs_marks_title')}</WholeWordText>
+          <WholeWordText style={s.headOpt}>{t('dose_obs_optional')}</WholeWordText>
         </View>
         <View style={s.pills}>
           {['fasted', 'meal'].map((k) => {
@@ -62,7 +63,7 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
             return (
               <TouchableOpacity key={k} style={[s.pill, on && s.pillOn]} onPress={() => onContext(toggleContext(log.dose_context, k))} accessibilityRole="button" accessibilityState={{ selected: on }}>
                 {on ? <FeatureIcon name="check" size={14} color={colors.ink} /> : null}
-                <Text style={[s.pillText, on && s.pillTextOn]}>{markLabel(k, t)}</Text>
+                <WholeWordText style={[s.pillText, on && s.pillTextOn]}>{markLabel(k, t)}</WholeWordText>
               </TouchableOpacity>
             );
           })}
@@ -71,8 +72,8 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
 
       <View style={s.block}>
         <View style={s.head}>
-          <Text style={s.headText}>{t('dose_obs_note_title')}</Text>
-          <Text style={s.headOpt}>{t('dose_obs_optional')}</Text>
+          <WholeWordText style={s.headText}>{t('dose_obs_note_title')}</WholeWordText>
+          <WholeWordText style={s.headOpt}>{t('dose_obs_optional')}</WholeWordText>
         </View>
         <TextInput
           style={[s.field, focus && s.fieldOn]}
@@ -89,10 +90,10 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
         {dirty && (
           <View style={s.acts2}>
             <TouchableOpacity style={[s.btnSm, s.btnSec]} onPress={cancelNote} accessibilityRole="button">
-              <Text style={s.btnSecText}>{t('cancel')}</Text>
+              <WholeWordText style={s.btnSecText}>{t('cancel')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={[s.btnSm, s.btnPri]} onPress={saveNote} accessibilityRole="button">
-              <Text style={s.btnPriText}>{t('save')}</Text>
+              <WholeWordText style={s.btnPriText}>{t('save')}</WholeWordText>
             </TouchableOpacity>
           </View>
         )}
@@ -105,8 +106,8 @@ export default function DoseObservation({ log, protocol, name, onContext, onSave
       {repeatShown(log, protocol) && (
         <View style={s.rep}>
           <View style={s.repText}>
-            <Text style={s.repTitle}>{t('dose_obs_repeat_title')}</Text>
-            <Text style={s.repBody}>{repeatBody(repeatOn ? protocol : { repeat_dose_context: log.dose_context, repeat_dose_note: text || log.dose_note }, name, t)}</Text>
+            <WholeWordText style={s.repTitle}>{t('dose_obs_repeat_title')}</WholeWordText>
+            <WholeWordText style={s.repBody}>{repeatBody(repeatOn ? protocol : { repeat_dose_context: log.dose_context, repeat_dose_note: text || log.dose_note }, name, t)}</WholeWordText>
           </View>
           <GradSwitch value={repeatOn} onValueChange={onRepeat} accessibilityLabel={t('dose_obs_repeat_title')} />
         </View>

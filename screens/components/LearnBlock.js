@@ -15,6 +15,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useTheme } from '../../lib/theme';
 import FoldChevron from '../../components/FoldChevron';
+import WholeWordText from '../../components/WholeWordText';
 
 const REFERENCES = [
   { key: 'cal_src_bmr_mifflin', cite: 'Mifflin & St Jeor et al. — Am J Clin Nutr, 1990', url: 'https://doi.org/10.1093/ajcn/51.2.241' },
@@ -75,31 +76,31 @@ export default function LearnBlock({ style }) {
   return (
     <View style={[s.list, style]}>
       <TouchableOpacity style={s.head} onPress={() => setLearnOpen(o => !o)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: learnOpen }}>
-        <Text style={[s.headText, s.grow]}>{t('cal_learn')}</Text>
+        <WholeWordText style={[s.headText, s.grow]}>{t('cal_learn')}</WholeWordText>
         <FoldChevron open={learnOpen} color={colors.ink3} />
       </TouchableOpacity>
       {learnOpen && EXPLAINERS.map(e => (
         <View key={e.key} style={s.item}>
           <TouchableOpacity style={s.row} onPress={() => { setMarked(null); setExpl(expl === e.key ? null : e.key); }} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: expl === e.key }}>
-            <Text style={[s.body, s.grow]}>{t(e.title)}</Text>
+            <WholeWordText style={[s.body, s.grow]}>{t(e.title)}</WholeWordText>
             <FoldChevron open={expl === e.key} color={colors.ink3} />
           </TouchableOpacity>
-          {expl === e.key && <Text style={[s.sec2, s.itemBody]}>{bodyText(e)}</Text>}
+          {expl === e.key && <WholeWordText style={[s.sec2, s.itemBody]}>{bodyText(e)}</WholeWordText>}
         </View>
       ))}
       <View style={s.item}>
         <TouchableOpacity style={s.head} onPress={() => setSourcesOpen(o => !o)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: sourcesOpen }}>
-          <Text style={[s.headText, s.grow]}>{t('cal_sources_title')}</Text>
+          <WholeWordText style={[s.headText, s.grow]}>{t('cal_sources_title')}</WholeWordText>
           <FoldChevron open={sourcesOpen} color={colors.ink3} />
         </TouchableOpacity>
         {sourcesOpen && (
           <>
-            <Text style={[s.foot2, s.intro]}>{t('cal_sources_intro')}</Text>
+            <WholeWordText style={[s.foot2, s.intro]}>{t('cal_sources_intro')}</WholeWordText>
             {REFERENCES.map(r => (
               <TouchableOpacity key={r.key} style={s.src} activeOpacity={0.6} onPress={() => Linking.openURL(r.url).catch(() => {})} accessibilityRole="link">
                 <View style={[s.grow, s.gap2]}>
-                  <Text style={s.body}>{t(r.key)}</Text>
-                  <Text style={s.foot2}>{r.cite}</Text>
+                  <WholeWordText style={s.body}>{t(r.key)}</WholeWordText>
+                  <WholeWordText style={s.foot2}>{r.cite}</WholeWordText>
                 </View>
                 <ExternalIcon color={colors.ink2} />
               </TouchableOpacity>

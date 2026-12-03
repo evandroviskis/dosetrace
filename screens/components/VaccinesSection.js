@@ -44,6 +44,7 @@ import { BottomSheet, SheetBar, SheetToast } from './BodySheets';
 import Svg, { Path } from 'react-native-svg';
 import { imageMediaType } from '../../lib/imageType';
 import { takeVaccineRequest } from '../../lib/appSearchStore';
+import WholeWordText from '../../components/WholeWordText';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const TOAST_MS = 4000; // the prototype toast()
@@ -370,33 +371,33 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
           on a book (A-125). */}
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]} keyboardShouldPersistTaps="handled">
         <View style={s.titleBlock}>
-          <Text style={s.screenTitle}>{t('body_card_vax_title')}</Text>
+          <WholeWordText style={s.screenTitle}>{t('body_card_vax_title')}</WholeWordText>
         </View>
-        <Text style={[s.foot, s.padX]}>{t('vax_disclaimer')}</Text>
+        <WholeWordText style={[s.foot, s.padX]}>{t('vax_disclaimer')}</WholeWordText>
 
         <View style={s.actionRow}>
           <TouchableOpacity style={[s.btn, s.btnP]} onPress={openAdd} accessibilityRole="button">
-            <Text style={s.btnPText}>+ {t('vax_add')}</Text>
+            <WholeWordText style={s.btnPText}>+ {t('vax_add')}</WholeWordText>
           </TouchableOpacity>
           {/* One indicator while a record is read: the card below (MB-23), never the button. */}
           <TouchableOpacity style={[s.btn, s.btnO]} onPress={handleScanPress} disabled={uploading} accessibilityRole="button" accessibilityState={{ disabled: uploading }}>
             <FeatureIcon name="lab_frame" size={18} color={colors.ink} />
-            <Text style={s.btnOText}>{t('vax_scan')}</Text>
+            <WholeWordText style={s.btnOText}>{t('vax_scan')}</WholeWordText>
           </TouchableOpacity>
         </View>
 
         {uploading && (
           <View style={[s.card, s.rowCard]}>
             <ActivityIndicator size="small" color={colors.ink} />
-            <Text style={[s.body, s.grow]}>{t('vax_scanning')}</Text>
+            <WholeWordText style={[s.body, s.grow]}>{t('vax_scanning')}</WholeWordText>
           </View>
         )}
 
         {list.length === 0 && (
           <View style={[s.card, s.emptyCard]}>
             <FeatureIcon name="syringe_tilt" size={44} color={colors.ink3} />
-            <Text style={[s.title, s.center]}>{t('vax_empty_title')}</Text>
-            <Text style={[s.sec, s.center]}>{t('vax_empty_sub')}</Text>
+            <WholeWordText style={[s.title, s.center]}>{t('vax_empty_title')}</WholeWordText>
+            <WholeWordText style={[s.sec, s.center]}>{t('vax_empty_sub')}</WholeWordText>
           </View>
         )}
 
@@ -418,7 +419,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         )}
 
         {list.length > 0 && filtered.length === 0 && (
-          <Text style={[s.sec, s.padX]}>{t('vax_no_results')}</Text>
+          <WholeWordText style={[s.sec, s.padX]}>{t('vax_no_results')}</WholeWordText>
         )}
 
         {filtered.map(v => {
@@ -436,16 +437,16 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
             >
               <View style={s.cardRow}>
                 <View style={[s.grow, s.col5]}>
-                  <Text style={s.title}>{v.name}</Text>
-                  <Text style={[s.sec, s.tnum]}>{formatDate(v.date_given)}</Text>
-                  {meta ? <Text style={[s.foot, s.tnum]}>{meta}</Text> : null}
+                  <WholeWordText style={s.title}>{v.name}</WholeWordText>
+                  <WholeWordText style={[s.sec, s.tnum]}>{formatDate(v.date_given)}</WholeWordText>
+                  {meta ? <WholeWordText style={[s.foot, s.tnum]}>{meta}</WholeWordText> : null}
                   {v.next_due ? (
                     <View style={s.dueRow}>
                       <FeatureIcon name="calendar" size={16} color={colors.ink2} />
-                      <Text style={[s.secInk, s.tnum, s.grow]}>{t('vax_next_due')}{labelColon(language)} {formatDate(v.next_due)}</Text>
+                      <WholeWordText style={[s.secInk, s.tnum, s.grow]}>{t('vax_next_due')}{labelColon(language)} {formatDate(v.next_due)}</WholeWordText>
                     </View>
                   ) : null}
-                  {v.notes ? <Text style={s.foot}>{v.notes}</Text> : null}
+                  {v.notes ? <WholeWordText style={s.foot}>{v.notes}</WholeWordText> : null}
                 </View>
                 <Chevron color={colors.tick} />
               </View>
@@ -464,7 +465,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
           onAction={save}
         />
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_name_label')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_name_label')}</WholeWordText>
           <TextInput
             style={s.input}
             placeholder={t('vax_name_ph')}
@@ -475,16 +476,16 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         </View>
 
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_date_given')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_date_given')}</WholeWordText>
           <TouchableOpacity style={s.dateBtn} onPress={() => setPickerFor('given')} accessibilityRole="button">
-            <Text style={[s.body, s.tnum]}>{formatDate(dateGiven)}</Text>
+            <WholeWordText style={[s.body, s.tnum]}>{formatDate(dateGiven)}</WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>
         </View>
 
         <View style={s.fld}>
           <View style={s.dueHeader}>
-            <Text style={[s.fieldLabel, s.grow]}>{t('vax_next_due_opt')}</Text>
+            <WholeWordText style={[s.fieldLabel, s.grow]}>{t('vax_next_due_opt')}</WholeWordText>
             {nextDue ? (
               <TouchableOpacity onPress={() => setNextDue('')} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
                 <DecoratedText style={s.clearLink}>{t('vax_clear')}</DecoratedText>
@@ -492,18 +493,18 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
             ) : null}
           </View>
           <TouchableOpacity style={s.dateBtn} onPress={() => setPickerFor('due')} accessibilityRole="button">
-            <Text style={[nextDue ? s.body : s.bodyMuted, s.tnum]}>
+            <WholeWordText style={[nextDue ? s.body : s.bodyMuted, s.tnum]}>
               {nextDue ? formatDate(nextDue) : t('vax_next_due_none')}
-            </Text>
+            </WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>
         </View>
 
-        <Text style={s.sectionLabel}>{t('vax_details_section')}</Text>
+        <WholeWordText style={s.sectionLabel}>{t('vax_details_section')}</WholeWordText>
 
         <View style={s.fieldRow}>
           <View style={[s.fld, s.fieldCol]}>
-            <Text style={s.fieldLabel}>{t('vax_manufacturer')}</Text>
+            <WholeWordText style={s.fieldLabel}>{t('vax_manufacturer')}</WholeWordText>
             <TextInput
               style={s.input}
               placeholder={t('vax_manufacturer_ph')}
@@ -513,7 +514,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
             />
           </View>
           <View style={[s.fld, s.fieldColNarrow]}>
-            <Text style={s.fieldLabel}>{t('vax_dose_number')}</Text>
+            <WholeWordText style={s.fieldLabel}>{t('vax_dose_number')}</WholeWordText>
             <TextInput
               style={s.input}
               placeholder="1"
@@ -527,7 +528,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         </View>
 
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_batch_lot')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_batch_lot')}</WholeWordText>
           <TextInput
             style={s.input}
             placeholder={t('vax_batch_lot_ph')}
@@ -539,7 +540,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         </View>
 
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_provider')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_provider')}</WholeWordText>
           <TextInput
             style={s.input}
             placeholder={t('vax_provider_ph')}
@@ -550,7 +551,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         </View>
 
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_location')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_location')}</WholeWordText>
           <TextInput
             style={s.input}
             placeholder={t('vax_location_ph')}
@@ -561,7 +562,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
         </View>
 
         <View style={s.fld}>
-          <Text style={s.fieldLabel}>{t('vax_notes')}</Text>
+          <WholeWordText style={s.fieldLabel}>{t('vax_notes')}</WholeWordText>
           <TextInput
             style={[s.input, s.notesInput]}
             placeholder={t('vax_notes_ph')}
@@ -574,7 +575,7 @@ export default function VaccinesSection({ draftRef = null, onSheetChange = null,
 
         {editingId ? (
           <TouchableOpacity style={s.dangerBtn} onPress={askDeleteVaccine} accessibilityRole="button">
-            <Text style={s.dangerText}>{t('vax_delete')}</Text>
+            <WholeWordText style={s.dangerText}>{t('vax_delete')}</WholeWordText>
           </TouchableOpacity>
         ) : null}
 

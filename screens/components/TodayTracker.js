@@ -6,7 +6,7 @@
 // OWN measured interior palette (prototype .inv; theme.js slabInv, Today redesign part 3).
 // Ring math: lib/adherenceRings.js (doses, not days; never above 100%).
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, PixelRatio } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
 import { ringPct } from '../../lib/adherenceRings';
@@ -14,8 +14,15 @@ import { trackerFit, sideTextSize, labelEm } from '../../lib/trackerFit';
 import { trackerStreakLine } from '../../lib/trackerStreak';
 import FeatureIcon from '../../components/FeatureIcon';
 import RowChevron from '../../components/RowChevron';
+import WholeWordText from '../../components/WholeWordText';
+import { LineMeasure } from '../../components/SearchCorner';
+import { tabLabelCap } from '../../lib/searchCorner';
 
 const WEEKDAY_KEYS = ['today_sun', 'today_mon', 'today_tue', 'today_wed', 'today_thu', 'today_fri', 'today_sat'];
+// AS-22 (sim 2026-12-03, largest text size: "SaSoMo" touching, "Mo" smaller than the rest): the seven
+// day names, measured on one line in the bold of today, stop growing at ONE size where the widest fits
+// its column with WD_AIR pt of air (lib/searchCorner tabLabelCap); never under the default size.
+const WD_AIR = 6;
 
 // The prototype gauge() (Today redesign part 3, founder 2026-10-02), drawn in its own
 // 100 x 100 viewBox: a quiet track with the done share as a data arc; the big gauge adds a
@@ -91,6 +98,13 @@ export default function TodayTracker({ rings, weekDots = [], streak = 0, streakD
   // A-135 council (5): the two rows share one label size and one count size — the narrower
   // measured text column and the longer text decide for both (lib/trackerFit sideTextSize).
   const [cols, setCols] = useState([0, 0]);
+  const fontScale = PixelRatio.getFontScale();
+  const [wdW, setWdW] = useState(0);
+  const [wdWords, setWdWords] = useState({});
+  const onWd = (i) => (w) => setWdWords((m) => (m[i] === w ? m : { ...m, [i]: w }));
+  const onWdLayout = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== wdW) setWdW(w); };
+  const wdCaps = fontScale > 1 && wdW > 0 ? Object.values(wdWords).map((w) => tabLabelCap({ tabWidth: wdW - WD_AIR, labelWidth: w, fontScale })).filter((k) => k != null) : [];
+  const wdCap = wdCaps.length ? Math.min(...wdCaps) : undefined;
   const measureCol = (i, w) => {
     const v = Math.round(w);
     setCols((prev) => (prev[i] === v ? prev : prev.map((x, j) => (j === i ? v : x))));
@@ -124,8 +138,8 @@ export default function TodayTracker({ rings, weekDots = [], streak = 0, streakD
           <View style={[s.bigIn, { paddingHorizontal: Math.round(22 * fit.big / 132) }]} pointerEvents="none">
             {todayPct == null ? (
               <>
-                <Text style={s.bigNothing}>{t('today_nothing_due')}</Text>
-                <Text style={s.bigCap}>{t('today_section_today').toLowerCase()}</Text>
+                <WholeWordText style={s.bigNothing}>{t('today_nothing_due')}</WholeWordText>
+                <WholeWordText style={s.bigCap}>{t('today_section_today').toLowerCase()}</WholeWordText>
               </>
             ) : (
               <>
@@ -144,22 +158,23 @@ export default function TodayTracker({ rings, weekDots = [], streak = 0, streakD
       {weekDots.length > 0 && (
         <View style={s.week}>
           {weekDots.map((d, i) => (
-            <View key={i} style={s.wd}>
+            <View key={i} style={s.wd} onLayout={i === 0 ? onWdLayout : undefined}>
               <DayMark status={d.status} inv={inv} />
-              <Text style={[s.wdLabel, d.isToday && s.wdLabelToday]}>{t(WEEKDAY_KEYS[d.dayIndex])}</Text>
+              <Text style={[s.wdLabel, d.isToday && s.wdLabelToday]} maxFontSizeMultiplier={wdCap}>{t(WEEKDAY_KEYS[d.dayIndex])}</Text>
+              {fontScale > 1 ? <LineMeasure text={t(WEEKDAY_KEYS[d.dayIndex])} style={[s.wdLabel, s.wdLabelToday]} onWidth={onWd(i)} /> : null}
             </View>
           ))}
         </View>
       )}
       <TouchableOpacity style={s.streak} onPress={onHistory} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('today_view_log')}>
         <FeatureIcon name="flame" size={20} color={inv.attention} />
-        <Text style={s.streakText} numberOfLines={2}>
+        <WholeWordText style={s.streakText} numberOfLines={2}>
           {/* DV-034 (AD-85, option C): no daily protocol → "{n} dose days without a miss". */}
           {trackerStreakLine({ streak, doseDays: streakDoseDays }, t)}
-        </Text>
-        {streak >= 7 && <Text style={s.fire} numberOfLines={1}>{t('today_streak_fire')}</Text>}
+        </WholeWordText>
+        {streak >= 7 && <WholeWordText style={s.fire} numberOfLines={1}>{t('today_streak_fire')}</WholeWordText>}
         <View style={s.history}>
-          <Text style={s.historyText}>{t('today_view_log')}</Text>
+          <WholeWordText style={s.historyText}>{t('today_view_log')}</WholeWordText>
           <RowChevron color={inv.tick} />
         </View>
       </TouchableOpacity>
@@ -195,6 +210,6 @@ const makeStyles = (c, slab) => StyleSheet.create({
   // Grows to fill the row but never below 110 pt: a long history link wraps to its own line.
   streakText: { flexGrow: 1, flexShrink: 1, minWidth: 110, fontSize: 17, fontWeight: '600', color: c.ink },
   fire: { borderWidth: 1, borderColor: c.attention, color: c.attention, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 2, fontSize: 12, fontWeight: '600', overflow: 'hidden' },
-  history: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto' },
-  historyText: { fontSize: 15, color: c.ink2 },
+  history: { flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 'auto', maxWidth: '100%' },
+  historyText: { flexShrink: 1, fontSize: 15, color: c.ink2 },
 });

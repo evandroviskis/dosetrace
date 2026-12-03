@@ -285,7 +285,7 @@ test('BK-18: the read page shows only the filled rows, in the sheet order, with 
   const pageKeys = [...VPAGE.matchAll(/\bt\('([a-z0-9_]+)'\)/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(pageKeys)].sort(), ['protocols_edit', 'vax_disclaimer']);
   for (const k of pageKeys) assert.equal(keyCount(k), LANGS.length, `${k} in all 6 languages`);
-  assert.match(VPAGE, /<Text style=\{s\.editBtnText\}>\{t\('protocols_edit'\)\}<\/Text>/, 'the Edit capsule uses the protocol screen\'s Edit key');
+  assert.match(VPAGE, /<(?:Text|WholeWordText) style=\{s\.editBtnText\}>\{t\('protocols_edit'\)\}<\/(?:Text|WholeWordText)>/, 'the Edit capsule uses the protocol screen\'s Edit key');
   assert.match(VPAGE, /\{rows\.length > 0 && \(/, 'no empty list card when nothing is filled');
 });
 
@@ -380,14 +380,14 @@ test('BK-21: the right page\'s title is the first focusable element (a header)',
   const row = elKids(sv)[0];
   assert.equal(VPAGE.slice(attr(row, 'style').value.start, attr(row, 'style').value.end), '{s.titleRow}');
   const [title, edit] = elKids(row);
-  assert.equal(title.openingElement.name.name, 'Text');
+  assert.ok(['Text', 'WholeWordText'].includes(title.openingElement.name.name), title.openingElement.name.name); // WholeWordText: the same Text, its word measure hidden from screen readers
   assert.equal(attr(title, 'accessibilityRole').value.value, 'header');
   assert.match(VPAGE.slice(title.start, title.end), /\{vaccine\.name\}/);
   assert.equal(edit.openingElement.name.name, 'TouchableOpacity', 'Edit comes after the title');
   // Lab test and marker on the right page: the title is a header there (the phone is unchanged).
-  assert.match(findFn(BODY, 'renderReportDetail').code, /<Text style=\{s\.screenTitle\} accessibilityRole=\{inBook \? 'header' : undefined\}>\{formatDate\(reportDetail\.date\)\}<\/Text>/);
+  assert.match(findFn(BODY, 'renderReportDetail').code, /<(?:Text|WholeWordText) style=\{s\.screenTitle\} accessibilityRole=\{inBook \? 'header' : undefined\}>\{formatDate\(reportDetail\.date\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(findFn(BODY, 'renderBookRight').code, /renderReportDetail\(bookReport, true\)/);
-  assert.match(findFn(BODY, 'renderMarkerDetail').code, /<Text style=\{\[s\.screenTitle, s\.grow\]\} accessibilityRole="header">\{markerLabel\(markerDetail\.marker, language\)\}<\/Text>/);
+  assert.match(findFn(BODY, 'renderMarkerDetail').code, /<(?:Text|WholeWordText) style=\{\[s\.screenTitle, s\.grow\]\} accessibilityRole="header">\{markerLabel\(markerDetail\.marker, language\)\}<\/(?:Text|WholeWordText)>/);
   // Each detail's title block comes before anything tappable.
   for (const f of ['renderReportDetail', 'renderMarkerDetail']) {
     const code = findFn(BODY, f).code;

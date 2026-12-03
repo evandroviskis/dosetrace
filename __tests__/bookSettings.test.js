@@ -56,7 +56,7 @@ test('BK-2: the phone path keeps the collapsible, remembered groups, in the prot
     ['settings_preferences', 'settings_notifications', 'settings_data_privacy', 'settings_support']);
   // Title outside the scroll, profile, Premium, each group = one card (header + body when open),
   // the Sign out / Delete account card, version.
-  assert.match(PHONE, /<Text style=\{s\.headerTitle\}>\{t\('settings_title'\)\}<\/Text>[\s\S]*<ScrollView ref=\{phoneScrollRef\}/);
+  assert.match(PHONE, /<(?:Text|WholeWordText) style=\{s\.headerTitle\}>\{t\('settings_title'\)\}<\/(?:Text|WholeWordText)>[\s\S]*<ScrollView ref=\{phoneScrollRef\}/);
   const order = ['renderProfileCard()', 'renderPremiumCard()', 'SETTINGS_GROUPS.map(g => renderGroupCard(g))', 'renderAccountActions()', 'renderVersionFooter()'];
   let at = -1;
   for (const piece of order) {
@@ -125,7 +125,7 @@ test('BK-7/BK-8: the left page lists the groups, the open one outlined in ink; t
   assert.match(BOOK, /<RowChevron color=\{colors\.tick\} \/>/, 'chevron (drawn prototype arrow, 2026-10-02)');
   // Right page: always open (no collapsed check), heading = the group title.
   const right = BOOK.slice(BOOK.indexOf('const right = ('));
-  assert.match(right, /<Text style=\{s\.bookPageTitle\}[^>]*>\{t\(openGroup\.labelKey\)\}<\/Text>/);
+  assert.match(right, /<(?:Text|WholeWordText) style=\{s\.bookPageTitle\}[^>]*>\{t\(openGroup\.labelKey\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(right, /\{renderGroupBody\(open\)\}/);
   assert.doesNotMatch(BOOK, /collapsed/);
   // Selection = 1.5 pt ink outline on raised (DESIGN.md), tokens only.

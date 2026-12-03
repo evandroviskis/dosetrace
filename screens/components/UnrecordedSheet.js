@@ -19,6 +19,7 @@ import { frequencyLabelFor } from '../../lib/schedule';
 import { planUnrecordedAnswer, groupsByWeek, weekGroups } from '../../lib/unrecordedPeriod';
 import { questionTexts, summaryText, fill } from '../../lib/unrecordedText';
 import CheckMark from '../../components/CheckMark';
+import WholeWordText from '../../components/WholeWordText';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -77,8 +78,8 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
   const Opt = ({ k, title, sub }) => (
     <TouchableOpacity style={[s.opt, choice === k ? s.optOn : null]} onPress={() => { setChoice(k); if (k === 'pick') setMode('pick'); }}
       accessibilityRole="radio" accessibilityState={{ selected: choice === k }}>
-      <Text style={s.optTitle}>{title}</Text>
-      <Text style={s.optSub}>{sub}</Text>
+      <WholeWordText style={s.optTitle}>{title}</WholeWordText>
+      <WholeWordText style={s.optSub}>{sub}</WholeWordText>
     </TouchableOpacity>
   );
   const Box = ({ on, mixed }) => (
@@ -94,8 +95,8 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
       <TouchableOpacity style={s.row} onPress={() => togglePick(e.slotMs)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
         accessibilityLabel={fill(t(on ? 'unrec_row_taken_a11y' : 'unrec_row_not_a11y'), { day, time })}>
         <Box on={on} />
-        <Text style={s.rowDay}>{day}</Text>
-        <Text style={s.rowTime}>{time}</Text>
+        <WholeWordText style={s.rowDay}>{day}</WholeWordText>
+        <WholeWordText style={s.rowTime}>{time}</WholeWordText>
       </TouchableOpacity>
     );
   };
@@ -105,7 +106,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
       <Pressable style={s.scrim} onPress={onLater} accessibilityRole="button" accessibilityLabel={t('unrec_later')}>
         {toast ? (
           <View style={[s.toast, { top: 12 + insets.top }]} accessibilityLiveRegion="polite">
-            <Text style={s.toastText} numberOfLines={2}>{toast.text}</Text>
+            <WholeWordText style={s.toastText} numberOfLines={2}>{toast.text}</WholeWordText>
             <TouchableOpacity onPress={toast.onPress} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <DecoratedText style={s.toastAction}>{toast.action}</DecoratedText>
             </TouchableOpacity>
@@ -113,13 +114,13 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
         ) : null}
         <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessibilityViewIsModal>
           <ScrollView style={s.scroll} contentContainerStyle={s.scrollIn} bounces={false}>
-            {context && context.labDate ? <Text style={s.context}>{fill(t('unrec_lab_context'), { date: context.labDate })}</Text> : null}
-            {q.counter ? <Text style={s.counter} accessibilityLabel={q.counterA11y}>{q.counter}</Text> : null}
+            {context && context.labDate ? <WholeWordText style={s.context}>{fill(t('unrec_lab_context'), { date: context.labDate })}</WholeWordText> : null}
+            {q.counter ? <WholeWordText style={s.counter} accessibilityLabel={q.counterA11y}>{q.counter}</WholeWordText> : null}
             {mode === 'ask' ? (
               <>
-                <Text style={s.title} accessibilityRole="header">{q.title}</Text>
-                <Text style={s.sub}>{q.sub}</Text>
-                {q.appLine ? <Text style={s.sub}>{[q.appLine, q.personLine].filter(Boolean).join(' ')}</Text> : null}
+                <WholeWordText style={s.title} accessibilityRole="header">{q.title}</WholeWordText>
+                <WholeWordText style={s.sub}>{q.sub}</WholeWordText>
+                {q.appLine ? <WholeWordText style={s.sub}>{[q.appLine, q.personLine].filter(Boolean).join(' ')}</WholeWordText> : null}
                 <View style={s.opts} accessibilityRole="radiogroup">
                   <Opt k="all" title={t('unrec_all')} sub={t('unrec_all_sub')} />
                   <Opt k="pick" title={t('unrec_pick')} sub={t('unrec_pick_sub')} />
@@ -133,15 +134,15 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
             ) : (
               <>
                 <TouchableOpacity onPress={() => setMode('ask')} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}>
-                  <Text style={s.link}>‹ {t('back')}</Text>
+                  <WholeWordText style={s.link}>‹ {t('back')}</WholeWordText>
                 </TouchableOpacity>
-                <Text style={s.title} accessibilityRole="header">{fill(t('unrec_pick_title'), { name })}</Text>
-                <Text style={s.sub}>{ask.entries.length === 1
+                <WholeWordText style={s.title} accessibilityRole="header">{fill(t('unrec_pick_title'), { name })}</WholeWordText>
+                <WholeWordText style={s.sub}>{ask.entries.length === 1
                   ? fill(t('unrec_pick_head_single'), { from: fmtDay(ask.entries[0].slotMs) })
-                  : fill(t('unrec_pick_head'), { from: fmtDay(ask.entries[0].slotMs), to: fmtDay(ask.entries[ask.entries.length - 1].slotMs), n: ask.entries.length })}</Text>
+                  : fill(t('unrec_pick_head'), { from: fmtDay(ask.entries[0].slotMs), to: fmtDay(ask.entries[ask.entries.length - 1].slotMs), n: ask.entries.length })}</WholeWordText>
                 <TouchableOpacity style={s.row} onPress={() => setMany(ask.entries, !allOn)} accessibilityRole="checkbox" accessibilityState={{ checked: allOn ? true : picked.size ? 'mixed' : false }}>
                   <Box on={allOn} mixed={!allOn && picked.size > 0} />
-                  <Text style={s.rowAll}>{t('unrec_select_all')}</Text>
+                  <WholeWordText style={s.rowAll}>{t('unrec_select_all')}</WholeWordText>
                 </TouchableOpacity>
                 <View style={s.list}>
                   {weekly ? weekGroups(ask.entries).map((w) => {
@@ -160,8 +161,8 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
                           </TouchableOpacity>
                           <TouchableOpacity style={s.weekName} onPress={() => setOpenWeeks((prev) => { const n = new Set(prev); if (n.has(w.startMs)) n.delete(w.startMs); else n.add(w.startMs); return n; })}
                             accessibilityRole="button" accessibilityState={{ expanded: open }}>
-                            <Text style={s.weekText}>{label}</Text>
-                            <Text style={s.weekCount}>{fill(t('unrec_week_count'), { k, n: w.slots.length })}</Text>
+                            <WholeWordText style={s.weekText}>{label}</WholeWordText>
+                            <WholeWordText style={s.weekCount}>{fill(t('unrec_week_count'), { k, n: w.slots.length })}</WholeWordText>
                           </TouchableOpacity>
                         </View>
                         {open ? w.slots.map((e) => <Row key={e.slotMs} e={e} />) : null}
@@ -173,16 +174,16 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
             )}
             {plan ? (
               <View style={s.sum} accessibilityLiveRegion="polite">
-                <Text style={s.sumText}>{sum}</Text>
+                <WholeWordText style={s.sumText}>{sum}</WholeWordText>
               </View>
             ) : null}
           </ScrollView>
           <TouchableOpacity style={[s.btn, s.btnPri, !ready ? s.btnOff : null]} disabled={!ready} onPress={save}
             accessibilityRole="button" accessibilityState={{ disabled: !ready }}>
-            <Text style={s.btnPriText}>{t('save')}</Text>
+            <WholeWordText style={s.btnPriText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <TouchableOpacity style={[s.btn, s.btnSec]} onPress={onLater} accessibilityRole="button">
-            <Text style={s.btnSecText}>{t('unrec_later')}</Text>
+            <WholeWordText style={s.btnSecText}>{t('unrec_later')}</WholeWordText>
           </TouchableOpacity>
         </Pressable>
       </Pressable>

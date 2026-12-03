@@ -105,13 +105,13 @@ test('LB-4: Premium (P2) — only the count, never the 20 and never the renewal'
 // ── LB-5: where the line sits and how it looks ────────────────────────────────────────────────
 test('LB-5: the line sits right under the "Diário de exames" title (phone journal and Fold right page), hidden without a number', () => {
   const journal = BODY.slice(BODY.indexOf('/* LAB TEST JOURNAL (prototype labsScreen) */'));
-  assert.match(journal, /<Text style=\{s\.screenTitle\}>\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
+  assert.match(journal, /<(?:Text|WholeWordText) style=\{s\.screenTitle\}>\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/(?:Text|WholeWordText)>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
   const book = sliceBlock(BODY, 'function renderBookJournal(');
-  assert.match(book, /<Text style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/Text>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
+  assert.match(book, /<(?:Text|WholeWordText) style=\{s\.screenTitle\} accessibilityRole="header">\{breakAfterHyphens\(t\('body_card_labs_title'\)\)\}<\/(?:Text|WholeWordText)>\s*\{renderScanUsage\(\)\}\s*<\/View>/);
   const r = sliceBlock(BODY, 'function renderScanUsage(');
   assert.match(r, /scanUsageLine\(\{ used: scanUsage\?\.used, renewsOn: scanUsage\?\.renewsOn, premium, language, t \}\)/);
   assert.match(r, /if \(!line\) return null;/, 'no number → nothing');
-  assert.match(r, /<Text style=\{\[s\.sec, s\.tnum\]\}>\s*<Text style=\{line\.full \? s\.quotaFull : null\}>\{line\.count\}<\/Text>\{' '\}\{line\.rest\}\s*<\/Text>/);
+  assert.match(r, /<(?:Text|WholeWordText) style=\{\[s\.sec, s\.tnum\]\}>\s*<(?:Text|WholeWordText) style=\{line\.full \? s\.quotaFull : null\}>\{line\.count\}<\/(?:Text|WholeWordText)>\{' '\}\{line\.rest\}\s*<\/(?:Text|WholeWordText)>/);
   assert.match(BODY, /quotaFull: \{ fontWeight: '600', color: c\.attention \}/, 'attention token, both palettes');
   const theme = read('lib/theme.js');
   assert.equal((theme.match(/attention: '#/g) || []).length >= 2, true, 'attention exists in light and dark');
@@ -157,7 +157,7 @@ test('LB-8: "Mudar a data deste exame" (calendar icon, well capsule) sits betwee
   const btn = d.indexOf("t('blood_date_move')");
   const del = d.indexOf("t('blood_report_delete')");
   assert.ok(list > 0 && btn > list && del > btn, 'values → change date → delete');
-  assert.match(d, /<TouchableOpacity style=\{s\.moveBtn\} onPress=\{\(\) => openDateMove\(reportDetail\)\} accessibilityRole="button">\s*<FeatureIcon name="calendar" size=\{18\} color=\{colors\.ink\} \/>\s*<Text style=\{s\.btnOText\}>\{t\('blood_date_move'\)\}<\/Text>/);
+  assert.match(d, /<TouchableOpacity style=\{s\.moveBtn\} onPress=\{\(\) => openDateMove\(reportDetail\)\} accessibilityRole="button">\s*<FeatureIcon name="calendar" size=\{18\} color=\{colors\.ink\} \/>\s*<(?:Text|WholeWordText) style=\{s\.btnOText\}>\{t\('blood_date_move'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(BODY, /moveBtn: \{ minHeight: 50, borderRadius: 25, backgroundColor: c\.well, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 \}/);
 });
 

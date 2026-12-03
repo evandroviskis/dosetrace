@@ -13,6 +13,7 @@ import {
   AnimatedNumber, clamp01, eOutQuad, eInOutSine, eInOutCubic,
   invInOutSine, bumpScale, dropPath,
 } from './motion';
+import WholeWordText from './WholeWordText';
 
 const APath = Animated.createAnimatedComponent(Path);
 const ALine = Animated.createAnimatedComponent(Line);
@@ -233,14 +234,14 @@ export default function AccumulationHero({ width = 300, height = 140, playKey })
   return (
     <Animated.View style={[s.card, cardStyle]}>
       <View style={s.labelRow}>
-        <Text style={s.label}>{tr('curve_current_level')}</Text>
-        <View style={s.exampleTag}><Text style={s.exampleTagText}>{tr('ob_hero_tag')}</Text></View>
+        <WholeWordText style={s.label}>{tr('curve_current_level')}</WholeWordText>
+        <View style={s.exampleTag}><WholeWordText style={s.exampleTagText}>{tr('ob_hero_tag')}</WholeWordText></View>
       </View>
       <View style={s.readout}>
         <Animated.View style={[s.numWrap, numBump]}>
           <AnimatedNumber key={language} value={value} format={fmt} style={s.num} width={56} align="left" />
         </Animated.View>
-        <Text style={s.unit}>mg</Text>
+        <WholeWordText style={s.unit}>mg</WholeWordText>
       </View>
 
       <View style={{ width, height, overflow: 'hidden' }}>

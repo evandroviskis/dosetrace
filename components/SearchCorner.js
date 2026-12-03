@@ -73,7 +73,7 @@ export function useTitleFit(title) {
 export function WordsMeasure({ title, style, onWords, maxScale = undefined }) {
   return (
     <View style={m.box} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={[style, m.text]} maxFontSizeMultiplier={maxScale} onTextLayout={onWords}>{String(title || '').split(/\s+/).join('\n')}</Text>
+      <Text style={[style, m.text]} maxFontSizeMultiplier={maxScale} onTextLayout={onWords}>{String(title || '').split(/[\s\u200B]+/).filter(Boolean).join('\n')}</Text>
     </View>
   );
 }

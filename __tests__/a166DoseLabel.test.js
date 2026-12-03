@@ -169,8 +169,8 @@ test('A-166 (2a): the powder Concentration row has the asterisk + note; the read
   assert.doesNotMatch(rtuRows, /mark: |note:/, 'nothing the user typed is starred');
   // RowsBlock draws the star after the value (its unit included: "15 mg/ml*") and the note under the row.
   const rows = fnBody(SCREEN, 'RowsBlock');
-  assert.match(rows, /\{r\.value\}\{r\.mark \? <Text style=\{s\.calcMark\}>\*<\/Text> : null\}/);
-  assert.match(rows, /\{r\.note \? <Text style=\{\[s\.calcNote, s\.rwNote\]\}>\{r\.note\}<\/Text> : null\}/);
+  assert.match(rows, /\{r\.value\}\{r\.mark \? <(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)> : null\}/);
+  assert.match(rows, /\{r\.note \? <(?:Text|WholeWordText) style=\{\[s\.calcNote, s\.rwNote\]\}>\{r\.note\}<\/(?:Text|WholeWordText)> : null\}/);
   assert.match(rows, /r\.note && s\.rwWithNote/);
 });
 
@@ -180,42 +180,42 @@ test('A-166 (2b): the protocol page starred the big draw and the Volume reading,
   // Council (4): the star comes after the whole value, its unit included ("50.0 units*",
   // "0.5 ml*"), and only when there is a note. It replaced the large star that sat between
   // the number and its unit.
-  assert.match(hero, /<Text style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/Text>\s*<Text style=\{s\.drawBigUnit\}>\{reading\.ml \? 'ml' : t\('protocols_syringe_units'\)\}\{note \? <Text style=\{s\.calcMark\}>\*<\/Text> : null\}<\/Text>/);
+  assert.match(hero, /<(?:Text|WholeWordText) style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/(?:Text|WholeWordText)>\s*<(?:Text|WholeWordText) style=\{s\.drawBigUnit\}>\{reading\.ml \? 'ml' : t\('protocols_syringe_units'\)\}\{note \? <(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)> : null\}<\/(?:Text|WholeWordText)>/);
   assert.doesNotMatch(SCREEN, /calcMarkBig/, 'the star between number and unit is gone');
   assert.match(hero, /<ReadValue s=\{s\} mark=\{!!note\} text=\{`\$\{decimalText\(trimZeros\(draw\.drawML\), language\)\}\\u00A0ml`\} \/>/);
   assert.match(hero, /<ReadValue s=\{s\} text=\{`\$\{decimalText\(p\.dose, language\)\}\\u00A0\$\{unitText\(p\.dose_unit, language\)\}`\} \/>/);
   // ONE line under the readings, before the disclaimer.
-  assert.match(hero, /<\/View>\s*\{note \? <Text style=\{s\.calcNote\}>\{note\}<\/Text> : null\}\s*<Text style=\{s\.disclaimer\}>\{t\('protocols_calc_disclaimer'\)\}<\/Text>/);
+  assert.match(hero, /<\/View>\s*\{note \? <(?:Text|WholeWordText) style=\{s\.calcNote\}>\{note\}<\/(?:Text|WholeWordText)> : null\}\s*<(?:Text|WholeWordText) style=\{s\.disclaimer\}>\{t\('protocols_calc_disclaimer'\)\}<\/(?:Text|WholeWordText)>/);
   // ReadValue counts the star in its width and draws it in the mark colour, after the unit.
   const rv = fnBody(SCREEN, 'ReadValue');
   assert.match(rv, /readPieces\(mark \? `\$\{text\}\*` : text\)/);
-  assert.match(rv, /<Text style=\{s\.calcMark\}>\*<\/Text>/);
+  assert.match(rv, /<(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)>/);
 });
 
 test('A-166 (2c): the enlarged syringe sheet stars the draw and carries the same note', () => {
   const zoom = fnBody(SCREEN, 'SyringeZoomSheet');
   assert.match(zoom, /const note = ok \? volumeNote\(p, draw, syringeMax, t, language\) : null;/);
   // After the whole reading ("… · 0.5 ml*"), only with a note (council (4)).
-  assert.match(zoom, / ml<\/Text>\s*: <>.* ml<\/>\}\s*\{note \? <Text style=\{s\.calcMark\}>\*<\/Text> : null\}\s*<\/Text>/);
-  assert.match(zoom, /\{note \? <Text style=\{s\.calcNote\}>\{note\}<\/Text> : null\}/);
+  assert.match(zoom, / ml<\/(?:Text|WholeWordText)>\s*: <>.* ml<\/>\}\s*\{note \? <(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)> : null\}\s*<\/(?:Text|WholeWordText)>/);
+  assert.match(zoom, /\{note \? <(?:Text|WholeWordText) style=\{s\.calcNote\}>\{note\}<\/(?:Text|WholeWordText)> : null\}/);
   // under the ruler, before Done
-  assert.ok(zoom.indexOf('{note ? <Text style={s.calcNote}>') > zoom.indexOf('<SyringeRuler'));
-  assert.ok(zoom.indexOf('{note ? <Text style={s.calcNote}>') < zoom.indexOf("t('done')"));
+  assert.ok(zoom.indexOf('{note ? <WholeWordText style={s.calcNote}>') > zoom.indexOf('<SyringeRuler'));
+  assert.ok(zoom.indexOf('{note ? <WholeWordText style={s.calcNote}>') < zoom.indexOf("t('done')"));
 });
 
 test('A-166 (2c): the Today dose card stars "Draw to" and adds only the note (no disclaimer)', () => {
   assert.match(TODAY, /import \{ volumeNote \} from '\.\.\/lib\/calcNote';/);
   assert.match(TODAY, /const drawNote = draw && draw\.drawUnits && !draw\.unitMismatch \? volumeNote\(p, draw, syr, t, language\) : null;/);
   // After the whole value ("50.0 u · 0.5 ml*"), only with a note (council (4)).
-  assert.match(TODAY, /\{drawLine\(draw, syr, language\)\.big\}<Text style=\{s\.drawUnit\}>\{drawLine\(draw, syr, language\)\.small\}<\/Text>\{drawNote \? <Text style=\{s\.calcMark\}>\*<\/Text> : null\}<\/Text>/);
-  assert.match(TODAY, /\{drawNote \? <Text style=\{s\.calcNote\}>\{drawNote\}<\/Text> : null\}/);
+  assert.match(TODAY, /\{drawLine\(draw, syr, language\)\.big\}<(?:Text|WholeWordText) style=\{s\.drawUnit\}>\{drawLine\(draw, syr, language\)\.small\}<\/(?:Text|WholeWordText)>\{drawNote \? <(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)> : null\}<\/(?:Text|WholeWordText)>/);
+  assert.match(TODAY, /\{drawNote \? <(?:Text|WholeWordText) style=\{s\.calcNote\}>\{drawNote\}<\/(?:Text|WholeWordText)> : null\}/);
   const card = TODAY.slice(TODAY.indexOf('function renderDoseCard('), TODAY.indexOf('function renderDoseCard(') + 12000);
   assert.doesNotMatch(card, /protocols_calc_disclaimer/);
 });
 
 test('A-166 council (4): every star on the protocol page and Today is conditional (no note, no star)', () => {
   for (const [name, src] of [['ProtocolsScreen', SCREEN], ['TodayScreen', TODAY]]) {
-    const re = /<Text style=\{s\.calcMark\}>\*<\/Text>/g;
+    const re = /<(?:Text|WholeWordText) style=\{s\.calcMark\}>\*<\/(?:Text|WholeWordText)>/g;
     let m; let n = 0;
     while ((m = re.exec(src))) {
       n += 1;

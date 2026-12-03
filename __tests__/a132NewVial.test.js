@@ -185,7 +185,7 @@ test('NV-2: "New vial" on the protocol page for every active reconstituted vial 
   const prot = read('screens/ProtocolsScreen.js');
   const block = sliceBlock(prot, 'function ProtocolVialBlock(');
   assert.match(block, /\{showsNewVialButton\(p, vial\) && \(\s*<TouchableOpacity style=\{\[s\.obtn2, s\.vbtn\]\} onPress=\{\(\) => onRefillVial\(p\.id\)\}/);
-  assert.match(block, /<FeatureIcon name="repeat" size=\{18\} color=\{c\.ink\} \/>\s*<Text style=\{s\.obtn2Text\}>\{t\('protocols_new_vial'\)\}<\/Text>/);
+  assert.match(block, /<FeatureIcon name="repeat" size=\{18\} color=\{c\.ink\} \/>\s*<(?:Text|WholeWordText) style=\{s\.obtn2Text\}>\{t\('protocols_new_vial'\)\}<\/(?:Text|WholeWordText)>/);
   // A recon vial opens the "New vial" window; RTU keeps its confirm sheet.
   const ask = sliceBlock(prot, 'function askRefillVial(');
   // (AD-80: ready-to-use opens the same window, asking the new box's month/year.)

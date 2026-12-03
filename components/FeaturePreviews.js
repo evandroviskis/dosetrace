@@ -28,6 +28,7 @@ import {
   FX_W, eBack, kf, groupNum, numGroup, demoDec, useFxClock, FxCanvas, Box, Anim, Bar, Rect, T, Count, Typed,
   OkMark, Corners, ScanBeam, fmtDate,
 } from './previewFx';
+import WholeWordText from './WholeWordText';
 
 const ALine = Animated.createAnimatedComponent(Line);
 const ACircle = Animated.createAnimatedComponent(Circle);
@@ -435,7 +436,7 @@ export function FeaturePreview({ featureKey, width }) {
   const label = `${t('paywall_hero_example')}: ${t(f.titleKey)}`;
   return (
     <View style={s.fx}>
-      <View style={s.tag}><Text style={s.tagText}>{t('paywall_hero_example')}</Text></View>
+      <View style={s.tag}><WholeWordText style={s.tagText}>{t('paywall_hero_example')}</WholeWordText></View>
       <f.Fx key={language} c={colors} t={t} width={width} label={label} language={language} freeProtocols={freeProtocols} />
     </View>
   );
@@ -463,21 +464,21 @@ export function FeaturePreviewSheet({ featureKey, onClose, onUnlock }) {
           <Animated.View entering={SlideInDown.duration(280)} style={[s.sheet, { width: sheetW, marginBottom: Math.max(insets.bottom, 8) + 8 }]}>
             <ScrollView contentContainerStyle={s.sheetBody} showsVerticalScrollIndicator={false} bounces={false}>
               <View style={s.head}>
-                <Text style={s.title}>{t(feature.titleKey)}</Text>
+                <WholeWordText style={s.title}>{t(feature.titleKey)}</WholeWordText>
                 <TouchableOpacity onPress={onClose} style={s.close} accessibilityRole="button" accessibilityLabel={t('done')} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                   <CrossMark size={16} color={colors.ink2} />
                 </TouchableOpacity>
               </View>
               <FeaturePreview featureKey={feature.key} width={inner} />
-              <Text style={s.body}>{fillFreeProtocols(t(feature.bodyKey), t, freeProtocols, language)}</Text>
+              <WholeWordText style={s.body}>{fillFreeProtocols(t(feature.bodyKey), t, freeProtocols, language)}</WholeWordText>
               {/* CE-8 (docs/specs/curve-explained.md): the curve's lock shows its three cards before Unlock */}
               {feature.key === 'serum' ? <CurveCardsList /> : null}
               {onUnlock ? (
                 <TouchableOpacity style={s.cta} onPress={onUnlock} activeOpacity={0.85} accessibilityRole="button">
-                  <Text style={s.ctaText}>{t('preview_unlock_cta')}</Text>
+                  <WholeWordText style={s.ctaText}>{t('preview_unlock_cta')}</WholeWordText>
                 </TouchableOpacity>
               ) : null}
-              <Text style={s.note}>{t('pw_prev_disclaimer')}</Text>
+              <WholeWordText style={s.note}>{t('pw_prev_disclaimer')}</WholeWordText>
             </ScrollView>
           </Animated.View>
         )}

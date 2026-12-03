@@ -25,7 +25,7 @@ test('the preview shows the line and the exact text; Share runs after it closed'
   const s = read('screens/SettingsScreen.js');
   assert.match(s, /<Modal\s+visible=\{!!reportPreview\}[\s\S]*?presentationStyle="pageSheet"[\s\S]*?onRequestClose=/);
   assert.match(s, /t\('settings_report_preview_note'\)/);
-  assert.match(s, /<Text style=\{s\.reportText\} selectable>\{reportShown\}<\/Text>/);
+  assert.match(s, /<(?:Text|WholeWordText) style=\{s\.reportText\} selectable>\{reportShown\}<\/(?:Text|WholeWordText)>/);
   assert.match(s, /pendingShare\.current = reportPreview;\s*setReportPreview\(null\);/);
   assert.match(s, /onDismiss=\{runPendingShare\}/);
 });

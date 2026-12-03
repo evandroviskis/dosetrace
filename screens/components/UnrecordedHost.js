@@ -14,6 +14,7 @@ import { syncAllNotifications } from '../../lib/notifications';
 import { requestVialPrompt } from '../../lib/vialPromptRequests';
 import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
+import WholeWordText from '../../components/WholeWordText';
 
 const UNDO_MS = 5000;
 
@@ -117,7 +118,7 @@ const UnrecordedHost = forwardRef(function UnrecordedHost({ onOpenChange, onAnsw
         onSave={save} onLater={later} toast={bar} />
       {!queue && bar ? (
         <View style={s.bar} accessibilityLiveRegion="polite">
-          <Text style={s.barText} numberOfLines={2}>{bar.text}</Text>
+          <WholeWordText style={s.barText} numberOfLines={2}>{bar.text}</WholeWordText>
           <TouchableOpacity onPress={undo} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <DecoratedText style={s.barAction}>{bar.action}</DecoratedText>
           </TouchableOpacity>

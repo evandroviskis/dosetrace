@@ -46,8 +46,8 @@ test('2. Today: the tapped button says one dose, the done list says the doses (6
     assert.equal(tr[l].today_taken_list, LIST[l], l);
   }
   const src = read('screens/TodayScreen.js');
-  assert.match(src, /<Text style=\{\[s\.takenTitle, s\.takenGrow\]\}>\{t\('today_taken_list'\)\}<\/Text>/);
-  assert.match(src, /<Text style=\{s\.takenTitle\}>\{t\('today_taken_list'\)\}<\/Text>/, 'the closed list too');
+  assert.match(src, /<(?:Text|WholeWordText) style=\{\[s\.takenTitle, s\.takenGrow\]\}>\{t\('today_taken_list'\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.takenTitle\}>\{t\('today_taken_list'\)\}<\/(?:Text|WholeWordText)>/, 'the closed list too');
   assert.doesNotMatch(src, /takenTitle[^>]*>\{takenLabel\}/, 'the button word never titles the list');
 });
 
@@ -61,7 +61,7 @@ test('3. the 7-day streak line is formal in Portuguese', () => {
 // title alone.
 test('4. the "your history will appear here" line shows only when the Dose log is truly empty', () => {
   const src = read('screens/LogScreen.js');
-  assert.match(src, /\{listState === 'empty' && filter === 'All' && <Text style=\{s\.emptySub\}>\{t\('log_empty_sub'\)\}<\/Text>\}/);
+  assert.match(src, /\{listState === 'empty' && filter === 'All' && <(?:Text|WholeWordText) style=\{s\.emptySub\}>\{t\('log_empty_sub'\)\}<\/(?:Text|WholeWordText)>\}/);
 });
 
 // Founder 2026-10-28 ("Aprovo, pode trocar para Concluir dose de 14:00"): the timed take button says
@@ -74,7 +74,7 @@ test('5. the timed take button says the action with the same verb (6 languages) 
   // the shrink never ran and a long label ran past the pill; one line would also cut it on Android.
   // It may now shrink (0.8) and take a second line — between words, never inside one.
   const src = read('screens/TodayScreen.js');
-  assert.match(src, /<Text style=\{\[s\.doseBtnPrimaryText, s\.doseBtnLabel, ok && \{ color: colors\.successSoftText \}\]\} numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{\[s\.doseBtnPrimaryText, s\.doseBtnLabel, ok && \{ color: colors\.successSoftText \}\]\} numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>/);
   assert.match(src, /doseBtnLabel: \{ flexShrink: 1, textAlign: 'center' \}/);
 });
 
@@ -97,7 +97,7 @@ test('6. one verb per action in French; Spanish says "de las" before the hour', 
 // Council 2026-10-28 (QA): the streak badge never wraps inside its border; the pending card's buttons
 // take a second line instead of an ellipsis on narrow Android screens.
 test('7. the streak badge keeps one line; the pending buttons may take two', () => {
-  assert.match(read('screens/components/TodayTracker.js'), /<Text style=\{s\.fire\} numberOfLines=\{1\}>\{t\('today_streak_fire'\)\}<\/Text>/);
+  assert.match(read('screens/components/TodayTracker.js'), /<(?:Text|WholeWordText) style=\{s\.fire\} numberOfLines=\{1\}>\{t\('today_streak_fire'\)\}<\/(?:Text|WholeWordText)>/);
   const today = read('screens/TodayScreen.js');
   assert.match(today, /numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>\{t\('today_pending_skip'\)\}/);
   assert.match(today, /numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>\{t\('today_pending_take'\)\}/);

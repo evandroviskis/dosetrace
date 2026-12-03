@@ -62,6 +62,7 @@ import { localISO } from '../lib/localDate';
 import { clearDraft, getDraft } from '../lib/draftStore';
 import DoseObservation from './components/DoseObservation';
 import { canObserveDose, markLabel, noteDraftKey, noteToSave, cleanNote, repeatOnFields, REPEAT_OFF, repeatAllowed } from '../lib/doseObservation';
+import WholeWordText from '../components/WholeWordText';
 
 // The draft store key of one dose's unsaved site choice in the site editor (A-77 / BK-14).
 export function siteDraftKey(logId) {
@@ -783,7 +784,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
       accessibilityLabel={t('curve_btn')}
     >
       <FeatureIcon name="curve" size={15} color={colors.ink} />
-      <Text style={s.curveBtnText}>{t('curve_btn')}</Text>
+      <WholeWordText style={s.curveBtnText}>{t('curve_btn')}</WholeWordText>
     </TouchableOpacity>
   );
 
@@ -793,21 +794,21 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
     <View style={s.top}>
       {lead ? (
         <View style={s.leadTitleRow}>
-          <Text style={[s.title, s.titleLead]}>{t('log_title')}</Text>
+          <WholeWordText style={[s.title, s.titleLead]}>{t('log_title')}</WholeWordText>
           {curveBtn}
         </View>
-      ) : <Text style={s.title}>{t('log_title')}</Text>}
+      ) : <WholeWordText style={s.title}>{t('log_title')}</WholeWordText>}
       {/* A-181 option B: the state of the data, never an alert colour (DESIGN.md §2.5) */}
       {unsync ? (
         <View style={s.unsyncCard}>
           <View style={s.unsyncHead}>
             <FeatureIcon name="refresh" size={18} color={colors.ink2} />
-            <Text style={s.unsyncTitle}>
+            <WholeWordText style={s.unsyncTitle}>
               {unsync.never ? t('log_unsynced_never') : t('log_unsynced_title').replace('{date}', formatDate(new Date(unsync.sinceMs), language, 'dayMonth') || '')}
-            </Text>
+            </WholeWordText>
           </View>
-          <Text style={s.unsyncBody}>{t(pluralKey('log_unsynced_count', unsync.count, language)).replace('{n}', String(unsync.count))}</Text>
-          {unsync.old ? <Text style={s.unsyncBody}>{t('log_unsynced_old')}</Text> : null}
+          <WholeWordText style={s.unsyncBody}>{t(pluralKey('log_unsynced_count', unsync.count, language)).replace('{n}', String(unsync.count))}</WholeWordText>
+          {unsync.old ? <WholeWordText style={s.unsyncBody}>{t('log_unsynced_old')}</WholeWordText> : null}
           <TouchableOpacity onPress={syncNow} disabled={syncing} style={s.syncBtn} accessibilityRole="button" accessibilityState={{ busy: syncing, disabled: syncing }} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <DecoratedText style={s.syncBtnText}>{t('sync_now')}</DecoratedText>
             {syncing ? <ActivityIndicator size="small" color={colors.ink2} /> : null}
@@ -821,9 +822,9 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
           <View style={s.unsyncCard}>
             <View style={s.unsyncHead}>
               <FeatureIcon name="calendar" size={18} color={colors.ink2} />
-              <Text style={s.unsyncTitle}>{ct.title}</Text>
+              <WholeWordText style={s.unsyncTitle}>{ct.title}</WholeWordText>
             </View>
-            <Text style={s.unsyncBody}>{ct.body}</Text>
+            <WholeWordText style={s.unsyncBody}>{ct.body}</WholeWordText>
             <TouchableOpacity onPress={answerUnrecorded} style={s.syncBtn} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <DecoratedText style={s.syncBtnText}>{ct.action}</DecoratedText>
             </TouchableOpacity>
@@ -832,18 +833,18 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
       })() : null}
       {/* Why the log matters — moved here from Today (today-build-handoff.md item 15) */}
       <View style={s.expl}>
-        <Text style={s.explText}>{t('today_streak_explainer')}</Text>
+        <WholeWordText style={s.explText}>{t('today_streak_explainer')}</WholeWordText>
       </View>
       {/* Plain counts with a status dot — no tinted boxes (founder approved) */}
       <View style={s.trio}>
         {counts.map(c => (
           <View key={c.key} style={s.trioCol} accessible accessibilityLabel={`${c.n} ${outcomeLabel(c.key)}`}>
-            <Text style={s.trioNum}>{c.n}</Text>
+            <WholeWordText style={s.trioNum}>{c.n}</WholeWordText>
             <View style={s.trioCapRow}>
               <View style={[s.statusDot, { backgroundColor: outcomeColor(c.key) }]} />
-              <Text style={s.trioCap}>{outcomeLabel(c.key)}</Text>
+              <WholeWordText style={s.trioCap}>{outcomeLabel(c.key)}</WholeWordText>
             </View>
-            {c.key === 'Missed' && unsync ? <Text style={s.trioSub}>{t(pluralKey('log_unrecorded_n', unsync.count, language)).replace('{n}', String(unsync.count))}</Text> : null}
+            {c.key === 'Missed' && unsync ? <WholeWordText style={s.trioSub}>{t(pluralKey('log_unrecorded_n', unsync.count, language)).replace('{n}', String(unsync.count))}</WholeWordText> : null}
           </View>
         ))}
       </View>
@@ -864,7 +865,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
             accessibilityRole="button"
             accessibilityLabel={t('common_back')}
           >
-            <Text style={s.back}>‹ {backLabelFor(navigation, t)}</Text>
+            <WholeWordText style={s.back}>‹ {backLabelFor(navigation, t)}</WholeWordText>
           </TouchableOpacity>
         )}
         {curveBtn}
@@ -892,20 +893,20 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
         ListEmptyComponent={listState === 'loading' ? null : (
           <View style={s.emptyState}>
             <View style={s.emptyIcon}><FeatureIcon name="journal" size={44} color={colors.ink3} /></View>
-            <Text style={s.emptyTitle}>
+            <WholeWordText style={s.emptyTitle}>
               {listState === 'empty' && filter === 'All'
                 ? t('log_empty_title')
                 : t({ Taken: 'log_none_taken', Skipped: 'log_none_skipped', Missed: 'log_none_missed' }[filter] || 'log_empty_title')}
-            </Text>
-            {listState === 'empty' && filter === 'All' && <Text style={s.emptySub}>{t('log_empty_sub')}</Text>}
+            </WholeWordText>
+            {listState === 'empty' && filter === 'All' && <WholeWordText style={s.emptySub}>{t('log_empty_sub')}</WholeWordText>}
           </View>
         )}
         renderSectionHeader={({ section }) => (
           <View style={s.groupHeader}>
-            <Text style={s.groupDate}>{section.title}</Text>
-            <Text style={s.groupCount}>
+            <WholeWordText style={s.groupDate}>{section.title}</WholeWordText>
+            <WholeWordText style={s.groupCount}>
               {section.data.length} {section.data.length > 1 ? t('log_doses') : t('log_dose')}
-            </Text>
+            </WholeWordText>
           </View>
         )}
         renderSectionFooter={() => <View style={{ height: 16 }} />}
@@ -927,34 +928,34 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
                 <View style={s.logInfo}>
                   <View style={s.logNameRow}>
                     <FeatureIcon name={typeIcon(log.protocols?.type)} size={15} color={colors.ink2} />
-                    <Text style={s.logName}>{logName(log)}</Text>
+                    <WholeWordText style={s.logName}>{logName(log)}</WholeWordText>
                   </View>
                   {log.injection_site ? (
                     <View style={s.detailRow}>
                       <FeatureIcon name="pin" size={13} color={colors.ink3} />
-                      <Text style={s.logDetail}>{summarizeStored(log.injection_site, t) || log.injection_site}</Text>
+                      <WholeWordText style={s.logDetail}>{summarizeStored(log.injection_site, t) || log.injection_site}</WholeWordText>
                     </View>
                   ) : null}
                   {markOf(log) ? (
                     <View style={s.detailRow}>
                       <FeatureIcon name="tag" size={13} color={colors.ink3} />
-                      <Text style={s.logDetail}>{markOf(log)}</Text>
+                      <WholeWordText style={s.logDetail}>{markOf(log)}</WholeWordText>
                     </View>
                   ) : null}
                   {noteOf(log) ? (
                     <View style={[s.detailRow, s.noteRow]}>
                       <FeatureIcon name="chat" size={13} color={colors.ink3} />
-                      <Text style={s.logDetail} numberOfLines={2} ellipsizeMode="tail">{noteOf(log)}</Text>
+                      <WholeWordText style={s.logDetail} numberOfLines={2} ellipsizeMode="tail">{noteOf(log)}</WholeWordText>
                     </View>
                   ) : null}
                 </View>
                 <View style={s.logRight}>
-                  <Text style={s.logTime}>
+                  <WholeWordText style={s.logTime}>
                     {timeOf(log.logged_at)}
-                  </Text>
+                  </WholeWordText>
                   <View style={s.outcomeRow}>
                     <View style={[s.statusDot, { backgroundColor: outcomeColor(log.outcome) }]} />
-                    <Text style={[s.outcomeWord, { color: outcomeColor(log.outcome) }]}>{statusWord(log.outcome)}</Text>
+                    <WholeWordText style={[s.outcomeWord, { color: outcomeColor(log.outcome) }]}>{statusWord(log.outcome)}</WholeWordText>
                   </View>
                 </View>
                 <RowChevron color={colors.tick} />
@@ -982,33 +983,33 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
           {shownSheet ? (
             <Pressable style={[s.doseSheet, { paddingBottom: 22 + insets.bottom, maxHeight: winH - insets.top - 24 }]} onPress={() => {}} accessibilityViewIsModal>
               <View style={s.sheetHead}>
-                <Text style={s.sheetTitle} accessibilityRole="header" numberOfLines={2}>
+                <WholeWordText style={s.sheetTitle} accessibilityRole="header" numberOfLines={2}>
                   {logName(shownSheet)}
-                </Text>
+                </WholeWordText>
                 <TouchableOpacity onPress={closeDoseSheet} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
-                  <Text style={s.sheetDone}>{t('done')}</Text>
+                  <WholeWordText style={s.sheetDone}>{t('done')}</WholeWordText>
                 </TouchableOpacity>
               </View>
               <ScrollView style={s.sheetScroll} contentContainerStyle={s.sheetBody} bounces={false} showsVerticalScrollIndicator={false} {...sheetLift.scrollProps}>
               <View>
                 <View style={s.kvRow}>
-                  <Text style={s.kvKey}>{t('log_sheet_status')}</Text>
-                  <Text style={s.kvVal}>{statusWord(shownSheet.outcome)}</Text>
+                  <WholeWordText style={s.kvKey}>{t('log_sheet_status')}</WholeWordText>
+                  <WholeWordText style={s.kvVal}>{statusWord(shownSheet.outcome)}</WholeWordText>
                 </View>
                 {sheetDose ? (
                   <View style={s.kvRow}>
-                    <Text style={s.kvKey}>{t('log_sheet_dose')}</Text>
-                    <Text style={s.kvVal}>{sheetDose}</Text>
+                    <WholeWordText style={s.kvKey}>{t('log_sheet_dose')}</WholeWordText>
+                    <WholeWordText style={s.kvVal}>{sheetDose}</WholeWordText>
                   </View>
                 ) : null}
                 <View style={[s.kvRow, !sheetSite && s.kvRowEnd]}>
-                  <Text style={s.kvKey}>{t('log_sheet_when')}</Text>
-                  <Text style={s.kvVal}>{doseWhen(shownSheet)}</Text>
+                  <WholeWordText style={s.kvKey}>{t('log_sheet_when')}</WholeWordText>
+                  <WholeWordText style={s.kvVal}>{doseWhen(shownSheet)}</WholeWordText>
                 </View>
                 {sheetSite ? (
                   <View style={[s.kvRow, s.kvRowEnd]}>
-                    <Text style={s.kvKey}>{t('log_sheet_site')}</Text>
-                    <Text style={s.kvVal}>{sheetSite}</Text>
+                    <WholeWordText style={s.kvKey}>{t('log_sheet_site')}</WholeWordText>
+                    <WholeWordText style={s.kvVal}>{sheetSite}</WholeWordText>
                   </View>
                 ) : null}
               </View>
@@ -1026,44 +1027,44 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
               )}
               {sheetInjectable && (
                 <TouchableOpacity style={s.changeSite} onPress={() => changeSiteFromSheet(shownSheet)} accessibilityRole="button">
-                  <Text style={s.changeSiteText}>{t('log_change_site')}</Text>
+                  <WholeWordText style={s.changeSiteText}>{t('log_change_site')}</WholeWordText>
                   <RowChevron color={colors.ink3} />
                 </TouchableOpacity>
               )}
               {canEditTime(shownSheet) && (
                 <TouchableOpacity style={s.changeSite} onPress={() => openDoseEdit(shownSheet, 'time')} accessibilityRole="button">
-                  <Text style={s.changeSiteText}>{t('log_change_time')}</Text>
+                  <WholeWordText style={s.changeSiteText}>{t('log_change_time')}</WholeWordText>
                   <RowChevron color={colors.ink3} />
                 </TouchableOpacity>
               )}
               {canEditDose(shownSheet) && (
                 <TouchableOpacity style={s.changeSite} onPress={() => openDoseEdit(shownSheet, 'dose')} accessibilityRole="button">
-                  <Text style={s.changeSiteText}>{t('log_change_dose')}</Text>
+                  <WholeWordText style={s.changeSiteText}>{t('log_change_dose')}</WholeWordText>
                   <RowChevron color={colors.ink3} />
                 </TouchableOpacity>
               )}
               {shownSheet.outcome === 'Skipped' && (
                 <TouchableOpacity style={s.takeBtn} onPress={() => takeFromSheet(shownSheet)} accessibilityRole="button">
-                  <Text style={s.takeBtnText}>{t('log_mark_taken')}</Text>
+                  <WholeWordText style={s.takeBtnText}>{t('log_mark_taken')}</WholeWordText>
                 </TouchableOpacity>
               )}
               {/* DV-243 F2: a Skipped row (a 1.3.0 user's way out of a false Missed) can become "no dose" too. */}
               {shownSheet.outcome === 'Skipped' && (
-                <Text style={s.noDoseNote}>{t('log_skipped_no_dose').replace('{action}', t('log_no_dose'))}</Text>
+                <WholeWordText style={s.noDoseNote}>{t('log_skipped_no_dose').replace('{action}', t('log_no_dose'))}</WholeWordText>
               )}
               {shownSheet.outcome === 'Skipped' && (
                 <TouchableOpacity style={s.noDoseBtn} onPress={() => noDoseFromSheet(shownSheet)} accessibilityRole="button">
-                  <Text style={s.noDoseBtnText}>{t('log_no_dose')}</Text>
+                  <WholeWordText style={s.noDoseBtnText}>{t('log_no_dose')}</WholeWordText>
                 </TouchableOpacity>
               )}
               {/* DO-12: the big Concluído (it only closes the sheet, saving the observation being typed). */}
               <TouchableOpacity style={s.doneBtn} onPress={closeDoseSheet} accessibilityRole="button">
-                <Text style={s.doneBtnText}>{t('done')}</Text>
+                <WholeWordText style={s.doneBtnText}>{t('done')}</WholeWordText>
               </TouchableOpacity>
               {/* DV-243: a "no dose" mark is never deleted (the scan would write the Missed row back). */}
               {shownSheet.outcome !== NO_DOSE && (
                 <TouchableOpacity style={s.dangerBtn} onPress={() => askDelete(shownSheet)} accessibilityRole="button">
-                  <Text style={s.dangerBtnText}>{t('log_delete_dose')}</Text>
+                  <WholeWordText style={s.dangerBtnText}>{t('log_delete_dose')}</WholeWordText>
                 </TouchableOpacity>
               )}
               {sheetLift.spacer}

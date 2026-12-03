@@ -23,8 +23,8 @@ test('A-166 Today line: the approved text in 6 languages', () => {
 
 test('A-166 Today line: shown only with the note, right under it, in the note style', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/TodayScreen.js'), 'utf8');
-  const i = src.indexOf('{drawNote ? <Text style={s.calcNote}>{drawNote}</Text> : null}');
+  const i = src.indexOf('{drawNote ? <WholeWordText style={s.calcNote}>{drawNote}</WholeWordText> : null}');
   assert.ok(i > 0, 'the note');
   const after = src.slice(i, i + 300);
-  assert.match(after, /\{drawNote \? <Text style=\{s\.calcNote\}>\{t\('today_calc_line'\)\}<\/Text> : null\}/);
+  assert.match(after, /\{drawNote \? <(?:Text|WholeWordText) style=\{s\.calcNote\}>\{t\('today_calc_line'\)\}<\/(?:Text|WholeWordText)> : null\}/);
 });

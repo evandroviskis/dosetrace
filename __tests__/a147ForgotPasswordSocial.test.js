@@ -117,6 +117,6 @@ test('FP-5: AuthScreen shows this sheet after the reset request; no auth call ch
 
 test('FP-6: both themes — the second paragraph is the DTSheet body (theme tokens only)', () => {
   const PP = read('screens', 'components', 'ProtocolParts.js');
-  assert.match(PP, /\{shown\.body2 \? <Text style=\{\[s\.body, s\.bodyMore\]\}>\{shown\.body2\}<\/Text> : null\}/);
+  assert.match(PP, /\{shown\.body2 \? <(?:Text|WholeWordText) style=\{\[s\.body, s\.bodyMore\]\}>\{shown\.body2\}<\/(?:Text|WholeWordText)> : null\}/);
   assert.match(PP, /body: \{ fontSize: 17, lineHeight: 22, color: c\.ink2 \}/);
 });

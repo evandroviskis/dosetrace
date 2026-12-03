@@ -294,7 +294,7 @@ test('DV-007 A: Settings wires the switch row, reads it per account on focus, an
   assert.ok(a > 0 && ai > a && rep > ai, 'AI use sits right after Usage analytics, before the adherence report');
   const row = body.slice(ai - 400, rep);
   assert.match(row, /<FeatureIcon name="ai_spark" size=\{28\} color=\{colors\.text\} \/>/);
-  assert.match(row, /<Text style=\{s\.rowSub\}>\{t\('settings_ai_use_sub'\)\}<\/Text>/);
+  assert.match(row, /<(?:Text|WholeWordText) style=\{s\.rowSub\}>\{t\('settings_ai_use_sub'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(row, /<GradSwitch\s+value=\{aiUseOn\}\s+onValueChange=\{toggleAIUse\}/);
   assert.match(row, /accessibilityLabel=\{t\('settings_ai_use'\)\}/);
   // Read per account each time Settings is shown (fetchUser runs on focus).

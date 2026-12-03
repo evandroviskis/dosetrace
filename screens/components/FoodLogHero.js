@@ -35,6 +35,7 @@ import RowChevron from '../../components/RowChevron';
 import { fontFamilyFor } from '../../lib/fonts';
 import { pluralKey, isOne } from '../../lib/plural';
 import useClock from '../../components/useClock';
+import WholeWordText from '../../components/WholeWordText';
 
 const { REALITY_CHECK_DAYS: CHECK_DAYS } = require('../../lib/realityCheckRules'); // DV-147: one owner
 
@@ -191,32 +192,32 @@ export default function FoodLogHero({ variant = 'journey', onChanged, onReady, p
         ) : (
           <FeatureIcon name="ai_spark" size={22} color={colors.ink2} />
         )}
-        <Text style={s.title}>{t('nutri_ai_badge')}</Text>
+        <WholeWordText style={s.title}>{t('nutri_ai_badge')}</WholeWordText>
         <RowChevron color={colors.tick} />
       </View>
-      {!locked && plan ? <PlanBars rows={todayBars(state.dayTotal, plan)} short /> : <Text style={s.line}>{locked ? t(state.access.reason === 'premium_ended' ? 'nutri_hero_locked_premium' : 'nutri_hero_locked') : todayLine}</Text>}
+      {!locked && plan ? <PlanBars rows={todayBars(state.dayTotal, plan)} short /> : <WholeWordText style={s.line}>{locked ? t(state.access.reason === 'premium_ended' ? 'nutri_hero_locked_premium' : 'nutri_hero_locked') : todayLine}</WholeWordText>}
       {week ? (
         <View style={s.week}>
-          <Text style={s.weekHead}>{t(pluralKey('nutri_week_head', week.foodDays, language)).replace('{n}', String(week.foodDays))}</Text>
-          <Text style={s.weekKcal}>{t('nutri_week_kcal').replace('{total}', formatInt(week.kcal, language))}{planText ? ' · ' + planText : ''}</Text>
-          <Text style={s.weekAvg}>{t(week.foodDays < 7 ? 'nutri_week_avg_food' : 'nutri_week_avg')}</Text>
+          <WholeWordText style={s.weekHead}>{t(pluralKey('nutri_week_head', week.foodDays, language)).replace('{n}', String(week.foodDays))}</WholeWordText>
+          <WholeWordText style={s.weekKcal}>{t('nutri_week_kcal').replace('{total}', formatInt(week.kcal, language))}{planText ? ' · ' + planText : ''}</WholeWordText>
+          <WholeWordText style={s.weekAvg}>{t(week.foodDays < 7 ? 'nutri_week_avg_food' : 'nutri_week_avg')}</WholeWordText>
           <View style={s.tiles}>
             {weekTiles.map((x) => (
               <View key={x.k} style={s.tile}>
-                <Text style={s.tileV}>{formatInt(x.v, language)} g</Text>
-                <Text style={s.tileK}>{x.label}</Text>
+                <WholeWordText style={s.tileV}>{formatInt(x.v, language)} g</WholeWordText>
+                <WholeWordText style={s.tileK}>{x.label}</WholeWordText>
               </View>
             ))}
           </View>
-          <Text style={s.weekNote}>{t('nutri_week_talk')}</Text>
+          <WholeWordText style={s.weekNote}>{t('nutri_week_talk')}</WholeWordText>
         </View>
       ) : null}
-      {weekLine && !week ? <Text style={s.check}>{weekLine}</Text> : null}
-      {checkLine && <Text style={s.check}>{checkLine}</Text>}
-      {locked && <View style={s.cta}><Text style={s.ctaText}>{t('nutri_locked_cta')}</Text></View>}
+      {weekLine && !week ? <WholeWordText style={s.check}>{weekLine}</WholeWordText> : null}
+      {checkLine && <WholeWordText style={s.check}>{checkLine}</WholeWordText>}
+      {locked && <View style={s.cta}><WholeWordText style={s.ctaText}>{t('nutri_locked_cta')}</WholeWordText></View>}
       {emph && (
         <TouchableOpacity style={s.emphCta} onPress={openFood} activeOpacity={0.8} accessibilityRole="button">
-          <Text style={s.emphCtaText}>{t('nutri_hero_cta')}</Text>
+          <WholeWordText style={s.emphCtaText}>{t('nutri_hero_cta')}</WholeWordText>
         </TouchableOpacity>
       )}
     </TouchableOpacity>

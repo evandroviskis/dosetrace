@@ -25,6 +25,7 @@ import { useBook } from '../components/BookPanes';
 import { pickVideo, rowState, formatDuration, rowA11yLabel, eventProps } from '../lib/howtoVideos';
 import { useHowtoManifest, useProfileSex, videoOnlineNow } from '../lib/howtoRuntime';
 import { Analytics } from '../lib/analytics';
+import WholeWordText from '../components/WholeWordText';
 
 // A group's own lines (CE-6, docs/specs/curve-explained.md): under the curve group's name the Bateman
 // line, under its questions the estimate footer, the same words as the curve screen.
@@ -112,18 +113,18 @@ export default function FAQScreen({ navigation, route }) {
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
           <Chevron dir="left" color={colors.ink} />
-          <Text style={s.backText}>{t('back')}</Text>
+          <WholeWordText style={s.backText}>{t('back')}</WholeWordText>
         </TouchableOpacity>
       </View>
 
       <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered} onScrollBeginDrag={() => { if (mark) setMark(null); }}>
-        <Text style={s.headerTitle} accessibilityRole="header">{t('faq_title')}</Text>
-        <Text style={s.intro}>{t('faq_intro')}</Text>
+        <WholeWordText style={s.headerTitle} accessibilityRole="header">{t('faq_title')}</WholeWordText>
+        <WholeWordText style={s.intro}>{t('faq_intro')}</WholeWordText>
 
         {faqData.map((section, si) => (
           <View key={section.id || si} style={s.section} onLayout={landOn ? at('section', si) : undefined}>
-            <Text style={s.sectionLabel}>{section.category}</Text>
-            {GROUP_LINES[section.id] ? <Text style={s.sectionSub}>{t(GROUP_LINES[section.id].sub)}</Text> : null}
+            <WholeWordText style={s.sectionLabel}>{section.category}</WholeWordText>
+            {GROUP_LINES[section.id] ? <WholeWordText style={s.sectionSub}>{t(GROUP_LINES[section.id].sub)}</WholeWordText> : null}
             <View style={s.list} onLayout={hit ? at('list', si) : undefined}>
               {section.questions.map((item, qi) => {
                 const key = `${si}-${qi}`;
@@ -141,16 +142,16 @@ export default function FAQScreen({ navigation, route }) {
                       accessibilityState={{ expanded: isOpen }}
                     >
                       <View style={s.itemHeader}>
-                        <Text style={s.itemQ}>{marked(item.q, key)}</Text>
+                        <WholeWordText style={s.itemQ}>{marked(item.q, key)}</WholeWordText>
                         <View style={s.itemChevron}>
                           <Chevron dir={isOpen ? 'up' : 'down'} color={colors.ink2} />
                         </View>
                       </View>
                       {isOpen && !(mark && key === hitKey) && (
-                        <Text style={s.itemA}>{fillStoreText(item.a, t, Platform.OS, { freeProtocols })}</Text>
+                        <WholeWordText style={s.itemA}>{fillStoreText(item.a, t, Platform.OS, { freeProtocols })}</WholeWordText>
                       )}
                       {isOpen && mark && key === hitKey && (
-                        <Text style={s.itemA}>{marked(fillStoreText(item.a, t, Platform.OS, { freeProtocols }), key)}</Text>
+                        <WholeWordText style={s.itemA}>{marked(fillStoreText(item.a, t, Platform.OS, { freeProtocols }), key)}</WholeWordText>
                       )}
                     </TouchableOpacity>
                     {/* HV-2: the video row is a sibling of the answer, outside the question's tap target. */}
@@ -163,22 +164,22 @@ export default function FAQScreen({ navigation, route }) {
                         accessibilityLabel={rowA11yLabel(video, item.q, t, language)}
                       >
                         <FeatureIcon name="play" size={16} color={colors.ink} />
-                        <Text style={s.vidText}>{t('howto_watch')}</Text>
-                        <Text style={s.vidDur}>{formatDuration(video.dur)}</Text>
+                        <WholeWordText style={s.vidText}>{t('howto_watch')}</WholeWordText>
+                        <WholeWordText style={s.vidDur}>{formatDuration(video.dur)}</WholeWordText>
                       </TouchableOpacity>
                     ) : null}
-                    {row === 'offline' ? <Text style={s.vidOff}>{t('howto_offline')}</Text> : null}
+                    {row === 'offline' ? <WholeWordText style={s.vidOff}>{t('howto_offline')}</WholeWordText> : null}
                   </View>
                 );
               })}
             </View>
-            {GROUP_LINES[section.id] ? <Text style={s.sectionNote}>{t(GROUP_LINES[section.id].note)}</Text> : null}
+            {GROUP_LINES[section.id] ? <WholeWordText style={s.sectionNote}>{t(GROUP_LINES[section.id].note)}</WholeWordText> : null}
           </View>
         ))}
 
         <View style={s.footer}>
-          <Text style={s.footerTitle}>{t('faq_still_questions')}</Text>
-          <Text style={s.footerText}>{t('faq_contact_us')}</Text>
+          <WholeWordText style={s.footerTitle}>{t('faq_still_questions')}</WholeWordText>
+          <WholeWordText style={s.footerText}>{t('faq_contact_us')}</WholeWordText>
           <TouchableOpacity
             onPress={() => Linking.openURL('mailto:hello@dosetrace.io').catch(() => {})}
             accessibilityRole="link"

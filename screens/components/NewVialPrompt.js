@@ -29,6 +29,7 @@ import { supplyState } from '../../lib/supplyLow';
 import { DEFAULT_VALID_DAYS } from '../../lib/vialExpiry';
 import { createOpenLatch } from '../../lib/busyGuard';
 import { DTSheet } from './ProtocolParts';
+import WholeWordText from '../../components/WholeWordText';
 
 const MONTH_KEYS = [
   'month_jan', 'month_feb', 'month_mar', 'month_apr',
@@ -68,7 +69,7 @@ function MixDateField({ s, t, colors, month, day, setMonth, setDay }) {
   const isYesterday = month === yd0.getMonth() && String(day) === String(yd0.getDate());
   return (
     <>
-      <Text style={s.promptLabel}>{t('today_vial_mix_date')}</Text>
+      <WholeWordText style={s.promptLabel}>{t('today_vial_mix_date')}</WholeWordText>
       <View style={s.yesterdayRow}>
         <TouchableOpacity
           style={[s.yesterdayPill, isYesterday && s.promptMonthPillOn]}
@@ -81,7 +82,7 @@ function MixDateField({ s, t, colors, month, day, setMonth, setDay }) {
             setDay(String(y.getDate()));
           }}
         >
-          <Text style={[s.yesterdayPillText, isYesterday && s.promptMonthTextOn]}>{t('today_yesterday')}</Text>
+          <WholeWordText style={[s.yesterdayPillText, isYesterday && s.promptMonthTextOn]}>{t('today_yesterday')}</WholeWordText>
         </TouchableOpacity>
         <TouchableOpacity
           style={[s.yesterdayPill, isToday && s.promptMonthPillOn]}
@@ -93,7 +94,7 @@ function MixDateField({ s, t, colors, month, day, setMonth, setDay }) {
             setDay(String(td.getDate()));
           }}
         >
-          <Text style={[s.yesterdayPillText, isToday && s.promptMonthTextOn]}>{t('today_today_pill')}</Text>
+          <WholeWordText style={[s.yesterdayPillText, isToday && s.promptMonthTextOn]}>{t('today_today_pill')}</WholeWordText>
         </TouchableOpacity>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} {...monthRow.rowProps}>
@@ -105,9 +106,9 @@ function MixDateField({ s, t, colors, month, day, setMonth, setDay }) {
               style={[s.promptMonthPill, month === idx && s.promptMonthPillOn]}
               onPress={() => setMonth(idx)}
             >
-              <Text style={[s.promptMonthText, month === idx && s.promptMonthTextOn]}>
+              <WholeWordText style={[s.promptMonthText, month === idx && s.promptMonthTextOn]}>
                 {t(mk)}
-              </Text>
+              </WholeWordText>
             </TouchableOpacity>
           ))}
         </View>
@@ -133,8 +134,8 @@ function BoxExpiryField({ s, t, expMonth, expYear, setExpMonth, setExpYear }) {
   const monthRow = useChosenInView(expMonth); // A-190
   return (
     <>
-      <Text style={s.promptLabel}>{t('protocols_vial_expiry')}</Text>
-      <Text style={s.promptHint}>{t('protocols_vial_expiry_hint')}</Text>
+      <WholeWordText style={s.promptLabel}>{t('protocols_vial_expiry')}</WholeWordText>
+      <WholeWordText style={s.promptHint}>{t('protocols_vial_expiry_hint')}</WholeWordText>
       <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} {...monthRow.rowProps}>
         <View style={s.promptMonthRow}>
           {MONTH_KEYS.map((mk, idx) => (
@@ -145,7 +146,7 @@ function BoxExpiryField({ s, t, expMonth, expYear, setExpMonth, setExpYear }) {
               onPress={() => setExpMonth(expMonth === idx ? null : idx)}
               accessibilityRole="button" accessibilityState={{ selected: expMonth === idx }}
             >
-              <Text style={[s.promptMonthText, expMonth === idx && s.promptMonthTextOn]}>{t(mk)}</Text>
+              <WholeWordText style={[s.promptMonthText, expMonth === idx && s.promptMonthTextOn]}>{t(mk)}</WholeWordText>
             </TouchableOpacity>
           ))}
         </View>
@@ -159,7 +160,7 @@ function BoxExpiryField({ s, t, expMonth, expYear, setExpMonth, setExpYear }) {
               onPress={() => setExpYear(expYear === y ? null : y)}
               accessibilityRole="button" accessibilityState={{ selected: expYear === y }}
             >
-              <Text style={[s.promptMonthText, expYear === y && s.promptMonthTextOn]}>{String(y)}</Text>
+              <WholeWordText style={[s.promptMonthText, expYear === y && s.promptMonthTextOn]}>{String(y)}</WholeWordText>
             </TouchableOpacity>
           ))}
         </View>
@@ -172,10 +173,10 @@ function Actions({ s, secondary, onSecondary, primary, onPrimary }) {
   return (
     <View style={s.promptActions}>
       <TouchableOpacity style={s.promptBtnSecondary} onPress={onSecondary} accessibilityRole="button">
-        <Text style={s.promptBtnSecondaryText}>{secondary}</Text>
+        <WholeWordText style={s.promptBtnSecondaryText}>{secondary}</WholeWordText>
       </TouchableOpacity>
       <TouchableOpacity style={s.promptBtnPrimary} onPress={onPrimary} accessibilityRole="button">
-        <Text style={s.promptBtnPrimaryText}>{primary}</Text>
+        <WholeWordText style={s.promptBtnPrimaryText}>{primary}</WholeWordText>
       </TouchableOpacity>
     </View>
   );
@@ -255,8 +256,8 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   <View style={vialKb.lift ? [s.promptOverlay, { paddingBottom: vialKb.lift.bottom }] : s.promptOverlay} onLayout={vialKb.onLayout}>
           {confirmEnd ? (
           <View style={s.promptCard}>
-            <Text style={s.promptTitle} accessibilityRole="header">{t('end_protocol_confirm_title').replace('{name}', protocolName || '')}</Text>
-            <Text style={s.promptSub}>{t('end_protocol_confirm_body')}</Text>
+            <WholeWordText style={s.promptTitle} accessibilityRole="header">{t('end_protocol_confirm_title').replace('{name}', protocolName || '')}</WholeWordText>
+            <WholeWordText style={s.promptSub}>{t('end_protocol_confirm_body')}</WholeWordText>
             <Actions
               s={s}
               secondary={t('cancel')} onSecondary={() => setConfirmEnd(false)}
@@ -266,9 +267,9 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
           ) : (
           <View style={[s.promptCard, vialKb.sheetStyle]}>
             <PromptBody style={s.promptBody} scrollProps={vialKb.scrollProps}>
-              <Text style={s.promptTitle} accessibilityRole="header">{t(keys.title)}</Text>
-              {protocolName ? <Text style={s.promptProtocolName}>{protocolName}</Text> : null}
-              <Text style={s.promptSub}>{t(keys.sub)}{noteText ? `\n${noteText}` : ''}</Text>
+              <WholeWordText style={s.promptTitle} accessibilityRole="header">{t(keys.title)}</WholeWordText>
+              {protocolName ? <WholeWordText style={s.promptProtocolName}>{protocolName}</WholeWordText> : null}
+              <WholeWordText style={s.promptSub}>{t(keys.sub)}{noteText ? `\n${noteText}` : ''}</WholeWordText>
 
               {rtu ? (
                 <BoxExpiryField s={s} t={t} expMonth={expMonth} expYear={expYear} setExpMonth={setExpMonth} setExpYear={setExpYear} />
@@ -277,9 +278,9 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
               )}
 
               {cap ? (
-                <Text style={s.promptLabel}>
+                <WholeWordText style={s.promptLabel}>
                   {t(pluralKey('today_vial_new_capacity', cap, language)).replace('{n}', String(cap))}
-                </Text>
+                </WholeWordText>
               ) : null}
             </PromptBody>
 
@@ -290,7 +291,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
             />
             {keys.end && onEnd ? (
               <TouchableOpacity style={s.promptEndBtn} onPress={askEnd} accessibilityRole="button">
-                <Text style={s.promptEndText}>{t(keys.end)}</Text>
+                <WholeWordText style={s.promptEndText}>{t(keys.end)}</WholeWordText>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -338,14 +339,14 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   <View style={kb.lift ? [s.promptOverlay, { paddingBottom: kb.lift.bottom }] : s.promptOverlay} onLayout={kb.onLayout}>
           <View style={[s.promptCard, kb.sheetStyle]}>
             <PromptBody style={s.promptBody} scrollProps={kb.scrollProps}>
-              <Text style={s.promptTitle} accessibilityRole="header">{t('vial_edit_title')}</Text>
-              {protocolName ? <Text style={s.promptProtocolName}>{protocolName}</Text> : null}
-              <Text style={s.promptSub}>{t('vial_edit_body')}</Text>
+              <WholeWordText style={s.promptTitle} accessibilityRole="header">{t('vial_edit_title')}</WholeWordText>
+              {protocolName ? <WholeWordText style={s.promptProtocolName}>{protocolName}</WholeWordText> : null}
+              <WholeWordText style={s.promptSub}>{t('vial_edit_body')}</WholeWordText>
 
               {recon ? (
                 <>
                   <MixDateField s={s} t={t} colors={colors} month={month} day={day} setMonth={setMonth} setDay={setDay} />
-                  <Text style={s.promptLabel}>{t('protocols_vial_valid')}</Text>
+                  <WholeWordText style={s.promptLabel}>{t('protocols_vial_valid')}</WholeWordText>
                   <TextInput
                     style={s.promptDayInput}
                     placeholder={String(DEFAULT_VALID_DAYS)}
@@ -355,7 +356,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
                     value={validDays}
                     onChangeText={(val) => { if (acceptValidDaysText(val)) setValidDays(val); }}
                   />
-                  <Text style={s.promptHint}>{t('protocols_vial_valid_hint')} {t('vial_edit_valid_next')}</Text>
+                  <WholeWordText style={s.promptHint}>{t('protocols_vial_valid_hint')} {t('vial_edit_valid_next')}</WholeWordText>
                 </>
               ) : (
                 <BoxExpiryField s={s} t={t} expMonth={expMonth} expYear={expYear} setExpMonth={setExpMonth} setExpYear={setExpYear} />
@@ -363,7 +364,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
 
               {capacity != null && (
                 <>
-                  <Text style={s.promptLabel}>{t('vial_edit_used')}</Text>
+                  <WholeWordText style={s.promptLabel}>{t('vial_edit_used')}</WholeWordText>
                   <View style={s.inRow}>
                     <TextInput
                       style={s.promptDayInput}
@@ -372,7 +373,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
                       value={dosesUsed}
                       onChangeText={(val) => { if (acceptDosesUsedText(val, capacity)) setDosesUsed(val); }}
                     />
-                    <Text style={s.ofTotal}>{t('vial_edit_of').replace('{total}', String(capacity))}</Text>
+                    <WholeWordText style={s.ofTotal}>{t('vial_edit_of').replace('{total}', String(capacity))}</WholeWordText>
                   </View>
                 </>
               )}

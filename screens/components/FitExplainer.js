@@ -16,6 +16,7 @@ import { MONO } from '../../lib/fonts';
 import SyringeScale from './SyringeScale';
 import { renderText } from '../../lib/assistantText';
 import { unitText } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 // A number that climbs to its target (one strong moment, ~0.9 s); Reduce Motion: the target.
 function useClimb(target, run, reduced) {
@@ -72,41 +73,41 @@ export default function FitExplainer({ visible, model, t, language, onClose, onS
     stage = (
       <>
         <Vial pct={vialPct * 0.8} c={c} amountLabel={model.type === 'recon' ? `${p.amount}\u00A0${unitText(p.unit, language)}` : ''} waterLabel={model.type === 'recon' ? `${p.water} ml` : ''} />
-        <Text style={s.big}>{t('fx_s1_title')}</Text>
-        <Text style={s.sub}>{tr(model.type === 'recon' ? 'fx_s1_powder' : 'fx_s1_ready')}</Text>
+        <WholeWordText style={s.big}>{t('fx_s1_title')}</WholeWordText>
+        <WholeWordText style={s.sub}>{tr(model.type === 'recon' ? 'fx_s1_powder' : 'fx_s1_ready')}</WholeWordText>
       </>
     );
   } else if (step === 1) {
     stage = (
       <>
         <SyringeScale units={full} size={cap} width={280} />
-        <Text style={s.big}>{t('fx_s2_title')}</Text>
-        <Text style={s.sub}>{tr('fx_s2_body')}</Text>
+        <WholeWordText style={s.big}>{t('fx_s2_title')}</WholeWordText>
+        <WholeWordText style={s.sub}>{tr('fx_s2_body')}</WholeWordText>
       </>
     );
   } else if (step === 2) {
     stage = (
       <>
         <SyringeScale units={over} size={cap} width={280} />
-        <Text style={s.big}>{tr('fx_s3_title')}</Text>
-        <Text style={s.sub}>{tr('fx_s3_body')}</Text>
+        <WholeWordText style={s.big}>{tr('fx_s3_title')}</WholeWordText>
+        <WholeWordText style={s.sub}>{tr('fx_s3_body')}</WholeWordText>
       </>
     );
   } else if (!oneShot) {
     stage = (
       <>
-        <Text style={[s.big, s.bigLeft]}>{tr('fx_s4_title')}</Text>
+        <WholeWordText style={[s.big, s.bigLeft]}>{tr('fx_s4_title')}</WholeWordText>
         <View style={s.splits}>
           {model.splits.map((sp) => (
             <TouchableOpacity key={sp.n} style={s.split} onPress={() => onSplit(sp.each, sp.n)} accessibilityRole="button">
-              <Text style={s.splitText}>{tr('fx_split', { n: String(sp.n), each: sp.eachText })}</Text>
+              <WholeWordText style={s.splitText}>{tr('fx_split', { n: String(sp.n), each: sp.eachText })}</WholeWordText>
               {sp.drawValue ? (
-                <Text style={s.splitDraw}>{(sp.drawMl ? t('ap_draw_ml').replace('{ml}', sp.drawValue) : t('ap_draw_units').replace('{units}', sp.drawValue)) + (sp.fits ? '' : ` · ${t('fx_no_fit')}`)}</Text>
+                <WholeWordText style={s.splitDraw}>{(sp.drawMl ? t('ap_draw_ml').replace('{ml}', sp.drawValue) : t('ap_draw_units').replace('{units}', sp.drawValue)) + (sp.fits ? '' : ` · ${t('fx_no_fit')}`)}</WholeWordText>
               ) : null}
             </TouchableOpacity>
           ))}
           <TouchableOpacity style={[s.split, s.splitNo]} onPress={() => setOneShot(true)} accessibilityRole="button">
-            <Text style={s.splitNoText}>{tr('fx_one')}</Text>
+            <WholeWordText style={s.splitNoText}>{tr('fx_one')}</WholeWordText>
           </TouchableOpacity>
         </View>
       </>
@@ -115,12 +116,12 @@ export default function FitExplainer({ visible, model, t, language, onClose, onS
     // "It really is one injection": the facts only, never a judgement of the dose (AP-11, AP-22).
     stage = (
       <View style={s.facts}>
-        <Text style={s.sub}>{tr('ap_fit_fact_ml', { unit: p.dunit, holds: p.holds })}</Text>
-        <Text style={s.sub}>{t(model.type === 'recon' ? 'ap_fit_fact_powder' : 'ap_fit_fact_ready')}</Text>
-        <Text style={s.sub}>{t('ap_fit_fact_who')}</Text>
+        <WholeWordText style={s.sub}>{tr('ap_fit_fact_ml', { unit: p.dunit, holds: p.holds })}</WholeWordText>
+        <WholeWordText style={s.sub}>{t(model.type === 'recon' ? 'ap_fit_fact_powder' : 'ap_fit_fact_ready')}</WholeWordText>
+        <WholeWordText style={s.sub}>{t('ap_fit_fact_who')}</WholeWordText>
         {onAskAI ? (
           <TouchableOpacity style={[s.btn, s.b2]} onPress={onAskAI} accessibilityRole="button">
-            <Text style={s.b2Text}>{t('ap_door_fit')}</Text>
+            <WholeWordText style={s.b2Text}>{t('ap_door_fit')}</WholeWordText>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -132,9 +133,9 @@ export default function FitExplainer({ visible, model, t, language, onClose, onS
       <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose}>
         <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
           <View style={s.head}>
-            <Text style={s.title} accessibilityRole="header">{t('fx_title')}</Text>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('fx_title')}</WholeWordText>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">
-              <Text style={s.close}>{t('ap_close')}</Text>
+              <WholeWordText style={s.close}>{t('ap_close')}</WholeWordText>
             </TouchableOpacity>
           </View>
           <View style={s.dots}>
@@ -142,13 +143,13 @@ export default function FitExplainer({ visible, model, t, language, onClose, onS
           </View>
           <ScrollView contentContainerStyle={s.stage} showsVerticalScrollIndicator={false}>{stage}</ScrollView>
           <View style={s.key}>
-            <Text style={s.keyChip}>{t('fx_key_medicine').replace('{unit}', unitText(model.keyUnit, language))}</Text>
-            <Text style={s.keyChip}>{t('fx_key_liquid')}</Text>
+            <WholeWordText style={s.keyChip}>{t('fx_key_medicine').replace('{unit}', unitText(model.keyUnit, language))}</WholeWordText>
+            <WholeWordText style={s.keyChip}>{t('fx_key_liquid')}</WholeWordText>
           </View>
           {step < 3 && (
             <View style={s.btns}>
-              <TouchableOpacity style={[s.btn, s.b1]} onPress={onClose} accessibilityRole="button"><Text style={s.b1Text}>{t('ap_close')}</Text></TouchableOpacity>
-              <TouchableOpacity style={[s.btn, s.b2]} onPress={() => setStep(step + 1)} accessibilityRole="button"><Text style={s.b2Text}>{t('fx_next')}</Text></TouchableOpacity>
+              <TouchableOpacity style={[s.btn, s.b1]} onPress={onClose} accessibilityRole="button"><WholeWordText style={s.b1Text}>{t('ap_close')}</WholeWordText></TouchableOpacity>
+              <TouchableOpacity style={[s.btn, s.b2]} onPress={() => setStep(step + 1)} accessibilityRole="button"><WholeWordText style={s.b2Text}>{t('fx_next')}</WholeWordText></TouchableOpacity>
             </View>
           )}
         </Pressable>

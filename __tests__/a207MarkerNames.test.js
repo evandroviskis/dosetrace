@@ -34,8 +34,8 @@ test('A-207: a name left as shown keeps the stored one; a typed name is saved as
 
 test('A-207: the lab screens and the export show the label; search finds both names; Save keeps the stored name', () => {
   const src = read('screens/BodyScreen.js');
-  assert.match(src, /<Text style=\{\[s\.body, s\.grow\]\}>\{markerLabel\(m\.marker, language\)\}<\/Text>/);
-  assert.match(src, /<Text style=\{s\.head\}>\{markerLabel\(mk\.marker, language\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{\[s\.body, s\.grow\]\}>\{markerLabel\(m\.marker, language\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.head\}>\{markerLabel\(mk\.marker, language\)\}<\/(?:Text|WholeWordText)>/);
   assert.equal((src.match(/\{markerLabel\(markerDetail\.marker, language\)\}/g) || []).length, 2);
   assert.match(src, /setMName\(markerLabel\(obj\.marker \|\| '', language\)\);/);
   assert.match(src, /updateBiomarker\(mEdit\.id, \{ marker: markerToSave\(mName, mEdit\.marker, language\),/);

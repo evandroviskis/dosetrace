@@ -58,9 +58,9 @@ test('A-136 (4): the serving and syringe readings use ReadValue (one line per pi
   // A-166 (2026-10-22): a computed reading may end in "*" (mark), counted in the pieces' width.
   assert.match(fn, /const pieces = readPieces\(mark \? `\$\{text\}\*` : text\);/);
   assert.match(fn, /pieces\.map/);
-  assert.match(fn, /<Text key=\{i\} style=\{\[s\.readVal, s\.readPiece, size\]\} numberOfLines=\{1\}>/); // one scale for every piece, floor 0.55 (A-135 council (5), lib/readPieces readScale)
+  assert.match(fn, /<(?:Text|WholeWordText) key=\{i\} style=\{\[s\.readVal, s\.readPiece, size\]\} numberOfLines=\{1\}>/); // one scale for every piece, floor 0.55 (A-135 council (5), lib/readPieces readScale)
   assert.match(src, /\n\s+readValWrap: \{ flexDirection: 'row', flexWrap: 'wrap'/);
   assert.match(src, /\n\s+readPiece: \{ maxWidth: '100%' \}/);
-  assert.doesNotMatch(src, /<Text style=\{s\.readVal\}>/, 'no reading renders as one breakable Text');
+  assert.doesNotMatch(src, /<(?:Text|WholeWordText) style=\{s\.readVal\}>/, 'no reading renders as one breakable Text');
   assert.match(src, /\{rd \? <ReadValue s=\{s\} text=\{rd\.value\} \/> : null\}/);
 });

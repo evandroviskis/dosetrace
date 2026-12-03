@@ -111,12 +111,13 @@ import { lastCompleteLog, lastLogWhen } from '../lib/protocolsHero';
 import BookPanes, { useBook, useBookSelection } from '../components/BookPanes';
 import SearchCorner, { SEARCH_PAGE, titleCapStyle, WordsMeasure, LineMeasure } from '../components/SearchCorner';
 import WholeWordText from '../components/WholeWordText';
-import { HEADER_ROW, titleFits, leadingCap } from '../lib/searchCorner';
+import { HEADER_ROW, titleFits, leadingCap, tabLabelCap } from '../lib/searchCorner';
 import AppSearchScreen from './AppSearchScreen';
 
 // The tab root's title row starts 14 pt below the top safe area (protocolsGraduated header
 // paddingTop); the search corner is lifted to the shared 8 pt (B2).
 const PROTOCOLS_HEADER_TOP = 14;
+const TRIO_DOT = 7 + 6; // the log card's dot (heroDotSm) and its gap (trioLabelRow)
 import { defaultSelection, pageWidth as pageWidthOf } from '../lib/bookLayout';
 import { getSelection, clearSelection } from '../lib/bookSelection';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue, noteDraftOutdated } from '../lib/draftStore';
@@ -262,7 +263,7 @@ const WInput = forwardRef(function WInput({ s, c, style, onFocus, onBlur, ...pro
 function Pill({ s, label, on, onPress, short, onLayout }) {
   return (
     <TouchableOpacity style={[s.pill, short && s.pillShort, on && s.pillOn]} onPress={onPress} onLayout={onLayout} accessibilityRole="button" accessibilityState={{ selected: !!on }}>
-      <Text style={[s.pillText, on && s.pillTextOn]}>{label}</Text>
+      <WholeWordText style={[s.pillText, on && s.pillTextOn]}>{label}</WholeWordText>
     </TouchableOpacity>
   );
 }
@@ -271,10 +272,10 @@ function Fld({ s, label, hint, children, labelExtra, onLayout }) {
   return (
     <View style={s.fld} onLayout={onLayout}>
       {label && labelExtra ? (
-        <View style={s.fldLabelRow}><Text style={s.fldLabel}>{label}</Text>{labelExtra}</View>
-      ) : label ? <Text style={s.fldLabel}>{label}</Text> : null}
+        <View style={s.fldLabelRow}><WholeWordText style={s.fldLabel}>{label}</WholeWordText>{labelExtra}</View>
+      ) : label ? <WholeWordText style={s.fldLabel}>{label}</WholeWordText> : null}
       {children}
-      {hint ? <Text style={s.fldHint}>{hint}</Text> : null}
+      {hint ? <WholeWordText style={s.fldHint}>{hint}</WholeWordText> : null}
     </View>
   );
 }
@@ -282,7 +283,7 @@ function Fld({ s, label, hint, children, labelExtra, onLayout }) {
 function WarnBox({ s, text, risk }) {
   return (
     <View style={[s.warnbox, risk && s.warnboxRisk]}>
-      <Text style={[s.warnText, risk && s.warnTextRisk]}>{text}</Text>
+      <WholeWordText style={[s.warnText, risk && s.warnTextRisk]}>{text}</WholeWordText>
     </View>
   );
 }
@@ -290,7 +291,7 @@ function WarnBox({ s, text, risk }) {
 function InfoBox({ s, text }) {
   return (
     <View style={s.infobox}>
-      <Text style={s.infoText}>{text}</Text>
+      <WholeWordText style={s.infoText}>{text}</WholeWordText>
     </View>
   );
 }
@@ -310,9 +311,9 @@ function ReadValue({ s, text, mark }) {
   return (
     <View style={s.readValWrap} accessible accessibilityLabel={String(text || '')} onLayout={(e) => setCol(Math.round(e.nativeEvent.layout.width))}>
       {pieces.map((w, i) => (
-        <Text key={i} style={[s.readVal, s.readPiece, size]} numberOfLines={1}>
+        <WholeWordText key={i} style={[s.readVal, s.readPiece, size]} numberOfLines={1}>
           {mark && i === pieces.length - 1 ? <>{w.slice(0, -1)}<Text style={s.calcMark}>*</Text></> : w}
-        </Text>
+        </WholeWordText>
       ))}
     </View>
   );
@@ -325,7 +326,7 @@ function NoteFrame({ saved, dirty, s, title, empty, children }) {
   if (saved) {
     return (
       <View style={[s.blkD, s.blkNext]}>
-        <Text style={s.secth}>{title}</Text>
+        <WholeWordText style={s.secth}>{title}</WholeWordText>
         {children}
       </View>
     );
@@ -343,14 +344,14 @@ function RowsBlock({ s, title, rows, style }) {
   if (!shown.length) return null;
   return (
     <View style={style || s.blk}>
-      {title ? <Text style={s.secth}>{title}</Text> : null}
+      {title ? <WholeWordText style={s.secth}>{title}</WholeWordText> : null}
       <View style={s.rows}>
         {shown.map((r, i) => (r.onPress ? (
           // A-121 "Termina em": a row that opens something — the value, then the row arrow.
           <TouchableOpacity key={`${i}-${r.label}`} style={[s.rw, s.rwTap, i > 0 && s.rwSep]} onPress={r.onPress} accessibilityRole="button" accessibilityLabel={`${r.label}, ${r.value}`}>
-            <Text style={s.rwKey}>{r.label}</Text>
+            <WholeWordText style={s.rwKey}>{r.label}</WholeWordText>
             <View style={s.rwTapEnd}>
-              <Text style={[s.rwVal, s.rwValInTap, r.muted && s.rwValMuted]}>{r.value}</Text>
+              <WholeWordText style={[s.rwVal, s.rwValInTap, r.muted && s.rwValMuted]}>{r.value}</WholeWordText>
               <RowChevron color={c.tick} />
             </View>
           </TouchableOpacity>
@@ -358,10 +359,10 @@ function RowsBlock({ s, title, rows, style }) {
           // A-166: a computed value ends in "*" (mark) and may carry its note line under the row.
           <View key={`${i}-${r.label}`}>
             <View style={[s.rw, i > 0 && s.rwSep, r.note && s.rwWithNote]}>
-              <Text style={s.rwKey}>{r.label}</Text>
-              <Text style={[s.rwVal, r.mono && s.rwValMono]}>{r.value}{r.mark ? <Text style={s.calcMark}>*</Text> : null}</Text>
+              <WholeWordText style={s.rwKey}>{r.label}</WholeWordText>
+              <WholeWordText style={[s.rwVal, r.mono && s.rwValMono]}>{r.value}{r.mark ? <Text style={s.calcMark}>*</Text> : null}</WholeWordText>
             </View>
-            {r.note ? <Text style={[s.calcNote, s.rwNote]}>{r.note}</Text> : null}
+            {r.note ? <WholeWordText style={[s.calcNote, s.rwNote]}>{r.note}</WholeWordText> : null}
           </View>
         )))}
       </View>
@@ -388,19 +389,19 @@ function CopperSection({ p, logs, ended, name, onSave, t, s }) {
       <RowsBlock s={s} rows={rows} style={s.blkD} />
       {v.ask ? (
         <View style={s.copperAsk}>
-          <Text style={s.copperAskText}>{v.ask.line}</Text>
+          <WholeWordText style={s.copperAskText}>{v.ask.line}</WholeWordText>
           {v.ask.button && onSave ? (
             <TouchableOpacity style={s.obtn2} onPress={() => setSheet('ghk')} accessibilityRole="button">
-              <Text style={s.obtn2Text}>{v.ask.button}</Text>
+              <WholeWordText style={s.obtn2Text}>{v.ask.button}</WholeWordText>
             </TouchableOpacity>
           ) : null}
-          <Text style={s.copperWhyText}>{v.ask.note}</Text>
+          <WholeWordText style={s.copperWhyText}>{v.ask.note}</WholeWordText>
         </View>
       ) : (
         <View style={s.copperWhy}>
-          <Text style={s.copperWhyHead}>{t('copper_how')}</Text>
-          <Text style={s.copperWhyText}>{v.why}</Text>
-          <Text style={s.copperWhyText}>{v.closing}</Text>
+          <WholeWordText style={s.copperWhyHead}>{t('copper_how')}</WholeWordText>
+          <WholeWordText style={s.copperWhyText}>{v.why}</WholeWordText>
+          <WholeWordText style={s.copperWhyText}>{v.closing}</WholeWordText>
         </View>
       )}
       <CopperFormSheet visible={sheet === 'form'} current={p.copper_form || null} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
@@ -435,15 +436,15 @@ function ProtocolDrawHero({ p, t, onDoseDetails, onZoom, onLayout }) {
   if (!draw.drawML || !draw.valid) {
     return (
       <View style={s.hobj} onLayout={onLayout}>
-        <Text style={s.hobjTitle}>{t('protocols_syringe_title')}</Text>
-        <Text style={s.hobjSub}>
+        <WholeWordText style={s.hobjTitle}>{t('protocols_syringe_title')}</WholeWordText>
+        <WholeWordText style={s.hobjSub}>
           {p.type === 'rtu' && !p.concentration
             ? t('protocols_syringe_no_data_conc')
             : t('protocols_syringe_no_data')}
-        </Text>
+        </WholeWordText>
         {onDoseDetails ? (
           <TouchableOpacity style={s.hobjFoot} onPress={onDoseDetails} accessibilityRole="button">
-            <Text style={s.hobjFootText}>{t('protocols_step_dose')}</Text>
+            <WholeWordText style={s.hobjFootText}>{t('protocols_step_dose')}</WholeWordText>
             <RowChevron color={c.tick} />
           </TouchableOpacity>
         ) : null}
@@ -460,7 +461,7 @@ function ProtocolDrawHero({ p, t, onDoseDetails, onZoom, onLayout }) {
 
   return (
     <View style={s.hobj} onLayout={onLayout}>
-      <Text style={s.hobjTitle}>{t('protocols_syringe_title')}</Text>
+      <WholeWordText style={s.hobjTitle}>{t('protocols_syringe_title')}</WholeWordText>
       <TouchableOpacity
         activeOpacity={0.8}
         style={s.drawWell}
@@ -470,41 +471,41 @@ function ProtocolDrawHero({ p, t, onDoseDetails, onZoom, onLayout }) {
         accessibilityHint={t('protocols_syringe_zoom_hint')}
       >
         <View style={s.drawHead}>
-          <Text style={s.drawLabel}>{t('protocols_syringe_draw_to')}</Text>
+          <WholeWordText style={s.drawLabel}>{t('protocols_syringe_draw_to')}</WholeWordText>
           <View style={s.bigRow}>
-            <Text style={[s.drawBig, over && s.drawBigRisk]}>{decimalText(reading.ml ? trimZeros(reading.value) : reading.value, language)}</Text>
-            <Text style={s.drawBigUnit}>{reading.ml ? 'ml' : t('protocols_syringe_units')}{note ? <Text style={s.calcMark}>*</Text> : null}</Text>
+            <WholeWordText style={[s.drawBig, over && s.drawBigRisk]}>{decimalText(reading.ml ? trimZeros(reading.value) : reading.value, language)}</WholeWordText>
+            <WholeWordText style={s.drawBigUnit}>{reading.ml ? 'ml' : t('protocols_syringe_units')}{note ? <Text style={s.calcMark}>*</Text> : null}</WholeWordText>
           </View>
         </View>
         {drawW > 0 ? <SyringeScale units={units} size={syringeMax} width={drawW - 28} /> : null}
         {over && (
-          <Text style={s.drawWarn}>{exceedsMessage(t, draw, syringeMax, language)}</Text>
+          <WholeWordText style={s.drawWarn}>{exceedsMessage(t, draw, syringeMax, language)}</WholeWordText>
         )}
         {!over && smallDraw(draw.drawUnits, syringeMax) && (
-          <Text style={s.smallDraw}>{t('protocols_small_draw').replace('{u}', decimalText(draw.drawUnits, language))}</Text>
+          <WholeWordText style={s.smallDraw}>{t('protocols_small_draw').replace('{u}', decimalText(draw.drawUnits, language))}</WholeWordText>
         )}
         <View style={s.hintRow}>
           <FeatureIcon name="search" size={14} color={c.ink2} />
-          <Text style={s.hintText}>{t('protocols_syringe_zoom_hint')}</Text>
+          <WholeWordText style={s.hintText}>{t('protocols_syringe_zoom_hint')}</WholeWordText>
         </View>
       </TouchableOpacity>
       <View style={s.reads}>
         <View style={s.readCell}>
-          <Text style={s.readLabel}>{t('protocols_syringe_volume')}</Text>
+          <WholeWordText style={s.readLabel}>{t('protocols_syringe_volume')}</WholeWordText>
           <ReadValue s={s} mark={!!note} text={`${decimalText(trimZeros(draw.drawML), language)}\u00A0ml`} />
         </View>
         <View style={s.readCell}>
-          <Text style={s.readLabel}>{t('protocols_syringe_dose')}</Text>
+          <WholeWordText style={s.readLabel}>{t('protocols_syringe_dose')}</WholeWordText>
           <ReadValue s={s} text={`${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`} />
-          {alt ? <Text style={s.readAlt}>= {alt}</Text> : null}
+          {alt ? <WholeWordText style={s.readAlt}>= {alt}</WholeWordText> : null}
         </View>
         <View style={s.readCell}>
-          <Text style={s.readLabel}>{t('protocols_syringe_size')}</Text>
+          <WholeWordText style={s.readLabel}>{t('protocols_syringe_size')}</WholeWordText>
           <ReadValue s={s} text={syringeSizeLabel(syringeMax, language)} />
         </View>
       </View>
-      {note ? <Text style={s.calcNote}>{note}</Text> : null}
-      <Text style={s.disclaimer}>{t('protocols_calc_disclaimer')}</Text>
+      {note ? <WholeWordText style={s.calcNote}>{note}</WholeWordText> : null}
+      <WholeWordText style={s.disclaimer}>{t('protocols_calc_disclaimer')}</WholeWordText>
     </View>
   );
 }
@@ -538,13 +539,13 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
       {ok ? (
         <Pressable style={s.zoomScrim} onPress={onClose}>
           <Pressable style={s.zoomSheet} onPress={() => {}} accessibilityViewIsModal>
-            <Text style={s.zoomTitle}>{name}</Text>
-            <Text style={s.zoomReadout}>
+            <WholeWordText style={s.zoomTitle}>{name}</WholeWordText>
+            <WholeWordText style={s.zoomReadout}>
               {t('protocols_syringe_draw_to')} {isMlSyringe(syringeMax)
                 ? <Text style={s.zoomReadoutVal}>{decimalText(trimZeros(draw.drawML), language)} ml</Text>
                 : <><Text style={s.zoomReadoutVal}>{decimalText(draw.drawUnits, language)}u</Text> · {decimalText(trimZeros(draw.drawML), language)} ml</>}
               {note ? <Text style={s.calcMark}>*</Text> : null}
-            </Text>
+            </WholeWordText>
             <ScrollView keyboardShouldPersistTaps="handled"
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -553,9 +554,9 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
             >
               <SyringeRuler units={units} size={syringeMax} />
             </ScrollView>
-            {note ? <Text style={s.calcNote}>{note}</Text> : null}
+            {note ? <WholeWordText style={s.calcNote}>{note}</WholeWordText> : null}
             <TouchableOpacity style={s.btnPrimary} onPress={onClose} accessibilityRole="button">
-              <Text style={s.btnPrimaryText}>{t('done')}</Text>
+              <WholeWordText style={s.btnPrimaryText}>{t('done')}</WholeWordText>
             </TouchableOpacity>
           </Pressable>
         </Pressable>
@@ -587,7 +588,7 @@ function ProtocolServingHero({ p, t, onRefill, onLayout }) {
     if (r.unitMismatch) {
       return (
         <View style={s.hobj} onLayout={onLayout}>
-          <Text style={s.hobjTitle}>{t('protocols_serving_title')}</Text>
+          <WholeWordText style={s.hobjTitle}>{t('protocols_serving_title')}</WholeWordText>
           <WarnBox s={s} text={t('protocols_serving_unit_mismatch')} />
         </View>
       );
@@ -619,27 +620,27 @@ function ProtocolServingHero({ p, t, onRefill, onLayout }) {
 
   return (
     <View style={s.hobj} onLayout={onLayout}>
-      <Text style={s.hobjTitle}>{t('protocols_serving_title')}</Text>
+      <WholeWordText style={s.hobjTitle}>{t('protocols_serving_title')}</WholeWordText>
       {canShowAmount ? (
         <View style={[s.drawWell, s.drawWellServing]}>
-          <Text style={s.drawLabel}>{t('protocols_syringe_based_on')}</Text>
+          <WholeWordText style={s.drawLabel}>{t('protocols_syringe_based_on')}</WholeWordText>
           <View style={s.bigRow} accessible accessibilityLabel={`${t('protocols_serving_take')} ${servingText(r.unitsNeeded, language)}\u00A0${unitWord(r.unitsNeeded)}`}>
-            <Text style={s.drawBig}>{servingText(r.unitsNeeded, language)}</Text>
-            <Text style={s.drawBigUnit}>{unitWord(r.unitsNeeded)}</Text>
+            <WholeWordText style={s.drawBig}>{servingText(r.unitsNeeded, language)}</WholeWordText>
+            <WholeWordText style={s.drawBigUnit}>{unitWord(r.unitsNeeded)}</WholeWordText>
           </View>
         </View>
       ) : (
         <WarnBox s={s} text={r.splittable ? t('protocols_serving_not_half') : containsMsg} />
       )}
       {r.nearest && (
-        <Text style={s.nearest}>
+        <WholeWordText style={s.nearest}>
           {r.nearest.lowUnits != null ? <>{servingText(r.nearest.lowUnits, language)}{'\u00A0'}{unitWord(r.nearest.lowUnits)} = {decimalText(r.nearest.lowDose, language)}{'\u00A0'}{unitText(p.dose_unit, language)} · </> : null}{servingText(r.nearest.highUnits, language)}{'\u00A0'}{unitWord(r.nearest.highUnits)} = {decimalText(r.nearest.highDose, language)}{'\u00A0'}{unitText(p.dose_unit, language)}
-        </Text>
+        </WholeWordText>
       )}
       <View style={s.reads}>
         {reads.map((rd, i) => (
           <View key={i} style={s.readCell}>
-            {rd ? <Text style={s.readLabel}>{rd.label}</Text> : null}
+            {rd ? <WholeWordText style={s.readLabel}>{rd.label}</WholeWordText> : null}
             {rd ? <ReadValue s={s} text={rd.value} /> : null}
           </View>
         ))}
@@ -647,10 +648,10 @@ function ProtocolServingHero({ p, t, onRefill, onLayout }) {
       {unitsLeft != null && onRefill && unitsTaken > 0 && (
         <TouchableOpacity style={s.obtn2} onPress={() => onRefill(p.id)} accessibilityRole="button">
           <FeatureIcon name="repeat" size={18} color={c.ink} />
-          <Text style={s.obtn2Text}>{t('protocols_serving_new_bottle')}</Text>
+          <WholeWordText style={s.obtn2Text}>{t('protocols_serving_new_bottle')}</WholeWordText>
         </TouchableOpacity>
       )}
-      <Text style={s.disclaimer}>{t('protocols_calc_disclaimer')}</Text>
+      <WholeWordText style={s.disclaimer}>{t('protocols_calc_disclaimer')}</WholeWordText>
     </View>
   );
 }
@@ -677,18 +678,18 @@ function ProtocolVialBlock({ p, vial, t, onRefillVial, onEditVial, onLayout }) {
   const past = daysLeft != null && daysLeft <= 0;
   return (
     <View style={s.blkD} onLayout={onLayout}>
-    <Text style={s.secth}>{t('protocols_vial_title')}</Text>
+    <WholeWordText style={s.secth}>{t('protocols_vial_title')}</WholeWordText>
     <View style={[s.hobj, s.hobjTight]}>
       {remaining != null && capacity != null ? <VialCells total={capacity} left={remaining} /> : null}
       {capacity != null && (
-        <Text style={s.vialHead}>
+        <WholeWordText style={s.vialHead}>
           {remaining != null
             ? t(pluralKey('protocols_doses_left', remaining, language)).replace('{n}', String(remaining)).replace('{total}', String(capacity))
             : t(pluralKey('protocols_doses_capacity', capacity, language)).replace('{total}', String(capacity))}
-        </Text>
+        </WholeWordText>
       )}
       {(dateText || (daysLeft != null && !past)) && (
-        <Text style={s.vialSub}>
+        <WholeWordText style={s.vialSub}>
           {dateText}
           {dateText && daysLeft != null && !past ? ' · ' : ''}
           {daysLeft != null && !past ? (
@@ -696,18 +697,18 @@ function ProtocolVialBlock({ p, vial, t, onRefillVial, onEditVial, onLayout }) {
               {t(pluralKey('protocols_vial_days_left', daysLeft, language)).replace('{n}', String(daysLeft))}
             </Text>
           ) : null}
-        </Text>
+        </WholeWordText>
       )}
       {(supply.low || past) && (
         <View style={s.tags}>
           {supply.low && (
             <View style={[s.otag, s.otagAttn]}>
-              <Text style={[s.otagText, s.otagTextAttn]}>{t(pluralKey('protocols_low_supply', remaining, language)).replace('{n}', String(remaining))}</Text>
+              <WholeWordText style={[s.otagText, s.otagTextAttn]}>{t(pluralKey('protocols_low_supply', remaining, language)).replace('{n}', String(remaining))}</WholeWordText>
             </View>
           )}
           {past && (
             <View style={[s.otag, s.otagRisk]}>
-              <Text style={[s.otagText, s.otagTextRisk]}>{t('protocols_vial_past')}</Text>
+              <WholeWordText style={[s.otagText, s.otagTextRisk]}>{t('protocols_vial_past')}</WholeWordText>
             </View>
           )}
         </View>
@@ -719,13 +720,13 @@ function ProtocolVialBlock({ p, vial, t, onRefillVial, onEditVial, onLayout }) {
         <View style={s.vbtns}>
           {showsEditVialButton(p, vial) && (
             <TouchableOpacity style={[s.obtn2, s.vbtn]} onPress={() => onEditVial(p.id)} accessibilityRole="button">
-              <Text style={s.obtn2Text}>{t('vial_edit_title')}</Text>
+              <WholeWordText style={s.obtn2Text}>{t('vial_edit_title')}</WholeWordText>
             </TouchableOpacity>
           )}
           {showsNewVialButton(p, vial) && (
             <TouchableOpacity style={[s.obtn2, s.vbtn]} onPress={() => onRefillVial(p.id)} accessibilityRole="button">
               <FeatureIcon name="repeat" size={18} color={c.ink} />
-              <Text style={s.obtn2Text}>{t('protocols_new_vial')}</Text>
+              <WholeWordText style={s.obtn2Text}>{t('protocols_new_vial')}</WholeWordText>
             </TouchableOpacity>
           )}
         </View>
@@ -775,18 +776,18 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
       <View style={s.pcardTop}>
         <View style={[s.pdot, { backgroundColor: displayColor(p.color) || c.data }]} />
         <View style={s.pcardInfo}>
-          <Text style={s.pname}>{p.compound_id ? t(p.compound_id) : p.name}</Text>
-          <Text style={s.pmeta}>
+          <WholeWordText style={s.pname}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
+          <WholeWordText style={s.pmeta}>
             {sz ? `${sz} · ` : ''}
             {isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`} · {frequencyLabelFor(p.interval_days, t)}
-          </Text>
+          </WholeWordText>
         </View>
         <View style={s.pchev}><RowChevron color={c.tick} /></View>
       </View>
       {(showCap || showDays) && (
         <View style={s.supply}>
           {showCap && dosesRemaining != null ? <VialCells total={vialDoseCapacity} left={dosesRemaining} /> : null}
-          <Text style={s.supplyText}>
+          <WholeWordText style={s.supplyText}>
             {showCap ? (
               <Text style={s.supplyStrong}>
                 {dosesRemaining != null
@@ -800,29 +801,29 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
                 {t(pluralKey('protocols_vial_days_left', vialDaysLeft, language)).replace('{n}', String(vialDaysLeft))}
               </Text>
             ) : null}
-          </Text>
+          </WholeWordText>
         </View>
       )}
       <View style={s.tags}>
         {lowSupply && (
           <View style={[s.otag, s.otagAttn]}>
-            <Text style={[s.otagText, s.otagTextAttn]}>{t(pluralKey('protocols_low_supply', lowLeft, language)).replace('{n}', String(lowLeft))}</Text>
+            <WholeWordText style={[s.otagText, s.otagTextAttn]}>{t(pluralKey('protocols_low_supply', lowLeft, language)).replace('{n}', String(lowLeft))}</WholeWordText>
           </View>
         )}
         {past && (
           <View style={[s.otag, s.otagRisk]}>
-            <Text style={[s.otagText, s.otagTextRisk]}>{t('protocols_vial_past')}</Text>
+            <WholeWordText style={[s.otagText, s.otagTextRisk]}>{t('protocols_vial_past')}</WholeWordText>
           </View>
         )}
-        <View style={s.otag}><Text style={s.otagText}>{typeLabel(p.type, t)}</Text></View>
+        <View style={s.otag}><WholeWordText style={s.otagText}>{typeLabel(p.type, t)}</WholeWordText></View>
         {p.goal ? goalKeys(p.goal).map(g => (
-          <View key={g} style={s.otag}><Text style={s.otagText}>{t(g) || g}</Text></View>
+          <View key={g} style={s.otag}><WholeWordText style={s.otagText}>{t(g) || g}</WholeWordText></View>
         )) : null}
       </View>
       {/* A-42: only when Today would show this dose as actionable; Today runs the take. */}
       {onTake ? (
         <TouchableOpacity style={s.ptake} onPress={onTake} accessibilityRole="button">
-          <Text style={s.ptakeText} numberOfLines={1}>{t('today_mark_taken')}</Text>
+          <WholeWordText style={s.ptakeText} numberOfLines={1}>{t('today_mark_taken')}</WholeWordText>
         </TouchableOpacity>
       ) : null}
     </TouchableOpacity>
@@ -936,15 +937,15 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
       <View style={s.ptitle}>
         <View style={s.ptitleRow}>
           <View style={[s.ptitleDot, { backgroundColor: displayColor(p.color) || c.data }]} />
-          <Text style={s.ptitleMeta}>
+          <WholeWordText style={s.ptitleMeta}>
             {sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(p.dose, language)}\u00A0${unitText(p.dose_unit, language)}`}
-          </Text>
+          </WholeWordText>
         </View>
-        <Text style={s.ptitleName} accessibilityRole="header">{name}</Text>
+        <WholeWordText style={s.ptitleName} accessibilityRole="header">{name}</WholeWordText>
         <View style={s.tags}>
-          <View style={s.otag}><Text style={s.otagText}>{typeLabel(p.type, t)}</Text></View>
+          <View style={s.otag}><WholeWordText style={s.otagText}>{typeLabel(p.type, t)}</WholeWordText></View>
           {goals.map(g => (
-            <View key={g} style={s.otag}><Text style={s.otagText}>{t(g) || g}</Text></View>
+            <View key={g} style={s.otag}><WholeWordText style={s.otagText}>{t(g) || g}</WholeWordText></View>
           ))}
         </View>
       </View>
@@ -952,11 +953,11 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
 
       {ended ? (
         <View style={s.hobj}>
-          <Text style={s.hobjTitle}>{t('protocols_ended_on').replace('{date}', formatDate(new Date(p.ended_at || p.updated_at), language, 'dayMonth') || '')}</Text>
-          <Text style={s.hobjSub}>{t(p.type === 'oral' ? 'protocols_ended_page_body_oral' : 'protocols_ended_page_body')}</Text>
+          <WholeWordText style={s.hobjTitle}>{t('protocols_ended_on').replace('{date}', formatDate(new Date(p.ended_at || p.updated_at), language, 'dayMonth') || '')}</WholeWordText>
+          <WholeWordText style={s.hobjSub}>{t(p.type === 'oral' ? 'protocols_ended_page_body_oral' : 'protocols_ended_page_body')}</WholeWordText>
           {onRestart ? (
             <TouchableOpacity style={s.btnPrimary} onPress={() => onRestart(p)} accessibilityRole="button">
-              <Text style={s.btnPrimaryText}>{t('protocols_restart')}</Text>
+              <WholeWordText style={s.btnPrimaryText}>{t('protocols_restart')}</WholeWordText>
             </TouchableOpacity>
           ) : null}
         </View>
@@ -970,7 +971,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
       <RowsBlock s={s} title={t('protocols_step_schedule')} rows={scheduleRows} style={vialShown ? [s.blkD, s.blkNext] : s.blkD} />
       {!ended ? (
         <TouchableOpacity style={s.obtn2} onPress={() => openEdit(p, 4)} accessibilityRole="button">
-          <Text style={s.obtn2Text}>{t('protocols_add_reminder')}</Text>
+          <WholeWordText style={s.obtn2Text}>{t('protocols_add_reminder')}</WholeWordText>
         </TouchableOpacity>
       ) : null}
 
@@ -988,8 +989,8 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
 
       {ended ? (p.note ? (
         <View style={[s.blkD, s.blkNext]}>
-          <Text style={s.secth}>{t('protocols_notes')}</Text>
-          <Text style={s.noteRead}>{p.note}</Text>
+          <WholeWordText style={s.secth}>{t('protocols_notes')}</WholeWordText>
+          <WholeWordText style={s.noteRead}>{p.note}</WholeWordText>
         </View>
       ) : null) : (
       <NoteFrame saved={!!p.note} dirty={noteDirty} s={s} title={t('protocols_notes')} empty={t('protocols_notes_empty')}>
@@ -1007,10 +1008,10 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
         {noteDirty && (
           <View style={s.acts2}>
             <TouchableOpacity style={[s.btnSm, s.btnSec]} onPress={() => onDraft(p.id, null)} accessibilityRole="button">
-              <Text style={[s.btnSecText, s.btnSmText]}>{t('cancel')}</Text>
+              <WholeWordText style={[s.btnSecText, s.btnSmText]}>{t('cancel')}</WholeWordText>
             </TouchableOpacity>
             <TouchableOpacity style={[s.btnSm, s.btnPri]} onPress={saveNote} accessibilityRole="button">
-              <Text style={[s.btnPriText, s.btnSmText]}>{t('save')}</Text>
+              <WholeWordText style={[s.btnPriText, s.btnSmText]}>{t('save')}</WholeWordText>
             </TouchableOpacity>
           </View>
         )}
@@ -1019,13 +1020,13 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
 
       {endShown ? (
         <TouchableOpacity style={s.endRowBtn} onPress={() => onEndProtocol(p)} accessibilityRole="button">
-          <Text style={s.endRowText}>{t('end_protocol')}</Text>
+          <WholeWordText style={s.endRowText}>{t('end_protocol')}</WholeWordText>
         </TouchableOpacity>
       ) : null}
 
       {deleteProtocol ? (
         <TouchableOpacity style={s.dangerBtn} onPress={() => deleteProtocol(p.id, p)} accessibilityRole="button">
-          <Text style={s.dangerText}>{t('protocols_delete_title')}</Text>
+          <WholeWordText style={s.dangerText}>{t('protocols_delete_title')}</WholeWordText>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -1108,6 +1109,15 @@ export default function ProtocolsScreen() {
   // row. The label is measured uncapped (LineMeasure) and stops growing where the corner fits the row.
   const [addLabel, setAddLabel] = useState(null);
   const onAddLabel = (w, h) => { if (!addLabel || w !== addLabel.w || h !== addLabel.h) setAddLabel({ w, h }); };
+  // AS-22 (sim 2026-12-03, largest text size): the log card's Taken / Skipped / Missed stop growing at ONE
+  // size where the widest fits its column beside its dot (lib/searchCorner tabLabelCap); never under the
+  // default size. TRIO_DOT: the dot (heroDotSm) and its gap (trioLabelRow).
+  const [trioW, setTrioW] = useState(0);
+  const [trioWords, setTrioWords] = useState({});
+  const onTrioLayout = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== trioW) setTrioW(w); };
+  const onTrioWord = (k) => (w) => setTrioWords((m) => (m[k] === w ? m : { ...m, [k]: w }));
+  const trioCaps = PixelRatio.getFontScale() > 1 && trioW > 0 ? Object.values(trioWords).map((w) => tabLabelCap({ tabWidth: trioW - TRIO_DOT, labelWidth: w, fontScale: PixelRatio.getFontScale() })).filter((k) => k != null) : [];
+  const trioCap = trioCaps.length ? Math.min(...trioCaps) : undefined;
   const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabel && addLabel.w, labelHeight: addLabel && addLabel.h, fontScale: PixelRatio.getFontScale() }) || undefined;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -2896,7 +2906,7 @@ export default function ProtocolsScreen() {
   // The list's sort pills and cards, shared by the phone list and the book's left page.
   const sortPills = (
     <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={s.sortScroll} contentContainerStyle={s.sortRow}>
-      <Text style={s.sortLabel}>{t('protocols_sort_by')}</Text>
+      <WholeWordText style={s.sortLabel}>{t('protocols_sort_by')}</WholeWordText>
       {SORT_OPTIONS.map(o => (
         <Pill key={o.key} s={s} label={t(o.label)} on={sortBy === o.key} onPress={() => changeSort(o.key)} short />
       ))}
@@ -2910,7 +2920,7 @@ export default function ProtocolsScreen() {
         ['protocols_section_oral', oralProtocols],
       ].filter(([, list]) => list.length > 0).map(([key, list]) => (
         <View key={key} style={s.blk}>
-          <Text style={s.secth}>{t(key)}</Text>
+          <WholeWordText style={s.secth}>{t(key)}</WholeWordText>
           {list.map(renderCard)}
         </View>
       ))}
@@ -2921,10 +2931,10 @@ export default function ProtocolsScreen() {
   const emptyState = (
     <View style={s.emptyCard}>
       <FeatureIcon name="type_vial" size={40} color={colors.ink2} />
-      <Text style={s.emptyTitle}>{t('protocols_empty_title')}</Text>
-      <Text style={s.emptySub}>{t('protocols_empty_sub')}</Text>
+      <WholeWordText style={s.emptyTitle}>{t('protocols_empty_title')}</WholeWordText>
+      <WholeWordText style={s.emptySub}>{t('protocols_empty_sub')}</WholeWordText>
       <TouchableOpacity style={[s.btnPrimary, s.emptyBtn]} onPress={openAdd} accessibilityRole="button">
-        <Text style={s.btnPrimaryText}>{t('protocols_empty_btn')}</Text>
+        <WholeWordText style={s.btnPrimaryText}>{t('protocols_empty_btn')}</WholeWordText>
       </TouchableOpacity>
     </View>
   );
@@ -2945,12 +2955,12 @@ export default function ProtocolsScreen() {
             <TouchableOpacity style={s.endedOpen} onPress={() => openProtocolById(p.id)} accessibilityRole="button" accessibilityLabel={protocolName(p)}>
               <View style={[s.delRing, { borderColor: displayColor(p.color) || colors.ink3 }]} />
               <View style={s.delText}>
-                <Text style={s.delName} numberOfLines={2}>{protocolName(p)}</Text>
-                <Text style={s.delAgo}>{t('protocols_ended_on').replace('{date}', formatDate(new Date(p.ended_at || p.updated_at), language, 'dayMonth') || '')}</Text>
+                <WholeWordText style={s.delName} numberOfLines={2}>{protocolName(p)}</WholeWordText>
+                <WholeWordText style={s.delAgo}>{t('protocols_ended_on').replace('{date}', formatDate(new Date(p.ended_at || p.updated_at), language, 'dayMonth') || '')}</WholeWordText>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => askRestart(p)} style={s.restoreBtn} accessibilityRole="button" accessibilityLabel={`${t('protocols_restart')} ${protocolName(p)}`}>
-              <Text style={s.restoreBtnText}>{t('protocols_restart')}</Text>
+              <WholeWordText style={s.restoreBtnText}>{t('protocols_restart')}</WholeWordText>
             </TouchableOpacity>
             {/* The Recently deleted row's trash (round 4): Delete protocol → Recently deleted */}
             <TouchableOpacity
@@ -3024,8 +3034,8 @@ export default function ProtocolsScreen() {
                 <View style={[s.delCheck, on && s.delCheckOn]}>{on ? <CheckMark size={16} color={colors.onInk} /> : null}</View>
                 <View style={[s.delRing, { borderColor: displayColor(p.color) || colors.ink3 }]} />
                 <View style={s.delText}>
-                  <Text style={s.delName} numberOfLines={2}>{protocolName(p)}</Text>
-                  <Text style={s.delAgo}>{deletedAgo(p)}</Text>
+                  <WholeWordText style={s.delName} numberOfLines={2}>{protocolName(p)}</WholeWordText>
+                  <WholeWordText style={s.delAgo}>{deletedAgo(p)}</WholeWordText>
                 </View>
               </TouchableOpacity>
             );
@@ -3034,11 +3044,11 @@ export default function ProtocolsScreen() {
             <View key={p.id} style={[s.delRow, idx > 0 && s.delRowLine]}>
               <View style={[s.delRing, { borderColor: displayColor(p.color) || colors.ink3 }]} />
               <View style={s.delText}>
-                <Text style={s.delName} numberOfLines={2}>{protocolName(p)}</Text>
-                <Text style={s.delAgo}>{deletedAgo(p)}</Text>
+                <WholeWordText style={s.delName} numberOfLines={2}>{protocolName(p)}</WholeWordText>
+                <WholeWordText style={s.delAgo}>{deletedAgo(p)}</WholeWordText>
               </View>
               <TouchableOpacity onPress={() => restoreProtocol(p.id)} style={s.restoreBtn} accessibilityRole="button">
-                <Text style={s.restoreBtnText}>{t('protocols_restore')}</Text>
+                <WholeWordText style={s.restoreBtnText}>{t('protocols_restore')}</WholeWordText>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => confirmPermanentDelete(p)}
@@ -3061,7 +3071,7 @@ export default function ProtocolsScreen() {
   const archiveZone = endedSection || deletedSection ? (
     <View style={s.archive} onLayout={(e) => { landY.current.archive = e.nativeEvent.layout.y; setLandTick((n) => n + 1); }}>
       <View style={s.archiveHead}>
-        <Text style={s.archiveLabel} accessibilityRole="header">{t('protocols_archive')}</Text>
+        <WholeWordText style={s.archiveLabel} accessibilityRole="header">{t('protocols_archive')}</WholeWordText>
         <View style={s.archiveRule} />
       </View>
       <View style={s.archiveBlock}>
@@ -3101,8 +3111,8 @@ export default function ProtocolsScreen() {
     <TouchableOpacity style={s.aiDoor} onPress={() => openAssistant(door)} accessibilityRole="button">
       <View style={s.aiDoorIcon}><FeatureIcon name="ai_spark" size={22} color={colors.ink2} /></View>
       <View style={s.aiDoorText}>
-        <Text style={s.aiDoorTitle}>{t(`ap_title_${door}`)}</Text>
-        <Text style={s.aiDoorSub}>{t(sub)}</Text>
+        <WholeWordText style={s.aiDoorTitle}>{t(`ap_title_${door}`)}</WholeWordText>
+        <WholeWordText style={s.aiDoorSub}>{t(sub)}</WholeWordText>
       </View>
       {extra}
     </TouchableOpacity>
@@ -3168,7 +3178,7 @@ export default function ProtocolsScreen() {
               <View style={[s.header, s.headerEnd]}>
                 {!isEnded(bookProtocol) ? (
                   <TouchableOpacity style={s.addBtn} onPress={() => { claimBookProtocol(bookProtocol.id); openEdit(bookProtocol); }} accessibilityRole="button">
-                    <Text style={s.addBtnText}>{t('protocols_edit')}</Text>
+                    <WholeWordText style={s.addBtnText}>{t('protocols_edit')}</WholeWordText>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -3187,18 +3197,18 @@ export default function ProtocolsScreen() {
           <>
             <TouchableOpacity style={s.backBtn} onPress={closeProtocol} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <View style={s.backChev}><RowChevron color={colors.ink} /></View>
-              <Text style={s.backText}>{t('today_protocols')}</Text>
+              <WholeWordText style={s.backText}>{t('today_protocols')}</WholeWordText>
             </TouchableOpacity>
             {!isEnded(openProtocol) ? (
               <TouchableOpacity style={s.addBtn} onPress={() => openEdit(openProtocol)} accessibilityRole="button">
-                <Text style={s.addBtnText}>{t('protocols_edit')}</Text>
+                <WholeWordText style={s.addBtnText}>{t('protocols_edit')}</WholeWordText>
               </TouchableOpacity>
             ) : null}
           </>
         ) : view === 'list' ? (
           <TouchableOpacity style={s.backBtn} onPress={() => setShowList(false)} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <View style={s.backChev}><RowChevron color={colors.ink} /></View>
-            <Text style={s.backText}>{t('protocols_title')}</Text>
+            <WholeWordText style={s.backText}>{t('protocols_title')}</WholeWordText>
           </TouchableOpacity>
         ) : (
           <>
@@ -3228,21 +3238,21 @@ export default function ProtocolsScreen() {
                   <RowChevron color={colors.tick} />
                 </View>
                 <View style={s.heroBig}>
-                  <Text style={s.heroNum}>{protocols.length}</Text>
-                  <Text style={s.heroUnit}>{t('protocols_active')}</Text>
+                  <WholeWordText style={s.heroNum}>{protocols.length}</WholeWordText>
+                  <WholeWordText style={s.heroUnit}>{t('protocols_active')}</WholeWordText>
                 </View>
                 <View style={s.heroNames}>
                   {protocols.map(p => (
                     <View key={p.id} style={s.heroNameRow}>
                       <View style={[s.heroDot, { backgroundColor: displayColor(p.color) || colors.data }]} />
-                      <Text style={s.heroName}>{p.compound_id ? t(p.compound_id) : p.name}</Text>
+                      <WholeWordText style={s.heroName}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
                     </View>
                   ))}
                 </View>
                 {low.length > 0 && (
                   <View style={s.heroLowRow}>
                     <View style={[s.heroDot, { backgroundColor: colors.attention }]} />
-                    <Text style={s.heroLow}>{t('today_alert_supply_list').replace('{names}', low.join(', '))}</Text>
+                    <WholeWordText style={s.heroLow}>{t('today_alert_supply_list').replace('{names}', low.join(', '))}</WholeWordText>
                   </View>
                 )}
               </TouchableOpacity>
@@ -3254,16 +3264,17 @@ export default function ProtocolsScreen() {
                 </View>
                 <View style={s.trio}>
                   {[['Taken', 'log_taken', colors.ok], ['Skipped', 'log_skipped', colors.ink2], ['Missed', 'log_missed', colors.risk]].map(([k, key, col]) => (
-                    <View key={k} style={s.trioCell}>
-                      <Text style={s.trioNum}>{logCounts[k]}</Text>
+                    <View key={k} style={s.trioCell} onLayout={k === 'Taken' ? onTrioLayout : undefined}>
+                      <WholeWordText style={s.trioNum}>{logCounts[k]}</WholeWordText>
                       <View style={s.trioLabelRow}>
                         <View style={[s.heroDotSm, { backgroundColor: col }]} />
-                        <Text style={s.trioLabel}>{t(key)}</Text>
+                        <Text style={s.trioLabel} maxFontSizeMultiplier={trioCap}>{t(key)}</Text>
+                        {PixelRatio.getFontScale() > 1 ? <LineMeasure text={t(key)} style={s.trioLabel} onWidth={onTrioWord(k)} /> : null}
                       </View>
                     </View>
                   ))}
                 </View>
-                {lastLine ? <Text style={s.heroLast}>{lastLine}</Text> : null}
+                {lastLine ? <WholeWordText style={s.heroLast}>{lastLine}</WholeWordText> : null}
               </TouchableOpacity>
             </View>
           );
@@ -3271,7 +3282,7 @@ export default function ProtocolsScreen() {
 
         {view === 'list' && (
           <View style={s.hrow}>
-            <Text style={s.listTitle} accessibilityRole="header">{t('today_protocols')}</Text>
+            <WholeWordText style={s.listTitle} accessibilityRole="header">{t('today_protocols')}</WholeWordText>
             {addButton}
           </View>
         )}
@@ -3395,12 +3406,12 @@ export default function ProtocolsScreen() {
                 {!editingId && (
                   <>
                     {aiDoor(firstDoor, firstDoor === 'build' ? 'ap_door_build_sub' : 'ap_door_finish_sub')}
-                    {firstDoor === 'build' && <Text style={[s.footC3, s.flush, s.aiDoorOr]}>{t('ap_door_or_form')}</Text>}
+                    {firstDoor === 'build' && <WholeWordText style={[s.footC3, s.flush, s.aiDoorOr]}>{t('ap_door_or_form')}</WholeWordText>}
                   </>
                 )}
                 <View style={s.wt}>
-                  <Text style={s.wtTitle}>{editingId ? t('protocols_edit_compound') : t('protocols_step_name')}</Text>
-                  <Text style={s.wtSub}>{t('protocols_step_name_sub')}</Text>
+                  <WholeWordText style={s.wtTitle}>{editingId ? t('protocols_edit_compound') : t('protocols_step_name')}</WholeWordText>
+                  <WholeWordText style={s.wtSub}>{t('protocols_step_name_sub')}</WholeWordText>
                 </View>
 
                 <Fld s={s} label={t('protocols_type')}>
@@ -3428,8 +3439,8 @@ export default function ProtocolsScreen() {
                           accessibilityState={{ selected: on }}
                         >
                           <FeatureIcon name={typeOpt.icon} size={26} color={on ? colors.ink : colors.ink2} />
-                          <Text style={[s.tileLabel, on && s.tileLabelOn]}>{typeOpt.label}</Text>
-                          <Text style={s.tileSub}>{typeOpt.sub}</Text>
+                          <WholeWordText style={[s.tileLabel, on && s.tileLabelOn]}>{typeOpt.label}</WholeWordText>
+                          <WholeWordText style={s.tileSub}>{typeOpt.sub}</WholeWordText>
                         </TouchableOpacity>
                       );
                     })}
@@ -3438,10 +3449,10 @@ export default function ProtocolsScreen() {
 
                 <Fld s={s} label={t('protocols_compound_name')}>
                   {compoundId && BLEND_IDS.includes(compoundId) && (
-                    <Text style={s.footC2}>{t('blend_curve_note')}</Text>
+                    <WholeWordText style={s.footC2}>{t('blend_curve_note')}</WholeWordText>
                   )}
                   {compoundId && compoundId.startsWith('rtu_insulin_') && (
-                    <Text style={s.footC2}>{t('insulin_no_curve_note')}</Text>
+                    <WholeWordText style={s.footC2}>{t('insulin_no_curve_note')}</WholeWordText>
                   )}
                   <WInput
                     s={s} c={colors}
@@ -3477,9 +3488,9 @@ export default function ProtocolsScreen() {
                               onPressIn={() => selectCompound(item)}
                             >
                               <View style={s.suggMain}>
-                                <Text style={s.suggText}>{item.label}</Text>
+                                <WholeWordText style={s.suggText}>{item.label}</WholeWordText>
                                 {comp && (
-                                  <Text style={s.suggSub}>{comp} · {t('blend_varies_hint')}</Text>
+                                  <WholeWordText style={s.suggSub}>{comp} · {t('blend_varies_hint')}</WholeWordText>
                                 )}
                               </View>
                               {compoundId === item.key ? <CheckMark size={18} color={colors.ink} /> : null}
@@ -3488,7 +3499,7 @@ export default function ProtocolsScreen() {
                         })}
                         {sugg.length > 8 && (
                           <View style={[s.suggRow, s.suggSep]}>
-                            <Text style={s.suggSub}>+{sugg.length - 8} {t('protocols_more_results')}</Text>
+                            <WholeWordText style={s.suggSub}>+{sugg.length - 8} {t('protocols_more_results')}</WholeWordText>
                           </View>
                         )}
                         {showAdd && (
@@ -3496,9 +3507,9 @@ export default function ProtocolsScreen() {
                             style={[s.suggRow, sugg.length > 0 && s.suggSep]}
                             onPressIn={addCustomCompound}
                           >
-                            <Text style={s.suggAdd}>
+                            <WholeWordText style={s.suggAdd}>
                               {t('protocols_add_custom').replace('{name}', searchQuery.trim())}
-                            </Text>
+                            </WholeWordText>
                           </TouchableOpacity>
                         )}
                       </View>
@@ -3507,9 +3518,9 @@ export default function ProtocolsScreen() {
                 </Fld>
 
                 {name && !compoundId ? (
-                  <Text style={[s.footAttn, s.flush]}>{t('protocols_custom_hint')}</Text>
+                  <WholeWordText style={[s.footAttn, s.flush]}>{t('protocols_custom_hint')}</WholeWordText>
                 ) : null}
-                <Text style={[s.footC3, s.flush]}>{t('protocols_spelling_note')}</Text>
+                <WholeWordText style={[s.footC3, s.flush]}>{t('protocols_spelling_note')}</WholeWordText>
 
                 {/* PQ-1: "Para que você usa {produto}?" right after the product, once one is chosen. */}
                 {name ? (
@@ -3528,13 +3539,13 @@ export default function ProtocolsScreen() {
                 <>
                   {!editingId && aiDoor('finish', 'ap_door_finish_sub')}
                   <View style={s.wt}>
-                    <Text style={s.wtTitle}>{t('protocols_step_color')}</Text>
-                    <Text style={s.wtSub}>{t('protocols_step_color_sub')}</Text>
+                    <WholeWordText style={s.wtTitle}>{t('protocols_step_color')}</WholeWordText>
+                    <WholeWordText style={s.wtSub}>{t('protocols_step_color_sub')}</WholeWordText>
                   </View>
                   <View style={s.prev}>
                     <View style={[s.prevDot, { backgroundColor: color }]} />
-                    <Text style={s.prevName}>{name || t('protocols_your_compound')}</Text>
-                    {colorNameKey(color) ? <Text style={s.prevSub}>{t(colorNameKey(color))}</Text> : null}
+                    <WholeWordText style={s.prevName}>{name || t('protocols_your_compound')}</WholeWordText>
+                    {colorNameKey(color) ? <WholeWordText style={s.prevSub}>{t(colorNameKey(color))}</WholeWordText> : null}
                   </View>
                   <View style={s.swatches}>
                     {PALETTE.map(({ hex: col }) => {
@@ -3560,11 +3571,11 @@ export default function ProtocolsScreen() {
                   {usedColors.size > 0 && (
                     <View style={s.legendRow}>
                       <View style={[s.usedMk, s.usedMkInline]} />
-                      <Text style={[s.footC2, s.flush, { flex: 1 }]}>{t('protocols_color_in_use_legend').replace(/^●\s*/, '')}</Text>
+                      <WholeWordText style={[s.footC2, s.flush, { flex: 1 }]}>{t('protocols_color_in_use_legend').replace(/^●\s*/, '')}</WholeWordText>
                     </View>
                   )}
                   {usedColors.has(color) && <WarnBox s={s} text={t('protocols_color_dup_warning')} />}
-                  <Text style={[s.footC2, s.flush]}>{t('protocols_color_tip')}</Text>
+                  <WholeWordText style={[s.footC2, s.flush]}>{t('protocols_color_tip')}</WholeWordText>
                 </>
               );
             })()}
@@ -3573,8 +3584,8 @@ export default function ProtocolsScreen() {
               <>
                 {!editingId && aiDoor('dose', 'ap_door_dose_sub')}
                 <View style={s.wt}>
-                  <Text style={s.wtTitle}>{t('protocols_step_dose')}</Text>
-                  <Text style={s.wtSub}>{t('protocols_step_dose_sub')}</Text>
+                  <WholeWordText style={s.wtTitle}>{t('protocols_step_dose')}</WholeWordText>
+                  <WholeWordText style={s.wtSub}>{t('protocols_step_dose_sub')}</WholeWordText>
                 </View>
 
                 {type !== 'oral' && vialScanned && <WarnBox s={s} text={t('vial_scan_review')} />}
@@ -3591,9 +3602,9 @@ export default function ProtocolsScreen() {
                     ) : (
                       <FeatureIcon name="scan" size={20} color={colors.ink} />
                     )}
-                    <Text style={s.obtn2Text}>
+                    <WholeWordText style={s.obtn2Text}>
                       {vialScanning ? t('vial_scan_scanning') : t('vial_scan_cta')}
-                    </Text>
+                    </WholeWordText>
                   </TouchableOpacity>
                 )}
 
@@ -3683,7 +3694,7 @@ export default function ProtocolsScreen() {
                             placeholderTextColor={colors.ink3}
                             textAlign="center"
                           />
-                          <Text style={s.stepperValUnit}>ml</Text>
+                          <WholeWordText style={s.stepperValUnit}>ml</WholeWordText>
                         </View>
                         <TouchableOpacity style={s.stepperBtn} onPress={() => adjustWater(1)} accessibilityRole="button" accessibilityLabel="+0.5 ml">
                           <StepGlyph plus color={colors.ink} />
@@ -3710,19 +3721,19 @@ export default function ProtocolsScreen() {
                       return (
                         <View style={s.fold2}>
                           <TouchableOpacity style={s.foldHead} onPress={() => setIuOpen(v => !v)} accessibilityRole="button" accessibilityState={{ expanded: iuOpen }}>
-                            <Text style={s.foldTitle}>{t('protocols_iu_label')}</Text>
+                            <WholeWordText style={s.foldTitle}>{t('protocols_iu_label')}</WholeWordText>
                             <FoldChevron open={iuOpen} color={colors.ink3} />
                           </TouchableOpacity>
                           {iuOpen && (
                             <>
-                              <Text style={[s.footC2, s.flush]}>{t('protocols_iu_hint')}</Text>
+                              <WholeWordText style={[s.footC2, s.flush]}>{t('protocols_iu_hint')}</WholeWordText>
                               <View style={s.inrow}>
                                 <WInput s={s} c={colors} style={s.inrowInput} placeholder={`${t('protocols_eg')} 10`} keyboardType="numeric" value={iuInput} onChangeText={setIuInput} />
                                 <Text style={s.bodyC2}>u</Text>
                               </View>
                               {parts && (
                                 <View style={s.inrow}>
-                                  <Text style={s.iuEquiv}>{`${iuInput} u = ${decimalText(parts.mcg, language)} mcg (${decimalText(parts.mg, language)} mg)`}</Text>
+                                  <WholeWordText style={s.iuEquiv}>{`${iuInput} u = ${decimalText(parts.mcg, language)} mcg (${decimalText(parts.mg, language)} mg)`}</WholeWordText>
                                   <Pill
                                     s={s}
                                     label={t('protocols_iu_use')}
@@ -3789,10 +3800,10 @@ export default function ProtocolsScreen() {
                 {showLiveDraw && (
                   <View style={s.live} onLayout={(e) => setLiveW(e.nativeEvent.layout.width)}>
                     <View style={s.drawHead}>
-                      <Text style={s.drawLabel}>{t('protocols_syringe_draw_to')}</Text>
+                      <WholeWordText style={s.drawLabel}>{t('protocols_syringe_draw_to')}</WholeWordText>
                       <View style={s.bigRow}>
-                        <Text style={[s.drawBig, drawOver && s.drawBigRisk]}>{decimalText(drawLive.ml ? trimZeros(drawLive.value) : drawLive.value, language)}</Text>
-                        <Text style={s.drawBigUnit}>{drawLive.ml ? 'ml' : t('protocols_units')}</Text>
+                        <WholeWordText style={[s.drawBig, drawOver && s.drawBigRisk]}>{decimalText(drawLive.ml ? trimZeros(drawLive.value) : drawLive.value, language)}</WholeWordText>
+                        <WholeWordText style={s.drawBigUnit}>{drawLive.ml ? 'ml' : t('protocols_units')}</WholeWordText>
                       </View>
                     </View>
                     {liveW > 0 && (
@@ -3800,13 +3811,13 @@ export default function ProtocolsScreen() {
                         <SyringeScale units={Number(drawUnits)} size={syringeSize} width={liveW - 36} />
                       </Pressable>
                     )}
-                    {!drawLive.ml && <Text style={s.liveMl}>{decimalText(trimZeros(drawML), language)} ml</Text>}
+                    {!drawLive.ml && <WholeWordText style={s.liveMl}>{decimalText(trimZeros(drawML), language)} ml</WholeWordText>}
                     {!drawOver && smallDraw(drawUnits, syringeSize) && (
-                      <Text style={s.smallDraw}>{t('protocols_small_draw').replace('{u}', decimalText(drawUnits, language))}</Text>
+                      <WholeWordText style={s.smallDraw}>{t('protocols_small_draw').replace('{u}', decimalText(drawUnits, language))}</WholeWordText>
                     )}
                     {drawOver && (
                       <Pressable style={[s.warnbox, s.warnboxRisk]} onPress={() => setExplainerOpen(true)} accessibilityRole="button">
-                        <Text style={[s.warnText, s.warnTextRisk]}>{drawExceedsMsg}</Text>
+                        <WholeWordText style={[s.warnText, s.warnTextRisk]}>{drawExceedsMsg}</WholeWordText>
                         <View style={s.warnLinks}>
                           <View style={s.warnLinkRow}><DecoratedText style={s.warnLink}>{t('ap_why')}</DecoratedText><RowChevron color={colors.risk} /></View>
                           <TouchableOpacity style={s.warnLinkRow} onPress={() => openAssistant('fit')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }}>
@@ -3826,10 +3837,10 @@ export default function ProtocolsScreen() {
                     <View style={s.live}>
                       {canShowAmount ? (
                         <>
-                          <Text style={s.drawLabel}>{t('protocols_syringe_based_on')}</Text>
+                          <WholeWordText style={s.drawLabel}>{t('protocols_syringe_based_on')}</WholeWordText>
                           <View style={s.bigRow}>
-                            <Text style={s.drawBig}>{servingText(r.unitsNeeded, language)}</Text>
-                            <Text style={s.drawBigUnit}>{unitWord(r.unitsNeeded)}</Text>
+                            <WholeWordText style={s.drawBig}>{servingText(r.unitsNeeded, language)}</WholeWordText>
+                            <WholeWordText style={s.drawBigUnit}>{unitWord(r.unitsNeeded)}</WholeWordText>
                           </View>
                         </>
                       ) : (
@@ -3841,14 +3852,14 @@ export default function ProtocolsScreen() {
                         />
                       )}
                       {r.nearest && (
-                        <Text style={s.nearest}>
+                        <WholeWordText style={s.nearest}>
                           {r.nearest.lowUnits != null ? <>{servingText(r.nearest.lowUnits, language)}{'\u00A0'}{unitWord(r.nearest.lowUnits)} = {decimalText(r.nearest.lowDose, language)}{'\u00A0'}{unitText(doseUnit, language)} · </> : null}{servingText(r.nearest.highUnits, language)}{'\u00A0'}{unitWord(r.nearest.highUnits)} = {decimalText(r.nearest.highDose, language)}{'\u00A0'}{unitText(doseUnit, language)}
-                        </Text>
+                        </WholeWordText>
                       )}
                     </View>
                   );
                 })()}
-                <Text style={[s.footC3, s.flush]}>{t('protocols_calc_disclaimer')}</Text>
+                <WholeWordText style={[s.footC3, s.flush]}>{t('protocols_calc_disclaimer')}</WholeWordText>
               </>
             )}
 
@@ -3856,8 +3867,8 @@ export default function ProtocolsScreen() {
               <>
                 {!editingId && aiDoor('finish', 'ap_door_finish_sub')}
                 <View style={s.wt}>
-                  <Text style={s.wtTitle}>{t('protocols_step_schedule')}</Text>
-                  <Text style={s.wtSub}>{t('protocols_step_schedule_sub')}</Text>
+                  <WholeWordText style={s.wtTitle}>{t('protocols_step_schedule')}</WholeWordText>
+                  <WholeWordText style={s.wtSub}>{t('protocols_step_schedule_sub')}</WholeWordText>
                 </View>
 
                 {/* 1 — First dose: quick pick, then custom date below */}
@@ -3876,7 +3887,7 @@ export default function ProtocolsScreen() {
                 <Fld s={s} label={t('protocols_start_date')}>
                   <TouchableOpacity style={s.pickbtn} onPress={() => setShowStartPicker(v => !v)} accessibilityRole="button">
                     <FeatureIcon name="calendar" size={18} color={colors.ink} />
-                    <Text style={s.pickText}>{formatStartDate(startDate)}</Text>
+                    <WholeWordText style={s.pickText}>{formatStartDate(startDate)}</WholeWordText>
                   </TouchableOpacity>
                   {!iosPicker && showStartPicker && (
                     <SystemPicker
@@ -3908,7 +3919,7 @@ export default function ProtocolsScreen() {
                   />
                   {(customIntervalOpen || intervalDays !== 1) && (
                     <View style={[s.inrow, s.inrowLead]}>
-                      <Text style={s.bodyInk}>{t('protocols_every_word')}</Text>
+                      <WholeWordText style={s.bodyInk}>{t('protocols_every_word')}</WholeWordText>
                       <WInput
                         s={s} c={colors}
                         style={s.intervalInput}
@@ -3923,7 +3934,7 @@ export default function ProtocolsScreen() {
                           if (Number.isFinite(n) && n > 0) handleIntervalChange(n);
                         }}
                       />
-                      <Text style={s.bodyInk}>{t('protocols_days_word')}</Text>
+                      <WholeWordText style={s.bodyInk}>{t('protocols_days_word')}</WholeWordText>
                     </View>
                   )}
                 </Fld>
@@ -3949,15 +3960,15 @@ export default function ProtocolsScreen() {
                       <TouchableOpacity key={idx} style={s.pickbtn} onPress={() => openTimePicker(idx)} accessibilityRole="button" accessibilityLabel={timeRowLabel(rt, idx, reminderTimes.length, t, formatTimeAMPM)}>
                         <FeatureIcon name="clock" size={18} color={colors.ink} />
                         {reminderTimes.length > 1 && (
-                          <Text style={s.pickTextC2}>{t('protocols_dose_label')} {idx + 1}</Text>
+                          <WholeWordText style={s.pickTextC2}>{t('protocols_dose_label')} {idx + 1}</WholeWordText>
                         )}
                         {/* An empty slot (MF-6): "—" and "Escolha o horário" in the placeholder grey. */}
                         {isClockTime(rt) ? (
-                          <Text style={s.pickTime}>{formatTimeAMPM(rt)}</Text>
+                          <WholeWordText style={s.pickTime}>{formatTimeAMPM(rt)}</WholeWordText>
                         ) : (
                           <>
                             <Text style={s.pickTime}>—</Text>
-                            <Text style={s.pickPh} numberOfLines={1}>{t('protocols_time_missing_title')}</Text>
+                            <WholeWordText style={s.pickPh} numberOfLines={1}>{t('protocols_time_missing_title')}</WholeWordText>
                           </>
                         )}
                       </TouchableOpacity>
@@ -4002,8 +4013,8 @@ export default function ProtocolsScreen() {
               <>
                 {aiDoor('finish', 'ap_door_finish_sub')}
                 <View style={s.wt}>
-                  <Text style={s.wtTitle}>{t('protocols_step_vial')}</Text>
-                  <Text style={s.wtSub}>{t('protocols_step_vial_sub')}</Text>
+                  <WholeWordText style={s.wtTitle}>{t('protocols_step_vial')}</WholeWordText>
+                  <WholeWordText style={s.wtSub}>{t('protocols_step_vial_sub')}</WholeWordText>
                 </View>
                 {!skipVial ? (
                   <>
@@ -4014,7 +4025,7 @@ export default function ProtocolsScreen() {
                         ))}
                       </ScrollView>
                       <View style={s.inrow}>
-                      <Text style={s.bodyC2}>{t('protocols_mix_day')}</Text>
+                      <WholeWordText style={s.bodyC2}>{t('protocols_mix_day')}</WholeWordText>
                       <WInput
                         s={s} c={colors}
                         style={s.dayInput}
@@ -4073,7 +4084,7 @@ export default function ProtocolsScreen() {
           <View style={s.wfoot}>
             {step > 1 ? (
               <TouchableOpacity style={[s.btn, s.btnSec, s.wfootSide]} onPress={() => setStep(step - 1)} accessibilityRole="button">
-                <Text style={s.btnSecText}>{t('back')}</Text>
+                <WholeWordText style={s.btnSecText}>{t('back')}</WholeWordText>
               </TouchableOpacity>
             ) : <View style={s.wfootSide} />}
             {step < totalSteps ? (
@@ -4082,11 +4093,11 @@ export default function ProtocolsScreen() {
                 onPress={goNext}
                 accessibilityRole="button"
               >
-                <Text style={step === 3 && doseStepBlocked ? s.btnBlockedText : s.btnPriText}>{t('next')}</Text>
+                <WholeWordText style={step === 3 && doseStepBlocked ? s.btnBlockedText : s.btnPriText}>{t('next')}</WholeWordText>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity style={[s.btn, s.wfootMain, s.btnPri]} onPress={saveProtocol} disabled={saving} accessibilityRole="button">
-                <Text style={s.btnPriText}>{saving ? t('protocols_saving') : t('save')}</Text>
+                <WholeWordText style={s.btnPriText}>{saving ? t('protocols_saving') : t('save')}</WholeWordText>
               </TouchableOpacity>
             )}
           </View>

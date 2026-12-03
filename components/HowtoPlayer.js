@@ -16,6 +16,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { formatDuration, swipeCloses } from '../lib/howtoVideos';
 import FeatureIcon from './FeatureIcon';
 
+import WholeWordText from './WholeWordText';
 
 export default function HowtoPlayer({ video, title, onClose, onFinished, onFailed }) {
   const { useVideoPlayer, VideoView } = require('expo-video'); // only rendered when the module exists (lib/howtoRuntime)
@@ -94,7 +95,7 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
           >
             <FeatureIcon name="close" size={22} color={p.ink} />
           </TouchableOpacity>
-          <Text style={s.title} numberOfLines={2} accessibilityRole="header">{title}</Text>
+          <WholeWordText style={s.title} numberOfLines={2} accessibilityRole="header">{title}</WholeWordText>
           <View style={s.xSpace} />
         </View>
 
@@ -107,7 +108,7 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
             <View style={[s.fill, { width: `${pct * 100}%` }]} />
           </View>
           <View style={s.controls}>
-            <Text style={s.time}>{formatDuration(time)}</Text>
+            <WholeWordText style={s.time}>{formatDuration(time)}</WholeWordText>
             <TouchableOpacity
               onPress={toggle}
               style={s.pp}
@@ -120,9 +121,9 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
                   : <Path d="M8 5.5v13l10.5-6.5z" fill={p.onInk} />}
               </Svg>
             </TouchableOpacity>
-            <Text style={[s.time, s.timeEnd]}>{formatDuration(total)}</Text>
+            <WholeWordText style={[s.time, s.timeEnd]}>{formatDuration(total)}</WholeWordText>
           </View>
-          <Text style={s.foot}>{t('howto_example')}</Text>
+          <WholeWordText style={s.foot}>{t('howto_example')}</WholeWordText>
         </View>
       </View>
     </Modal>

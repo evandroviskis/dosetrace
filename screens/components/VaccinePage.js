@@ -17,6 +17,7 @@ import { useTheme } from '../../lib/theme';
 import { CONTENT_MAX_WIDTH } from '../../lib/responsive';
 
 import { formatDate as localeDate } from '../../lib/localeFormat';
+import WholeWordText from '../../components/WholeWordText';
 
 // The read rows, in the add/edit sheet's order: only the fields with a value. `label` is the
 // sheet's own i18n key; dates are formatted by the caller. Pure (tested in bookBody.test.js).
@@ -52,9 +53,9 @@ export default function VaccinePage({ vaccine, onEdit }) {
     <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={[s.centered, s.scrollPad]}>
       {/* BK-21: the title is the first thing the screen reader reaches on this page. */}
       <View style={s.titleRow}>
-        <Text style={[s.screenTitle, s.grow]} accessibilityRole="header">{vaccine.name}</Text>
+        <WholeWordText style={[s.screenTitle, s.grow]} accessibilityRole="header">{vaccine.name}</WholeWordText>
         <TouchableOpacity style={s.editBtn} onPress={onEdit} accessibilityRole="button">
-          <Text style={s.editBtnText}>{t('protocols_edit')}</Text>
+          <WholeWordText style={s.editBtnText}>{t('protocols_edit')}</WholeWordText>
         </TouchableOpacity>
       </View>
 
@@ -62,19 +63,19 @@ export default function VaccinePage({ vaccine, onEdit }) {
         <View style={s.list}>
           {rows.map((r, i) => (r.long ? (
             <View key={r.label} style={[s.liLong, i > 0 && s.liLine]}>
-              <Text style={s.sec}>{t(r.label)}</Text>
-              <Text style={s.body}>{r.value}</Text>
+              <WholeWordText style={s.sec}>{t(r.label)}</WholeWordText>
+              <WholeWordText style={s.body}>{r.value}</WholeWordText>
             </View>
           ) : (
             <View key={r.label} style={[s.li, i > 0 && s.liLine]}>
-              <Text style={[s.sec, s.label]}>{t(r.label)}</Text>
-              <Text style={[s.body, s.val, s.tnum]}>{r.date ? formatDate(r.value) : r.value}</Text>
+              <WholeWordText style={[s.sec, s.label]}>{t(r.label)}</WholeWordText>
+              <WholeWordText style={[s.body, s.val, s.tnum]}>{r.date ? formatDate(r.value) : r.value}</WholeWordText>
             </View>
           )))}
         </View>
       )}
 
-      <Text style={[s.foot, s.padX]}>{t('vax_disclaimer')}</Text>
+      <WholeWordText style={[s.foot, s.padX]}>{t('vax_disclaimer')}</WholeWordText>
     </ScrollView>
   );
 }

@@ -98,7 +98,7 @@ test('WT-4: the chart draws the average strong and each weigh-in faint', () => {
 test('WT-5: the estimated burn says when it is measured', () => {
   const i = CALC.indexOf('const heroPart = (');
   const hero = CALC.slice(i, CALC.indexOf('// Your target (PO-4)', i));
-  assert.match(hero, /plan && !scoreCheck \? \(\s*<Text style=\{s\.foot2\}>\{t\('cal_burn_measured_when'\)\}<\/Text>/);
+  assert.match(hero, /plan && !scoreCheck \? \(\s*<(?:Text|WholeWordText) style=\{s\.foot2\}>\{t\('cal_burn_measured_when'\)\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('WT-6: a fixed link opens the FAQ at Your weight', () => {

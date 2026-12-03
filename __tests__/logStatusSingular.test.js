@@ -26,7 +26,7 @@ test('rows and the dose sheet use the singular words; the counts keep the plural
   assert.match(src, /function statusWord\(outcome\)/);
   assert.match(src, /\{statusWord\(log\.outcome\)\}/);
   assert.match(src, /\{statusWord\(shownSheet\.outcome\)\}/);
-  assert.match(src, /<Text style=\{s\.trioCap\}>\{outcomeLabel\(c\.key\)\}<\/Text>/);
+  assert.match(src, /<(?:Text|WholeWordText) style=\{s\.trioCap\}>\{outcomeLabel\(c\.key\)\}<\/(?:Text|WholeWordText)>/);
 });
 
 // Founder 2026-10-02 ("troca os outros também"): the counts and the filter bar of the Dose log

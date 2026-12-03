@@ -37,7 +37,7 @@ test('the changed files parse and draw no raw colour', () => {
     assert.doesNotMatch(src, /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/, 'raw hex');
     assert.doesNotMatch(src, /'(white|black)'/, 'named colour');
   }
-  assert.doesNotMatch(SCREEN, /›<\/Text>|‹ \{t\(/, 'no text arrows left on My Protocols');
+  assert.doesNotMatch(SCREEN, /›<\/(?:Text|WholeWordText)>|‹ \{t\(/, 'no text arrows left on My Protocols');
 });
 
 test('part 1: heroes — drawn arrows, ink2 icons, 14 under the title, Last line', () => {
@@ -50,7 +50,7 @@ test('part 1: heroes — drawn arrows, ink2 icons, 14 under the title, Last line
   assert.match(style(SCREEN, 'heroLowRow'), /gap: 8/);
   assert.match(style(SCREEN, 'heroLow'), /color: c\.ink,/);
   assert.match(style(SCREEN, 'trioLabelRow'), /gap: 6/);
-  assert.match(SCREEN, /\{lastLine \? <Text style=\{s\.heroLast\}>\{lastLine\}<\/Text> : null\}/);
+  assert.match(SCREEN, /\{lastLine \? <(?:Text|WholeWordText) style=\{s\.heroLast\}>\{lastLine\}<\/(?:Text|WholeWordText)> : null\}/);
   assert.match(style(SCREEN, 'heroLast'), /fontSize: 15, lineHeight: 20, color: c\.ink2/);
   assert.equal(TR.en.protocols_log_last, 'Last: {name} · {when}');
   assert.equal(TR.en.log_taken, 'Complete');
@@ -108,7 +108,7 @@ test('part 5 / 11 / 12: the protocol screen rhythm (14 between, 26 block after b
   // Founder 2026-10-27 (collapse rule): the dose details and an empty note arrive closed (CollapsibleSection);
   // a saved note keeps the open block under its title.
   assert.match(SCREEN, /<CollapsibleSection style=\{s\.blkNext\} title=\{t\('protocols_step_dose'\)\}[\s\S]*?<RowsBlock s=\{s\} rows=\{doseRows\} \/>/);
-  assert.match(SCREEN, /<View style=\{\[s\.blkD, s\.blkNext\]\}>\s*<Text style=\{s\.secth\}>\{title\}<\/Text>/);
+  assert.match(SCREEN, /<View style=\{\[s\.blkD, s\.blkNext\]\}>\s*<(?:Text|WholeWordText) style=\{s\.secth\}>\{title\}<\/(?:Text|WholeWordText)>/);
   assert.match(style(SCREEN, 'rwSep'), /borderTopWidth: 1,/);
   assert.match(style(SCREEN, 'rwValMono'), /fontSize: 17/);
   assert.match(style(SCREEN, 'btnSmText'), /fontSize: 15/);
@@ -119,7 +119,7 @@ test('part 6: the unit 3 pt after the number, the decimal kept, 1 pt line over t
   assert.match(style(SCREEN, 'drawBigUnit'), /marginLeft: 3/);
   assert.match(style(SCREEN, 'bigRow'), /flexDirection: 'row', alignItems: 'baseline'/);
   // AP-21 (2026-10-03): read through drawReading — units as computed ("100.0", "100,0" in pt), ml only on a 2 / 3 / 5 ml syringe
-  assert.match(SCREEN, /<Text style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/Text>/, 'drawUnits as computed');
+  assert.match(SCREEN, /<(?:Text|WholeWordText) style=\{\[s\.drawBig, over && s\.drawBigRisk\]\}>\{decimalText\(reading\.ml \? trimZeros\(reading\.value\) : reading\.value, language\)\}<\/(?:Text|WholeWordText)>/, 'drawUnits as computed');
   assert.match(style(SCREEN, 'reads'), /borderTopWidth: 1,/);
   assert.match(style(SCREEN, 'hintRow'), /gap: 6 \}/);
 });
@@ -136,7 +136,7 @@ test('part 7: the enlarged syringe is the prototype ruler, no scroll bar, lighte
 });
 
 test('parts 8 and 9: the Vial title; New vial / New bottle without side padding; serving well 14', () => {
-  assert.match(SCREEN, /<Text style=\{s\.secth\}>\{t\('protocols_vial_title'\)\}<\/Text>/);
+  assert.match(SCREEN, /<(?:Text|WholeWordText) style=\{s\.secth\}>\{t\('protocols_vial_title'\)\}<\/(?:Text|WholeWordText)>/);
   assert.equal(TR.en.protocols_vial_title, 'Vial');
   assert.doesNotMatch(style(SCREEN, 'obtn2'), /paddingHorizontal/);
   assert.match(style(SCREEN, 'drawWellServing'), /paddingBottom: 14/);
@@ -177,7 +177,7 @@ test('part 17: the clock and the time together on the left; Every [n] days left-
 });
 
 test('part 19: Day before the day, full-width fields, plain bold summary with —, Today (+ Add vial)', () => {
-  assert.match(SCREEN, /<Text style=\{s\.bodyC2\}>\{t\('protocols_mix_day'\)\}<\/Text>/);
+  assert.match(SCREEN, /<(?:Text|WholeWordText) style=\{s\.bodyC2\}>\{t\('protocols_mix_day'\)\}<\/(?:Text|WholeWordText)>/);
   assert.match(style(SCREEN, 'dayInput'), /flex: 1/);
   assert.doesNotMatch(SCREEN, /validInput/);
   // (second review: the value as read, __tests__/wizardReviewValues.test.js)

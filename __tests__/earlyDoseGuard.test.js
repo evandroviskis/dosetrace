@@ -108,7 +108,7 @@ test('ED-3: a later row has the dot, name and time, dose and time left, Concluir
   const row = fnBody(TODAY, 'function renderLaterRow(');
   assert.match(row, /displayColor\(p\.color\) \|\| colors\.data/, 'the protocol colour dot');
   assert.match(row, /\{name\} · \{time\}/);
-  assert.match(row, /\{amount\}<\/Text> · \{inLabel\}/);
+  assert.match(row, /\{amount\}<\/(?:Text|WholeWordText)> · \{inLabel\}/);
   assert.match(row, /laterInLabel\(slot\.slotMs, Date\.now\(\), t\)/);
   assert.match(row, /handleTake\(p, null, 0, \{ slot \}\)/, 'Concluir takes that slot through the one take');
   assert.match(row, /t\('today_mark_taken'\)/);
@@ -121,8 +121,8 @@ test('ED-4: the section count stays and each block shows its own count', () => {
   const doses = constBlock(TODAY, 'dosesEl');
   assert.match(doses, /dosesTakenLabel\(doneDoses, totalDoses, t, language\)/, 'Doses N de M concluídas');
   assert.match(doses, /nowCards\.length > 0 && laterDoses\.length > 0 && \(/, 'Agora is labelled when both blocks exist');
-  assert.match(doses, /<Text style=\{s\.labCount\}>\{nowCards\.length\}<\/Text>/);
-  assert.match(doses, /<Text style=\{s\.labCount\}>\{laterDoses\.length\}<\/Text>/);
+  assert.match(doses, /<(?:Text|WholeWordText) style=\{s\.labCount\}>\{nowCards\.length\}<\/(?:Text|WholeWordText)>/);
+  assert.match(doses, /<(?:Text|WholeWordText) style=\{s\.labCount\}>\{laterDoses\.length\}<\/(?:Text|WholeWordText)>/);
 });
 
 test('ED-5: an early Concluir asks first and writes nothing until Sim', () => {
@@ -242,8 +242,8 @@ test('ED-11: the new strings exist in all six languages, pt as the picture', () 
 
 test('ED-11: accessibility labels and headers', () => {
   const doses = constBlock(TODAY, 'dosesEl');
-  assert.match(doses, /<Text style=\{s\.subLabText\} accessibilityRole="header">\{t\('today_now_title'\)\}<\/Text>/);
-  assert.match(doses, /<Text style=\{s\.subLabText\} accessibilityRole="header">\{t\('today_later_title'\)\}<\/Text>/);
+  assert.match(doses, /<(?:Text|WholeWordText) style=\{s\.subLabText\} accessibilityRole="header">\{t\('today_now_title'\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(doses, /<(?:Text|WholeWordText) style=\{s\.subLabText\} accessibilityRole="header">\{t\('today_later_title'\)\}<\/(?:Text|WholeWordText)>/);
   const row = fnBody(TODAY, 'function renderLaterRow(');
   assert.match(row, /accessibilityLabel=\{`\$\{name\}, \$\{time\}, \$\{amount\}, \$\{inLabel\}`\}/);
   assert.match(row, /accessibilityLabel=\{`\$\{t\('today_mark_taken'\)\}, \$\{name\}, \$\{time\}`\}/);

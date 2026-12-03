@@ -61,7 +61,7 @@ test('MB-18: "Delete this value" asks first; only the sheet\'s Delete writes the
   assert.deepEqual(calls.slice(0, 2), [['delete', 42], ['sync']], 'Delete writes the synced tombstone once');
   assert.ok(calls.some((c) => c[0] === 'setMEdit' && c[1] === null), 'and closes the Edit value sheet');
   // The red button in the sheet opens the question, never the delete itself.
-  assert.match(BODY, /onPress=\{askDeleteValue\}[^>]*>\s*<Text style=\{s\.dangerText\}>\{t\('blood_edit_delete'\)\}/);
+  assert.match(BODY, /onPress=\{askDeleteValue\}[^>]*>\s*<(?:Text|WholeWordText) style=\{s\.dangerText\}>\{t\('blood_edit_delete'\)\}/);
   assert.doesNotMatch(BODY, /onPress=\{deleteMarkerEdit\}/);
 });
 
@@ -84,7 +84,7 @@ test('MB-22: "Delete vaccine" asks first; only the sheet\'s Delete writes the to
   sheet.buttons[1].onPress();
   assert.deepEqual(calls.slice(0, 2), [['delete', 7], ['sync']]);
   assert.ok(calls.some((c) => c[0] === 'open' && c[1] === false), 'and closes the sheet');
-  assert.match(VAX, /onPress=\{askDeleteVaccine\}[^>]*>\s*<Text style=\{s\.dangerText\}>\{t\('vax_delete'\)\}/);
+  assert.match(VAX, /onPress=\{askDeleteVaccine\}[^>]*>\s*<(?:Text|WholeWordText) style=\{s\.dangerText\}>\{t\('vax_delete'\)\}/);
   assert.doesNotMatch(VAX, /onPress=\{removeVaccine\}/);
 });
 
