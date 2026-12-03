@@ -346,3 +346,18 @@ test('CU-15: the new parts use theme tokens only (no raw colours)', () => {
   assert.match(SHEETS, /backgroundColor: c\.scrim/);
   assert.match(SHEETS, /backgroundColor: c\.raised/);
 });
+
+// Council 1.3.2 (pharmacometrician, 2026-12-03): the copper sum counts exactly the doses the curve counts
+// (hasLoggedDose): a row deleted by deleted_at is out, a protocol id stored as text still matches, and a
+// SQLite stamp without a zone is read like everywhere else (stampMs, not Date.parse).
+test('CU sum: the same dose rules as the curve (deleted_at, id as text, SQLite stamps)', () => {
+  const base = C.copperCycle(pure(), taken(7, 18, 2));
+  const one = (k, v) => { const logs = taken(7, 18, 2); logs[0] = { ...logs[0], [k]: v }; return C.copperCycle(pure(), logs); };
+  const del = one('deleted_at', '2026-11-20T10:00:00Z');
+  assert.equal(del.count, base.count - 1, 'a row deleted by deleted_at is out');
+  assert.equal(del.dosesMg, base.dosesMg - 2);
+  assert.equal(one('protocol_id', '7').count, base.count, 'a protocol id stored as text still matches');
+  // The first dose's day written by SQLite (no zone = UTC) is still on or after the start day.
+  assert.equal(one('logged_at', '2026-11-03 12:00:00').count, base.count, 'a SQLite stamp is read');
+  assert.equal(one('logged_at', 'not a date').count, base.count - 1, 'an unreadable time is not counted (like the curve)');
+});
