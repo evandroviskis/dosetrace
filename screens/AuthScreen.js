@@ -429,7 +429,9 @@ export default function AuthScreen({ onBack, initialMode }) {
           placeholder={t('auth_email_ph')}
           inputProps={kb.fieldProps('email', { next: 'password' })}
           autoComplete="email"
-          textContentType="emailAddress"
+          // The account's identifier for iOS Password AutoFill (Apple: .username even when it is an
+          // email), so iOS offers to save and fill the password for dosetrace.io (panel nº 216).
+          textContentType="username"
         />
         <AuthField
           label={t('onboarding_password')}

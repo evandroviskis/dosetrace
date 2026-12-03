@@ -58,7 +58,9 @@ test('GB3-5: an Apple attempt that does not finish gives back the code verifier 
 
 test('GB3-6: if Android killed the app while the Apple tab was open, the relaunch link still signs in (once, only with no session)', () => {
   const app = read('App.js');
-  assert.match(app, /const isAppleReturn = u\.includes\('auth-callback'\);/);
+  // Since panel nº 216 the kind of link comes from lib/recoveryFlow authLinkKind (dosetrace://auth-callback → apple).
+  assert.match(app, /const isAppleReturn = kind === 'apple';/);
+  assert.equal(require('../lib/recoveryFlow').authLinkKind('dosetrace://auth-callback?code=C'), 'apple');
   assert.match(app, /if \(isAppleReturn\) \{[\s\S]{0,400}if \(hasSession\) \{ rememberLink\(key\); return; \}[\s\S]{0,400}exchangeCodeForSession\(/);
 });
 

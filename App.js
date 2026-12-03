@@ -50,7 +50,7 @@ import GlassTabBar from './components/GlassTabBar';
 import { setWindowBackground } from './modules/dt-exact-alarm';
 import { setStrictRemoval } from './lib/secureStore';
 import { onSignedOutNow, afterSignedOut, checkAccountGone, completePendingWipe, sessionAfterPendingWipe, markerOnSignIn, registerWipe, bumpSignInGeneration, signInGeneration, WIPE_PENDING_KEY } from './lib/signedOut';
-import { recoveryDecision, linkKey, isTransientLinkError, unsyncedCount } from './lib/recoveryFlow';
+import { recoveryDecision, linkKey, isTransientLinkError, unsyncedCount, authLinkKind } from './lib/recoveryFlow';
 import { parseAppleReturn } from './lib/appleWebCheck';
 import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import FoodChatScreen from './screens/FoodChatScreen';
@@ -931,10 +931,10 @@ export default function App() {
     return true;
   }, [flushPendingNav]);
 
-  // Auth deep links from emailed links. Both carry a PKCE `code` that must be
-  // exchanged for a session:
-  //   dosetrace://reset-password  → show the set-new-password screen
-  //   dosetrace://confirm-email   → signup confirmed, tell the user so
+  // Auth deep links from emailed links. They carry a PKCE `code`, a token hash or tokens
+  // (lib/recoveryFlow parseAuthLink):
+  //   dosetrace://reset-password, https://dosetrace.io/auth/reset   → show the set-new-password screen
+  //   dosetrace://confirm-email,  https://dosetrace.io/auth/confirm → signup confirmed, tell the user so
   // Without these the links fall back to the Site URL (dosetrace.io) and the
   // user dead-ends on the marketing site.
   useEffect(() => {
@@ -952,9 +952,12 @@ export default function App() {
     const handleUrl = async (url) => {
       if (!url) return;
       const u = String(url);
-      const isReset = u.includes('reset-password');
-      const isConfirm = u.includes('confirm-email');
-      const isAppleReturn = u.includes('auth-callback');
+      // dosetrace://… and, since panel nº 216, https://dosetrace.io/auth/reset|confirm (universal /
+      // verified app links) — lib/recoveryFlow authLinkKind.
+      const kind = authLinkKind(u);
+      const isReset = kind === 'reset';
+      const isConfirm = kind === 'confirm';
+      const isAppleReturn = kind === 'apple';
       if (!isReset && !isConfirm && !isAppleReturn) return;
       // Each emailed link is handled once. In memory at once (the launch URL and the url event
       // can deliver the same link together); on disk only after it worked or the server
