@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leituras com IA na oferta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=block">
+<style>
+/* Two rows (light, dark), four phones each: today | A | B pt | B de. Phones drawn at true size of the
+   dt1 emulator / Galaxy S25 (384 dp wide); body text in Roboto, the Android system font; the label
+   column is the real one (screens/EntryOfferScreen.js makeStyles cmp*). Tokens from lib/theme.js. */
+:root{
+  --page:#F1F2EF;--pfg:#15171A;--pmut:#5B6066;--pline:#D5D8D2;
+  --g:#DDE0DB;--r:#FFFFFF;--ln:#C3C7C0;--tick:#71766F;
+  --ink:#111315;--ink2:#454A4F;--ink3:#53585D;--data:#2350D8;--band:rgba(35,80,216,0.16);
+  --title:"Geist",-apple-system,"Segoe UI",Roboto,sans-serif;--body:Roboto,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;color-scheme:dark}
+.dk{--g:#121416;--r:#282B30;--ln:#3C4147;--tick:#747A7F;--ink:#EEEFEB;--ink2:#B5B9B4;--ink3:#9A9F9A;--data:#8AA8FF;--band:rgba(138,168,255,0.22)}
+body{background:var(--page);color:var(--pfg);font-family:var(--title);margin:0;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 8px;text-wrap:balance}
+p.lead{color:var(--pmut);max-width:84ch;margin:0 0 6px;line-height:1.5;font-size:15px}
+h2{font-size:14px;font-weight:600;color:var(--pmut);margin:28px 0 10px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
+.cap{font-size:13px;color:var(--pmut);width:384px;max-width:100%;line-height:1.4;min-height:54px}
+.cap b{color:var(--pfg);font-weight:600}
+.note{max-width:84ch;color:var(--pmut);font-size:14px;line-height:1.55;margin-top:28px}
+.note b{color:var(--pfg)}
+.note li{margin-bottom:6px}
+
+/* phone = the sheet (sheetWrap) */
+.ph{width:384px;max-width:100%;height:790px;box-sizing:border-box;background:var(--g);color:var(--ink);
+  border:1px solid var(--pline);border-radius:28px;padding:16px 16px 12px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--body)}
+.sh-head{display:flex;flex-direction:column;gap:4px;padding:0 4px;margin-bottom:12px}
+.sh-title{font-family:var(--title);font-size:28px;line-height:34px;font-weight:700}
+.sh-sub{font-size:15px;line-height:20px;color:var(--ink2)}
+.list{background:var(--r);border-radius:22px;padding:6px 12px;position:relative}
+.band{position:absolute;top:6px;bottom:6px;right:7px;width:88px;border-radius:16px;background:var(--band)}
+.rw{display:flex;align-items:center;gap:6px;min-height:36px;padding:2px 0;position:relative}
+.lc{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.ic{width:18px;height:18px;flex:none;color:var(--ink2)}
+.ic svg{width:18px;height:18px;display:block}
+.lb{flex:1;min-width:0;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden}
+.wrap .lb{white-space:normal}
+.lb2{flex:1;min-width:0;display:flex;flex-direction:column}
+.lb2 .lb{flex:none}
+.dt{font-size:12px;line-height:16px;color:var(--ink3)}
+.two{align-items:center}
+.two .lc{align-items:flex-start}
+.fr{width:62px;flex:none;display:flex;justify-content:center;text-align:center}
+.pr{width:82px;flex:none;display:flex;justify-content:center;text-align:center}
+.hd{font-size:13px;line-height:16px;font-weight:600;color:var(--ink2)}
+.hdp{color:var(--data);font-weight:700;font-size:14px}
+.grp{font-size:13px;line-height:18px;color:var(--ink3);padding-top:6px;position:relative}
+.sep{height:1px;background:var(--ln);margin:4px 96px 0 0;position:relative;transform:scaleY(.5)}
+.am{font-size:13px;line-height:16px;color:var(--ink2)}
+.am.p{color:var(--data);font-weight:700}
+.no{font-size:15px;font-weight:600;color:var(--ink3)}
+.ck{width:18px;height:18px;display:block}
+.hl{outline:2px dashed var(--data);outline-offset:1px;border-radius:6px}
+.grow{flex:1;min-height:8px}
+.legal{display:flex;justify-content:center;gap:24px;margin-bottom:8px}
+.legal span{font-size:15px;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-color:var(--tick)}
+.back{min-height:50px;border-radius:25px;border:1.5px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+</style>
+</head>
+<body>
+<h1>"Leituras com IA (exames, vacinas, frascos)" na folha Grátis e Premium</h1>
+<p class="lead">No Android, a linha encolhe para caber numa linha só e fica com cerca de 55% do tamanho das outras. Os quatro celulares abaixo estão no tamanho real do emulador e do Galaxy S25 (384 pontos de largura), com a fonte do Android. A linha em questão está marcada com um contorno tracejado.</p>
+<div id="out"></div>
+<div class="note"><ul>
+<li><b>Hoje</b>: o Android encolhe o texto sem limite para caber numa linha. No iPhone, pela medida das letras, também não cabe: o iPhone reduz só até 85% e corta o fim com reticências ("Leituras com IA (exames, vac…"). Isso foi medido, não conferido no simulador.</li>
+<li><b>A</b>: tamanho normal, mas no português, no espanhol e no alemão o nome ocupa três linhas neste celular (duas no francês e no italiano), e "Registro de comida com IA" também passa para duas linhas. A tabela cresce cerca de 26 pontos.</li>
+<li><b>B</b>: as mesmas palavras aprovadas na revisão de textos de 30/11, só divididas: o nome curto numa linha e, embaixo, o detalhe menor em cinza. O nome cabe numa linha, no tamanho normal, nos 6 idiomas, em todos os celulares medidos (de 360 a 440 pontos). O detalhe cabe numa linha em inglês, espanhol, francês, italiano e português neste celular; em alemão passa para duas linhas, sem encolher. A tabela cresce cerca de 2 pontos (18 em alemão).</li>
+<li>O mesmo texto aparece na tela do Premium. Pela regra de um nome para cada coisa, o que for escolhido aqui vale lá também.</li>
+<li>Cores só dos tokens do app, nos dois temas.</li>
+</ul></div>
+<script>
+const I={"syringe":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M250 512 H388\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"388\" y=\"430\" width=\"304\" height=\"164\" rx=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M700 402 V622\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M700 512 H790\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M790 458 V566\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","bell":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M320 650h384\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M372 650V455c0-106 62-186 140-186s140 80 140 186v195\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M445 730c18 52 48 78 67 78s49-26 67-78\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M512 185v62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M760 330l52-44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M264 330l-52-44\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","type_vial":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M360 170 H664\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M410 170 V608 A102 102 0 0 0 614 608 V170\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M430 432 H594\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","clipboard":"<svg viewBox=\"0 0 1024 1024\"><rect x=\"300\" y=\"262\" width=\"424\" height=\"542\" rx=\"46\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"424\" y=\"214\" width=\"176\" height=\"108\" rx=\"32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M392 462 H632\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M392 560 H632\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M392 658 H556\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","stack":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M512 210L790 355 512 500 234 355 512 210Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M270 505l242 126 242-126\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M270 640l242 126 242-126\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","scan":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M215 365V250c0-28 22-50 50-50h115\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M809 365V250c0-28-22-50-50-50H644\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M215 659v115c0 28 22 50 50 50h115\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M809 659v115c0 28-22 50-50 50H644\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M512 325c-64 103-126 174-126 260 0 78 56 139 126 139s126-61 126-139c0-86-62-157-126-260Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M456 598c10 38 32 58 64 64\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","food":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M262 180 V356 Q262 440 340 440 Q418 440 418 356 V180\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M340 180 V356\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M340 440 V844\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M684 844 V180 Q790 262 790 470 Q790 552 684 552\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","curve":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M170 800V220\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M170 800H860\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M215 700C255 690 275 645 305 560C332 480 365 405 405 390C430 380 450 415 465 475C482 545 500 590 525 575C555 558 575 490 600 410C625 330 655 285 690 300C725 315 742 380 760 455C778 530 800 565 835 535\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M215 740C280 735 310 710 350 670C390 630 425 615 465 625C505 635 545 625 585 595C625 565 665 545 705 552C745 560 785 550 835 520\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.38\"/></svg>","download":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M512 218 V556\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M392 438 L512 558 L632 438\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M258 636 V760 A44 44 0 0 0 302 804 H722 A44 44 0 0 0 766 760 V636\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","calc_trend":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M128 726 L341 512 L512 683 L853 341\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M896 341 V554 H683\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","check":"<svg viewBox=\"0 0 1024 1024\"><path d=\"M262 534 L432 704 L770 330\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"54\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"};</script>
+<script>
+const CK='<svg class="ck" viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LANG={
+  pt:{title:'Grátis e Premium',sub:'O que muda quando você assina.',free:'Grátis',both:'Nos dois planos',changes:'O que muda com o Premium',
+    rb:[['syringe','Cálculo da seringa'],['bell','Lembretes'],['type_vial','Doses no frasco'],['clipboard','Exames e vacinas']],
+    ai:{full:'Leituras com IA (exames, vacinas, frascos)',short:'Leituras com IA',detail:'exames, vacinas, frascos',f:'3 por mês',p:'incluídas'},
+    rd:[['stack','Protocolos','3','sem limites'],'AI',['food','Registro de comida com IA','7 dias','todo dia'],['curve','Dose no corpo',null,1],['download','Relatório em PDF',null,1],['calc_trend','Seus números reais',null,1]],
+    terms:'Termos',privacy:'Privacidade',back:'Voltar'},
+  de:{title:'Kostenlos und Premium',sub:'Was sich mit dem Abo ändert.',free:'Kostenlos',both:'In beiden Tarifen',changes:'Was sich mit Premium ändert',
+    rb:[['syringe','Spritzenrechnung'],['bell','Erinnerungen'],['type_vial','Dosen im Fläschchen'],['clipboard','Labor und Impfungen']],
+    ai:{full:'KI-Scans (Labor, Impfungen, Fläschchen)',short:'KI-Scans',detail:'Labor, Impfungen, Fläschchen',f:'3 pro Monat',p:'inklusive'},
+    rd:[['stack','Protokolle','3','unbegrenzt'],'AI',['food','Essensprotokoll mit KI','7 Tage','jeden Tag'],['curve','Dosis im Körper',null,1],['download','PDF-Bericht',null,1],['calc_trend','Deine echten Zahlen',null,1]],
+    terms:'Bedingungen',privacy:'Datenschutz',back:'Zurück'}
+};
+const ic=(n)=>`<span class="ic">${I[n]}</span>`;
+const cell=(v,prem)=>v===1||v===true?`<span style="color:var(${prem?'--data':'--ink'})">${CK}</span>`:v===null?'<span class="no">—</span>':`<span class="am${prem?' p':''}">${v}</span>`;
+function sheet(lang,mode){
+  const L=LANG[lang];
+  const row=(icn,label,f,p,extra='')=>`<div class="rw${mode==='A'?' wrap':''}"><div class="lc">${ic(icn)}<span class="lb ${mode==='A'?'':'fit'}">${label}</span></div><div class="fr">${cell(f,false)}</div><div class="pr">${cell(p,true)}</div></div>`;
+  const aiRow=()=>{
+    const a=L.ai;
+    if(mode==='B') return `<div class="rw two"><div class="lc hl">${ic('scan')}<span class="lb2"><span class="lb">${a.short}</span><span class="dt">${a.detail}</span></span></div><div class="fr">${cell(a.f,false)}</div><div class="pr">${cell(a.p,true)}</div></div>`;
+    return `<div class="rw${mode==='A'?' wrap':''}"><div class="lc hl">${ic('scan')}<span class="lb ${mode==='A'?'':'fit'}">${a.full}</span></div><div class="fr">${cell(a.f,false)}</div><div class="pr">${cell(a.p,true)}</div></div>`;
+  };
+  return `<div class="ph"><div class="sh-head"><div class="sh-title">${L.title}</div><div class="sh-sub">${L.sub}</div></div>
+  <div class="list"><div class="band"></div>
+    <div class="rw"><div class="lc"></div><div class="fr hd">${L.free}</div><div class="pr hd hdp">Premium</div></div>
+    <div class="grp">${L.both}</div>${L.rb.map(r=>row(r[0],r[1],1,1)).join('')}
+    <div class="sep"></div><div class="grp">${L.changes}</div>
+    ${L.rd.map(r=>r==='AI'?aiRow():row(r[0],r[1],r[2],r[3])).join('')}
+  </div><div class="grow"></div>
+  <div class="legal"><span>${L.terms}</span><span>${L.privacy}</span></div><div class="back">${L.back}</div></div>`;
+}
+const SETS=[
+  ['pt','today','<b>App hoje (Android)</b>: a linha encolhe até caber, cerca de 55% do tamanho das outras.'],
+  ['pt','A','<b>A</b>: tamanho normal, o nome quebra em mais linhas (três no português neste celular).'],
+  ['pt','B','<b>B, português</b>: o nome curto numa linha, no tamanho normal; o detalhe embaixo, menor, em cinza.'],
+  ['de','B','<b>B, alemão</b> (o idioma mais longo): o nome cabe numa linha; o detalhe passa para duas, sem encolher.']
+];
+let h='';
+for(const [cls,label] of [['','Tema claro'],['dk','Tema escuro']]){
+  h+=`<h2>${label}</h2><div class="row ${cls}">`+SETS.map(([l,m,c])=>`<div class="col"><div class="cap">${c}</div>${sheet(l,m)}</div>`).join('')+`</div>`;
+}
+document.getElementById('out').innerHTML=h;
+// adjustsFontSizeToFit on Android: no minimum, the label shrinks until it fits one line.
+const fit=()=>document.querySelectorAll('.lb.fit').forEach(el=>{el.style.fontSize='14px';if(el.scrollWidth>el.clientWidth){el.style.fontSize=(14*el.clientWidth/el.scrollWidth).toFixed(2)+'px';}});
+Promise.all([document.fonts.load('14px Roboto'),document.fonts.load('700 28px Geist')]).then(fit,fit);
+</script>
+</body>
+</html>
