@@ -7,7 +7,7 @@
 // stored or sent anywhere. The search only navigates (logic 4, AS-10, AS-13): no row shows a value,
 // unit, date, dose or note, and no tap saves, changes, deletes, sends, exports or signs out.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Platform, Keyboard, BackHandler, AccessibilityInfo } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Platform, Keyboard, BackHandler, AccessibilityInfo, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect, TabActions } from '@react-navigation/native';
 import FeatureIcon from '../components/FeatureIcon';
@@ -280,46 +280,51 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
         )}
       </View>
 
-      <ScrollView
-        ref={listRef}
-        style={s.scroll}
-        contentContainerStyle={[s.centered, s.listPad]}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        onScrollBeginDrag={() => Keyboard.dismiss()}
-        showsVerticalScrollIndicator={false}
-      >
-        {!typed && shortcuts.length > 0 && block(t('search_shortcuts'), null, shortcuts.map(placeRow), 'short')}
-        {!typed && shortcuts.length === 0 && (
-          <View style={s.hint}>
-            <Text style={s.noneB}>{t('search_none_body')}</Text>
-          </View>
-        )}
-
-        {none && (
-          <>
-            <View style={s.none}>
-              <FeatureIcon name="search" size={44} color={colors.ink2} />
-              <Text style={s.noneT}>{t('search_none_title').replace('{q}', q.trim())}</Text>
+      {/* AS-20 (B2, Fold folded 2026-12-02, Expo 58 edge to edge): Android no longer shrinks the window for
+          the keyboard, so the list ended behind it. Padding on both platforms, like the food chat composer;
+          it only covers the part the keyboard really overlaps. */}
+      <KeyboardAvoidingView style={s.kav} behavior="padding">
+        <ScrollView
+          ref={listRef}
+          style={s.scroll}
+          contentContainerStyle={[s.centered, s.listPad]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScrollBeginDrag={() => Keyboard.dismiss()}
+          showsVerticalScrollIndicator={false}
+        >
+          {!typed && shortcuts.length > 0 && block(t('search_shortcuts'), null, shortcuts.map(placeRow), 'short')}
+          {!typed && shortcuts.length === 0 && (
+            <View style={s.hint}>
               <Text style={s.noneB}>{t('search_none_body')}</Text>
             </View>
-            {shortcuts.length > 0 && block(t('search_shortcuts'), null, shortcuts.slice(0, 3).map(placeRow), 'noneShort')}
-          </>
-        )}
+          )}
 
-        {typed && groups.map((g) => block(t(g.titleKey), g.rows.length, g.rows.map(placeRow), g.g))}
+          {none && (
+            <>
+              <View style={s.none}>
+                <FeatureIcon name="search" size={44} color={colors.ink2} />
+                <Text style={s.noneT}>{t('search_none_title').replace('{q}', q.trim())}</Text>
+                <Text style={s.noneB}>{t('search_none_body')}</Text>
+              </View>
+              {shortcuts.length > 0 && block(t('search_shortcuts'), null, shortcuts.slice(0, 3).map(placeRow), 'noneShort')}
+            </>
+          )}
 
-        {typed && texts.length > 0 && block(t('search_text_group'), texts.length, (
-          <>
-            {shownTexts.map(textRow)}
-            {texts.length > shownTexts.length && (
-              <TouchableOpacity style={s.more} onPress={() => setShowAll(true)} accessibilityRole="button">
-                <Text style={s.moreText}>{t('search_more').replace('{n}', String(texts.length - shownTexts.length))}</Text>
-              </TouchableOpacity>
-            )}
-          </>
-        ), 'texts')}
-      </ScrollView>
+          {typed && groups.map((g) => block(t(g.titleKey), g.rows.length, g.rows.map(placeRow), g.g))}
+
+          {typed && texts.length > 0 && block(t('search_text_group'), texts.length, (
+            <>
+              {shownTexts.map(textRow)}
+              {texts.length > shownTexts.length && (
+                <TouchableOpacity style={s.more} onPress={() => setShowAll(true)} accessibilityRole="button">
+                  <Text style={s.moreText}>{t('search_more').replace('{n}', String(texts.length - shownTexts.length))}</Text>
+                </TouchableOpacity>
+              )}
+            </>
+          ), 'texts')}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <LegalModal
         visible={!!legal}
@@ -347,6 +352,7 @@ const makeStyles = (c) => StyleSheet.create({
   clear: { position: 'absolute', right: 11, width: 22, height: 22, borderRadius: 11, backgroundColor: c.ink3, alignItems: 'center', justifyContent: 'center' },
   cancel: { minHeight: 44, justifyContent: 'center' },
   cancelText: { fontSize: 17, color: c.ink },
+  kav: { flex: 1 },
   scroll: { flex: 1 },
   listPad: { paddingBottom: 32 },
   block: { paddingHorizontal: 16, marginBottom: 22, gap: 10 },

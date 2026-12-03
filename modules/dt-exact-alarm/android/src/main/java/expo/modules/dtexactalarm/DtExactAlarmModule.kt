@@ -33,7 +33,10 @@ class DtExactAlarmModule : Module() {
     OnCreate {
       val ctx = appContext.reactContext?.applicationContext ?: return@OnCreate
       val cb = object : ComponentCallbacks {
-        override fun onConfigurationChanged(newConfig: Configuration) { DisplayMetricsHolder.initDisplayMetrics(ctx); appLocaleTag?.let { applyLocale(it) } }
+        // B1 (Fold emulator 2026-12-02): the language is applied again here only below Android 13; the
+        // per-app language of Android 13+ survives every configuration change on its own, and re-applying
+        // it here looped (app locales flipping [] / [pt-BR] about 30 times a second).
+        override fun onConfigurationChanged(newConfig: Configuration) { DisplayMetricsHolder.initDisplayMetrics(ctx); if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) appLocaleTag?.let { applyLocale(it) } }
         @Deprecated("Deprecated in Java")
         override fun onLowMemory() {}
       }
@@ -126,22 +129,29 @@ class DtExactAlarmModule : Module() {
   // Android 13+: the official per-app language — every resource follows it (month names, weekday
   // letters, OK / Cancel), it survives a restart, and MainActivity handles locale changes itself
   // (configChanges locale|layoutDirection), so nothing restarts. Older Android: the process locale and
-  // the resources, applied again after each configuration change (fold / unfold resets them).
+  // the resources, applied again after each configuration change (fold / unfold resets them; Android
+  // 13+ never re-applies on a configuration change, B1).
   // Always on the main thread, posted after any configuration change in progress.
   private var legacyApplied = false
 
   private fun applyLocale(tag: String?) {
     Handler(Looper.getMainLooper()).post {
-      val sys = Resources.getSystem().configuration.locales.get(0)
       val want = tag?.let { Locale.forLanguageTag(it) }
-      val same = want == null || want.language == sys.language
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val ctx = appContext.reactContext?.applicationContext ?: return@post
         val lm = ctx.getSystemService(LocaleManager::class.java) ?: return@post
+        // B1 (Fold emulator 2026-12-02): the phone's own language is LocaleManager.systemLocales.
+        // Resources.getSystem() inside the app process already carries the per-app language, so with pt
+        // applied it read pt, cleared it, read en, set pt again... a configuration loop.
+        val sys = lm.systemLocales.get(0)
+        val same = want == null || want.language == sys?.language
         val target = if (same) LocaleList.getEmptyLocaleList() else LocaleList(want!!)
-        if (lm.applicationLocales != target) lm.applicationLocales = target
+        // Written only when it really changes: every write is a configuration change for the app.
+        if (lm.applicationLocales.toLanguageTags() != target.toLanguageTags()) lm.applicationLocales = target
         return@post
       }
+      val sys = Resources.getSystem().configuration.locales.get(0)
+      val same = want == null || want.language == sys.language
       if (same && !legacyApplied) return@post
       legacyApplied = !same
       val locale = if (same) sys else want!!

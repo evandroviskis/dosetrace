@@ -24,7 +24,7 @@ test('S25 pickers: Android 13+ uses the per-app language; the same language as t
   assert.match(m, /applicationLocales = target/);
   assert.match(m, /val same = want == null \|\| want\.language == sys\.language/, 'en app on an en-GB phone, pt app on a pt-PT phone: untouched');
   assert.match(m, /LocaleList\.getEmptyLocaleList\(\)/);
-  assert.match(m, /Resources\.getSystem\(\)\.configuration\.locales\.get\(0\)/, 'the real phone locale, never the app one');
+  assert.match(m, /Resources\.getSystem\(\)\.configuration\.locales\.get\(0\)/, 'below Android 13 the phone locale; Android 13+ reads LocaleManager.systemLocales (B1, androidLocaleLoop.test.js)');
   assert.match(m, /Handler\(Looper\.getMainLooper\(\)\)\.post/);
   const manifest = read('plugins/withFoldConfigChanges.js');
   assert.match(manifest, /'locale', 'layoutDirection'/, 'a language change never recreates the activity');
