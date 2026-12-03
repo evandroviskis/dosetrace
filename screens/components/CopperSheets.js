@@ -23,8 +23,8 @@ export function CopperFormSheet({ visible, current, onSave, onClose, t, language
   const options = formOptions(t, language);
   return (
     <Modal visible={!!visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessibilityRole="button">
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessible={false}>
+        <Pressable style={s.sheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <WholeWordText style={s.title} accessibilityRole="header">{t('copper_form_row')}</WholeWordText>
           <WholeWordText style={s.hint}>{t('copper_form_hint')}</WholeWordText>
           <View>
@@ -80,8 +80,8 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
   return (
     <Modal visible={!!visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.flex} onLayout={kb.onLayout}>
-        <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessibilityRole="button">
-          <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => Keyboard.dismiss()} accessibilityViewIsModal>
+        <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessible={false}>
+          <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => Keyboard.dismiss()} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
             <ScrollView bounces={false} keyboardShouldPersistTaps="handled" {...kb.scrollProps} contentContainerStyle={s.scrollBody} showsVerticalScrollIndicator={false}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('copper_ghk_title')}</WholeWordText>
             <WholeWordText style={s.body}>{t('copper_ghk_body').replace('{name}', name || '').replace('{total}', total)}</WholeWordText>

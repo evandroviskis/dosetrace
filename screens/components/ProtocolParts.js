@@ -193,8 +193,8 @@ export function DTActionSheet({ config, onClose }) {
   const press = (fn) => { after.queue(fn); onClose(); };
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} onDismiss={after.onDismiss}>
-      <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={onClose}>
-        <Pressable style={s.actWrap} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={onClose} accessible={false}>
+        <Pressable style={s.actWrap} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={s.actGroup}>
             {shown.heading ? (
               <View style={s.actHeadWrap}>
@@ -260,8 +260,8 @@ export function DTPickerSheet({ visible, title, doneLabel, onDone, onCancel, don
   const close = onCancel || onDone;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
-      <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={close}>
-        <Pressable style={s.pickSheet} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={close} accessible={false}>
+        <Pressable style={s.pickSheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={close}>
           <View style={s.pickHead}>
             <WholeWordText style={s.pickTitle}>{title}</WholeWordText>
             <TouchableOpacity onPress={onDone} disabled={!!doneDisabled} style={doneDisabled ? s.pickDoneOff : null} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" accessibilityState={{ disabled: !!doneDisabled }}>
@@ -398,8 +398,8 @@ export function EndDateSheet({ visible, onClose, ...step }) {
   if (visible) last.current = step;
   return (
     <Modal visible={!!visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, { paddingBottom: centerGap }]} onPress={onClose} accessibilityRole="button">
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, { paddingBottom: centerGap }]} onPress={onClose} accessible={false}>
+        <Pressable style={s.sheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           {last.current && last.current.iso ? <EndDateStep {...last.current} /> : null}
         </Pressable>
       </Pressable>

@@ -536,8 +536,8 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
   return (
     <Modal visible={visible && ok} transparent animationType="fade" onRequestClose={onClose}>
       {ok ? (
-        <Pressable style={s.zoomScrim} onPress={onClose}>
-          <Pressable style={s.zoomSheet} onPress={() => {}} accessibilityViewIsModal>
+        <Pressable style={s.zoomScrim} onPress={onClose} accessible={false}>
+          <Pressable style={s.zoomSheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
             <WholeWordText style={s.zoomTitle}>{name}</WholeWordText>
             <WholeWordText style={s.zoomReadout}>
               {t('protocols_syringe_draw_to')} {isMlSyringe(syringeMax)
@@ -3815,10 +3815,13 @@ export default function ProtocolsScreen() {
                       <WholeWordText style={s.smallDraw}>{t('protocols_small_draw').replace('{u}', decimalText(drawUnits, language))}</WholeWordText>
                     )}
                     {drawOver && (
-                      <Pressable style={[s.warnbox, s.warnboxRisk]} onPress={() => setExplainerOpen(true)} accessibilityRole="button">
+                      <Pressable style={[s.warnbox, s.warnboxRisk]} onPress={() => setExplainerOpen(true)} accessible={false}>
                         <WholeWordText style={[s.warnText, s.warnTextRisk]}>{drawExceedsMsg}</WholeWordText>
                         <View style={s.warnLinks}>
-                          <View style={s.warnLinkRow}><DecoratedText style={s.warnLink}>{t('ap_why')}</DecoratedText><RowChevron color={colors.risk} /></View>
+                          {/* The box is a container for VoiceOver (it held the assistant link out of reach); "Why?" is its own button. */}
+                          <TouchableOpacity style={s.warnLinkRow} onPress={() => setExplainerOpen(true)} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }}>
+                            <DecoratedText style={s.warnLink}>{t('ap_why')}</DecoratedText><RowChevron color={colors.risk} />
+                          </TouchableOpacity>
                           <TouchableOpacity style={s.warnLinkRow} onPress={() => openAssistant('fit')} accessibilityRole="button" hitSlop={{ top: 8, bottom: 8 }}>
                             <DecoratedText style={s.warnLink}>{t('ap_door_fit')}</DecoratedText><RowChevron color={colors.risk} />
                           </TouchableOpacity>

@@ -52,8 +52,8 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}>
-        <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={s.scrim} onPress={onClose} accessible={false}>
+        <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <ScrollView style={s.scroll} contentContainerStyle={s.scrollIn} bounces={false}>
             <WholeWordText style={s.title} accessibilityRole="header">{fill(t('dosefix_title'), 0)}</WholeWordText>
             <WholeWordText style={s.sub}>{fill(t('dosefix_sub'), 0)}</WholeWordText>

@@ -1530,8 +1530,8 @@ export default function SerumCurveScreen({ embedded = false }) {
 
       {/* Multi-select picker sheet */}
       <Modal visible={pickerOpen} transparent animationType="fade" onRequestClose={() => setPickerOpen(false)}>
-        <Pressable style={s.modalScrim} onPress={() => setPickerOpen(false)}>
-          <Pressable style={[s.sheet, { paddingBottom: pickerPad }]} onPress={() => {}}>
+        <Pressable style={s.modalScrim} onPress={() => setPickerOpen(false)} accessible={false}>
+          <Pressable style={[s.sheet, { paddingBottom: pickerPad }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={() => setPickerOpen(false)}>
             <View style={s.sheetHeadRow}>
               <WholeWordText style={s.sheetTitle}>{t('curve_choose_title')}</WholeWordText>
               <TouchableOpacity onPress={() => setPickerOpen(false)} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>

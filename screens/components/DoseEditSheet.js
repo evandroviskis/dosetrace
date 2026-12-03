@@ -67,7 +67,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   // showed "October … PM"); an English app set to 24 h reads en-GB.
   const pickerLocale = language === 'en' && hour12Pref(timeFormat) === false ? 'en-GB' : (LOCALES[language] || 'en-US');
   const body = (
-    <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => Keyboard.dismiss()} accessibilityViewIsModal>
+    <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => Keyboard.dismiss()} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
       <WholeWordText style={s.title} accessibilityRole="header">{t(mode === 'time' ? 'log_change_time' : 'log_change_dose')}</WholeWordText>
       <WholeWordText style={s.sub} numberOfLines={2}>{[name, mode === 'time' ? amountLine : whenLine].filter(Boolean).join(' · ')}</WholeWordText>
 

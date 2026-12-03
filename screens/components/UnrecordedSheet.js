@@ -103,7 +103,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onLater}>
-      <Pressable style={s.scrim} onPress={onLater} accessibilityRole="button" accessibilityLabel={t('unrec_later')}>
+      <Pressable style={s.scrim} onPress={onLater} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onLater}>
         {toast ? (
           <View style={[s.toast, { top: 12 + insets.top }]} accessibilityLiveRegion="polite">
             <WholeWordText style={s.toastText} numberOfLines={2}>{toast.text}</WholeWordText>
@@ -112,7 +112,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
             </TouchableOpacity>
           </View>
         ) : null}
-        <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessibilityViewIsModal>
+        <Pressable style={[s.sheet, { paddingBottom: 22 + insets.bottom }]} onPress={() => {}} accessible={false}>
           <ScrollView style={s.scroll} contentContainerStyle={s.scrollIn} bounces={false}>
             {context && context.labDate ? <WholeWordText style={s.context}>{fill(t('unrec_lab_context'), { date: context.labDate })}</WholeWordText> : null}
             {q.counter ? <WholeWordText style={s.counter} accessibilityLabel={q.counterA11y}>{q.counter}</WholeWordText> : null}

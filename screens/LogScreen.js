@@ -980,9 +980,9 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
         onDismiss={runAfterSheet}
       >
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.flex}>
-        <Pressable style={s.sheetScrim} onPress={closeDoseSheet} accessibilityRole="button" accessibilityLabel={t('done')}>
+        <Pressable style={s.sheetScrim} onPress={closeDoseSheet} accessible={false}>
           {shownSheet ? (
-            <Pressable style={[s.doseSheet, { paddingBottom: 22 + insets.bottom, maxHeight: winH - insets.top - 24 }]} onPress={() => {}} accessibilityViewIsModal>
+            <Pressable style={[s.doseSheet, { paddingBottom: 22 + insets.bottom, maxHeight: winH - insets.top - 24 }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={closeDoseSheet}>
               <View style={s.sheetHead}>
                 <WholeWordText style={s.sheetTitle} accessibilityRole="header" numberOfLines={2}>
                   {logName(shownSheet)}

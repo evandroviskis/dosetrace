@@ -130,8 +130,8 @@ export default function FitExplainer({ visible, model, t, language, onClose, onS
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose}>
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={onClose} accessible={false}>
+        <Pressable style={s.sheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('fx_title')}</WholeWordText>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button">

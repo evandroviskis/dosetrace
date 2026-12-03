@@ -749,7 +749,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
 
       {/* Language picker (Graduated bottom sheet, prototype.html langSheet()) */}
       <Modal visible={showLang} animationType="fade" transparent onRequestClose={() => setShowLang(false)}>
-        <TouchableOpacity style={[s.langBackdrop, { paddingBottom: langGap }]} activeOpacity={1} onPress={() => setShowLang(false)}>
+        <TouchableOpacity style={[s.langBackdrop, { paddingBottom: langGap }]} activeOpacity={1} onPress={() => setShowLang(false)} accessible={false} accessibilityViewIsModal onAccessibilityEscape={() => setShowLang(false)}>
           <View style={s.langSheet}>
             <View style={s.sheetHead}>
               <WholeWordText style={s.sheetTitle}>{t('settings_language')}</WholeWordText>

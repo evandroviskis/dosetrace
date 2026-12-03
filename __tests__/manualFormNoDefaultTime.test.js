@@ -175,7 +175,8 @@ test('MF-11: a tap outside the wheel closes it without saving; Done on an empty 
   assert.match(pick, /export function DTPickerSheet\(\{ visible, title, doneLabel, onDone, onCancel, doneDisabled, children \}\)/);
   assert.match(pick, /const close = onCancel \|\| onDone;/, 'other wheels keep today\'s behaviour');
   assert.match(pick, /onRequestClose=\{close\}/);
-  assert.match(pick, /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{close\}>/);
+  assert.match(pick, /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{close\} accessible=\{false\}>/);
+  assert.match(pick, /onAccessibilityEscape=\{close\}/, 'VoiceOver escape = a tap outside (dtSheetA11y DSA-2)');
   const at = SCREEN.indexOf("title={t('protocols_what_time')}");
   const head = SCREEN.slice(SCREEN.lastIndexOf('<DTPickerSheet', at), SCREEN.indexOf('<DTWheel', at));
   assert.match(head, /onDone=\{timeWheelDone\}/);

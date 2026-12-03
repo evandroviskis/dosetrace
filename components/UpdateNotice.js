@@ -44,8 +44,8 @@ export function UpdateInviteSheet({ config, onUpdate, onLater }) {
   const lines = shown.lines || [];
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={later}>
-      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={later} accessibilityRole="button" accessibilityLabel={t('upd_not_now')}>
-        <Pressable style={s.sheet} onPress={() => {}} accessibilityViewIsModal>
+      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={later} accessible={false}>
+        <Pressable style={s.sheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={later}>
           <ScrollView bounces={false} contentContainerStyle={s.content} style={s.scroll}>
             <View style={s.icon}><FeatureIcon name="download" size={26} color={c.ink} /></View>
             <WholeWordText style={s.title} accessibilityRole="header">{t('upd_title')}</WholeWordText>

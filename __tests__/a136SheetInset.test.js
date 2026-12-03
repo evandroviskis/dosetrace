@@ -48,8 +48,8 @@ test('A-136 (2): the hook reads the bottom inset and the platform', () => {
 // file → the pattern that proves the sheet's bottom uses the rule
 const SHEETS = {
   'screens/components/ProtocolParts.js': [
-    /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{onClose\}>/, // DTActionSheet
-    /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{close\}>/, // DTPickerSheet (close = onCancel || onDone)
+    /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{onClose\} accessible=\{false\}>/, // DTActionSheet (a container for VoiceOver, dtSheetA11y DSA-2)
+    /<Pressable style=\{\[s\.scrim, s\.scrimBottom, \{ paddingBottom: gap \}\]\} onPress=\{close\} accessible=\{false\}>/, // DTPickerSheet (close = onCancel || onDone)
     /<Pressable style=\{\[s\.scrim, \{ paddingBottom: centerGap \}\]\} onPress=\{dismiss\}/, // DTSheet
   ],
   'screens/SerumCurveScreen.js': [/<Pressable style=\{\[s\.sheet, \{ paddingBottom: pickerPad \}\]\}/],
