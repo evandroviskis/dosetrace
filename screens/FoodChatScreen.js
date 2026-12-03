@@ -685,9 +685,12 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             </TouchableOpacity>
           </View>
         );
-      case 'user':
+      case 'user': {
+        // FR-9 (iPhone simulator 2026-12-03): a logged message is plain text, never a disabled control
+        // (VoiceOver read it "esmaecido"); pending or failed, a tap still asks to remove it.
+        const fixed = x.status === 'done' || x.status === 'too_old';
         return (
-          <TouchableOpacity activeOpacity={x.status === 'done' || x.status === 'too_old' ? 1 : 0.7} disabled={x.status === 'done' || x.status === 'too_old'} onPress={() => confirmRemove(x.rowId, x.status)} style={s.userWrap}>
+          <TouchableOpacity activeOpacity={fixed ? 1 : 0.7} onPress={fixed ? undefined : () => confirmRemove(x.rowId, x.status)} style={s.userWrap}>
             <View style={s.user}><WholeWordText style={s.userText}>{x.text}</WholeWordText></View>
             {/* A row being read right now is not "saved offline" (FL-46). */}
             {pendingNoteShown(x, notice) && x.rowId !== sendingId && <WholeWordText style={s.userNote}>{t(isOnlineNow() === false ? 'nutri_offline_saved' : 'nutri_retry_later')}</WholeWordText>}
@@ -696,6 +699,7 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
             {x.status === 'quota_wait' && <WholeWordText style={[s.userNote, s.userNoteWarn]}>{t('nutri_quota_wait_note')}</WholeWordText>}
           </TouchableOpacity>
         );
+      }
       case 'quota_wait':
         // DV-066 (DL-28): said once per day, under the first item the limit held back.
         return (

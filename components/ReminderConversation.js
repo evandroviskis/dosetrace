@@ -25,6 +25,11 @@ import { pluralKey } from '../lib/plural';
 import { protocolDisplayName } from '../lib/protocolName';
 import WholeWordText from './WholeWordText';
 
+// RS-11 (iPhone simulator 2026-12-03, largest Dynamic Type): the top bar stops at 1.4x, the nav-bar ceiling
+// of the app (Settings, legal sheets, food chat); "Fechar" and "1 de 1" at 3x left the title ~25 points and
+// "Lembretes" broke inside the word. The bubbles and chips grow in full.
+const BAR_MAX_SCALE = 1.4;
+
 // mode: 'screen' (Settings, Today, the notification tap) | 'onboarding' (Android, phone items only).
 // resume: the item an Android screen was open on when Android closed the app (RS-4, cold return).
 // focus: the item a Today card pointed at (marked in the summary). onClose: Fechar / "Agora não" /
@@ -314,14 +319,14 @@ export default function ReminderConversation({ mode = 'screen', resume = null, f
         <View style={s.headSide}>
           {onClose ? (
             <TouchableOpacity onPress={() => onClose()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button">
-              <WholeWordText style={s.headBtn}>{t('ap_close')}</WholeWordText>
+              <WholeWordText style={s.headBtn} maxScale={BAR_MAX_SCALE}>{t('ap_close')}</WholeWordText>
             </TouchableOpacity>
           ) : null}
         </View>
         {/* The picture's short title; screen readers hear the screen's full name, as the door names it. */}
-        <WholeWordText style={s.headTitle} accessibilityRole="header" accessibilityLabel={t(Platform.OS === 'android' ? 'rc_setup_title' : 'settings_rc_title')}>{t('rcv_title')}</WholeWordText>
+        <WholeWordText style={s.headTitle} maxScale={BAR_MAX_SCALE} accessibilityRole="header" accessibilityLabel={t(Platform.OS === 'android' ? 'rc_setup_title' : 'settings_rc_title')}>{t('rcv_title')}</WholeWordText>
         <View style={[s.headSide, s.headRight]}>
-          {conv && prog.total > 0 ? <WholeWordText style={s.headCount}>{t('rcv_progress').replace('{n}', String(prog.n)).replace('{total}', String(prog.total))}</WholeWordText> : null}
+          {conv && prog.total > 0 ? <WholeWordText style={s.headCount} maxScale={BAR_MAX_SCALE}>{t('rcv_progress').replace('{n}', String(prog.n)).replace('{total}', String(prog.total))}</WholeWordText> : null}
         </View>
       </View>
       <View style={s.bar}><View style={[s.barFill, { width: `${prog.total ? (prog.n / prog.total) * 100 : 0}%` }]} /></View>
