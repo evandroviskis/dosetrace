@@ -34,7 +34,7 @@ import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
-import { rootSheetConfig, deviceSheetClose, createConfirmNotice } from './lib/rootSheet';
+import { rootSheetConfig, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -698,6 +698,17 @@ export default function App() {
   const reloadDevice = useCallback(() => { readDeviceState().then(setDevice).catch(() => {}); }, []);
   // D-1: a device sheet's action ended — the root sheet slot is free again (lib/rootSheet).
   const releaseDeviceSlot = () => { setDeviceHeld(false); reloadDevice(); };
+  // Gate B (0897a895): "Sign out anyway" holds that slot while it runs; one that never ends frees it after
+  // FORCED_SIGNOUT_CEILING_MS and says "Couldn't sign out"; a late success takes that back (lib/rootSheet).
+  const forcedSignOut = (run) => {
+    const c = forcedSignOutCeiling({
+      release: releaseDeviceSlot,
+      onTimeout: () => setLinkFailed('signout_failed'),
+      onLate: (f) => { if (f && f.blocked === false && !f.failed) setLinkFailed((v) => (v === 'signout_failed' ? false : v)); },
+    });
+    const timer = setTimeout(() => c.timeout(), FORCED_SIGNOUT_CEILING_MS);
+    Promise.resolve().then(run).then((f) => c.done(f), () => c.done(null)).finally(() => clearTimeout(timer)).catch(() => {});
+  };
   useEffect(() => {
     const unsub = subscribeDevice(reloadDevice);
     reloadDevice();
@@ -1478,7 +1489,7 @@ export default function App() {
                     guard: switchGuard.current,
                     onFailed: () => setLinkFailed('signout_failed'),
                     // D-1: closing this sheet holds the device slot (lib/rootSheet deviceSheetClose); its actions release it.
-                    onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().then(proceed).catch(() => {}).finally(releaseDeviceSlot); }, onStay: () => { discardPendingRecovery(); releaseDeviceSlot(); } }),
+                    onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { forcedSignOut(() => anyway().then((f) => { proceed(f); return f; })); }, onStay: () => { discardPendingRecovery(); releaseDeviceSlot(); } }),
                   }))
                   .then((o) => { if (o === 'done') setRecovery(p); })
                   .catch(() => setLinkFailed('signout_failed'));
@@ -1523,7 +1534,7 @@ export default function App() {
                   signOut: (opts) => signOutIntended(opts),
                   guard: switchGuard.current,
                   onFailed: () => setLinkFailed('signout_failed'),
-                  onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().catch(() => {}).finally(releaseDeviceSlot); }, onStay: releaseDeviceSlot }),
+                  onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { forcedSignOut(anyway); }, onStay: releaseDeviceSlot }),
                 })
                   .catch(() => setLinkFailed('signout_failed'))
                   .finally(() => { setDeviceHeld(false); reloadDevice(); });

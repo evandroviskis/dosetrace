@@ -20,7 +20,7 @@ const { parse } = require('@babel/parser');
 const { read } = require('./helpers/extractFn');
 const { runSignOut } = require('../lib/settingsSignOut');
 const { signInDeviceStep } = require('../lib/signInDevice');
-const { rootSheetConfig, deviceSheetClose, createConfirmNotice } = require('../lib/rootSheet');
+const { rootSheetConfig, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } = require('../lib/rootSheet');
 
 const SRC = read('App.js');
 const AST = parse(SRC, { sourceType: 'module', plugins: ['jsx'] });
@@ -106,7 +106,7 @@ function makeWorld(opts = {}) {
     noticeSheet: (o) => ({ id: 'notice', buttons: [{ label: 'ok', onPress: o.onOk }], onDismiss: o.onOk }),
     errorSheet: () => ({ id: 'error', buttons: [{ label: 'ok' }] }),
     expiredSheet: { id: 'expired', buttons: [{ label: 'ok' }] },
-    rootSheetConfig, deviceSheetClose,
+    rootSheetConfig, deviceSheetClose, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS,
     runSignOut, signInDeviceStep,
     switchGuard: { current: { run: (f) => Promise.resolve().then(f) } },
     confirmNotice: { current: createConfirmNotice() },
@@ -116,6 +116,8 @@ function makeWorld(opts = {}) {
     signOutIntended: async ({ force = false } = {}) => {
       log.push(force ? 'signOut:force' : 'signOut');
       if (opts.blockFirst && !force) return { blocked: true, offline: false, summary: null, lastBackup: null };
+      // Gate B (0897a895): forceSync / removePushToken never answer; world.finishForce() lets it end late.
+      if (force && opts.forceHangs) await new Promise((r) => { world.finishForce = r; });
       world.listener('SIGNED_OUT', null);
       state.device = {};
       return { blocked: false };
@@ -264,6 +266,43 @@ test('D-1: screen 4 → something unsent → "Sign out anyway" signs out (screen
   assert.equal(w.state.session, null);
   assert.equal(w.sheet(), null);
   assert.equal(w.state.deviceHeld, false);
+});
+
+// Gate B (0897a895, LOW): the forced sign-out held the root sheet slot until it ended; one that never ends
+// (forceSync / removePushToken hanging, lib/signOutCore) left no root sheet able to show again. After
+// FORCED_SIGNOUT_CEILING_MS the slot is released and "Couldn't sign out" is set; a late success clears it.
+test('Gate B: "Sign out anyway" that never answers releases the root sheet slot after the ceiling and says it could not sign out', async () => {
+  assert.equal(FORCED_SIGNOUT_CEILING_MS, 15000);
+  const w = makeWorld({ blockFirst: true, forceHangs: true });
+  w.activeElsewhere = true;
+  await w.app.handleUrl(LINK);
+  await w.flush();
+  await w.press('signOut');
+  assert.equal(w.sheet(), 'signout');
+  await w.press('anyway');
+  assert.deepEqual(w.log, ['signOut', 'signOut:force']);
+  assert.ok(w.state.session, 'still signed in: the sign-out never ended');
+  assert.equal(w.state.deviceHeld, false, 'the slot is free again');
+  assert.equal(w.state.linkFailed, 'signout_failed', 'the existing "Couldn\'t sign out" sheet');
+  assert.equal(w.sheet(), 'ask', 'a root sheet shows again (screen 4 first, then the failure sheet)');
+  // The sign-out ends late, signed out: no "Couldn't sign out" over the welcome screen.
+  w.finishForce();
+  await w.flush();
+  assert.equal(w.state.session, null);
+  assert.equal(w.state.linkFailed, false);
+  assert.equal(w.sheet(), null);
+  assert.equal(w.state.deviceHeld, false);
+});
+
+test('lib/rootSheet forcedSignOutCeiling: in time → release once; too late → release + timeout, the late answer reported once', () => {
+  const ev = [];
+  const mk = () => forcedSignOutCeiling({ release: () => ev.push('release'), onTimeout: () => ev.push('timeout'), onLate: (r) => ev.push(['late', r]) });
+  let c = mk();
+  c.done({ blocked: false }); c.timeout(); c.done('again');
+  assert.deepEqual(ev, ['release']);
+  ev.length = 0; c = mk();
+  c.timeout(); c.timeout(); c.done({ blocked: false }); c.done('twice');
+  assert.deepEqual(ev, ['release', 'timeout', ['late', { blocked: false }]]);
 });
 
 test('D-1: screen 4 → the sign-out sheet → "Stay" shows screen 4 again, still signed in', async () => {
