@@ -1,0 +1,13 @@
+Food card with its inner Registrar comida button (FoodLogHero, screens/components/FoodLogHero.js, Evolução)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot --raw (XCUITest) of the running app. Lines are type | label | value | frame (pt) | hittable. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit 73756b36 (test first: __tests__/nestedPressableA11y.test.js NPA-1, NPA-4). Registrar comida does exactly what the card does (opens the food chat), so it is hidden from the screen reader (accessible false, accessibilityElementsHidden, importantForAccessibility no-hide-descendants): one element, read once. Taps unchanged.
+
+Data: the inner button only shows while a 7-day check runs (A-124), and +qa has none; nothing was started on it. The tree was read with a TEST-ONLY bundle built in a scratch copy outside the repo (the JS of 73756b36 plus one scratch line that shows the emphasised card whenever logging is open). That line was never committed; the clean bundle of the final commit was put back afterwards.
+How it was opened: Evolução. A real tap on Registrar comida (220,523 pt) still opened the food chat; it was closed with Concluído, nothing typed or logged.
+
+AFTER: the card is one button; Registrar comida is not in the tree at all (no duplicate stop for VoiceOver):
+Button | Registro de comida com IA. Nada registrado hoje ainda. Últimos 7 dias: ~205 kcal · ≈ 205/dia |  | 16,172,408,391 | hittable
+
+Android: hidden there too by importantForAccessibility no-hide-descendants (from the code; not read on an Android device in this check).

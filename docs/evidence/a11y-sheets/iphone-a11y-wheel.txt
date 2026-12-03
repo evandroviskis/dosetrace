@@ -1,0 +1,27 @@
+Wheel columns, WheelColumn in DTWheel (screens/components/ProtocolParts.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build with the JS of commit 73756b36 swapped in (scripts/sim-load-main.sh), signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot --raw (XCUITest) of the running app with the wheel sheet open. Lines are type | label | value | frame (pt) | hittable, only the sheet. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard. XCUITest reports an adjustable RN view as type Other; the role is adjustable in the code (WCA-2) and swipe up / down (increment / decrement) is unchanged.
+Fix: commit 73756b36 (test first: __tests__/wheelColumnA11y.test.js WCA-1 to WCA-4). Each column says what it holds (wheel_month / day / year / hour / minute / dayPart in all 6 languages), the chosen row is the value.
+
+How it was opened: Protocolos > Protocolos (2 ativos) > Composto 1 > + Lembrete (Editar protocolo, schedule step) > Quando começou: ter., 24 de nov. de 2026, closed with Concluído without turning a wheel; then Que horas?, 23:00, closed with Concluído without turning a wheel; then Cancelar on Editar protocolo. Nothing saved (reminder still 23:00).
+
+BEFORE (JS e06939f8, docs/evidence/a11y-sheets/iphone-a11y-picker-sheet.txt): every value of the column was its label:
+Other | jan., fev., mar., abr., mai., jun., jul., ago., set., out., nov., dez., Barra de rolagem horizontal, 1 página | nov. | 28,702,125,200 | hittable
+Other | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, Barra de rolagem horizontal, 1 página | 24 | 157,702,125,200 | hittable
+Other | 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, Barra de rolagem horizontal, 1 página | 2026 | 287,702,125,200 | hittable
+
+AFTER (JS 73756b36), date wheel "Quando começou (ou vai começar)?":
+StaticText | Quando começou (ou vai começar)? |  | 28,652,292,20 | hittable
+Button | Concluído |  | 332,652,80,20 | hittable
+Other | Mês | nov. | 28,702,125,200 | hittable
+Other | Dia | 24 | 157,702,125,200 | hittable
+Other | Ano | 2026 | 287,702,125,200 | hittable
+
+AFTER (JS 73756b36), time wheel "Que horas?" (24-hour clock in pt; on a 12-hour clock the third column is AM/PM):
+StaticText | Que horas? |  | 28,652,292,20 | hittable
+Button | Concluído |  | 332,652,80,20 | hittable
+Other | Hora | 23 | 28,702,190,200 | hittable
+Other | Minuto | 00 | 222,702,190,200 | hittable
+
+Every DTWheel in the app gets its labels from the column builders (WCA-3 checks each one): protocol start date and reminder time, end date, assistant date, onboarding date and time, meal times, lab test date and moved test date, vaccine dates, curve date, birth year (age check).

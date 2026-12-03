@@ -1,0 +1,31 @@
+Blood-marker row with its favourite star (Diário de exames, Por marcador, screens/BodyScreen.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot --raw (XCUITest) of the running app. Lines are type | label | value | frame (pt) | hittable. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit 73756b36 (test first: __tests__/nestedPressableA11y.test.js NPA-1 scans the whole app, NPA-4 pins this row). The row's touchable is a container for the screen reader; the star is its own button, labelled with the marker, and the rest of the row is the row's button (lib/a11yRow rowButtonA11y). Layout and taps unchanged. Commit 2e78f1e9 (NPA-5): + Enviar, the sort pill, the Favoritos filter and each test card by date now carry the button trait (before: Other / Cell).
+
+Data: +qa has no lab tests, and nothing was added to it. The tree was read with a TEST-ONLY bundle built in a scratch copy outside the repo (the JS of 2e78f1e9 plus one scratch line: when the account has no lab values, the screen shows three made-up ones, Testosterone Total 650 ng/dL, Estradiol 32 pg/mL, Hematocrit 47 %, never saved or synced). That line was never committed; the clean bundle of the final commit was put back afterwards.
+How it was opened: Meu corpo > Diário de exames > Por marcador. No star was tapped. A real tap on the row (Estradiol) opened the marker as before; Voltar.
+
+BEFORE (from the code, NPA-1 failing on BodyScreen.js:1515): the row was one element and the star inside it (label "Favoritos") was never reached on its own.
+
+AFTER (JS 2e78f1e9 + scratch data), Por marcador: each star and each row are two buttons:
+Button | Voltar |  | 18,66,97,44 | hittable
+Button | Exportar |  | 227,66,90,44 | hittable
+Button | + Enviar |  | 331,68,91,40 | hittable
+Other | Por data | radio button, unchecked | 19,262,200,42 | hittable
+Other | Por marcador | radio button, checked | 221,262,200,42 | hittable
+TextField |  | Buscar marcadores… | 17,320,292,44 | hittable
+Button | Favoritos |  | 318,324,106,36 | hittable
+Button | Favoritos, Estradiol |  | 26,387,36,44 | hittable
+Button | Estradiol, 1 leitura, 32 pg/mL |  | 70,388,338,43 | hittable
+Button | Favoritos, Hematócrito |  | 26,452,36,44 | hittable
+Button | Hematócrito, 1 leitura, 47 % |  | 70,453,338,43 | hittable
+Button | Favoritos, Testosterona total |  | 26,517,36,44 | hittable
+Button | Testosterona total, 1 leitura, 650 ng/dL |  | 70,518,338,43 | hittable
+
+AFTER (same), Por data:
+Button | + Enviar |  | 331,68,91,40 | hittable
+Button | Recentes |  | 338,324,86,36 | hittable
+Button | 20 de novembro de 2026, 3 marcadores |  | 16,377,408,91 | hittable
+(before 2e78f1e9 the same three read as Other | + Enviar, Other | Recentes and Cell | 20 de novembro de 2026, 3 marcadores)

@@ -1,0 +1,16 @@
+My Protocols card with Concluir (ProtocolCard in screens/ProtocolsScreen.js)
+
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read: agent-device snapshot --raw (XCUITest) of the running app. Lines are type | label | value | frame (pt) | hittable, only the two protocol cards. VoiceOver itself does not run on the simulator: this is what it is given to read, not what was heard.
+Fix: commit 73756b36 (test first: __tests__/nestedPressableA11y.test.js NPA-1 scans the whole app, NPA-4 pins this card). The card's touchable is a container for the screen reader while it holds Concluir; its words are the card's own button (lib/a11yRow rowButtonA11y: VoiceOver activate on iOS, the activate action on Android) and Concluir is its own button, labelled with the compound. Layout and taps unchanged.
+
+How it was opened: Protocolos > Protocolos (2 ativos). Concluir was NOT tapped. A real tap on the card's words opened Composto 1 as before; nothing on +qa changed.
+
+BEFORE (the JS on the simulator before 73756b36): one button, Concluir only inside its label, never reachable:
+Button | Composto 1, 10,0 mg frasco · Dose de 1,4 mg · Diariamente, 6 de 7 doses restantes · 21 dias restantes, Baixo · 6 restantes, Pó para diluir, Concluir |  | 16,232,408,204 | hittable
+Button | Composto 2, 10,0 mg frasco · Dose de 1,4 mg · A cada 4 dias, 0 de 7 doses restantes, Vencido, Pó para diluir |  | 16,446,408,134 | hittable
+
+AFTER (JS 73756b36): the card and Concluir are two buttons; the card without Concluir stays one button; the second card did not move (y 446 before and after):
+Button | Composto 1, 10,0 mg frasco · Dose de 1,4 mg · Diariamente, 6 de 7 doses restantes · 21 dias restantes, Baixo · 6 restantes, Pó para diluir |  | 32,248,376,104 | hittable
+Button | Concluir, Composto 1 |  | 32,374,376,48 | hittable
+Button | Composto 2, 10,0 mg frasco · Dose de 1,4 mg · A cada 4 dias, 0 de 7 doses restantes, Vencido, Pó para diluir |  | 16,446,408,134 | hittable
