@@ -6,7 +6,7 @@
 // Offline and private (logic 1, 6, AS-14): everything is read from the phone; nothing typed is
 // stored or sent anywhere. The search only navigates (logic 4, AS-10, AS-13): no row shows a value,
 // unit, date, dose or note, and no tap saves, changes, deletes, sends, exports or signs out.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Platform, Keyboard, BackHandler, AccessibilityInfo, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect, TabActions } from '@react-navigation/native';
@@ -22,7 +22,7 @@ import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import { pluralKey } from '../lib/plural';
 import { getActiveProtocols, getEndedProtocols, getDeletedProtocols, getBiomarkers, getVaccines, getLocalDataUserId } from '../lib/database';
 import { setSelection, clearSelection } from '../lib/bookSelection';
-import { buildPlaceIndex, searchPlaces, groupRows, shortcutsFor } from '../lib/appSearch';
+import { buildPlaceIndex, searchPlaces, groupRows, firstDraw, shortcutsFor } from '../lib/appSearch';
 import { buildTextIndex, makeTextSearch, markedPieces, legalContent, LEGAL } from '../lib/appSearchText';
 import useFreeProtocolLimit from '../lib/useFreeProtocolLimit'; // OB-28: the account's free protocol count
 import { protocolEntries, markerRecords, vaccineRecords } from '../lib/appSearchRecords';
@@ -34,6 +34,67 @@ import WholeWordText from '../components/WholeWordText';
 
 const TEXT_LIMIT = 5; // "Ajuda e textos legais": the best 5, then "Mostrar mais {n}" (AS-26)
 const TOP_ROW_MAX_SCALE = 1.4; // the field and Cancelar stop growing here (AS-22); the results grow freely
+// AS-15 (Fold emulator 2026-12-03: drawing 37 to 59 new place rows took 85 to 144 ms a keystroke, and taking
+// them away again cost as much): a keystroke draws the rows already drawn plus at most FIRST_NEW_ROWS new ones
+// (more than the screen shows above the keyboard); the rest of the list is drawn MORE_ROWS at a time as the list
+// is scrolled toward its end or does not fill the screen (lib/appSearch firstDraw), as a virtualized list does.
+// Every row stays reachable, in the same order; the scroll bar is hidden, so the list's length never shows.
+const FIRST_NEW_ROWS = 6;
+const MORE_ROWS = 20;
+const NO_DRAW = { groups: [], cut: false };
+const TEXT_GROUP = 'texts'; // the "Ajuda e textos legais" rows, the list's last group
+const textKey = (h) => `${h.unit.src}-${h.k}`;
+
+// One place row. Memoised with stable props (the row object of the index, the shared styles, one tap handler):
+// a keystroke that keeps a row does not draw it again (AS-15).
+const PlaceRow = memo(function PlaceRow({ row: r, sep, s, colors, onOpen }) {
+  return (
+    <TouchableOpacity
+      style={[s.row, sep && s.rowSep]}
+      activeOpacity={0.7}
+      onPress={() => onOpen(r)}
+      accessibilityRole="button"
+      accessibilityLabel={`${r.title}, ${r.path}`}
+    >
+      {r.proto
+        ? <View style={s.dotBox}><View style={[s.dot, { backgroundColor: r.color || colors.data }]} /></View>
+        : <FeatureIcon name={r.icon} size={22} color={colors.ink2} />}
+      <View style={s.rtext}>
+        <WholeWordText style={s.rtitle}>{r.title}</WholeWordText>
+        <WholeWordText style={s.rpath}>{r.path}</WholeWordText>
+      </View>
+      <RowChevron color={colors.tick} />
+    </TouchableOpacity>
+  );
+});
+
+// One text row. A keystroke makes a new hit object for the same paragraph; the row draws again only when what
+// it shows changes (the paragraph, the excerpt or the marks), AS-15.
+const sameMarks = (a, b) => a === b || (a.length === b.length && a.every((m, i) => m[0] === b[i][0] && m[1] === b[i][1]));
+const sameHit = (a, b) => a === b || (a.unit === b.unit && a.k === b.k && a.text === b.text && a.pre === b.pre && a.post === b.post && sameMarks(a.marks || [], b.marks || []));
+const TextRow = memo(function TextRow({ hit: h, sep, s, colors, onOpen }) {
+  return (
+    <TouchableOpacity
+      style={[s.row, s.rowText, sep && s.rowSep]}
+      activeOpacity={0.7}
+      onPress={() => onOpen(h)}
+      accessibilityRole="button"
+      accessibilityLabel={`${h.unit.title}, ${h.unit.heading || h.unit.where}, ${h.text}`}
+    >
+      <View style={s.iconTop}><FeatureIcon name={h.unit.icon} size={22} color={colors.ink2} /></View>
+      <View style={s.rtext}>
+        <WholeWordText style={s.rtitle}>{h.unit.title}</WholeWordText>
+        <WholeWordText style={s.rpath}>{h.unit.where}</WholeWordText>
+        <Text style={s.rex} numberOfLines={2}>
+          {h.pre ? '…' : ''}
+          {markedPieces(h.text, h.marks).map((p, k) => (p.mark ? <Text key={k} style={s.mark}>{p.text}</Text> : p.text))}
+          {h.post ? '…' : ''}
+        </Text>
+      </View>
+      <View style={s.chevTop}><RowChevron color={colors.tick} /></View>
+    </TouchableOpacity>
+  );
+}, (a, b) => a.sep === b.sep && a.s === b.s && a.colors === b.colors && a.onOpen === b.onOpen && sameHit(a.hit, b.hit));
 
 // The person's names on this phone (AS-28): active protocols, markers of saved lab reports, vaccines.
 // Read from the local database only, for the account whose data the phone holds (DV-242 keeps it the
@@ -66,10 +127,20 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
   const [showAll, setShowAll] = useState(false);
   const [legal, setLegal] = useState(null); // { doc, block, q } — the LegalModal over the search
   const [data, setData] = useState({ protocols: [], records: [], ended: false, deleted: false });
+  const [more, setMore] = useState(0); // rows drawn past the first ones, as the list is scrolled (AS-15)
+  const drawnRef = useRef(new Set()); // the rows drawn in the last commit
+  const baseRef = useRef(new Set()); // the rows that were drawn when the last keystroke came
+  const moreRef = useRef(0);
+  const growRef = useRef(0);
+  const cutRef = useRef(false);
+  const metricsRef = useRef({ h: 0, content: 0, y: 0 }); // the list's height, its content's and the scroll
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
-  const onType = (v) => { setQ(v); setQuery(v); setShowAll(false); };
+  const onType = (v) => {
+    baseRef.current = drawnRef.current; growRef.current = 0;
+    setQ(v); setQuery(v); setShowAll(false); setMore(0);
+  };
 
   // Re-read the names each time the search shows (a protocol added meanwhile is found).
   useFocusEffect(useMemo(() => () => {
@@ -91,6 +162,29 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
   const typed = q.trim().length > 0;
   const none = typed && places.length === 0 && texts.length === 0;
   const total = places.length + texts.length;
+
+  // AS-15: the rows on screen plus a few new ones now, the rest right after (same rows, same order).
+  const shownTexts = showAll ? texts : texts.slice(0, TEXT_LIMIT);
+  const listGroups = texts.length ? groups.concat([{ g: TEXT_GROUP, rows: shownTexts.map((h) => ({ id: textKey(h), hit: h })) }]) : groups;
+  const draw = typed ? firstDraw(listGroups, baseRef.current, FIRST_NEW_ROWS + more) : NO_DRAW;
+  moreRef.current = more;
+  cutRef.current = draw.cut;
+  useLayoutEffect(() => {
+    const ids = new Set();
+    draw.groups.forEach((g) => g.rows.forEach((r) => ids.add(r.id)));
+    drawnRef.current = ids;
+  });
+  // More rows when less than a quarter screen of drawn rows is left below what shows (one step at a time),
+  // drawn in the next frame, so the keystroke's own rows show first (as a virtualized list fills its window).
+  const askMore = useCallback(() => {
+    const m = metricsRef.current;
+    if (!cutRef.current || m.h <= 0 || growRef.current > moreRef.current) return;
+    if (m.content - (m.y + m.h) > m.h / 4) return;
+    const next = moreRef.current + MORE_ROWS;
+    growRef.current = next;
+    requestAnimationFrame(() => { if (growRef.current === next) setMore(next); });
+  }, []);
+  useEffect(() => { askMore(); });
 
   // AS-19: the count is announced politely once typing stops; the no-result text too.
   useEffect(() => {
@@ -180,48 +274,17 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
   const shownLegal = legal || lastLegal.current;
   const legalDoc = shownLegal ? LEGAL.find((d) => d.doc === shownLegal.doc) : null;
 
-  const placeRow = (r, i) => (
-    <TouchableOpacity
-      key={r.id}
-      style={[s.row, i > 0 && s.rowSep]}
-      activeOpacity={0.7}
-      onPress={() => openPlace(r)}
-      accessibilityRole="button"
-      accessibilityLabel={`${r.title}, ${r.path}`}
-    >
-      {r.proto
-        ? <View style={s.dotBox}><View style={[s.dot, { backgroundColor: r.color || colors.data }]} /></View>
-        : <FeatureIcon name={r.icon} size={22} color={colors.ink2} />}
-      <View style={s.rtext}>
-        <WholeWordText style={s.rtitle}>{r.title}</WholeWordText>
-        <WholeWordText style={s.rpath}>{r.path}</WholeWordText>
-      </View>
-      <RowChevron color={colors.tick} />
-    </TouchableOpacity>
-  );
+  // One stable tap handler per kind for every row (AS-15): the rows' props stay the same across keystrokes.
+  const openPlaceRef = useRef(null);
+  const openTextRef = useRef(null);
+  openPlaceRef.current = openPlace;
+  openTextRef.current = openText;
+  const onPlace = useCallback((r) => openPlaceRef.current(r), []);
+  const onText = useCallback((h) => openTextRef.current(h), []);
 
-  const textRow = (h, i) => (
-    <TouchableOpacity
-      key={`${h.unit.src}-${h.k}`}
-      style={[s.row, s.rowText, i > 0 && s.rowSep]}
-      activeOpacity={0.7}
-      onPress={() => openText(h)}
-      accessibilityRole="button"
-      accessibilityLabel={`${h.unit.title}, ${h.unit.heading || h.unit.where}, ${h.text}`}
-    >
-      <View style={s.iconTop}><FeatureIcon name={h.unit.icon} size={22} color={colors.ink2} /></View>
-      <View style={s.rtext}>
-        <WholeWordText style={s.rtitle}>{h.unit.title}</WholeWordText>
-        <WholeWordText style={s.rpath}>{h.unit.where}</WholeWordText>
-        <Text style={s.rex} numberOfLines={2}>
-          {h.pre ? '…' : ''}
-          {markedPieces(h.text, h.marks).map((p, k) => (p.mark ? <Text key={k} style={s.mark}>{p.text}</Text> : p.text))}
-          {h.post ? '…' : ''}
-        </Text>
-      </View>
-      <View style={s.chevTop}><RowChevron color={colors.tick} /></View>
-    </TouchableOpacity>
-  );
+  const placeRow = (r, i) => <PlaceRow key={r.id} row={r} sep={i > 0} s={s} colors={colors} onOpen={onPlace} />;
+
+  const textRow = (h, i) => <TextRow key={textKey(h)} hit={h} sep={i > 0} s={s} colors={colors} onOpen={onText} />;
 
   const block = (label, count, children, key) => (
     <View key={key} style={s.block}>
@@ -232,8 +295,6 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
       <View style={s.list}>{children}</View>
     </View>
   );
-
-  const shownTexts = showAll ? texts : texts.slice(0, TEXT_LIMIT);
 
   return (
     <SafeAreaView style={s.container} edges={embedded ? [] : TAB_SCREEN_EDGES}>
@@ -288,6 +349,10 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
       <KeyboardAvoidingView style={s.kav} behavior="padding">
         <ScrollView
           ref={listRef}
+          onLayout={(e) => { metricsRef.current.h = e.nativeEvent.layout.height; askMore(); }}
+          onContentSizeChange={(w, h) => { metricsRef.current.content = h; askMore(); }}
+          onScroll={(e) => { metricsRef.current.y = e.nativeEvent.contentOffset.y; askMore(); }}
+          scrollEventThrottle={32}
           style={s.scroll}
           contentContainerStyle={[s.centered, s.listPad]}
           keyboardShouldPersistTaps="handled"
@@ -313,18 +378,18 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
             </>
           )}
 
-          {typed && groups.map((g) => block(t(g.titleKey), g.rows.length, g.rows.map(placeRow), g.g))}
-
-          {typed && texts.length > 0 && block(t('search_text_group'), texts.length, (
-            <>
-              {shownTexts.map(textRow)}
-              {texts.length > shownTexts.length && (
-                <TouchableOpacity style={s.more} onPress={() => setShowAll(true)} accessibilityRole="button">
-                  <Text style={s.moreText}>{t('search_more').replace('{n}', String(texts.length - shownTexts.length))}</Text>
-                </TouchableOpacity>
-              )}
-            </>
-          ), 'texts')}
+          {typed && draw.groups.map((g) => (g.g === TEXT_GROUP
+            ? block(t('search_text_group'), texts.length, (
+              <>
+                {g.rows.map((r, i) => textRow(r.hit, i))}
+                {!draw.cut && texts.length > shownTexts.length && (
+                  <TouchableOpacity style={s.more} onPress={() => setShowAll(true)} accessibilityRole="button">
+                    <Text style={s.moreText}>{t('search_more').replace('{n}', String(texts.length - shownTexts.length))}</Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            ), 'texts')
+            : block(t(g.titleKey), g.all.length, g.rows.map(placeRow), g.g)))}
         </ScrollView>
       </KeyboardAvoidingView>
 

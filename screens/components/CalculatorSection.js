@@ -133,6 +133,9 @@ const round5 = n => Math.round(n / 5) * 5;
 // page it sits on, so the chart fits the page instead of the whole unfolded window.
 // App search landings (AS-8, AS-27); 'reality' and 'weighin' are the older links (Today, A-44).
 const SEARCH_FOCUS = ['weighins', 'numbers', 'target', 'learn'];
+// AS-27 / AS-18 (Fold emulator 2026-12-03): the landing scrolls once the page has stopped laying out for this
+// long. Measured on the Fold, the first landing went to the block's place from BEFORE the saved numbers were drawn.
+const LAND_SETTLE_MS = 200;
 
 // bookFocus / bookFocusKey: the same landings on the Fold's right page (Journey's selection, AS-18).
 export default function CalculatorSection({ header = null, flushRef = null, paneWidth = null, focus = null, focusKey = null, bookFocus = null, bookFocusKey = null, learnItem = null, mark = null }) {
@@ -1292,13 +1295,17 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const onPartLayout = (key) => (e) => { partY.current[key] = e.nativeEvent.layout.y; setPartTick((n) => n + 1); };
   const searchFocusRef = useRef(null);
   const landedRef = useRef(null); // { k, y, at } the landing just made
+  const landTimer = useRef(null); // the landing waiting for the page to stop laying out
+  useEffect(() => () => clearTimeout(landTimer.current), []);
   useEffect(() => {
     // 'reality' / 'weighin' from a pushed screen keep their own effects above; on the Fold they come here.
     const bookOnly = !focus && (landFocus === 'reality' || landFocus === 'weighin');
     if ((!SEARCH_FOCUS.includes(landFocus) && !bookOnly) || !loaded) return;
     const k = `${landFocus}:${landKey}`;
     // The page keeps laying out for a moment after it opens (the card fills in): a landing already
-    // made follows its block for 2 s if it moves (sim 2026-11-04: Entenda stopped short).
+    // made follows its block for 2 s if it moves (sim 2026-11-04: Entenda stopped short). The follow-up is a
+    // smooth scroll too: on Android a plain scrollTo leaves a running smooth scroll going, and that one wins
+    // (Fold emulator 2026-12-03: the page stopped at "Seus números").
     const done = landedRef.current;
     if (done && done.k === k) {
       const yNow = landFocus === 'reality' ? rcY
@@ -1306,7 +1313,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
           : (partY.current.card != null && partY.current[landFocus] != null ? partY.current.card + partY.current[landFocus] : null);
       if (yNow != null && yNow !== done.y && Date.now() - done.at < 2000 && scrollRef.current) {
         done.y = yNow;
-        scrollRef.current.scrollTo({ y: Math.max(0, yNow - 8), animated: false });
+        scrollRef.current.scrollTo({ y: Math.max(0, yNow - 8), animated: true });
       }
       return;
     }
@@ -1325,9 +1332,14 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       : inCard ? (partY.current.card != null && partY.current[landFocus] != null ? partY.current.card + partY.current[landFocus] : null)
         : partY.current.learn;
     if (y == null) return;
-    searchFocusRef.current = k;
-    landedRef.current = { k, y, at: Date.now() };
-    if (scrollRef.current) scrollRef.current.scrollTo({ y: Math.max(0, y - 8), animated: true });
+    // Each layout change (partTick, rcY) restarts the wait, so the scroll reads where the block really is once
+    // the page has stopped moving (the parts drawn with the saved numbers report their places after this run).
+    clearTimeout(landTimer.current);
+    landTimer.current = setTimeout(() => {
+      searchFocusRef.current = k;
+      landedRef.current = { k, y, at: Date.now() };
+      if (scrollRef.current) scrollRef.current.scrollTo({ y: Math.max(0, y - 8), animated: true });
+    }, LAND_SETTLE_MS);
   }, [landFocus, landKey, loaded, partTick, rcY]); // eslint-disable-line react-hooks/exhaustive-deps
   const numbersFoldable = layout.numbersFoldable;
   const numbersOpenEff = !numbersFoldable ? true : (numbersOpen == null ? false : numbersOpen);
