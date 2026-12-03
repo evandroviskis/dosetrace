@@ -241,6 +241,21 @@ test('EO-12: nothing to sell (offline / no offering): no plans, no package, noth
   }
 });
 
+test('EO-12b: the store answered but every plan is left off here (a free trial still attached): noOfferPlans, not a connection error', () => {
+  const trial = (pk) => ({ ...pk, product: { ...pk.product, introPrice: { price: 0, priceString: 'R$ 0,00', cycles: 1, period: 'P1W', periodUnit: 'WEEK', periodNumberOfUnits: 1 } } });
+  const m = E.offerModel({ pkgs: [trial(iosThree), trial(iosAnnual), iosLifetime], eligibility: ELIG, platform: 'ios', language: 'pt', t: pt, now: NOW, dev: false });
+  assert.deepEqual(m.plans, []);
+  assert.equal(m.pkg, null);
+  assert.equal(m.cta, null, 'no buy button');
+  assert.equal(m.noOfferPlans, true);
+  const andTrial = (pk) => ({ ...pk, product: { ...pk.product, defaultOption: { freePhase: phase('Grátis', 0, 'DAY', 7), introPhase: null } } });
+  assert.equal(E.offerModel({ pkgs: [andTrial(andThree), andTrial(andAnnual)], eligibility: null, platform: 'android', language: 'pt', t: pt, now: NOW, dev: false }).noOfferPlans, true);
+  // A real failure (no packages: offline, no offering) stays the connection error.
+  for (const pkgs of [[], null, undefined]) assert.equal(E.offerModel({ pkgs, eligibility: null, platform: 'ios', language: 'pt', t: pt, now: NOW, dev: false }).noOfferPlans, false);
+  // Plans shown: never the flag.
+  assert.equal(model().noOfferPlans, false);
+});
+
 // ── __DEV__ sample prices ──────────────────────────────────────────────────────────────────
 
 test('EO-13: dev=false NEVER returns sample prices, whatever the store has', () => {

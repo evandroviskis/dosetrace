@@ -192,3 +192,13 @@ test('EO-S14: lib/referralSync binds the rules to the app and exports flushPendi
   assert.match(sync, /globalThis\.fetch\(url, opts\)/, 'the global fetch, read at call time');
   assert.match(read('lib', 'referralCode.js'), /CREATOR_API = 'https:\/\/dosetrace\.io\/api\/creator'/);
 });
+
+test('EO-S20: no plan for this screen while the store answered (a free trial still attached): no connection error, the way to all plans and the free plan stay (council 1.3.2)', () => {
+  const scr = read('screens', 'EntryOfferScreen.js');
+  const at = scr.indexOf("t('paywall_unavailable')");
+  assert.ok(at > 0, 'a real failure still says so');
+  const branch = scr.slice(scr.indexOf('{loading ? ('), at);
+  assert.match(branch, /\) : !hero \? \([\s\S]{0,300}?model\.noOfferPlans \? null : \(/, 'the unavailable card only when the store gave nothing');
+  assert.match(scr, /onPress=\{openAllPlans\}/, 'Ver todos os planos is outside the plans branch');
+  assert.match(scr, /onPress=\{\(\) => finish\('free'\)\}/);
+});

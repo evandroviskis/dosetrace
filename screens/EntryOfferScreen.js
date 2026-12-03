@@ -304,12 +304,16 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           {loading ? (
             <View style={s.loadingBox}><ActivityIndicator color={colors.ink2} /></View>
           ) : !hero ? (
-            <View style={s.card}>
-              <WholeWordText style={s.unavailableText}>{t('paywall_unavailable')}</WholeWordText>
-              <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
-                <DecoratedText style={s.link}>{t('pw_try_again')}</DecoratedText>
-              </TouchableOpacity>
-            </View>
+            // The store answered but no plan can be shown here (a free period still attached): no
+            // connection error, only Ver todos os planos (the paywall explains it) and the free plan.
+            model.noOfferPlans ? null : (
+              <View style={s.card}>
+                <WholeWordText style={s.unavailableText}>{t('paywall_unavailable')}</WholeWordText>
+                <TouchableOpacity style={s.linkBtn} onPress={load} accessibilityRole="button">
+                  <DecoratedText style={s.link}>{t('pw_try_again')}</DecoratedText>
+                </TouchableOpacity>
+              </View>
+            )
           ) : (
             <>
               <View style={s.card}>
