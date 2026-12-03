@@ -1,0 +1,31 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS of feat/referral-link swapped in, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read:
+- Accessibility tree: an XCUITest snapshot of the running app (scratch runner, not shipped), every element in reading order with its label, value and UIAccessibility traits (button, header, adjustable, notEnabled, selected...). Elements a screen reader cannot reach (hidden or decoration) are not in the tree. Lines below are the elements VoiceOver lands on, top to bottom; scroll-bar and keyboard elements belong to iOS.
+- Announcements and focus moves: a scratch logger (not shipped) wrapped AccessibilityInfo.announceForAccessibility and setAccessibilityFocus and wrote each call to the system log (xcrun simctl spawn log stream); "node N = label" is the element a focus call targets.
+- VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given to read.
+
+JS: 6126806a (+ scratch logger). The meal was logged again from the recent row, then removed (Corrigir este registro > Remover registro).
+
+1. Announcement when the meal was logged:
+2026-12-03 11:53:47.909 [A11YLOG] announce: Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal.
+
+2. The food chat after logging (no separate Anotado bubble; the receipt is one button carrying what was logged):
+Concluído | traits: button | frame 344,76,80,44
+Registro de comida com IA | traits: staticText | frame 44,88,212,20
+Hoje: 205 kcal, 35 g carboidratos, 7 g proteína, 3 g fibra | traits: summary | frame 16,139,408,107
+Ontem | traits: staticText | frame 200,65,39,14
+1 pote de iogurte natural, banana | traits: notEnabled | frame 146,92,278,46
+Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal. Corrigir este registro | traits: button | frame 16,148,408,159
+Hoje | traits: staticText | frame 207,321,27,14
+1 pote de iogurte natural, banana | traits: notEnabled | frame 146,348,278,46
+Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal. Corrigir este registro | traits: button | frame 16,404,408,184
+Pronto, anotado. Se comer mais alguma coisa, é só me contar. | traits: staticText | frame 30,610,315,44
+
+Note: the person's own logged message carried the notEnabled trait (VoiceOver: esmaecido); fixed test first in aab032d3 (a logged message is plain text).
+
+3. After the fix (JS aab032d3, the same thread reopened): the person's logged message is plain text, no notEnabled:
+Concluído | traits: button | frame 344,76,80,44
+Registro de comida com IA | traits: staticText | frame 44,88,212,20
+Ontem | traits: staticText | frame 200,275,39,14
+1 pote de iogurte natural, banana | traits: - | frame 146,302,278,46
+Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal. Corrigir este registro | traits: button | frame 16,358,408,159

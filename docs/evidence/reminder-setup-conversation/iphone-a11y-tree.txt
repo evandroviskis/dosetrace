@@ -1,0 +1,44 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS of feat/referral-link swapped in, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read:
+- Accessibility tree: an XCUITest snapshot of the running app (scratch runner, not shipped), every element in reading order with its label, value and UIAccessibility traits (button, header, adjustable, notEnabled, selected...). Elements a screen reader cannot reach (hidden or decoration) are not in the tree. Lines below are the elements VoiceOver lands on, top to bottom; scroll-bar and keyboard elements belong to iOS.
+- Announcements and focus moves: a scratch logger (not shipped) wrapped AccessibilityInfo.announceForAccessibility and setAccessibilityFocus and wrote each call to the system log (xcrun simctl spawn log stream); "node N = label" is the element a focus call targets.
+- VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given to read.
+
+JS: 6126806a (+ scratch logger) for 1-3; aab032d3 (+ scratch logger) for 4.
+On this iPhone the notifications are allowed, so the conversation opens on its summary (1 de 1).
+
+1. Opened (reading order; the DoseTrace mark is not in the tree):
+Fechar | traits: button | frame 16,78,72,20
+Verificar lembretes | traits: staticText+header | frame 176,78,87,20
+1 de 1 | traits: staticText | frame 373,79,51,18
+Tudo certo. Seu celular está pronto. | traits: staticText | frame 66,598,271,22
+Notificações: Permitidas | traits: - | frame 30,654,380,20
+Próximo lembrete: qui., 3 de dez., 23:00. | traits: staticText | frame 30,708,308,22
+Composto 1 · 13 lembretes de dose agendados | traits: staticText | frame 30,733,308,19
+Concluir | traits: button | frame 16,776,94,44
+Enviar um lembrete de teste | traits: button | frame 118,776,234,44
+
+2. Enviar um lembrete de teste: the new message announced:
+2026-12-03 11:56:43.573 [A11YLOG] announce: Teste enviado. Chega em 10 segundos.
+   and the tree (the person's bubble, then the app's new line, then the chips):
+Tudo certo. Seu celular está pronto. | traits: staticText | frame 66,493,271,22
+Notificações: Permitidas | traits: - | frame 30,549,380,20
+Próximo lembrete: qui., 3 de dez., 23:00. | traits: staticText | frame 30,604,308,22
+Composto 1 · 13 lembretes de dose agendados | traits: staticText | frame 30,628,308,19
+Enviar um lembrete de teste | traits: staticText | frame 192,677,218,22
+Teste enviado. Chega em 10 segundos. | traits: staticText | frame 30,730,297,22
+Concluir | traits: button | frame 16,776,94,44
+Enviar um lembrete de teste | traits: button | frame 118,776,234,44
+
+3. Largest Dynamic Type (accessibility-extra-extra-extra-large), before the fix: the bar's Fechar and 1 de 1 grew to about 3x and Lembretes broke inside the word (Le / mb / ret / es): iphone-largest-00-before-fix-title-split.png. Fixed test first in aab032d3 (the bar stops at 1.4x).
+4. Largest Dynamic Type after the fix: every bubble and chip wraps whole (iphone-largest-01-bubbles.png, iphone-largest-02-chips.png); same order and labels:
+Fechar | traits: button | frame 16,74,74,29
+Verificar lembretes | traits: staticText+header | frame 162,74,119,29
+1 de 1 | traits: staticText | frame 353,75,71,26
+Tudo certo. Seu celular está pronto. | traits: staticText | frame 66,145,331,236
+Notificações: Permitidas | traits: - | frame 30,415,380,146
+Próximo lembrete: qui., 3 de dez., 23:00. | traits: staticText | frame 30,595,331,314
+Composto 1 · 13 lembretes de dose agendados | traits: staticText | frame 30,911,331,272
+Concluir | traits: button | frame 16,1207,235,84
+Enviar um lembrete de teste | traits: button | frame 16,1299,408,212
+Text size set back to large afterwards.

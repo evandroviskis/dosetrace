@@ -1,0 +1,46 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS of feat/referral-link swapped in, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read:
+- Accessibility tree: an XCUITest snapshot of the running app (scratch runner, not shipped), every element in reading order with its label, value and UIAccessibility traits (button, header, adjustable, notEnabled, selected...). Elements a screen reader cannot reach (hidden or decoration) are not in the tree. Lines below are the elements VoiceOver lands on, top to bottom; scroll-bar and keyboard elements belong to iOS.
+- Announcements and focus moves: a scratch logger (not shipped) wrapped AccessibilityInfo.announceForAccessibility and setAccessibilityFocus and wrote each call to the system log (xcrun simctl spawn log stream); "node N = label" is the element a focus call targets.
+- VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given to read.
+
+JS: 6126806a (+ scratch logger).
+
+1. The search button on the tab header: Buscar no app | traits: button (agent-device snapshot, Hoje and Evolução).
+2. Search opened (the field is the first element, keyboard up):
+Buscar no DoseTrace | traits: - | frame 60,71,240,40
+Cancelar | traits: button | frame 356,69,68,44
+A busca encontra telas, ajustes, seus registros e os textos de ajuda e legais do DoseTrace. Para dúvidas sobre sua saúde ou suas doses, fale com um profissional de saúde. | traits: staticText | frame 65,164,310,100
+
+3. Typed dose: one announcement when typing stopped, then the tree:
+2026-12-03 11:55:38.082 [A11YLOG] announce: 63 resultados
+Buscar no DoseTrace | value: dose | traits: - | frame 60,71,240,40
+Cancelar | traits: button | frame 356,69,68,44
+Limpar | traits: button | frame 307,80,22,22
+Hoje | traits: staticText+header | frame 20,130,37,20
+6 | traits: staticText | frame 410,132,10,18
+Registro de doses, Hoje › Ver histórico | traits: button | frame 32,160,378,64
+Doses de hoje, Hoje › Doses | traits: button | frame 32,224,378,64
+Doses perdidas, Hoje › Ver histórico › Perdidas | traits: button | frame 32,288,378,64
+Doses puladas, Hoje › Ver histórico › Puladas | traits: button | frame 32,352,378,64
+Doses concluídas, Hoje › Ver histórico › Concluídas | traits: button | frame 32,416,378,64
+Próximas doses, Hoje › Próximos 5 dias | traits: button | frame 32,480,378,64
+Evolução | traits: staticText+header | frame 20,566,72,20
+1 | traits: staticText | frame 410,568,10,18
+Dose no corpo, Evolução › Dose no corpo | traits: button | frame 32,597,378,64
+Ajustes | traits: staticText+header | frame 20,683,60,20
+1 | traits: staticText | frame 410,684,10,18
+Notificações, Ajustes › Notificações | traits: button | frame 32,713,378,64
+Ajuda e textos legais | traits: staticText+header | frame 20,799,164,20
+55 | traits: staticText | frame 401,801,19,18
+O que é o DoseTrace?, Primeiros passos, puxar na seringa, lembra o horário de cada dose e guarda seus exames em um só lugar. Não dá orientação médica. | traits: button | frame 32,829,378,110
+O DoseTrace é gratuito?, Primeiros passos, de comida com IA todos os dias, a curva Dose no corpo, os resultados dos seus números reais e a exportação em PDF. | traits: button | frame 32,939,378,110
+Como funciona o cálculo da seringa?, Diluição e dose, quantidade de diluente que você adicionou: o DoseTrace calcula a concentração e mostra exatamente quanto puxar na seringa. | traits: button | frame 32,1050,378,110
+Quais tamanhos de seringa o app aceita?, Diluição e dose, Seringas de insulina de 1 ml (100 unidades), 0,5 ml (50 unidades) e 0,3 ml (30 unidades). Para compostos prontos para uso | traits: button | frame 32,1160,378,132
+
+4. No result (zzqxw):
+2026-12-03 11:55:56.049 [A11YLOG] announce: Nada encontrado para “zzqxw”. A busca encontra telas, ajustes, seus registros e os textos de ajuda e legais do DoseTrace. Para dúvidas sobre sua saúde ou suas doses, fale com um profissional de saúde.
+
+5. Cancelar: focus back on the search button:
+2026-12-03 11:56:02.864 [A11YLOG] node 3240 = Buscar no app
+2026-12-03 11:56:03.267 [A11YLOG] focus: 3240

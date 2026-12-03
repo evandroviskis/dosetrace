@@ -1,0 +1,45 @@
+iPhone simulator 2026-12-03 (iPhone 17 Pro Max 8F0CF1C2, iOS 26.5), local Release build (native df91ec2d) with the JS of feat/referral-link swapped in, signed in as the test account +qa, pt, theme Escuro, text size large.
+How it was read:
+- Accessibility tree: an XCUITest snapshot of the running app (scratch runner, not shipped), every element in reading order with its label, value and UIAccessibility traits (button, header, adjustable, notEnabled, selected...). Elements a screen reader cannot reach (hidden or decoration) are not in the tree. Lines below are the elements VoiceOver lands on, top to bottom; scroll-bar and keyboard elements belong to iOS.
+- Announcements and focus moves: a scratch logger (not shipped) wrapped AccessibilityInfo.announceForAccessibility and setAccessibilityFocus and wrote each call to the system log (xcrun simctl spawn log stream); "node N = label" is the element a focus call targets.
+- VoiceOver itself does not run on the iOS 26.5 simulator, so nothing below was heard; it is what VoiceOver is given to read.
+
+JS: 6126806a (+ scratch logger).
+
+1. FAQ, question open (Como funciona o cálculo da seringa?), the video row under the answer:
+Voltar | traits: button | frame 16,62,73,44
+FAQ | traits: staticText+header | frame 0,106,440,48
+Encontre respostas para perguntas comuns sobre o DoseTrace. | traits: staticText | frame 20,158,400,40
+Primeiros passos | traits: staticText | frame 20,221,400,20
+O que é o DoseTrace? | traits: button | frame 32,251,376,56
+O DoseTrace é gratuito? | traits: button | frame 32,307,376,56
+Como adiciono meu primeiro protocolo? | traits: button | frame 32,364,376,56
+Diluição e dose | traits: staticText | frame 20,438,400,20
+Como funciona o cálculo da seringa?, Diluir o pó no diluente é o que também se chama de reconstituição. Digite a quantidade do seu composto e a quantidade de diluente que você adicionou: o DoseTrace calcula a concentração e mostra exatamente quanto puxar na seringa. | value: expanded | traits: button | frame 32,468,376,160
+Vídeo, 35 segundos: Como funciona o cálculo da seringa? | traits: button | frame 32,628,376,44
+Quais tamanhos de seringa o app aceita? | traits: button | frame 32,672,376,56
+Quanto tempo dura um frasco diluído? | traits: button | frame 32,728,376,56
+
+2. The player (opened from the row); the FAQ behind it is not in the tree:
+Fechar o vídeo | traits: button | frame 12,70,44,44
+Como funciona o cálculo da seringa? | traits: staticText+header | frame 64,82,312,20
+Vídeo | traits: - | frame 16,130,407,642
+Pausar | traits: button | frame 192,804,56,56
+0:08 | traits: staticText | frame 20,824,48,16
+0:35 | traits: staticText | frame 372,824,48,16
+Valores de exemplo, não é uma dose. Use os números da sua prescrição ou do rótulo. | traits: staticText | frame 20,870,400,36
+
+3. After the player closes (the question still open, the row in place):
+Diluição e dose | traits: staticText | frame 20,438,400,20
+Como funciona o cálculo da seringa?, Diluir o pó no diluente é o que também se chama de reconstituição. Digite a quantidade do seu composto e a quantidade de diluente que você adicionou: o DoseTrace calcula a concentração e mostra exatamente quanto puxar na seringa. | value: expanded | traits: button | frame 32,468,376,160
+Vídeo, 35 segundos: Como funciona o cálculo da seringa? | traits: button | frame 32,628,376,44
+Quais tamanhos de seringa o app aceita? | traits: button | frame 32,672,376,56
+Quanto tempo dura um frasco diluído? | traits: button | frame 32,728,376,56
+
+4. Focus after closing the player (fix of 2026-12-03, 6126806a: focus back on the video row, not Voltar):
+2026-12-03 11:51:26.599 [A11YLOG] focus: 3020
+2026-12-03 11:52:39.882 [A11YLOG] node 3016 = Vídeo, 35 segundos: Como funciona o cálculo da seringa?
+2026-12-03 11:52:39.883 [A11YLOG] focus: 3016
+2026-12-03 11:53:26.515 [A11YLOG] node 3016 = Vídeo, 35 segundos: Como funciona o cálculo da seringa?
+2026-12-03 11:53:26.515 [A11YLOG] focus: 3016
+   11:51:26 = closed with x (before the node-label logger); 11:52:39 = closed with a swipe down; 11:53:26 = the video played to the end and the player closed by itself. Each time the focus call targets the video row, about 600 ms after the player is gone.
