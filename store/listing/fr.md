@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace : journal de santé"
-apple_subtitle: "Doses, analyses et rappels"
-apple_keywords: "peptide,TRT,GLP-1,injectable,vitamines,analyses,vaccin,journal,rappel,dose,complément,protéine"
+apple_subtitle: "Suivi des injections et doses"
+apple_keywords: "peptide,TRT,GLP-1,flacon,reconstitution,seringue,analyse,bilan,laboratoire,résultats,rappel,vaccin"
 apple_promo: "Suivi des injections et des doses, calcul de seringue à partir de vos chiffres, alertes de flacon et analyses. Ne conseille aucune dose, n'interprète aucune analyse."
 play_title: "DoseTrace : journal de santé"
 play_short: "Suivi des injections et des doses, flacons, analyses. Aucune dose conseillée."

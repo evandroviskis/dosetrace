@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace: diario di salute"
-apple_subtitle: "Dosi, esami e promemoria"
-apple_keywords: "peptide,TRT,GLP-1,iniettabile,vitamine,esami,analisi,vaccino,diario,promemoria,dose,integratore"
+apple_subtitle: "Registro iniezioni e dosi"
+apple_keywords: "peptide,TRT,GLP-1,flacone,ricostituzione,siringa,analisi,laboratorio,risultati,promemoria,vaccino"
 apple_promo: "Registro di iniezioni e dosi con il calcolo della siringa dai tuoi numeri, avvisi sul flacone e i tuoi esami. Non consiglia mai una dose e non interpreta gli esami."
 play_title: "DoseTrace: diario di salute"
 play_short: "Registro di iniezioni e dosi, flaconi, esami. Non consiglia mai una dose."

@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace: Diário de Saúde"
-apple_subtitle: "Doses, exames e lembretes"
-apple_keywords: "peptídeo,TRT,GLP-1,injetável,vitaminas,exames,vacina,diário,lembrete,dose,suplemento,proteína"
+apple_subtitle: "Registro de injeções e doses"
+apple_keywords: "peptídeo,TRT,GLP-1,frasco,reconstituição,seringa,exame,sangue,laboratório,resultado,lembrete,vacina"
 apple_promo: "Registro de injeções e doses com a conta da seringa a partir dos seus números, alerta de frasco acabando e seus exames. Nunca recomenda dose nem interpreta exames."
 play_title: "DoseTrace: Diário de Saúde"
 play_short: "Registro de injeções e doses, conta do frasco, exames. Nunca recomenda dose."

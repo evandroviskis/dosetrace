@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace: Diario de Salud"
-apple_subtitle: "Dosis, análisis, recordatorios"
-apple_keywords: "péptido,TRT,GLP-1,inyectable,vitaminas,análisis,vacuna,diario,recordatorio,dosis,suplemento"
+apple_subtitle: "Control de inyecciones y dosis"
+apple_keywords: "péptido,TRT,GLP-1,vial,reconstitución,jeringa,análisis,laboratorio,resultados,recordatorio,vacuna"
 apple_promo: "Registro de inyecciones y dosis con el cálculo de la jeringa a partir de tus números, aviso de vial y tus análisis. Nunca recomienda dosis ni interpreta análisis."
 play_title: "DoseTrace: Diario de Salud"
 play_short: "Registro de inyecciones y dosis, viales, análisis. Nunca recomienda dosis."

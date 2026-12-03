@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace: Health Journal"
-apple_subtitle: "Doses, labs and reminders"
-apple_keywords: "peptide,TRT,GLP-1,injectable,vitamins,bloodwork,labs,vaccine,journal,tracker,reminder,dose,BMR"
+apple_subtitle: "Injection tracker & dose log"
+apple_keywords: "peptide,TRT,GLP-1,vial,reconstitution,syringe,bloodwork,blood,test,lab,results,reminder,vaccine,shot"
 apple_promo: "Injection tracker and dose log with syringe math from your own numbers, vial alerts and your lab results. It never recommends a dose or interprets labs."
 play_title: "DoseTrace: Health Journal"
 play_short: "Injection tracker & dose log, vial math, lab results. Never recommends a dose."

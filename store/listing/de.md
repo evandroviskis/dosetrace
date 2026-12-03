@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace: Gesundheitstagebuch"
-apple_subtitle: "Dosen, Laborwerte, Erinnerung"
-apple_keywords: "Peptid,TRT,GLP-1,Injektion,Vitamine,Blutwerte,Labor,Impfung,Tagebuch,Erinnerung,Dosis,Protein"
+apple_subtitle: "Injektionen & Dosen im Blick"
+apple_keywords: "Peptid,TRT,GLP-1,Fläschchen,Rekonstitution,Spritze,Blutwerte,Labor,Ergebnisse,Erinnerung,Impfung"
 apple_promo: "Injektions- und Dosis-Tagebuch mit Spritzenrechnung aus deinen eigenen Zahlen, Fläschchen-Hinweisen und deinen Laborwerten. Empfiehlt nie eine Dosis, deutet keine Werte."
 play_title: "DoseTrace: Gesundheitstagebuch"
 play_short: "Injektionen und Dosen im Blick, Fläschchen, Laborwerte. Empfiehlt keine Dosis."
