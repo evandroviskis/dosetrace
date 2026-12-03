@@ -1,0 +1,72 @@
+/* DoseTrace /auth pages. Tokens: web/styles.css and the approved design (docs/specs/desenhos/auth-links.html).
+   No web fonts (no external requests): Inter / Plus Jakarta Sans when installed, else the system font. */
+:root{
+  --bg:#F4F7FB;--surface:#FFFFFF;--surface-2:#EDF2F9;--ink:#0E1116;--muted:#5B6673;--line:#E4EBF3;
+  --accent:#1E77C4;--accent-soft:#E4F1FB;--on-accent:#FFFFFF;
+  --ok:#1B8A5A;--ok-soft:#E3F4EC;--danger:#B23A32;--danger-soft:#FBE9E7;
+  --shadow:0 10px 30px -14px rgba(16,40,74,.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C1B2E;--surface:#12263C;--surface-2:#17324D;--ink:#EAF2FB;--muted:#93A6BC;--line:rgba(255,255,255,.12);
+    --accent:#4FA3E8;--accent-soft:rgba(79,163,232,.16);--on-accent:#06182B;
+    --ok:#4CC995;--ok-soft:rgba(76,201,149,.14);--danger:#F08A80;--danger-soft:rgba(240,138,128,.14);
+    --shadow:0 10px 30px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));
+  background:var(--bg);color:var(--ink);
+  font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important}
+main{width:100%;max-width:400px;min-width:0}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 20px;
+  display:grid;gap:14px;text-align:center;box-shadow:var(--shadow);min-width:0;
+}
+section{display:grid;gap:14px;min-width:0}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font:800 16px/1 "Plus Jakarta Sans",Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
+.logo img{width:24px;height:24px;border-radius:7px;display:block}
+.ic{width:52px;height:52px;border-radius:50%;margin:4px auto 0;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ic.ok{background:var(--ok-soft);color:var(--ok)}
+.ic.bad{background:var(--danger-soft);color:var(--danger)}
+.ic svg{width:26px;height:26px}
+.t{font:700 21px/1.25 "Plus Jakarta Sans",Inter,-apple-system,BlinkMacSystemFont,sans-serif;margin:0;letter-spacing:-.01em;outline:none}
+.d{color:var(--muted);font-size:14.5px;margin:0;overflow-wrap:anywhere}
+.btn{
+  display:block;width:100%;border:0;border-radius:12px;padding:14px 16px;
+  font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;
+  background:var(--accent);color:var(--on-accent);cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.btn.sec2{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn:focus-visible,.show:focus-visible,.stores a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+form{display:grid;gap:14px;margin:0;min-width:0}
+.fld{text-align:left;display:grid;gap:6px;min-width:0}
+.fld label{font-size:13px;font-weight:600;color:var(--muted)}
+.in{display:flex;align-items:center;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:11px}
+.in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.in input{
+  flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);
+  font-family:inherit;font-size:16px;padding:12px;outline:none;border-radius:11px;
+}
+.in input::placeholder{color:var(--muted);opacity:.8}
+.show{border:0;background:none;color:var(--accent);font-family:inherit;font-size:13px;font-weight:600;padding:0 12px;align-self:stretch;cursor:pointer;border-radius:11px}
+.rules{display:grid;gap:6px}
+.rule{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;text-align:left;margin:0}
+.rule i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.rule[data-ok="1"]{color:var(--ink)}
+.rule[data-ok="1"] i{background:var(--ok);border-color:var(--ok)}
+.err{margin:0;padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:14px;text-align:left;overflow-wrap:anywhere}
+.stores{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stores a{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+.foot{font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin:0}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

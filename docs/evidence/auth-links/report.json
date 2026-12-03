@@ -1,0 +1,164 @@
+[
+  {
+    "name": "r1-redefinir-senha",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r1",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r2-nova-senha",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r2-senhas-diferentes",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r3-senha-atualizada",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r3",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r4-link-expirado",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r4",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r5-verifique-seu-email",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r5",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c1-confirme-seu-email",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c1",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c2-email-confirmado",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c3-link-expirado",
+    "theme": "light",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c3",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r1-redefinir-senha",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r1",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r2-nova-senha",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r2-senhas-diferentes",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r3-senha-atualizada",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r3",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r4-link-expirado",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r4",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "r5-verifique-seu-email",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/reset.html",
+    "screen": "r5",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c1-confirme-seu-email",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c1",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c2-email-confirmado",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c2",
+    "noHorizontalScroll": true
+  },
+  {
+    "name": "c3-link-expirado",
+    "theme": "dark",
+    "sw": 390,
+    "cw": 390,
+    "url": "http://127.0.0.1:4331/auth/confirm.html",
+    "screen": "c3",
+    "noHorizontalScroll": true
+  }
+]
