@@ -20,6 +20,6 @@ test('OSQ-2: the cross-account sheet waits for the link sheet too (never two she
 
 test('OSQ-3: every root DTSheet but the first is gated by the ones before it', () => {
   const mounts = APP.match(/<DTSheet config=\{[^}]*\}/g) || [];
-  const root = mounts.filter((m) => /obSheet|accountSheet|linkSheet/.test(m));
+  const root = mounts.filter((m) => /obSheet|accountSheet|linkSheet|rootSheet/.test(m)); // D-1: the first is rootSheet (device || link)
   assert.equal(root.length, 3, root.join('\n'));
 });

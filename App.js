@@ -34,6 +34,7 @@ import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
+import { rootSheetConfig, deviceSheetClose, createConfirmNotice } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -468,10 +469,16 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
         : dev.ask && session && dev.ask.userId === session.user.id ? askSheet({ t, language, timeFormat, ask: dev.ask, onUseHere, onSignOut: onAskSignOut })
           : dev.notice && onMain && dev.notice.userId === session.user.id ? noticeSheet({ t, language, timeFormat, notice: dev.notice, onOk: onNoticeSeen })
             : null;
+  // D-1 (lib/rootSheet): every device sheet's button holds the slot until its action has ended — the sign-out
+  // sheet's too (screen 4 under it took the slot back and swallowed "Sign out anyway"); its actions release it.
   const closeDeviceSheet = () => {
-    if (switchSignOut && !dev.verdict) onSwitchSignOutClose && onSwitchSignOutClose();
-    else onDeviceSheetClose && onDeviceSheetClose();
+    const close = deviceSheetClose({ switchSignOut, verdict: dev.verdict });
+    if (close.hold) onDeviceSheetClose && onDeviceSheetClose();
+    if (close.dropSwitch) onSwitchSignOutClose && onSwitchSignOutClose();
   };
+  // D-1: no link sheet ("E-mail confirmado") takes the root slot while a device sheet's action is pending or
+  // running — it did, and "Sair deste celular" never ran (__tests__/d1DeviceSheetSignOut).
+  const rootSheet = rootSheetConfig({ deviceSheet, linkSheet, deviceHeld });
 
   // A-127 (picture docs/design/a127-update-notice.html): below the minimum version — the founder's
   // per-platform minimum or A-119's server floor (DT003) — one full screen that cannot be closed,
@@ -584,7 +591,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
           <Stack.Screen name="Main" component={MainStack} />
         )}
       </Stack.Navigator>
-      <DTSheet config={deviceSheet || linkSheet} onClose={deviceSheet ? closeDeviceSheet : closeLinkSheet} />
+      <DTSheet config={rootSheet} onClose={deviceSheet ? closeDeviceSheet : closeLinkSheet} />
       {/* DV-242: the cross-account sheet; A-119's device sheets come before it (one locked sheet at a time).
           One sheet at a time (2026-12-03): the cross-account and the onboarding keep / limit sheets also wait
           for a link sheet ("E-mail confirmado") to close — never two stacked (__tests__/obSheetQueue). */}
@@ -675,6 +682,10 @@ export default function App() {
   const [recovery, setRecovery] = useState(null);
   const [switchAsk, setSwitchAsk] = useState(null); // { pending, current } — a link for another account
   const [justConfirmed, setJustConfirmed] = useState(false);
+  // D-1 (lib/rootSheet): "E-mail confirmado" waits for the sign-in's device check — never over screen 4 / 2, never
+  // after a sign-out.
+  const confirmNotice = useRef(null);
+  if (!confirmNotice.current) confirmNotice.current = createConfirmNotice();
   const [linkFailed, setLinkFailed] = useState(false); // false | 'reset' | 'confirm' | 'signout_failed'
   // A-119 one active device: the device state (lib/deviceRuntime) — the verdict, the screen-4
   // question, the takeover notice — read at once at start (a stored verdict needs no network) and
@@ -685,6 +696,8 @@ export default function App() {
   const switchGuard = useRef(null);
   if (!switchGuard.current) switchGuard.current = createBusyGuard();
   const reloadDevice = useCallback(() => { readDeviceState().then(setDevice).catch(() => {}); }, []);
+  // D-1: a device sheet's action ended — the root sheet slot is free again (lib/rootSheet).
+  const releaseDeviceSlot = () => { setDeviceHeld(false); reloadDevice(); };
   useEffect(() => {
     const unsub = subscribeDevice(reloadDevice);
     reloadDevice();
@@ -803,10 +816,14 @@ export default function App() {
   // start and SIGNED_IN run the same steps inline below). A-119 (lib/signInDevice): the device check
   // first — a sign-in the person just made claims the account through its noted intent (DL-102) —
   // then the sync engine, the import or a sync; screen 2 / 4: nothing imported, nothing scheduled.
+  // D-1: the sign-in's device check answered — a confirm link opened for this sign-in says "E-mail confirmado"
+  // now, unless the check held the account (screen 4 / 2).
+  const confirmChecked = ({ held } = {}) => { if (confirmNotice.current.checked({ held })) setJustConfirmed(true); };
   const continueSignedIn = async (s) => {
     const step = await signInDeviceStep({
       explicit: false, userId: s.user.id, flow: deviceFlow(), gate: deviceGate, startSync: startSyncEngine,
       isLocalEmpty: isLocalDBEmpty, fullImport: fullImportFromCloud, requestSync, reload: reloadDevice,
+      onChecked: (c) => confirmChecked(c), // D-1
     });
     // Gate B doubt 3: the stashed intro answers go to this account after its device step (as on
     // SIGNED_IN); refused (screen 2 / 4) they stay on the phone, never dropped.
@@ -1034,15 +1051,18 @@ export default function App() {
           if (r.error && isTransientLinkError(r.error)) forgetInMemory(); else rememberLink(key);
           return;
         }
+        // D-1: "E-mail confirmado" is said by the sign-in's device check (onSignedIn), only when it let the
+        // account in on this phone — never over screen 4 or after its "Sair deste celular".
+        confirmNotice.current.opened();
         const { ok, error } = await exchangeAuthCodeFromUrl(u);
         if (cancelled) return;
         if (!ok) {
+          confirmNotice.current.failed();
           if (!isTransientLinkError(error)) rememberLink(key); else forgetInMemory();
           setLinkFailed('confirm');
           return;
         }
         rememberLink(key);
-        setJustConfirmed(true);
       }
     };
     // A reset left half-way (the app was killed on Reset password) comes back first.
@@ -1286,6 +1306,7 @@ export default function App() {
         const step = await signInDeviceStep({
           explicit, userId: session.user.id, flow: deviceFlow(), gate: deviceGate, startSync: startSyncEngine,
           isLocalEmpty: isLocalDBEmpty, fullImport: fullImportFromCloud, requestSync, reload: reloadDevice,
+          onChecked: confirmChecked, // D-1: "E-mail confirmado" only when the check let the account in
         });
 
         // Write any stashed intro-flow answers (name/goal/activity/…) to the
@@ -1343,6 +1364,9 @@ export default function App() {
         const intentional = onSignedOutNow({
           pendingNavRef, endStashFreshness, consumeIntentionalSignOut, discardStashNow, clearAuthDraft, setSeenOnboarding,
         });
+        // D-1: a session that signed out is never told "E-mail confirmado" (a state write and a plain flag).
+        confirmNotice.current.signedOut();
+        setJustConfirmed(false);
         // DV-009: did the auth server just say the account / session is gone? (in-memory read)
         const gone = takeAccountGone();
         // Deferred: stop sync; intentional → wait for a running sync, then the full wipe (the
@@ -1453,7 +1477,8 @@ export default function App() {
                     signOut: (opts) => signOutCurrentForRecovery(opts),
                     guard: switchGuard.current,
                     onFailed: () => setLinkFailed('signout_failed'),
-                    onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().then(proceed).catch(() => {}); }, onStay: () => { discardPendingRecovery(); } }),
+                    // D-1: closing this sheet holds the device slot (lib/rootSheet deviceSheetClose); its actions release it.
+                    onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().then(proceed).catch(() => {}).finally(releaseDeviceSlot); }, onStay: () => { discardPendingRecovery(); releaseDeviceSlot(); } }),
                   }))
                   .then((o) => { if (o === 'done') setRecovery(p); })
                   .catch(() => setLinkFailed('signout_failed'));
@@ -1498,7 +1523,7 @@ export default function App() {
                   signOut: (opts) => signOutIntended(opts),
                   guard: switchGuard.current,
                   onFailed: () => setLinkFailed('signout_failed'),
-                  onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().catch(() => {}).finally(reloadDevice); }, onStay: () => {} }),
+                  onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { anyway().catch(() => {}).finally(releaseDeviceSlot); }, onStay: releaseDeviceSlot }),
                 })
                   .catch(() => setLinkFailed('signout_failed'))
                   .finally(() => { setDeviceHeld(false); reloadDevice(); });
