@@ -82,7 +82,7 @@ test('GB-7 (minor): one purchase / restore at a time, Back waits, the purchase i
   assert.match(pay, /disabled=\{purchasing \|\| restoring\}/, 'Back is disabled while the store works');
   const after = fnBody(pay, 'const outcome = purchaseOutcome(result, premiumNow);', 400);
   assert.match(after, /Analytics\.purchaseCompleted/);
-  const before = fnBody(pay, 'async function doPurchase(pkg, plan) {', 1400);
+  const before = fnBody(pay, 'async function doPurchase(pkg, plan) {', 2200); // widened: the pending referral code is applied first (council 1.3.2)
   assert.ok(before.indexOf('Analytics.purchaseCompleted') < before.indexOf('if (!mounted.current)'), 'analytics before the mount check');
 });
 
