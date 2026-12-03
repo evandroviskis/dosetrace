@@ -128,6 +128,25 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
     load();
   }, []);
 
+  // "Ver todos os planos" opens the full paywall; a purchase (or restore) there goes back to this offer,
+  // which read Premium only once in load(). Back from the paywall, Premium is read again and the offer
+  // is left as a purchase, so a paying user never sees the prices and the buy button again (council 1.3.2).
+  const toPaywall = useRef(false);
+  function openAllPlans() {
+    toPaywall.current = true;
+    navigation.navigate('Paywall', { source: 'entry_offer' });
+  }
+  useEffect(() => {
+    if (!navigation?.addListener) return undefined;
+    return navigation.addListener('focus', () => {
+      if (!toPaywall.current) return;
+      toPaywall.current = false;
+      getEntitlement().catch(() => ({ premium: false })).then((ent) => {
+        if (mounted.current && ent && ent.premium) finish('purchased');
+      });
+    });
+  }, [navigation, finish]);
+
   const model = useMemo(
     () => offerModel({ pkgs: packages, eligibility, platform: Platform.OS, language, t, now: new Date(), dev: __DEV__, selected }),
     [packages, eligibility, language, t, selected],
@@ -334,7 +353,7 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
             </>
           )}
 
-          <TouchableOpacity style={s.allPlans} onPress={() => navigation.navigate('Paywall', { source: 'entry_offer' })} disabled={busy} accessibilityRole="button">
+          <TouchableOpacity style={s.allPlans} onPress={openAllPlans} disabled={busy} accessibilityRole="button">
             <WholeWordText style={s.allPlansText}>{t('eo_all_plans')}</WholeWordText>
           </TouchableOpacity>
 
