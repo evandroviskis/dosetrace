@@ -5,7 +5,7 @@
 // 20:00 question stays. The choice lives in the account (user_metadata.food_meals, ONE top-level
 // key — the metadata merge keeps every other key), never on the phone alone. Theme tokens only.
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView, Platform } from 'react-native';
 import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useFocusEffect } from '@react-navigation/native';
@@ -21,6 +21,7 @@ import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { pluralKey } from '../../lib/plural';
 import { useSheetGap } from '../../components/useSheetInset';
 import RowChevron from '../../components/RowChevron';
+import FeatureIcon from '../../components/FeatureIcon';
 import { DTSheet, DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -129,7 +130,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
                     </TouchableOpacity>
                     {custom.length > 1 ? (
                       <TouchableOpacity onPress={() => removeMeal(i)} style={s.tmRemove} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityRole="button" accessibilityLabel={t('meal_remove').replace('{meal}', label(m))}>
-                        <Text style={s.tmRemoveText}>×</Text>
+                        <FeatureIcon name="close" size={16} color={c.ink3} />
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -233,7 +234,6 @@ const makeStyles = (c) => StyleSheet.create({
   tmTimeHit: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   tmTime: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: c.ink, fontVariant: ['tabular-nums'] },
   tmRemove: { minWidth: 28, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  tmRemoveText: { fontSize: 20, lineHeight: 24, color: c.ink3 },
   link: { minHeight: 40, justifyContent: 'center', alignSelf: 'flex-start' },
   linkText: { fontSize: 17, color: c.ink, textDecorationLine: 'underline', textDecorationColor: c.tick },
   btn: { minHeight: 48, borderRadius: 26, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, marginTop: 4 },
