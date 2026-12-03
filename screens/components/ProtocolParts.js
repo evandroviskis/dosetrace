@@ -154,8 +154,11 @@ export function DTSheet({ config, onClose, maxHeight }) {
     </>
   );
   const scrim = (
-    <Pressable style={[s.scrim, { paddingBottom: centerGap }]} onPress={dismiss} accessibilityRole="button" >
-      <Pressable style={[s.sheet, maxHeight ? { maxHeight } : null]} onPress={() => {}} accessibilityViewIsModal>
+    // Containers only for VoiceOver (accessible={false}): as Pressables they were ONE button holding the whole
+    // sheet, the field and the buttons out of reach (iOS tree of Link expirado, 2026-12-03). The escape gesture
+    // closes the sheet the way a tap outside does.
+    <Pressable style={[s.scrim, { paddingBottom: centerGap }]} onPress={dismiss} accessible={false}>
+      <Pressable style={[s.sheet, maxHeight ? { maxHeight } : null]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={dismiss}>
         {maxHeight ? (
           <ScrollView style={s.sheetScroll} contentContainerStyle={s.sheetScrollBody} bounces={false} showsVerticalScrollIndicator keyboardShouldPersistTaps="handled">
             {content}
