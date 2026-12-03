@@ -1,0 +1,24 @@
+RS-11 reminder setup conversation, TalkBack + largest text, 2026-12-03 11:10-11:12 EST
+Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), release APK of feat/referral-link c6dadb48, test account evandro1985+qa3@gmail.com, app language pt, phone language English (so TalkBack says the role words "Button", "Heading", "Edit box" in English).
+TalkBack 17.1 (com.google.android.marvin.talkback), verbose log + "Display speech output" on. Each line is what TalkBack composed and spoke (logcat "talkback" Actors SPEAK text / SpeechControllerImpl "Speaking fragment"), with the event that caused it.
+How focus was moved: adb input swipes are not seen as TalkBack gestures on this phone, so a small UiAutomation client (connected with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, TalkBack stays on) sent ACTION_ACCESSIBILITY_FOCUS to each element in screen order and ACTION_CLICK to activate; the words are TalkBack own output for that focus.
+
+Hoje › "5 ajustes para seus lembretes" › the conversation opens
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Fechar. Button
+Walk in order
+  Garanta que seus lembretes cheguem. Heading
+  2 de 7
+  Vou ajudar você a deixar o celular pronto para os lembretes de dose chegarem na hora, mesmo com o app fechado.
+  Faltam 5 ajustes, um de cada vez. Eu abro o lugar certo de cada um e confiro quando você voltar.
+  Começar. Button
+  Agora não. Button
+Activate Começar: the new message is announced
+  TYPE_ANNOUNCEMENT | Sem as notificações, nenhum lembrete aparece na tela.
+Walk the new step in order
+  Começar                      (the person's own bubble)
+  Notificações                 (step title)
+  Sem as notificações, nenhum lembrete aparece na tela.
+  Abrir o ajuste. Button
+  Agora não. Button
+The DoseTrace mark beside the first message is never focused.
+Largest system text (font_scale 2.0, the Android maximum; restored to 1.0): every bubble and chip wraps whole, the step chips go on two lines (s25-largest-text-01-open.png, s25-largest-text-02-step-chips.png); at 2.0 the new message is still announced (TYPE_ANNOUNCEMENT | Sem as notificações, nenhum lembrete aparece na tela.).

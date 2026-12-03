@@ -848,6 +848,7 @@ export const translations = {
     rc_channel_on_android: "On in Android settings",
     rc_battery: "Battery",
     rc_battery_ok: "Unrestricted",
+    rc_battery_ok_samsung: "Unrestricted", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Optimized: Android may delay reminders",
     rc_alarms: "Alarms & reminders",
     rc_alarms_sub: "Must be on for reminders to arrive on time. The app can't read it, so check it there.",
@@ -877,6 +878,7 @@ export const translations = {
     ob_setup_later: "Set up later",
     today_alert_battery_title: "Battery may delay reminders",
     today_alert_battery_body: "Set DoseTrace's battery to Unrestricted so reminders arrive on time.",
+    today_alert_battery_body_samsung: "Set DoseTrace's battery to Unrestricted so reminders arrive on time.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} of {total} ready",
     rc_setup_progress_one: '{n} of {total} ready',
     rc_hibernation: "Pause app activity if unused",
@@ -4426,6 +4428,7 @@ export const translations = {
     rc_channel_on_android: "Activada en los ajustes de Android",
     rc_battery: "Batería",
     rc_battery_ok: "Sin restricciones",
+    rc_battery_ok_samsung: "No restringido", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Optimizada: Android puede retrasar los recordatorios",
     rc_alarms: "Alarmas y recordatorios",
     rc_alarms_sub: "Debe estar activado para que lleguen a tiempo. La app no puede leerlo: compruébalo ahí.",
@@ -4455,6 +4458,7 @@ export const translations = {
     ob_setup_later: "Configurar después",
     today_alert_battery_title: "La batería puede retrasar los recordatorios",
     today_alert_battery_body: "Pon la batería de DoseTrace en Sin restricciones para que los recordatorios lleguen a tiempo.",
+    today_alert_battery_body_samsung: "Pon la batería de DoseTrace en No restringido para que los recordatorios lleguen a tiempo.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} de {total} listos",
     rc_setup_progress_one: '{n} de {total} listo',
     rc_hibernation: "Pausar actividad en la app si no se usa",
@@ -8004,6 +8008,7 @@ export const translations = {
     rc_channel_on_android: "Ligada nas configurações do Android",
     rc_battery: "Bateria",
     rc_battery_ok: "Sem restrições",
+    rc_battery_ok_samsung: "Não restrito", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Otimizada: o Android pode atrasar os lembretes",
     rc_alarms: "Alarmes e lembretes",
     rc_alarms_sub: "Precisa estar ligado para os lembretes chegarem na hora. O app não consegue ler isso: confira lá.",
@@ -8033,6 +8038,7 @@ export const translations = {
     ob_setup_later: "Configurar depois",
     today_alert_battery_title: "A bateria pode atrasar os lembretes",
     today_alert_battery_body: "Deixe a bateria do DoseTrace em Sem restrições para os lembretes chegarem na hora.",
+    today_alert_battery_body_samsung: "Deixe a bateria do DoseTrace em Não restrito para os lembretes chegarem na hora.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} de {total} prontos",
     rc_setup_progress_one: '{n} de {total} pronto',
     rc_hibernation: "Pausar atividade no app se não estiver em uso",
@@ -11581,6 +11587,7 @@ export const translations = {
     rc_channel_on_android: "Activée dans les réglages Android",
     rc_battery: "Batterie",
     rc_battery_ok: "Sans restriction",
+    rc_battery_ok_samsung: "Non restreinte", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Optimisée : Android peut retarder les rappels",
     rc_alarms: "Alarmes et rappels",
     rc_alarms_sub: "Doit être activé pour que les rappels arrivent à l'heure. L'app ne peut pas le lire : vérifiez-le là-bas.",
@@ -11610,6 +11617,7 @@ export const translations = {
     ob_setup_later: "Configurer plus tard",
     today_alert_battery_title: "La batterie peut retarder les rappels",
     today_alert_battery_body: "Réglez la batterie de DoseTrace sur Sans restriction pour que les rappels arrivent à l'heure.",
+    today_alert_battery_body_samsung: "Réglez la batterie de DoseTrace sur Non restreinte pour que les rappels arrivent à l'heure.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} sur {total} prêts",
     rc_setup_progress_one: '{n} sur {total} prêt',
     rc_hibernation: "Suspendre l'activité de l'appli si inutilisée",
@@ -15158,6 +15166,7 @@ export const translations = {
     rc_channel_on_android: "In den Android-Einstellungen ein",
     rc_battery: "Akku",
     rc_battery_ok: "Uneingeschränkt",
+    rc_battery_ok_samsung: "Nicht eingeschränkt", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Optimiert: Android kann Erinnerungen verzögern",
     rc_alarms: "Wecker und Erinnerungen",
     rc_alarms_sub: "Muss an sein, damit Erinnerungen pünktlich kommen. Die App kann das nicht lesen – prüfe es dort.",
@@ -15187,6 +15196,7 @@ export const translations = {
     ob_setup_later: "Später einrichten",
     today_alert_battery_title: "Der Akku kann Erinnerungen verzögern",
     today_alert_battery_body: "Stell den Akku für DoseTrace auf Uneingeschränkt, damit Erinnerungen pünktlich kommen.",
+    today_alert_battery_body_samsung: "Stell den Akku für DoseTrace auf Nicht eingeschränkt, damit Erinnerungen pünktlich kommen.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} von {total} bereit",
     rc_setup_progress_one: '{n} von {total} bereit',
     rc_hibernation: "App-Aktivität pausieren, wenn nicht verwendet",
@@ -18736,6 +18746,7 @@ export const translations = {
     rc_channel_on_android: "Attiva nelle impostazioni Android",
     rc_battery: "Batteria",
     rc_battery_ok: "Senza limitazioni",
+    rc_battery_ok_samsung: "Senza restrizioni", // the choice on Samsung's App info › Battery page (One UI, S25 2026-12-03)
     rc_battery_warn: "Ottimizzata: Android può ritardare i promemoria",
     rc_alarms: "Sveglie e promemoria",
     rc_alarms_sub: "Deve essere attivo perché i promemoria arrivino in orario. L'app non può leggerlo: controllalo lì.",
@@ -18765,6 +18776,7 @@ export const translations = {
     ob_setup_later: "Configura più tardi",
     today_alert_battery_title: "La batteria può ritardare i promemoria",
     today_alert_battery_body: "Imposta la batteria di DoseTrace su Senza limitazioni, così i promemoria arrivano in orario.",
+    today_alert_battery_body_samsung: "Imposta la batteria di DoseTrace su Senza restrizioni, così i promemoria arrivano in orario.", // RS-14: Samsung's own name for the choice
     rc_setup_progress: "{n} di {total} pronti",
     rc_setup_progress_one: '{n} di {total} pronto',
     rc_hibernation: "Sospendi attività app se non utilizzata",

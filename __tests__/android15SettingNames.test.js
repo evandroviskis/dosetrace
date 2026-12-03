@@ -53,8 +53,10 @@ test('RS-6 Android 15: the battery step names "Uso da bateria pelo app" › "Per
   assert.match(text((k) => T.pt[k], again), /Uso da bateria pelo app, depois em Permitir o uso em segundo plano e escolha Sem restrições\.$/);
 });
 
-test('RS-6: before Android 15 and on Samsung the battery step keeps "Bateria" › "Sem restrições"', () => {
-  for (const h of [pixel14, samsung15, { ...base, manufacturer: 'Google' }]) {
+test('RS-6: before Android 15 the battery step keeps "Bateria" › "Sem restrições"; Samsung says "Bateria" › "Não restrito"', () => {
+  // RS-14 (S25 One UI, 2026-12-03): Samsung's battery page names the choice "Não restrito" (samsungSettingNames.test.js).
+  assert.equal(text((k) => T.pt[k], batteryMsg(samsung15)), 'Vou abrir a página do DoseTrace. Lá, toque em Bateria e escolha Não restrito.');
+  for (const h of [pixel14, { ...base, manufacturer: 'Google' }]) {
     assert.equal(text((k) => T.pt[k], batteryMsg(h)), 'Vou abrir a página do DoseTrace. Lá, toque em Bateria e escolha Sem restrições.', JSON.stringify([h.manufacturer, h.androidApi]));
   }
 });

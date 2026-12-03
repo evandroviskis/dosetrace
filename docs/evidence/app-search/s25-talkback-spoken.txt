@@ -1,0 +1,44 @@
+AS-19 app search, TalkBack, 2026-12-03 11:03-11:06 EST
+Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), release APK of feat/referral-link c6dadb48, test account evandro1985+qa3@gmail.com, app language pt, phone language English (so TalkBack says the role words "Button", "Heading", "Edit box" in English).
+TalkBack 17.1 (com.google.android.marvin.talkback), verbose log + "Display speech output" on. Each line is what TalkBack composed and spoke (logcat "talkback" Actors SPEAK text / SpeechControllerImpl "Speaking fragment"), with the event that caused it.
+How focus was moved: adb input swipes are not seen as TalkBack gestures on this phone, so a small UiAutomation client (connected with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, TalkBack stays on) sent ACTION_ACCESSIBILITY_FOCUS to each element in screen order and ACTION_CLICK to activate; the words are TalkBack own output for that focus.
+
+Hoje: focus on the magnifier
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Buscar no app. Button
+Activate it: the search opens, focus lands on the field
+  TYPE_VIEW_FOCUSED | Buscar no DoseTrace
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Buscar no DoseTrace. Edit box   (hint: Double-tap to edit text)
+Type "dose": count announced when typing stops (~0.8 s after the last letter)
+  TYPE_VIEW_TEXT_CHANGED | dose replaced dose. dose
+  TYPE_ANNOUNCEMENT | 64 resultados
+Walk the results
+  Limpar. Button
+  Cancelar. Button
+  Hoje. Heading
+  6
+  Registro de doses, Hoje › Ver histórico. Button
+  Doses de hoje, Hoje › Doses. Button
+  Evolução. Heading
+  1
+  Dose no corpo, Evolução › Dose no corpo. Button
+  Ajustes. Heading
+  1
+  Notificações, Ajustes › Notificações. Button
+Activate Limpar: focus back on the field
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Buscar no DoseTrace. Edit box
+Type "Composto": records and text results
+  TYPE_ANNOUNCEMENT | 13 resultados
+  Composto 1, Protocolos › Composto 1. Button
+  Composto 2, Protocolos › Composto 2. Button
+  Meus protocolos, Protocolos › Protocolos. Button
+  Ajuda e textos legais. Heading
+  10
+  Por que alguns compostos não aparecem ou aparecem como teto?, Dose no corpo, não há meia-vida confiável publicada, o composto fica fora da curva. Quando não há medida em pessoas de quanto chega ao corpo,. Button
+  Como adiciono meu primeiro protocolo?, Primeiros passos, toque em "+ Adicionar", escolha seu tipo de composto e siga as etapas para configurar os detalhes da dose.. Button
+  Como funciona o cálculo da seringa?, Diluição e dose, reconstituição. Digite a quantidade do seu composto e a quantidade de diluente que você adicionou: o DoseTrace calcula a concentração. Button
+Limpar, type "zzqxw": no-result announced
+  TYPE_ANNOUNCEMENT (spoken) | Nada encontrado para “zzqxw”. A busca encontra telas, ajustes, seus registros e os textos de ajuda e legais do DoseTrace. Para dúvidas sobre sua saúde ou suas doses, fale com um profissional de saúde.
+Activate Cancelar: focus back on the magnifier
+  TYPE_VIEW_FOCUSED | Buscar no app
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Buscar no app. Button
+(Also: Android back from the open search closes it and focus returns to "Buscar no app. Button".)

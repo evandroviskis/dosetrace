@@ -1,0 +1,19 @@
+RS-14 Samsung names, Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), 2026-12-03 11:13-11:30 EST
+Read on the phone with Samsung Settings (com.android.settings) and Device care (com.samsung.android.lool) switched to each
+language with "cmd locale set-app-locales" (phone language untouched, restored to the default afterwards).
+
+                 App info row       Battery page choice     Unused-app switch                Background limits page             Deep sleeping list
+App says (before fix)                                       (rc_hibernation_samsung)          (rcv_deep_sleep_path)
+en   Battery          Unrestricted            Manage app if unused             Background usage limits            Deep sleeping apps
+pt-BR Bateria         Não restrito            Gerenciar aplicativo não usado   Limites de uso em segundo plano    Aplicativos em suspensão profunda
+es-US Batería         No restringido          Administrar aplicación no usada  Límites de uso en segundo plano    Aplicaciones en suspensión profunda
+     (es-ES reads "Aplicaciones siempre inactivas" for the last one; the app follows es-US, as samsungSettingNames.test.js says)
+fr   Batterie         Non restreinte          Gérer l'appli si inutilisée      Limites utilisation arrière-plan   Applications en veille profonde
+de   Akku             Nicht eingeschränkt     App verwalten, wenn ungenutzt    Grenzen der Hintergrundnutzung     Apps in tiefem Standby
+it   Batteria         Senza restrizioni       Gestisci app se non utilizzate   Limiti per l’uso in background     App in sospensione avanzata
+
+Every name the app quotes matched, except the battery choice: the app said pt "Sem restrições", es "Sin restricciones",
+fr "Sans restriction", de "Uneingeschränkt", it "Senza limitazioni" (stock Android's words, right on Pixel / stock Android 15)
+while Samsung shows the column above. Fixed test first: rc_battery_ok_samsung + today_alert_battery_body_samsung, used only
+when the phone is a Samsung (__tests__/samsungSettingNames.test.js "RS-14 Samsung"). The APK on the phone predates the fix:
+the step still says "Sem restrições" in s25-pt-*-samsung-08-battery-step.png; recheck after the next APK.

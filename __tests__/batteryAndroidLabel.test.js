@@ -15,9 +15,11 @@ for (const [l, name] of Object.entries(ANDROID)) {
   });
 }
 
-test('it: no screen still says "restrizioni" for the battery', () => {
+test('it: no screen still says "restrizioni" for the battery (except the Samsung name, RS-14)', () => {
+  // Samsung One UI in it-IT does say "Senza restrizioni" (S25 2026-12-03): only the Samsung keys may.
+  const SAMSUNG_KEYS = new Set(['it.rc_battery_ok_samsung', 'it.today_alert_battery_body_samsung']);
   const hits = [];
-  const walk = (v, k) => { if (typeof v === 'string') { if (/restrizion/i.test(v)) hits.push(k); } else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) walk(vv, k + '.' + kk); };
+  const walk = (v, k) => { if (typeof v === 'string') { if (/restrizion/i.test(v) && !SAMSUNG_KEYS.has(k)) hits.push(k); } else if (v && typeof v === 'object') for (const [kk, vv] of Object.entries(v)) walk(vv, k + '.' + kk); };
   walk(T.it, 'it');
   assert.deepEqual(hits, []);
 });

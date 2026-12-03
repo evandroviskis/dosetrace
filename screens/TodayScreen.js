@@ -35,7 +35,7 @@ import { handledSlotIndexes, ymd } from '../lib/notificationPlan';
 import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
 import { blockedSheetStep, blockedSheet, NOTIF_BLOCKED_KEY } from '../lib/notifBlocked';
 import { combinedFixCount } from '../lib/reminderConversation';
-import { reminderChecks, scheduleState, shouldWarnToday, shouldWarnLate, shouldWarnStop, staleRefreshDays, shouldWarnSilent, reminderWarnings, shouldWarnBattery, shouldWarnWindow, windowAlertTitle } from '../lib/reminderHealth';
+import { reminderChecks, scheduleState, shouldWarnToday, shouldWarnLate, shouldWarnStop, staleRefreshDays, shouldWarnSilent, reminderWarnings, shouldWarnBattery, shouldWarnWindow, windowAlertTitle, isSamsung } from '../lib/reminderHealth';
 import { maybeOpenSetupForExisting } from '../lib/reminderSetup';
 import {
   getActiveProtocols, getActiveVials, getVialById, getTodayLogs, getTakenLogsSince, getLogsSince,
@@ -2094,7 +2094,7 @@ export default function TodayScreen() {
       list.push({
         id: 'reminders_battery', iconName: 'calc_bolt', due: true,
         title: t('today_alert_battery_title'),
-        body: t('today_alert_battery_body'),
+        body: t(isSamsung(remindersHealth && remindersHealth.manufacturer) ? 'today_alert_battery_body_samsung' : 'today_alert_battery_body'),
         onPress: () => navigation.navigate('ReminderCheck', { focus: 'battery' }),
         snoozeId: 'reminders_battery',
       });

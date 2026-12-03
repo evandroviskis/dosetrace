@@ -176,7 +176,8 @@ test('RS-4: still not OK → "<item> ainda <state>", "Parece que não mudou…" 
   const warn = conv.messages.filter((m) => m.kind === 'warn').pop();
   assert.equal(text(tPt, warn), 'A bateria ainda está otimizada');
   const again = lastApp(conv);
-  assert.equal(text(tPt, again), 'Parece que não mudou. Quer tentar de novo? Lá, toque em Bateria e escolha Sem restrições.');
+  // fold is a Samsung: Samsung names the choice "Não restrito" (RS-14, S25 2026-12-03).
+  assert.equal(text(tPt, again), 'Parece que não mudou. Quer tentar de novo? Lá, toque em Bateria e escolha Não restrito.');
   assert.deepEqual(C.chips(conv, h).map((c) => [c.id, c.key]), [['act', 'rcv_again'], ['skip', 'rcv_skip']]);
   assert.equal(T.pt.rcv_again, 'Abrir de novo'); assert.equal(T.pt.rcv_skip, 'Pular este');
   // "Abrir de novo" opens the same screen again.
@@ -265,14 +266,14 @@ test('RS-6: battery opens DoseTrace\'s own Android page and says where to tap; n
   const conv = C.choose(C.startConversation(h), 'start', h).conv;
   const msgs = conv.messages.filter((m) => m.item === 'battery' && m.kind === 'app');
   assert.equal(text(tPt, msgs[0]), 'O Android pausa apps para economizar bateria, e isso pode atrasar seus lembretes.');
-  assert.equal(text(tPt, msgs[1]), 'Vou abrir a página do DoseTrace. Lá, toque em Bateria e escolha Sem restrições.');
+  assert.equal(text(tPt, msgs[1]), 'Vou abrir a página do DoseTrace. Lá, toque em Bateria e escolha Não restrito.'); // Samsung's word (RS-14)
   assert.deepEqual(msgs[1].parts[1].bold, ['battery', 'unrestricted'], 'the two words to tap are bold, as drawn');
   assert.equal(C.chips(conv, h)[0].key, 'rc_fix_open');
   assert.equal(C.choose(conv, 'act', h).effect.fix, 'battery');
   // The words are the ones the list used (one term per concept).
   for (const l of LANGS) {
     const s = text((k) => T[l][k], msgs[1]);
-    assert.ok(s.includes(T[l].rc_battery) && s.includes(T[l].rc_battery_ok), `${l}: ${s}`);
+    assert.ok(s.includes(T[l].rc_battery) && s.includes(T[l].rc_battery_ok_samsung), `${l}: ${s}`);
   }
   // openReminderFix('battery') is the app's own page; nothing native was added.
   const n = read('lib/notifications.js');

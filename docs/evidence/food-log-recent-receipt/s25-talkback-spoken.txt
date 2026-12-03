@@ -1,0 +1,12 @@
+FR-9 receipt read by TalkBack, 2026-12-03 11:08-11:09 EST
+Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), release APK of feat/referral-link c6dadb48, test account evandro1985+qa3@gmail.com, app language pt, phone language English (so TalkBack says the role words "Button", "Heading", "Edit box" in English).
+TalkBack 17.1 (com.google.android.marvin.talkback), verbose log + "Display speech output" on. Each line is what TalkBack composed and spoke (logcat "talkback" Actors SPEAK text / SpeechControllerImpl "Speaking fragment"), with the event that caused it.
+How focus was moved: adb input swipes are not seen as TalkBack gestures on this phone, so a small UiAutomation client (connected with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, TalkBack stays on) sent ACTION_ACCESSIBILITY_FOCUS to each element in screen order and ACTION_CLICK to activate; the words are TalkBack own output for that focus.
+
+Evolução › Registro de comida com IA; focus on the recent meal, activate it
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | 1 pote de iogurte natural, banana. Button. Registra esta refeição de novo
+  TYPE_ANNOUNCEMENT (spoken at 11:08:52) | Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal.
+Focus on the receipt
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Anotado: 1 pote de iogurte natural · ~100 kcal, 1 × banana · ~105 kcal. Corrigir este registro. Button
+No separate "Anotado:" bubble in the thread (tree: summary card, the receipt button above, "Pronto, anotado. Se comer mais alguma coisa, é só me contar.", "Registrado: … / Desfazer").
+The test meal was removed afterwards (Corrigir este registro › Excluir × 2 › Remover registro), the day is back to "Nada registrado hoje ainda".

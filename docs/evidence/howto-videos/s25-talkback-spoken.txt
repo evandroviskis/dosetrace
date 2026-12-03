@@ -1,0 +1,16 @@
+HV-2 FAQ video row, TalkBack, 2026-12-03 11:07-11:08 EST
+Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), release APK of feat/referral-link c6dadb48, test account evandro1985+qa3@gmail.com, app language pt, phone language English (so TalkBack says the role words "Button", "Heading", "Edit box" in English).
+TalkBack 17.1 (com.google.android.marvin.talkback), verbose log + "Display speech output" on. Each line is what TalkBack composed and spoke (logcat "talkback" Actors SPEAK text / SpeechControllerImpl "Speaking fragment"), with the event that caused it.
+How focus was moved: adb input swipes are not seen as TalkBack gestures on this phone, so a small UiAutomation client (connected with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, TalkBack stays on) sent ACTION_ACCESSIBILITY_FOCUS to each element in screen order and ACTION_CLICK to activate; the words are TalkBack own output for that focus.
+Manifest: the live howto bucket (recon_calculator, pt, android, 35 s).
+
+Ajustes › Suporte › FAQ › "Como funciona o cálculo da seringa?" open
+  expanded. Como funciona o cálculo da seringa?, Diluir o pó no diluente é o que também se chama de reconstituição. Digite a quantidade do seu composto e a quantidade de diluente que você adicionou: o DoseTrace calcula a concentração e mostra exatamente quanto puxar na seringa.. Button
+  Vídeo, 35 segundos: Como funciona o cálculo da seringa?. Button      <- the video row, its own element after the answer
+  collapsed. Quais tamanhos de seringa o app aceita?. Button
+Activate the video row: the player opens, the question stays open behind it
+  TYPE_WINDOWS_CHANGED | Como funciona o cálculo da seringa?
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Fechar o vídeo. Button
+  (player tree: Fechar o vídeo / heading Como funciona o cálculo da seringa? / 0:04 / Pausar / 0:35 / Valores de exemplo, não é uma dose. Use os números da sua prescrição ou do rótulo.)
+Android back: the player closes, the question is still open
+  TYPE_VIEW_ACCESSIBILITY_FOCUSED | Voltar. Button      <- focus goes to the top of the FAQ, not back to the video row (not in HV-2; noted)
