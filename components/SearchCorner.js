@@ -99,7 +99,9 @@ export function LineMeasure({ text, style, onWidth }) {
 
 const m = StyleSheet.create({
   box: { position: 'absolute', left: -3000, top: 0, width: 1000, opacity: 0 }, // no height: RN 0.88 reports only the lines inside it
-  text: { flex: 0, flexShrink: 0, minWidth: 0, alignSelf: 'flex-start' },
+  // width auto / maxWidth: the measured text's own fixed width never applies (a 62-pt header wrapped "Kostenlos"
+  // inside the measure and never read wider than its column, iPhone 2026-12-03).
+  text: { flex: 0, flexShrink: 0, minWidth: 0, width: 'auto', maxWidth: '100%', alignSelf: 'flex-start' },
 });
 
 // offsetTop: how far below the top safe area the header's content box begins (the slot always lands

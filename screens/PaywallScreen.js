@@ -47,6 +47,10 @@ import useKeyboardLift from '../components/useKeyboardLift';
 import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
 import WholeWordText from '../components/WholeWordText';
 
+// The free / Premium columns are narrow: a header or value whose longest word cannot fit even at the default
+// size is drawn a little smaller instead of splitting ("Kostenlo / s", iPhone, German, 2026-12-03).
+const CELL_MIN_SCALE = 0.8;
+
 const PAYWALL_VIEWS_KEY = 'dosetrace_paywall_views';
 const PAYWALL_ANIM_VARIANT = 'hero_b'; // bump when the paywall hero animation changes
 
@@ -422,8 +426,8 @@ export default function PaywallScreen({ navigation, route }) {
           <View style={s.list}>
             <View style={s.cmpRow}>
               <WholeWordText style={[s.cmpHead, s.cmpLabelCol]}>{t('paywall_feature')}</WholeWordText>
-              <WholeWordText style={[s.cmpHead, s.cmpCell]}>{t('paywall_free')}</WholeWordText>
-              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell]} minScale={CELL_MIN_SCALE}>{t('paywall_free')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]} minScale={CELL_MIN_SCALE}>{t('paywall_premium')}</WholeWordText>
             </View>
             {rows.map((r, i) => (
               <View key={i} style={[s.cmpRow, s.rowSep]}>
@@ -441,7 +445,7 @@ export default function PaywallScreen({ navigation, route }) {
                     ? <CheckMark size={18} color={colors.ink} />
                     : r.free === false
                       ? <Text style={s.cmpNo}>—</Text>
-                      : <WholeWordText style={s.cmpAmount}>{r.free}</WholeWordText>}
+                      : <WholeWordText style={s.cmpAmount} minScale={CELL_MIN_SCALE}>{r.free}</WholeWordText>}
                 </View>
                 <View style={s.cmpCell}><CheckMark size={18} color={colors.ink} /></View>
               </View>
@@ -555,7 +559,9 @@ const makeStyles = (c) => StyleSheet.create({
   cmpLabel: { fontSize: 15, lineHeight: 20, color: c.ink },
   cmpDetail: { fontSize: 13, lineHeight: 18, color: c.ink3 },
   cmpNo: { fontSize: 15, fontWeight: '600', color: c.ink3 },
-  cmpAmount: { fontSize: 12, lineHeight: 16, color: c.ink, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  // alignSelf stretch: laid out at the cell's width, never hugging its own (the Grátis e Premium sheet cut
+  // "jeden Tag" on Android, dt1, German, 2026-12-03).
+  cmpAmount: { alignSelf: 'stretch', textAlignVertical: 'center', fontSize: 12, lineHeight: 16, color: c.ink, textAlign: 'center', fontVariant: ['tabular-nums'] },
 
   names: { gap: 8, paddingHorizontal: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },

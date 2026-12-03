@@ -444,7 +444,9 @@ test('AS-22 (sim 2026-12-03, largest size, German): a result title broke inside 
   assert.doesNotMatch(s, /<Text style=\{s\.rtitle\}|<Text style=\{s\.rpath\}/);
   assert.match(s, /style=\{s\.rex\} numberOfLines=\{2\}/);
   // the default size never needs the measure (a cap is never under the default size): no extra work per row
-  assert.match(code('components/WholeWordText.js'), /const scaled = fontScale > 1 && text\.length > 0;[\s\S]*\{scaled \? <WordsMeasure/);
+  // (minScale, narrow table cells only since 2026-12-03, gratisPremiumFit GPF-1, measures at the default size; the rows here never pass it)
+  assert.match(code('components/WholeWordText.js'), /const scaled = fontScale > 1 && text\.length > 0;[\s\S]*const measuring = scaled \|\| \(minScale > 0 && minScale < 1 && text\.length > 0\);[\s\S]*\{measuring \? <WordsMeasure/);
+  assert.doesNotMatch(s, /minScale=/);
 });
 
 test('AS-1 / AS-1b (sim 2026-12-03, largest size, German): the magnifier dropped 7.7 pt on My Protocols, centred with a 59 pt "+ Hinzufügen"; the slot rises by half the excess, so the magnifier keeps its frame and the control stays centred on it', () => {

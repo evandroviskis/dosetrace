@@ -38,6 +38,10 @@ import useKeyboardLift from '../components/useKeyboardLift';
 import { DTSheet } from './components/ProtocolParts';
 import WholeWordText from '../components/WholeWordText';
 
+// The free / Premium columns are narrow: a header or value whose longest word cannot fit even at the default
+// size is drawn a little smaller instead of splitting ("Kostenlo / s", iPhone, German, 2026-12-03).
+const CELL_MIN_SCALE = 0.8;
+
 /**
  * The entry offer, right after account creation (docs/design/onboarding-offer.html, PT version 3
  * + the founder's changes of 2026-11-20). Every price comes from the store through
@@ -419,7 +423,7 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
     ? <CheckMark size={18} color={premium ? colors.data : colors.ink} />
     : v === false
       ? <Text style={s.cmpNo}>—</Text>
-      : <WholeWordText style={[s.cmpAmount, premium && s.cmpPremiumText]}>{v}</WholeWordText>);
+      : <WholeWordText style={[s.cmpAmount, premium && s.cmpPremiumText]} minScale={CELL_MIN_SCALE}>{v}</WholeWordText>);
   // A row with a detail (AI scans, founder pick B, panel 220, 2026-12-03): the short name at the normal
   // size and the detail under it, smaller, in ink3; neither shrinks, the detail may wrap (de).
   const row = (r) => (
@@ -454,8 +458,8 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
             <View style={s.cmpBand} pointerEvents="none" />
             <View style={s.cmpRow}>
               <View style={s.cmpLabelCol} />
-              <WholeWordText style={[s.cmpHead, s.cmpFree]}>{t('eo_cmp_free')}</WholeWordText>
-              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]}>{t('paywall_premium')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpFree]} minScale={CELL_MIN_SCALE}>{t('eo_cmp_free')}</WholeWordText>
+              <WholeWordText style={[s.cmpHead, s.cmpCell, s.cmpHeadPremium]} minScale={CELL_MIN_SCALE}>{t('paywall_premium')}</WholeWordText>
             </View>
             <WholeWordText style={s.cmpGroup}>{t('eo_cmp_both')}</WholeWordText>
             {rows.filter((r) => r.group === 'both').map(row)}
@@ -611,7 +615,11 @@ const makeStyles = (c) => StyleSheet.create({
   cmpLabelStack: { flex: 1, minWidth: 0 },
   cmpDetail: { fontSize: 12, lineHeight: 16, color: c.ink3 },
   cmpNo: { fontSize: 15, fontWeight: '600', color: c.ink3 },
-  cmpAmount: { fontSize: 13, lineHeight: 16, color: c.ink2, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  // alignSelf stretch: laid out at the cell's width, never hugging its own (Android drew the bold "jeden Tag" a
+  // hair wider than it measured and cut "Tag" onto a line the box had no height for, dt1, German, 2026-12-03).
+  // textAlignVertical: a value that fills the cell to the pixel ("todos los días", es) is measured on two lines
+  // and drawn on one; centred in its box it stays on the row's middle (Android only).
+  cmpAmount: { alignSelf: 'stretch', textAlignVertical: 'center', fontSize: 13, lineHeight: 16, color: c.ink2, textAlign: 'center', fontVariant: ['tabular-nums'] },
   cmpPremiumText: { color: c.data, fontWeight: '700' },
   sheetFoot: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', gap: 4, paddingTop: 8 },
   sheetFine: { fontSize: 12, lineHeight: 16, color: c.ink3, textAlign: 'center', paddingHorizontal: 8 },
