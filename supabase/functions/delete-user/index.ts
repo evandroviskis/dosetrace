@@ -142,6 +142,9 @@ Deno.serve(async (req) => {
       'calc_inputs',
       'lab_prefs',
       'account_profile',
+      // Same migration: a failed profile copy is logged with the user_id and no link to the account,
+      // so it would outlive the deletion unless named (council 1.3.2, 2026-12-03).
+      'account_profile_copy_errors',
       'ai_food_usage',
       'ai_scan_usage',
       // DV-011 (DL-93): the assistant's use ledger is named (it cascades too).

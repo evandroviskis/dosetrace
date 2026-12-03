@@ -19,7 +19,9 @@ const LIVE_USER_TABLES = ['account_devices', 'creator_attributions', 'admin_acti
 const EXEMPT = ['admin_actions_log', 'admin_users', 'admin_devices', 'admin_plan_days'];
 // Profile synced (docs/specs/profile-synced.md): migration written, NOT applied yet — listed ahead of it
 // (delete-user tolerates a missing table, tableMissing); it moves to LIVE_USER_TABLES once applied.
-const NOT_YET_APPLIED = ['account_profile'];
+// Council 1.3.2 (backend, 2026-12-03): account_profile_copy_errors (same migration) carries user_id with no
+// link to the account, so it would survive deletion unless named.
+const NOT_YET_APPLIED = ['account_profile', 'account_profile_copy_errors'];
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'supabase/functions/delete-user/index.ts'), 'utf8');
 const list = (name) => {
@@ -35,6 +37,7 @@ test('DV-011: every live user table is deleted by name (or exempt), and nothing 
   assert.deepEqual(absent, []);
   assert.match(src, /\.from\('profiles'\)\s*\.delete\(\)\s*\.eq\('id', user\.id\)/);
   assert.match(src, /\.from\('referrals'\)/);
+  for (const t of NOT_YET_APPLIED) assert.ok(named.has(t), t + ' must be deleted by name (no foreign key to the account)');
 });
 
 test('AP9: the RevenueCat event ledger rows of the account are deleted (app_user_id and original_app_user_id)', () => {
