@@ -305,7 +305,8 @@ function VaxFx({ c, t: tr, width, label, language }) {
 // Dots in the user protocol-colour palette (lib/protocolColors) — deliberately
 // fixed, the same in both themes, shown only as dots (DESIGN.md §2.4).
 const PROTOCOL_DOTS = ['forest', 'coral', 'lavender', 'sky', 'amber', 'rose'].map(paletteHex);
-const SAMPLE_PROTOCOLS = ['BPC-157', 'TB-500', 'Testosterone Cypionate', 'Magnesium Bisglycinate', 'Vitamin D3', 'Semaglutide'];
+// Catalogue keys, shown in the app language like every protocol name (lib/protocolName).
+const SAMPLE_PROTOCOLS = ['lyo_bpc_157', 'lyo_tb_500', 'rtu_testosterone_cypionate', 'oral_mag_bisglycinate', 'oral_vit_d3', 'rtu_semaglutide'];
 function ProtosFx({ c, t: tr, width, label, freeProtocols, language }) {
   const H = 250, DUR = 5600;
   const t = useFxClock(DUR);
@@ -322,18 +323,18 @@ function ProtosFx({ c, t: tr, width, label, freeProtocols, language }) {
   const after = (tv) => { 'worklet'; return { opacity: tv > 2600 ? clamp01((tv - 2600) / 300) : 0 }; };
   return (
     <FxCanvas width={width} h={H} label={label}>
-      {SAMPLE_PROTOCOLS.map((name, i) => {
+      {SAMPLE_PROTOCOLS.map((key, i) => {
         const y = 6 + i * 34;
         const at = i < free ? 150 + i * 250 : (i === free ? 1300 : 2900 + (i - free) * 260);
         const row = (
           <>
             <Rect x={4} y={y} w={318} h={28} r={14} fill={c.well} />
             <View style={{ position: 'absolute', left: 15, top: y + 9, width: 10, height: 10, borderRadius: 5, backgroundColor: PROTOCOL_DOTS[i] }} />
-            <T x={34} y={y + 18.5} size={12.5} weight="600" color={c.ink} width={250}>{name}</T>
+            <T x={34} y={y + 18.5} size={12.5} weight="600" color={c.ink} width={250}>{tr(key)}</T>
           </>
         );
         return (
-          <Box key={name} t={t} at={at} dur={420} dx={-20}>
+          <Box key={key} t={t} at={at} dur={420} dx={-20}>
             {i === free ? <Anim t={t} fx={fourth} style={{ left: 0, top: 0, width: FX_W, height: H }}>{row}</Anim> : row}
           </Box>
         );

@@ -1,0 +1,15 @@
+HV-2 focus back after the player closes, TalkBack, 2026-12-03 12:38-12:46 EST
+Galaxy S25 Ultra SM-S938U, One UI 9 (Android 17), test account evandro1985+qa3@gmail.com, app language pt.
+TalkBack (com.google.android.marvin.talkback) on; focus moved / buttons activated by a UiAutomation client
+connected with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES (TalkBack stays on); the focused node is read with
+UiAutomation.findFocus(FOCUS_ACCESSIBILITY) — the node TalkBack itself holds.
+
+1) Release APK 2028d64f (contains 6126806a, setAccessibilityFocus after 600 ms)
+   FAQ "Como funciona o cálculo da seringa?" open, focus on "Vídeo, 35 segundos: …", activate → player, focus "Fechar o vídeo"
+   activate × → focus after 0.3 s: Voltar · after 1.8 s: Voltar · after 3.8 s: Voltar   (the fix did not move TalkBack)
+   Cause: on Android (new architecture) setAccessibilityFocus only sends TYPE_VIEW_FOCUSED, which TalkBack does not follow.
+
+2) Same release APK with the JS of c7337fe1 + the Android fix (FAQScreen: AccessibilityInfo.sendAccessibilityEvent(row, 'viewHoverEnter'))
+   activate × → after 0.2 s: none (player going away) · after 1.7 s: "Vídeo, 35 segundos: Como funciona o cálculo da seringa?" · after 3.7 s: same
+   Android back → after 2.5 s: "Vídeo, 35 segundos: Como funciona o cálculo da seringa?"
+   Picture: s25-talkback-focus-back-row.png (TalkBack's focus frame on the "Ver o vídeo" row, status bar cropped)

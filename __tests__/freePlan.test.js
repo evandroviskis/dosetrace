@@ -152,3 +152,19 @@ test('OB-28: the protocols preview locks the row after the free ones (1 for a ne
   assert.match(fx, /const free = shownLimit\(freeProtocols\)/);
   assert.doesNotMatch(fx, /i < 3|i === 3|3 \* 34/, 'no fixed third slot');
 });
+
+// Found on the Android emulator 2026-12-03 (OB-28 preview, pt): the protocols preview listed
+// "Testosterone Cypionate", "Magnesium Bisglycinate", "Vitamin D3" in English. The sample names are
+// catalogue keys, read in the app language like every protocol name (lib/protocolName).
+test('OB-28: the protocols preview names its sample compounds in the app language', () => {
+  const PREV = read('components', 'FeaturePreviews.js');
+  const { translations: T } = require('../i18n/translations.js');
+  const m = /const SAMPLE_PROTOCOLS = \[([^\]]*)\];/.exec(PREV);
+  assert.ok(m, 'SAMPLE_PROTOCOLS');
+  const keys = m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, ''));
+  assert.equal(keys.length, 6);
+  for (const k of keys) for (const lang of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.ok(T[lang][k], `${lang}.${k}`);
+  assert.match(PREV, /\{tr\(key\)\}<\/T>/, 'each row reads the translated name');
+  assert.equal(T.pt[keys[2]], 'Cipionato de testosterona');
+  assert.equal(T.pt[keys[3]], 'Bisglicinato de Magnésio');
+});

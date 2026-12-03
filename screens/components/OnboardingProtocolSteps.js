@@ -27,7 +27,7 @@ import { pluralKey } from '../../lib/plural';
 import { localISO } from '../../lib/localDate';
 import {
   compoundChoices, compoundChosen, pickCompound, typedCompound, vialFields, vialPicture, FREQUENCIES, CUSTOM_INTERVALS,
-  pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor,
+  pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor, readyDrawText,
 } from '../../lib/onboardingDraft';
 import { purposeFromProfile } from '../../lib/protocolPurpose';
 import WholeWordText, { useCapGroup } from '../../components/WholeWordText';
@@ -440,11 +440,12 @@ function SyringeMath({ s, p, t, language }) {
   const draw = p.vialUnknown || p.form === 'oral' ? null : computeDraw({ ...form, language });
   if (!draw || !draw.valid || draw.drawUnits == null) return null;
   const units = Number(draw.drawUnits);
+  const txt = readyDrawText(draw, language);
   return (
     <View style={[s.card, s.prepCard]}>
       <SyringeScale units={units} size={100} width={260} />
-      <WholeWordText style={s.prepTitle}>{t('ob_ready_units').replace('{units}', draw.drawUnits.replace(/\.0$/, '').replace('.', language === 'en' ? '.' : ','))}</WholeWordText>
-      <WholeWordText style={s.rowSub}>{t('ob_ready_units_sub').replace('{ml}', String(draw.drawML))}</WholeWordText>
+      <WholeWordText style={s.prepTitle}>{t('ob_ready_units').replace('{units}', txt.units)}</WholeWordText>
+      <WholeWordText style={s.rowSub}>{t('ob_ready_units_sub').replace('{ml}', txt.ml)}</WholeWordText>
     </View>
   );
 }

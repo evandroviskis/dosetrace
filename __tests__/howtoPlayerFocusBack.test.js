@@ -73,5 +73,17 @@ test('FAQ: every way the player closes sends the screen reader back to the row t
   assert.match(p, /onClose=\{closePlayer\}/);
   assert.match(p, /onFinished=\{\(\) => \{ Analytics\.howtoVideoFinished\(eventProps\(playing\.id, playing\.video\)\); closePlayer\(\); \}\}/);
   assert.match(p, /onFailed=\{\(\) => \{ markOffline\(\); closePlayer\(\); \}\}/);
-  assert.match(faq, /const closePlayer = \(\) => \{\s*setPlaying\(null\);\s*focusBackAfterPlayer\(\{ target: vidRef, fallback: qRef,/);
+  assert.match(faq, /const closePlayer = \(\) => \{\s*setPlaying\(null\);[\s\S]{0,260}focusBackAfterPlayer\(\{\s*target: vidRef,\s*fallback: qRef,/);
+});
+
+// Galaxy S25, TalkBack, release APK 2028d64f (2026-12-03): after the × the focus still stayed on Voltar.
+// On Android (new architecture) setAccessibilityFocus only sends TYPE_VIEW_FOCUSED, which TalkBack does
+// not follow; a hover-enter on the row's own view (sendAccessibilityEvent 'viewHoverEnter', host
+// instance, Fabric-aware) is what moves TalkBack. iOS keeps setAccessibilityFocus (VoiceOver follows it).
+test('FAQ: on Android the focus goes back with a hover-enter on the row itself, iOS keeps setAccessibilityFocus', () => {
+  const close = faq.slice(faq.indexOf('const closePlayer = () => {'), faq.indexOf('};', faq.indexOf('const closePlayer = () => {')));
+  assert.match(close, /Platform\.OS === 'android'/);
+  assert.match(close, /AccessibilityInfo\.sendAccessibilityEvent\(n, 'viewHoverEnter'\)/);
+  assert.match(close, /findNode: Platform\.OS === 'android' \? \(v\) => v : findNodeHandle/, 'Android passes the host instance, iOS the node handle');
+  assert.match(close, /AccessibilityInfo\.setAccessibilityFocus\(n\)/);
 });

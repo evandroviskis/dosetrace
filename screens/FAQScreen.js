@@ -73,7 +73,15 @@ export default function FAQScreen({ navigation, route }) {
   const qRef = useRef(null);
   const closePlayer = () => {
     setPlaying(null);
-    focusBackAfterPlayer({ target: vidRef, fallback: qRef, findNode: findNodeHandle, setFocus: (n) => AccessibilityInfo.setAccessibilityFocus(n), later: setTimeout });
+    // Android: TalkBack does not follow setAccessibilityFocus (a TYPE_VIEW_FOCUSED event under the new
+    // architecture); a hover-enter on the row's own view moves it (S25 TalkBack, 2026-12-03). iOS: VoiceOver.
+    focusBackAfterPlayer({
+      target: vidRef,
+      fallback: qRef,
+      findNode: Platform.OS === 'android' ? (v) => v : findNodeHandle,
+      setFocus: (n) => (Platform.OS === 'android' ? AccessibilityInfo.sendAccessibilityEvent(n, 'viewHoverEnter') : AccessibilityInfo.setAccessibilityFocus(n)),
+      later: setTimeout,
+    });
   };
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);

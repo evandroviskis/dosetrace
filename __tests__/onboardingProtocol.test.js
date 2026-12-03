@@ -494,3 +494,14 @@ test('council 2026-11-20 (item 16): no gendered article or possessive before {co
     }
   }
 });
+
+// Found on the Android emulator 2026-12-03 (OB-26 builder, pt): the ready card read "São 0.050 mL" —
+// the volume kept the dot and its trailing zero while the rest of the app reads "0,05 ml".
+test('OB-26: the ready card states the syringe volume in the app language, without trailing zeros', () => {
+  assert.deepEqual(D.readyDrawText({ drawUnits: '5.0', drawML: '0.050' }, 'pt'), { units: '5', ml: '0,05' });
+  assert.deepEqual(D.readyDrawText({ drawUnits: '12.5', drawML: '0.125' }, 'de'), { units: '12,5', ml: '0,125' });
+  assert.deepEqual(D.readyDrawText({ drawUnits: '5.0', drawML: '0.050' }, 'en'), { units: '5', ml: '0.05' });
+  const steps = read('screens/components/OnboardingProtocolSteps.js');
+  assert.match(steps, /readyDrawText\(draw, language\)/);
+  assert.doesNotMatch(steps, /String\(draw\.drawML\)/, 'never the raw stored volume');
+});
