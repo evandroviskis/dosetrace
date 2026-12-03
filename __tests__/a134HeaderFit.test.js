@@ -117,7 +117,7 @@ test('A-134 (1): the same header pattern — paywall Back and legal reader Done 
   assertSharedSides(legal, 'LegalModal', 'navSide', 'modalTitle');
   assert.doesNotMatch(legal, /width: 60/, 'no fixed 60 pt spacer');
   // the legal titles are long ("Medizinischer Haftungsausschluss"): up to two lines, never cut
-  assert.match(legal, /<Text style=\{s\.modalTitle\} numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>/);
+  assert.match(legal, /<(?:Text|WholeWordText) style=\{s\.modalTitle\}(?: maxScale=\{NAV_MAX_SCALE\})? numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}>/);
   const done = legal.match(/<Text style=\{s\.modalClose\}[^>]*>/);
   assert.ok(done);
   assertFitsText(done[0], 'Legal Done');

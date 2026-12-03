@@ -15,6 +15,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import { legalBlocks } from '../lib/legalBlocks';
+import WholeWordText from './WholeWordText';
+
+// Found on the iPhone simulator 2026-12-03 at the largest text size (opened from a search hit, German):
+// "Datenschut / zrichtlinie" broke inside the word in the bar and the first heading. The bar stops
+// growing at 1.4x, as the search's top row and the system bars do; every text keeps its words whole.
+const NAV_MAX_SCALE = 1.4;
 
 // App search (AS-27): focusBlock = the index (lib/legalBlocks) of the paragraph a search hit opens at
 // — the reader opens scrolled so that paragraph's heading is at the top — and mark = the typed words,
@@ -54,16 +60,16 @@ export default function LegalModal({ visible, onClose, title, content, doneLabel
           {/* A-134: two equal sides share the room the title leaves, so the title stays centred
               and Done is never cut (it shrinks a little before that). */}
           <View style={s.navSide} />
-          <Text style={s.modalTitle} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
+          <WholeWordText style={s.modalTitle} maxScale={NAV_MAX_SCALE} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</WholeWordText>
           <TouchableOpacity onPress={onClose} style={[s.navSide, s.navRight]} accessibilityRole="button">
-            <Text style={s.modalClose} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{doneLabel}</Text>
+            <Text style={s.modalClose} maxFontSizeMultiplier={NAV_MAX_SCALE} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{doneLabel}</Text>
           </TouchableOpacity>
         </View>
         <ScrollView ref={scrollRef} style={s.modalBody} showsVerticalScrollIndicator={false} onScrollBeginDrag={() => { if (marksOn) setMarksOn(false); }}>
           {blocks.map((b, i) => (
             b.heading
-              ? <Text key={i} onLayout={anchor != null ? onBlockLayout(i) : undefined} style={[s.legalHeading, i === 0 && s.legalHeadingFirst]} accessibilityRole="header">{b.text}</Text>
-              : <Text key={i} onLayout={anchor != null ? onBlockLayout(i) : undefined} style={s.legalText}>{paragraph(b, i)}</Text>
+              ? <WholeWordText key={i} onLayout={anchor != null ? onBlockLayout(i) : undefined} style={[s.legalHeading, i === 0 && s.legalHeadingFirst]} accessibilityRole="header">{b.text}</WholeWordText>
+              : <WholeWordText key={i} onLayout={anchor != null ? onBlockLayout(i) : undefined} style={s.legalText} words={b.text}>{paragraph(b, i)}</WholeWordText>
           ))}
           <View style={{ height: 40 }} />
         </ScrollView>

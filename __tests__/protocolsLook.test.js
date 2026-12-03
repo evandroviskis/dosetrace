@@ -41,8 +41,8 @@ test('the changed files parse and draw no raw colour', () => {
 });
 
 test('part 1: heroes — drawn arrows, ink2 icons, 14 under the title, Last line', () => {
-  assert.match(SCREEN, /<FeatureIcon name="type_vial" size=\{22\} color=\{colors\.ink2\} \/>\s*<Text style=\{s\.heroTitle\}>\{t\('today_protocols'\)\}<\/Text>\s*<RowChevron color=\{colors\.tick\} \/>/);
-  assert.match(SCREEN, /<FeatureIcon name="journal" size=\{22\} color=\{colors\.ink2\} \/>\s*<Text style=\{s\.heroTitle\}>\{t\('log_title'\)\}<\/Text>\s*<RowChevron color=\{colors\.tick\} \/>/);
+  assert.match(SCREEN, /<FeatureIcon name="type_vial" size=\{22\} color=\{colors\.ink2\} \/>\s*<WholeWordText style=\{s\.heroTitle\}>\{t\('today_protocols'\)\}<\/WholeWordText>\s*<RowChevron color=\{colors\.tick\} \/>/);
+  assert.match(SCREEN, /<FeatureIcon name="journal" size=\{22\} color=\{colors\.ink2\} \/>\s*<WholeWordText style=\{s\.heroTitle\}>\{t\('log_title'\)\}<\/WholeWordText>\s*<RowChevron color=\{colors\.tick\} \/>/);
   assert.match(style(SCREEN, 'header'), /paddingTop: 14, paddingBottom: 14/);
   assert.match(style(SCREEN, 'scroll'), /paddingHorizontal: 16 \}/, 'no extra 16 on top of the 14');
   assert.match(style(SCREEN, 'heroes'), /gap: 14/);

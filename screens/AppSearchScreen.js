@@ -29,6 +29,8 @@ import { protocolEntries, markerRecords, vaccineRecords } from '../lib/appSearch
 import { placeAction, textAction } from '../lib/appSearchNav';
 import { todayFlags, getQuery, setQuery, clearQuery, askFocusBack } from '../lib/appSearchStore';
 import { SEARCH_PAGE } from '../components/SearchCorner';
+// AS-22 (sim 2026-12-03, largest size, German): "Datenschut / zrichtlinie" broke inside the word.
+import WholeWordText from '../components/WholeWordText';
 
 const TEXT_LIMIT = 5; // "Ajuda e textos legais": the best 5, then "Mostrar mais {n}" (AS-26)
 const TOP_ROW_MAX_SCALE = 1.4; // the field and Cancelar stop growing here (AS-22); the results grow freely
@@ -191,8 +193,8 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
         ? <View style={s.dotBox}><View style={[s.dot, { backgroundColor: r.color || colors.data }]} /></View>
         : <FeatureIcon name={r.icon} size={22} color={colors.ink2} />}
       <View style={s.rtext}>
-        <Text style={s.rtitle}>{r.title}</Text>
-        <Text style={s.rpath}>{r.path}</Text>
+        <WholeWordText style={s.rtitle}>{r.title}</WholeWordText>
+        <WholeWordText style={s.rpath}>{r.path}</WholeWordText>
       </View>
       <RowChevron color={colors.tick} />
     </TouchableOpacity>
@@ -209,8 +211,8 @@ export default function AppSearchScreen({ embedded = false, tab: tabProp = null 
     >
       <View style={s.iconTop}><FeatureIcon name={h.unit.icon} size={22} color={colors.ink2} /></View>
       <View style={s.rtext}>
-        <Text style={s.rtitle}>{h.unit.title}</Text>
-        <Text style={s.rpath}>{h.unit.where}</Text>
+        <WholeWordText style={s.rtitle}>{h.unit.title}</WholeWordText>
+        <WholeWordText style={s.rpath}>{h.unit.where}</WholeWordText>
         <Text style={s.rex} numberOfLines={2}>
           {h.pre ? '…' : ''}
           {markedPieces(h.text, h.marks).map((p, k) => (p.mark ? <Text key={k} style={s.mark}>{p.text}</Text> : p.text))}

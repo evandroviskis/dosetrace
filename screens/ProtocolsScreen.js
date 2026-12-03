@@ -11,6 +11,7 @@ import {
   Keyboard,
   Linking,
   ActivityIndicator,
+  PixelRatio,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
@@ -108,8 +109,9 @@ import CollapsibleSection from '../components/CollapsibleSection';
 import CheckMark from '../components/CheckMark';
 import { lastCompleteLog, lastLogWhen } from '../lib/protocolsHero';
 import BookPanes, { useBook, useBookSelection } from '../components/BookPanes';
-import SearchCorner, { SEARCH_PAGE, titleCapStyle, WordsMeasure } from '../components/SearchCorner';
-import { HEADER_ROW, titleFits } from '../lib/searchCorner';
+import SearchCorner, { SEARCH_PAGE, titleCapStyle, WordsMeasure, LineMeasure } from '../components/SearchCorner';
+import WholeWordText from '../components/WholeWordText';
+import { HEADER_ROW, titleFits, leadingCap } from '../lib/searchCorner';
 import AppSearchScreen from './AppSearchScreen';
 
 // The tab root's title row starts 14 pt below the top safe area (protocolsGraduated header
@@ -1102,6 +1104,11 @@ export default function ProtocolsScreen() {
     if (w > 0 && w !== titleWordW) setTitleWordW(w);
   };
   const onTitleSlot = (e) => { const w = e.nativeEvent.layout.width; if (w > 0 && w !== titleSlotW) setTitleSlotW(w); };
+  // AS-22 (sim 2026-12-03, largest size, German): "+ Hinzufügen" + the magnifier took 418 pt of a 400 pt
+  // row. The label is measured uncapped (LineMeasure) and stops growing where the corner fits the row.
+  const [addLabelW, setAddLabelW] = useState(null);
+  const onAddLabel = (w) => { if (w !== addLabelW) setAddLabelW(w); };
+  const addCap = leadingCap({ pageWidth: titlePage, labelWidth: addLabelW, fontScale: PixelRatio.getFontScale() }) || undefined;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const route = useRoute();
@@ -3111,12 +3118,14 @@ export default function ProtocolsScreen() {
 
   const addButton = (
     <TouchableOpacity style={s.addBtn} onPress={openAdd} accessibilityRole="button">
-      <Text style={s.addBtnText}>{t('protocols_add')}</Text>
+      <Text style={s.addBtnText} maxFontSizeMultiplier={addCap}>{t('protocols_add')}</Text>
     </TouchableOpacity>
   );
   // AS-1b: the title's words measured in the title's own style, one per line, out of the flow and
   // never shown or read (lib/searchCorner titleFits); drawn inside the corner slot.
   const titleMeasure = <WordsMeasure title={t('protocols_title')} style={s.headerTitle} onWords={onTitleWords} />;
+  // AS-22: the add label, uncapped, on one line (leadingCap); out of the flow beside the title.
+  const addMeasure = <LineMeasure text={t('protocols_add')} style={s.addBtnText} onWidth={onAddLabel} />;
   // A unit choice sits beside its number field: the shared bar fills the other half of the row.
   const unitSeg = (units, value, setter, suffix = '') => (
     <SegmentedBar style={s.unitBar} items={units.map(u => ({ key: u, label: `${unitText(u, language)}${suffix}` }))} value={value} onChange={setter} />
@@ -3141,6 +3150,7 @@ export default function ProtocolsScreen() {
             <>
               <View style={s.header}>
                 <Text style={titleCap} accessibilityRole="header">{t('protocols_title')}</Text>
+                {addMeasure}
                 <SearchCorner tab="Protocols" leading={addButton} offsetTop={PROTOCOLS_HEADER_TOP} alignEnd={titleStacked} onSlotLayout={onTitleSlot} measure={titleMeasure} />
               </View>
               <ScrollView ref={leftListRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered}>
@@ -3193,6 +3203,7 @@ export default function ProtocolsScreen() {
         ) : (
           <>
             <Text style={titleCap}>{t('protocols_title')}</Text>
+            {addMeasure}
             {/* App search B2: the magnifier keeps the corner, "+ Adicionar" sits just left of it. */}
             <SearchCorner tab="Protocols" leading={addButton} offsetTop={PROTOCOLS_HEADER_TOP} alignEnd={titleStacked} onSlotLayout={onTitleSlot} measure={titleMeasure} />
           </>
@@ -3213,7 +3224,7 @@ export default function ProtocolsScreen() {
               <TouchableOpacity style={s.hero} activeOpacity={0.75} onPress={() => setShowList(true)} accessibilityRole="button">
                 <View style={s.heroHead}>
                   <FeatureIcon name="type_vial" size={22} color={colors.ink2} />
-                  <Text style={s.heroTitle}>{t('today_protocols')}</Text>
+                  <WholeWordText style={s.heroTitle}>{t('today_protocols')}</WholeWordText>
                   <RowChevron color={colors.tick} />
                 </View>
                 <View style={s.heroBig}>
@@ -3238,7 +3249,7 @@ export default function ProtocolsScreen() {
               <TouchableOpacity style={s.hero} activeOpacity={0.75} onPress={() => navigation.navigate('Log')} accessibilityRole="button">
                 <View style={s.heroHead}>
                   <FeatureIcon name="journal" size={22} color={colors.ink2} />
-                  <Text style={s.heroTitle}>{t('log_title')}</Text>
+                  <WholeWordText style={s.heroTitle}>{t('log_title')}</WholeWordText>
                   <RowChevron color={colors.tick} />
                 </View>
                 <View style={s.trio}>

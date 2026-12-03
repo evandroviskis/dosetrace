@@ -70,10 +70,24 @@ export function useTitleFit(title) {
 // The title's words, one per line, in the title's own style: out of the flow, never shown or read.
 // One element for the five tabs (My Protocols' own box measured 359 pt for a 580 pt word at the
 // largest size, sim 2026-11-04).
-export function WordsMeasure({ title, style, onWords }) {
+export function WordsMeasure({ title, style, onWords, maxScale = undefined }) {
   return (
     <View style={m.box} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={[style, m.text]} onTextLayout={onWords}>{String(title || '').split(/\s+/).join('\n')}</Text>
+      <Text style={[style, m.text]} maxFontSizeMultiplier={maxScale} onTextLayout={onWords}>{String(title || '').split(/\s+/).join('\n')}</Text>
+    </View>
+  );
+}
+
+// AS-22: a control's label on one line, in its own style, uncapped: out of the flow, never shown or
+// read (My Protocols "+ Hinzufügen" beside the magnifier, lib/searchCorner leadingCap).
+export function LineMeasure({ text, style, onWidth }) {
+  const onLines = (e) => {
+    const w = Math.max(0, ...((e.nativeEvent && e.nativeEvent.lines) || []).map((l) => l.width || 0));
+    if (w > 0) onWidth(w);
+  };
+  return (
+    <View style={m.box} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Text style={[style, m.text]} numberOfLines={1} onTextLayout={onLines}>{String(text || '')}</Text>
     </View>
   );
 }

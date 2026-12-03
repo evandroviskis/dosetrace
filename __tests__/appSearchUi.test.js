@@ -411,3 +411,32 @@ test('AS-27: a text opens at its paragraph with the words marked; Back returns t
   assert.match(s, /if \(a\.type === 'legal'\) \{ setLegal\(a\); return; \}/);
   assert.match(s, /navigation\.navigate\(a\.route, a\.params\);/, 'FAQ / Progress open over the search');
 });
+
+test('AS-22 (sim 2026-12-03, largest size, German): "+ Hinzufügen" and the magnifier took 418 pt of a 400 pt row; the control stops growing where the corner still fits the row, the magnifier keeps 44 pt', () => {
+  const { leadingCap, CORNER } = require('../lib/searchCorner');
+  // Measured on the iPhone 17 Pro Max (440 pt) at the largest size: the button 364 pt (label ~332 + 2 x 16 padding).
+  const cap = leadingCap({ pageWidth: 440, labelWidth: 332, fontScale: 3.12 });
+  assert.ok(cap > 1 && cap < 3.12, 'capped above the default size: ' + cap);
+  const label = 332 * cap / 3.12;
+  assert.ok(label + 32 + CORNER.gap + CORNER.size <= 440 - 2 * CORNER.right, 'the corner fits the row: ' + (label + 86));
+  assert.equal(leadingCap({ pageWidth: 440, labelWidth: 240, fontScale: 3.12 }), null, 'Portuguese "+ Adicionar" fits: no cap');
+  assert.equal(leadingCap({ pageWidth: 440, labelWidth: null, fontScale: 3.12 }), null, 'not measured yet: as drawn');
+  assert.equal(leadingCap({ pageWidth: 200, labelWidth: 332, fontScale: 3.12 }), 1, 'never under the default size');
+  const p = code(TAB_ROOTS.Protocols);
+  assert.match(p, /<Text style=\{s\.addBtnText\} maxFontSizeMultiplier=\{addCap\}>\{t\('protocols_add'\)\}<\/Text>/, 'the add label is capped');
+  assert.match(p, /const addCap = leadingCap\(\{ pageWidth: titlePage, labelWidth: addLabelW, fontScale: PixelRatio\.getFontScale\(\) \}\)/);
+  assert.match(p, /const addMeasure = <LineMeasure text=\{t\('protocols_add'\)\} style=\{s\.addBtnText\} onWidth=\{onAddLabel\} \/>;/, 'the label is measured uncapped, out of the flow');
+  assert.equal((p.match(/\{addMeasure\}/g) || []).length, 2, 'phone and book headers');
+  assert.match(code('components/SearchCorner.js'), /export function LineMeasure\(\{ text, style, onWidth \}\)/);
+});
+
+test('AS-22 (sim 2026-12-03, largest size, German): a result title broke inside "Datenschut / zrichtlinie"; titles and paths keep their words whole (WholeWordText), the excerpt keeps two lines', () => {
+  const s = code('screens/AppSearchScreen.js');
+  assert.match(s, /import WholeWordText from '\.\.\/components\/WholeWordText';/);
+  assert.equal((s.match(/<WholeWordText style=\{s\.rtitle\}>/g) || []).length, 2, 'place and text rows: title');
+  assert.equal((s.match(/<WholeWordText style=\{s\.rpath\}>/g) || []).length, 2, 'place and text rows: path');
+  assert.doesNotMatch(s, /<Text style=\{s\.rtitle\}|<Text style=\{s\.rpath\}/);
+  assert.match(s, /style=\{s\.rex\} numberOfLines=\{2\}/);
+  // the default size never needs the measure (a cap is never under the default size): no extra work per row
+  assert.match(code('components/WholeWordText.js'), /const scaled = fontScale > 1 && text\.length > 0;[\s\S]*\{scaled \? <WordsMeasure/);
+});

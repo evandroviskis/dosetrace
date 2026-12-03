@@ -109,6 +109,10 @@ import { sexChangeNoteShown } from '../lib/sexAtBirth';
 // the report is made from the rows already on the phone (no scan from a half-synced phone). The
 // button shows its spinner meanwhile; a first sync normally ends within a couple of seconds, and
 // without a cap a stalled network (no answer, no error) would hang the export.
+// Found on the iPhone simulator 2026-12-03 at the largest text size: the language window (opened from a
+// search hit) drew "Idioma" one letter per line beside a huge "Concluído". Sheet bars stop growing at
+// 1.4x, as the search's top row (AppSearchScreen TOP_ROW_MAX_SCALE) and the system bars do.
+const NAV_MAX_SCALE = 1.4;
 const REPORT_SCAN_WAIT_MS = 5000;
 const APPLE_APP_ID = '6761788157'; // App Store Connect app ID (io.outcom.dosetrace)
 const ANDROID_PACKAGE_ID = 'io.outcom.dosetrace';
@@ -1776,9 +1780,9 @@ export default function SettingsScreen({ navigation }) {
         <SafeAreaView style={s.modal}>
           <View style={s.modalNav}>
             <TouchableOpacity onPress={() => setReportPreview(null)} style={{ minWidth: 60 }} accessibilityRole="button">
-              <Text style={s.modalCancel}>{t('cancel')}</Text>
+              <Text style={s.modalCancel} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('cancel')}</Text>
             </TouchableOpacity>
-            <Text style={s.modalTitle} numberOfLines={1}>{t('settings_report_title')}</Text>
+            <Text style={s.modalTitle} maxFontSizeMultiplier={NAV_MAX_SCALE} numberOfLines={1}>{t('settings_report_title')}</Text>
             <View style={{ minWidth: 60 }} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={s.modalBody} showsVerticalScrollIndicator={false}>
@@ -1823,12 +1827,12 @@ export default function SettingsScreen({ navigation }) {
         <SafeAreaView style={s.modal}>
           <View style={s.modalNav}>
             <View style={{ minWidth: 60 }} />
-            <Text style={s.modalTitle}>{t('settings_language')}</Text>
+            <Text style={s.modalTitle} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('settings_language')}</Text>
             <TouchableOpacity
               onPress={() => setShowLanguagePicker(false)}
               style={{ minWidth: 60, alignItems: 'flex-end' }}
             >
-              <Text style={s.modalClose} numberOfLines={1}>{t('done')}</Text>
+              <Text style={s.modalClose} maxFontSizeMultiplier={NAV_MAX_SCALE} numberOfLines={1}>{t('done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" style={s.modalBody} showsVerticalScrollIndicator={false}>
@@ -1902,11 +1906,11 @@ export default function SettingsScreen({ navigation }) {
         <SafeAreaView style={s.modal}>
           <View style={s.modalNav}>
             <TouchableOpacity onPress={() => { setShowCountryPicker(false); setEditProfileOpen(false); fetchUser(); }} style={{ minWidth: 60 }}>
-              <Text style={s.modalCancel}>{t('cancel')}</Text>
+              <Text style={s.modalCancel} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('cancel')}</Text>
             </TouchableOpacity>
-            <Text style={s.modalTitle}>{t('profile_edit_title')}</Text>
+            <Text style={s.modalTitle} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('profile_edit_title')}</Text>
             <TouchableOpacity onPress={saveProfile} style={{ minWidth: 60, alignItems: 'flex-end' }}>
-              <Text style={s.modalClose}>{t('save')}</Text>
+              <Text style={s.modalClose} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('save')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView {...profileLift.scrollProps} style={s.modalBody} showsVerticalScrollIndicator={false}>
@@ -2094,12 +2098,12 @@ export default function SettingsScreen({ navigation }) {
             <SafeAreaView style={s.modal}>
               <View style={s.modalNav}>
                 <View style={{ minWidth: 60 }} />
-                <Text style={s.modalTitle}>{t('profile_country')}</Text>
+                <Text style={s.modalTitle} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('profile_country')}</Text>
                 <TouchableOpacity
                   onPress={() => setShowCountryPicker(false)}
                   style={{ minWidth: 60, alignItems: 'flex-end' }}
                 >
-                  <Text style={s.modalClose}>{t('done')}</Text>
+                  <Text style={s.modalClose} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('done')}</Text>
                 </TouchableOpacity>
               </View>
               <View style={[s.centered, s.searchWrapOuter]}>
@@ -2268,7 +2272,7 @@ const settingsGraduated = (c) => ({
   // language CODE in a well tile (.lcode), native name as the headline, English name
   // under it, ink check on the current one.
   langRow: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 10 },
-  langCode: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
+  langCode: { minWidth: 40, minHeight: 40, paddingHorizontal: 6, borderRadius: 12, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   langCodeText: { fontFamily: MONO['500'], fontSize: 13, color: c.ink },
   langInfo: { flex: 1, gap: 2 },
   langNative: { fontSize: 17, fontWeight: '600', color: c.ink },
