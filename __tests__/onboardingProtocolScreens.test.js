@@ -52,7 +52,8 @@ test('OB-16 / OB-19: no syringe and no units before the account; the builder (ac
     assert.ok(T[l].ob_ready_prep_title && T[l].ob_ready_prep_body, l);
     assert.doesNotMatch(T[l].ob_ready_prep_body, /\d/, `${l}: no number before the account`);
   }
-  assert.equal(T.pt.ob_ready_prep_body, 'Assim que você criar sua conta, mostramos quanto puxar na seringa.');
+  // founder 2026-12-04: the units on the syringe, never "quanto puxar"
+  assert.equal(T.pt.ob_ready_prep_body, 'Assim que você criar sua conta, mostramos as unidades na seringa para a dose que você informou.');
 });
 
 test('OB-17: the time is hers — the time card starts empty and the wheel opens on 12:00 (never the clock)', () => {

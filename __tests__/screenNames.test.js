@@ -55,6 +55,6 @@ test('French waist is Tour de taille (Taille alone reads as height)', () => {
 
 test('Italian explainer wording follows the rest of the app', () => {
   assert.equal(tr.it.xp_energy_bmr, 'Consumo a riposo (BMR)');
-  assert.equal(tr.it.xp_recon_title, 'Mai più tirare a indovinare quanto prelevare');
+  assert.equal(tr.it.xp_recon_title, 'Le unità sulla siringa, senza calcoli'); // founder 2026-12-04
   assert.doesNotMatch(tr.it.xp_recon_body, /aspirare/);
 });

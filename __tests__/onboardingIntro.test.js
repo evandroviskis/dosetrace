@@ -264,11 +264,12 @@ test('the Portuguese copy is the approved picture, word for word; English as app
   const pt = tr.pt, en = tr.en;
   const f = (s, v) => Object.keys(v).reduce((o, k) => o.split(`{${k}}`).join(String(v[k])), s);
   assert.equal(pt.obi_open, 'Conheça o DoseTrace');
-  assert.equal(pt.obi_syr_title, 'Quanto puxar na seringa, sem fazer conta');
+  // Founder 2026-12-04: the app shows the units on the syringe, never a manual ("how much to draw").
+  assert.equal(pt.obi_syr_title, 'As unidades na seringa, sem fazer conta');
   assert.deepEqual([pt.obi_example, pt.obi_syr_l_compound, pt.obi_syr_l_vial, pt.obi_syr_l_diluent, pt.obi_syr_l_dose], ['Exemplo', 'Composto', 'No frasco', 'Diluente', 'Sua dose']);
   assert.equal(pt.obi_ex_compound1, 'Composto 1');
   assert.equal(pt.obi_syr_calc, 'Calculamos para você');
-  assert.equal(f(pt.obi_syr_draw, { n: 30 }), 'Puxe 30 unidades');
+  assert.equal(f(pt.obi_syr_draw, { n: 30 }), '30 unidades');
   assert.equal(pt.obi_body_title, 'Quanto ainda resta no corpo?');
   assert.equal(pt.obi_body_sub, 'Todo composto tem meia-vida: o tempo que o corpo leva para eliminar metade dele.');
   assert.equal(f(pt.obi_body_day, { n: 14 }), 'Dia 14');
@@ -291,9 +292,9 @@ test('the Portuguese copy is the approved picture, word for word; English as app
   assert.equal(pt.obi_start, 'Começar');
   assert.equal(pt.ob_skip, 'Pular');
   assert.equal(en.obi_open, 'Meet DoseTrace');
-  assert.equal(en.obi_syr_title, 'How much to draw into the syringe, no math needed');
+  assert.equal(en.obi_syr_title, 'The units on the syringe, no math needed');
   assert.equal(en.obi_syr_calc, 'We do the math for you');
-  assert.equal(f(en.obi_syr_draw, { n: 30 }), 'Draw 30 units');
+  assert.equal(f(en.obi_syr_draw, { n: 30 }), '30 units');
   assert.equal(en.obi_body_title, 'How much is still in your body?');
   assert.equal(en.obi_body_sub, 'Every compound has a half-life: the time your body takes to clear half of it.');
   assert.equal(en.obi_body_leg_today, 'Dose today');

@@ -247,11 +247,12 @@ test('AS-25: text matching table (same paragraph, endings, typos, closest words 
   assert.equal(top('fr', 'supprimer mes données'), `privacy|${head('fr', 9)}|${tr.fr.settings_privacy_policy}`);
   assert.equal(top('it', 'cancellare i dati'), `privacy|${head('it', 9)}|${tr.it.settings_privacy_policy}`);
   assert.deepEqual(tsearch('pt', 'efeito colateral'), [], 'efeito colateral');
-  // Revisão de textos 2026-11-30 (founder "1 aprovo todas"): the FAQ now says "puxar" like every screen (it said
-  // "aspirar"), so "quanto puxar" finds the app's own description of the syringe math and only that: the two FAQ
-  // answers that say the app works out the amount from the user's own vial, never a dosing answer (AS-25 lists
-  // only "quanto aplicar" and "efeito colateral" as no-result queries; CE-7 is the same kind of accepted hit).
-  assert.deepEqual(tsearch('pt', 'quanto puxar').map((h) => `${h.unit.src}|${h.unit.open && h.unit.open.id}`).sort(), ['faq|recon_calculator', 'faq|start_what']);
+  // The FAQ describes the syringe math as the app showing the units on the syringe for the user's own dose (founder
+  // 2026-12-04: never "quanto puxar", which read like a manual), so "unidades na seringa" finds the syringe answers
+  // and only those, never a dosing answer (AS-25 lists only "quanto aplicar" and "efeito colateral" as no-result
+  // queries; CE-7 is the same kind of accepted hit). "quanto puxar" no longer matches any text.
+  assert.deepEqual(tsearch('pt', 'unidades na seringa').map((h) => `${h.unit.src}|${h.unit.open && h.unit.open.id}`).sort(), ['faq|recon_calculator', 'faq|recon_syringes', 'faq|start_what']);
+  assert.deepEqual(tsearch('pt', 'quanto puxar'), [], 'quanto puxar');
   // CE-7 (docs/specs/curve-explained.md, signed 2026-11-13): the curve's approved answer 'Para que serve?' ends
   // 'Não indica quando nem quanto aplicar.', so 'quanto aplicar' finds that sentence and only it: the app's own
   // statement that it never says how much to apply, never a dosing answer.
