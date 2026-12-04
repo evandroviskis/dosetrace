@@ -3,7 +3,7 @@
 // "calculator" appears nowhere in the app's user-facing text, in any of the six languages, even
 // where the math is generic ("Calculadora de porções" became "Suas porções"). The math does not
 // change, only names and sentences. Internal ids (the FAQ id 'recon_calculator') are not text.
-// The legal privacy policy (settings_privacy_body) is a separate document and is left as written.
+// The in-app privacy policy follows too (coordinator for the founder, 2026-12-04): same meaning, other words.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -18,7 +18,7 @@ function translations() {
 }
 
 const WORD = /\b(calculators?|calculadoras?|calculatrices?|calculateurs?|\w*rechner\w*|calcolator[ei]|calcolatric[ei])\b/i;
-const SKIP_KEYS = new Set(['settings_privacy_body', 'id']);
+const SKIP_KEYS = new Set(['id']);
 
 function walk(v, where, out) {
   if (typeof v === 'string') { if (WORD.test(v)) out.push(`${where}: ${v.match(WORD)[0]}`); return; }

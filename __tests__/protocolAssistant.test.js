@@ -196,7 +196,7 @@ test('AP-21 / AP-22: ready to use that really is one injection can pick a 2 / 3 
   // the user says which syringe they use, from the whole list (regulatory review 2026-10-03 B2)
   assert.deepEqual(c.options(), ['Choose my syringe', 'Enter different numbers', 'Continue in the form']);
   c.tap('redo:syringe').tap('syr:200').step('start').tap('start:0').say('9 am');
-  assert.ok(c.texts().includes('Each dose: draw to 1.68 ml.'), 'an ml syringe reads in ml');
+  assert.ok(c.texts().includes('Each dose on the syringe: 1.68 ml.'), 'an ml syringe reads in ml');
   assert.equal(c.form().form.syringeSize, 200);
   assert.equal(c.form().form.vialMl, '10');
 });
@@ -219,7 +219,7 @@ test('AP-8: the plan is restated in the user\'s numbers before anything is fille
   const all = c.texts();
   assert.ok(all.includes('2.5 mg once a week = 10 mg every 4 weeks.'));
   assert.ok(all.includes('This 20 mg vial lasts 8 doses, about 56 days.'));
-  assert.ok(all.includes('Each dose: draw to 25.0 units (0.25 ml).'));
+  assert.ok(all.includes('Each dose on the syringe: 25.0 units (0.25 ml).'));
   assert.equal(c.lastApp(), 'Is that right?');
   assert.equal(c.s.outcome, null, 'nothing is filled or saved before a tap');
 });
@@ -230,7 +230,7 @@ test('AP-9: the review card lists every field, the draw (units and ml) and how l
   assert.deepEqual(rows, [
     ['Compound', 'NAD+'], ['Form', 'Powder I mix'], ['In the vial', '1000 mg'], ['Mixed with', '7 ml'], ['Mixed on', 'Oct 3'],
     ['Each dose', '80 mg'], ['How often', 'every 2 days'], ['First dose', 'today'], ['Time', '9:00 AM'], ['Syringe', '1 ml · 100 u'],
-    ['Draw to', '56.0 u · 0.56 ml'], ['Vial lasts', '12 doses · about 24 days'],
+    ['On the syringe', '56.0 u · 0.56 ml'], ['Vial lasts', '12 doses · about 24 days'],
   ]);
   assert.deepEqual(c.options(), ['Change something', 'Fill the form', 'Save protocol']);
   c.tap('fill');

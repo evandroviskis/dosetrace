@@ -15,7 +15,7 @@ function translations() {
   return mod.exports.translations;
 }
 
-const MANUAL = /how much to draw|exactly how much|handle the mixing|draw \{n\} units|quanto puxar|exatamente quanto|cuidamos das contas|puxe \{n\}|cuánto cargar|exactamente cuánto|combien prélever|quantité à prélever|wie viel du aufziehst|aufziehen musst|wie viel in die spritze|quanto prelevare|esattamente quanto|preleva \{n\}/i;
+const MANUAL = /how much to draw|exactly how much|handle the mixing|draw \{n\} units|quanto puxar|exatamente quanto|cuidamos das contas|puxe \{n\}|cuánto cargar|exactamente cuánto|combien prélever|quantité à prélever|wie viel du aufziehst|aufziehen musst|wie viel in die spritze|quanto prelevare|esattamente quanto|preleva \{n\}|draw to|puxar até|puxe até|carga hasta|cargar hasta|prélever jusqu|prélevez|aufziehen bis|preleva fino a|volume a aspirar|volumen a cargar|quantità da prelevare|aufziehmenge/i;
 
 function walk(v, where, out) {
   if (typeof v === 'string') { if (MANUAL.test(v)) out.push(`${where}: ${v}`); return; }
@@ -39,4 +39,13 @@ test('the founder anchors (pt) are in place', () => {
   assert.equal(pt.ob_feat1_d, 'Informe o frasco e a sua dose: o app faz a conta das unidades na seringa.');
   const faq = (id) => pt.faq_categories.flatMap((c) => c.questions).find((q) => q.id === id).a;
   for (const id of ['start_what', 'recon_calculator']) assert.match(faq(id), /mostra as unidades na seringa para a dose que você informa/, id);
+});
+
+test('one neutral term for the syringe result: the Today card, the enlarged syringe, the protocol page and the assistant', () => {
+  const T = translations();
+  const want = { en: 'On the syringe', pt: 'Na seringa', es: 'En la jeringa', fr: 'Sur la seringue', de: 'Auf der Spritze', it: 'Sulla siringa' };
+  for (const [l, w] of Object.entries(want)) {
+    for (const k of ['protocols_syringe_draw_to', 'protocols_draw_label', 'protocols_draw', 'ap_row_draw']) assert.equal(T[l][k], w, `${l} ${k}`);
+    for (const k of ['ap_fact_draw', 'ap_fact_draw_ml']) assert.ok(T[l][k].toLowerCase().includes(w.toLowerCase()), `${l} ${k}: ${T[l][k]}`);
+  }
 });

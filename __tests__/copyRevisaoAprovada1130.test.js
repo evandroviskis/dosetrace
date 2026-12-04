@@ -22,8 +22,8 @@ test('1: approved wording, a sample of each area (pt)', () => {
     nutri_locked_cta: 'Ver o Premium',
     protocols_lyophilized: 'Pó para diluir',
     protocols_step_name: 'Qual é o composto?',
-    protocols_draw_label: 'Puxar',
-    protocols_syringe_draw_to: 'Puxar até',
+    protocols_draw_label: 'Na seringa', // founder 2026-12-04: the syringe result is neutral, never "Puxar"
+    protocols_syringe_draw_to: 'Na seringa',
     protocols_diluent_nacl: 'Soro fisiológico (cloreto de sódio 0,9%)',
     protocols_three_times: 'Três vezes',
     protocols_missing_name: 'Falta o nome',
