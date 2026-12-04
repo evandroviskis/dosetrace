@@ -160,7 +160,7 @@ test('AS-11: only what exists is listed; oral calculator; Novo / Editar frasco n
   const all = index('pt');
   assert.ok(S.searchPlaces(all, 'pendente ontem').some((r) => r.id === 'D05'));
   const calc = S.searchPlaces(all, 'calculadora').filter((r) => r.entry === 'D13').map((r) => r.title);
-  assert.deepEqual(calc, ['Calculadora de seringa · BPC-157', 'Calculadora de seringa · Cipionato de testosterona', 'Calculadora de porções · Vitamina D3']);
+  assert.deepEqual(calc, ['Sua seringa · BPC-157', 'Sua seringa · Cipionato de testosterona', 'Suas porções · Vitamina D3']);
   assert.ok(S.searchPlaces(all, 'novo frasco').some((r) => r.entry === 'D15'));
   assert.ok(S.searchPlaces(all, 'editar frasco').some((r) => r.entry === 'D16'));
   // only active protocols are given to the index (ended / deleted never reach it)
