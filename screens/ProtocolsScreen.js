@@ -84,7 +84,7 @@ import { supplyState, bottleState } from '../lib/supplyLow';
 import { detailBlocks } from '../lib/supplyNotice';
 import { computeServings, servingText, supplyDaysLeft } from '../lib/oralMath';
 import { matchesQuery, blendComposition, BLEND_IDS, LYOPHILIZED_KEYS, RTU_KEYS, ORAL_KEYS } from '../lib/compounds';
-import { frequencyLabelFor, protocolFrequencyText, courseState, endDateRange } from '../lib/schedule';
+import { frequencyLabelFor, protocolFrequencyText, courseState, endDateRange, sortedDoseTimes } from '../lib/schedule';
 import { startNewVial, showsNewVialButton } from '../lib/newVial';
 import { applyVialEdit, showsEditVialButton, editMixDate, mixDateError } from '../lib/vialEdit';
 import NewVialPrompt, { EditVialPrompt } from './components/NewVialPrompt';
@@ -901,7 +901,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
   const endShown = !!onEndProtocol && p.active === 1 && !p.deleted_at;
   const scheduleRows = [
     { label: t('protocols_frequency'), value: protocolFrequencyText(p, t) },
-    { label: t('protocols_reminder'), value: (p.reminder_time || '—').split(',').filter(Boolean).map(t24 => formatTime(t24, language, timeFormat)).join('  ·  '), mono: true },
+    { label: t('protocols_reminder'), value: sortedDoseTimes(p).map(t24 => formatTime(t24, language, timeFormat)).join('  ·  ') || '—', mono: true }, // clock order, like every other screen
     p.schedule_total ? { label: t('protocols_total_doses_schedule'), value: String(p.schedule_total), mono: true } : null,
     endRow,
     goals.length ? { label: t('protocols_goal'), value: goals.map(g => t(g) || g).join(', ') } : null,
