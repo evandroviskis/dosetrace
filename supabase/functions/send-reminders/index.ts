@@ -96,7 +96,7 @@ Deno.serve(async (_req) => {
 
     const { data: prefRows, error: prefErr } = await admin.rpc('reminder_prefs', { p_users: ids });
     if (prefErr) throw prefErr;
-    const prefs = new Map((prefRows || []).map((r: Row) => [r.user_id, r]));
+    const prefs = new Map<string, Row>((prefRows || []).map((r: Row) => [r.user_id, r]));
     const protocols = await readIn(admin, 'protocols', 'id, user_id, name, compound_id, type, dose, dose_unit, reminder_time, interval_days, schedule_total, start_date, created_at, active, deleted_at, ended_at',
       ids, (q) => q.eq('active', true).is('deleted_at', null).is('purged_at', null)); // SR-6: ended / deleted / purged get nothing
     const logs = await readIn(admin, 'dose_logs', 'user_id, protocol_id, logged_at, outcome', ids, (q) => q.gte('logged_at', new Date(nowMs - 3 * DAY).toISOString()));
