@@ -17,3 +17,11 @@ test('the start is either "not set" or a real moment after 2026-12-02 (never the
   assert.ok(Number.isFinite(cut));
   assert.ok(cut > Date.parse('2026-12-02T23:59:59Z'), FP.NEW_FREE_PLAN_FROM);
 });
+
+// Founder 224 A + 75445b28 (2026-12-05): the store build carries the ESTIMATED start, build day
+// (2026-12-05) + ~2 days of Apple review + 48 h; a later publication only moves it by EAS Update.
+test('the 1.3.2 store build carries the estimated start, 2026-12-10 12:00 New York (224 A)', () => {
+  assert.equal(FP.NEW_FREE_PLAN_FROM, '2026-12-10T17:00:00.000Z');
+  assert.equal(FP.freeProtocolLimit({ id: 'u', created_at: '2026-12-10T16:59:59Z' }), 3);
+  assert.equal(FP.freeProtocolLimit({ id: 'u', created_at: '2026-12-10T17:00:00Z' }), 1);
+});
