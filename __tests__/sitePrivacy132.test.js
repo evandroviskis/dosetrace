@@ -27,3 +27,8 @@ test('the site keeps its own lines', () => {
   assert.match(p, /href="\/affiliates"/);
   assert.match(p, /track\.js/);
 });
+
+test('delta council 1.3.2 (e749e37a): the server sends some iPhone reminders; sign-out offline keeps the token until the next connection', () => {
+  assert.ok(p.includes('scheduled on your phone. On iPhone, if you have not opened the app for a while, our server sends some of them (see below).'));
+  assert.ok(p.includes('The app removes this token when you sign out (if the phone is offline at that moment, the next time the app opens with a connection; until then our server may still send reminders to that phone) or when'));
+});
