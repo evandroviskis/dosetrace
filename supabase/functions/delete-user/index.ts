@@ -153,6 +153,10 @@ Deno.serve(async (req) => {
       'analytics_events',
       'referral_codes',
       'apple_tokens',
+      // Server reminders (2026-12-05): the iPhone's plan report (it also goes with its token) and the send
+      // records; both cascade, named so the erasure is provable (delta council 1.3.2). Before push_tokens.
+      'reminder_device_plans',
+      'notification_sends',
       // push_tokens FKs auth.users ON DELETE CASCADE, so it clears on auth-user
       // deletion regardless — listed explicitly so erasure is provable up front
       // (not reliant on the cascade) and so cleanup runs even if the auth delete

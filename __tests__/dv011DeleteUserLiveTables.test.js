@@ -11,9 +11,10 @@ const path = require('node:path');
 // (user_id) and rc_events (RevenueCat webhook ledger, app_user_id / original_app_user_id); spec
 // creators-app-side.md AP9 says delete-user removes both. admin_devices and admin_plan_days are the
 // admin panel’s own records (exempt, like admin_users).
+// 2026-12-05 (server reminders, migration 20261205200000 applied): reminder_device_plans and notification_sends.
 const LIVE_USER_TABLES = ['account_devices', 'creator_attributions', 'account_profile', 'account_profile_copy_errors', 'admin_actions_log', 'admin_users', 'ai_assistant_usage', 'ai_food_usage', 'ai_scan_usage',
   'analytics_events', 'app_release_pushes', 'apple_tokens', 'biomarkers', 'calc_inputs', 'calc_snapshots', 'calc_targets', 'dose_logs',
-  'food_logs', 'lab_prefs', 'protocols', 'push_tokens', 'reality_check_open', 'reality_checks', 'referral_codes', 'reminders',
+  'food_logs', 'lab_prefs', 'notification_sends', 'protocols', 'push_tokens', 'reality_check_open', 'reality_checks', 'referral_codes', 'reminder_device_plans', 'reminders',
   'team_messages', 'user_devices', 'vaccines', 'vials'];
 // Admin-side records, not the person's own data (kept as the admin audit trail; never synced to the app).
 const EXEMPT = ['admin_actions_log', 'admin_users', 'admin_devices', 'admin_plan_days'];

@@ -58,7 +58,7 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import FoodChatScreen from './screens/FoodChatScreen';
 import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
-import { initNotifications, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
+import { initNotifications, flushPushForget, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
 import { getRealityStart, runRealityMigration, clearRealityDeviceFlags } from './lib/realityCheck';
 import { notifTapTarget, responseKey } from './lib/notificationPlan';
 import { readAppLanguage } from './lib/appLanguage';
@@ -1090,6 +1090,8 @@ export default function App() {
 
     // Initialize notification handler AFTER app mount (lazy-loaded, safe)
     initNotifications();
+    // SR-16: a push token a failed sign-out left on the server is forgotten now, signed in or not.
+    flushPushForget();
 
     // Start background sync engine (connectivity listener)
     startSyncEngine();

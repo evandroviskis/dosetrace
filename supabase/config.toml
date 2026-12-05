@@ -1,0 +1,18 @@
+# DoseTrace Supabase project (mqfvnqfusqyhqhowfweh). Kept in the repo so a redeploy never changes how a function
+# is called (delta council 1.3.2, 2026-12-05): without this file verify_jwt=false lived only on the deployed
+# function, and a plain "supabase functions deploy" turned it back on, so the cron call (no user) was refused.
+# Functions called by the cron, the site or a phone without a signed-in user verify their caller themselves
+# (claim / secret / rate limit); every other function keeps the default (verify_jwt = true).
+project_id = "dosetrace"
+
+[functions.send-reminders]
+verify_jwt = false
+
+[functions.wake-refresh]
+verify_jwt = false
+
+[functions.health-probe]
+verify_jwt = false
+
+[functions.version-notice]
+verify_jwt = false

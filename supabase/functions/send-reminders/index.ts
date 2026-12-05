@@ -81,7 +81,7 @@ Deno.serve(async (_req) => {
     // SR-19: only reports whose earliest "planned until" has passed (usually none).
     const { data: plans, error: planErr } = await admin.from('reminder_device_plans')
       .select('expo_token, user_id, device_id, timezone, language, permission, dose_until, summary_until, food_until, meal_until')
-      .lte('min_until', new Date(nowMs).toISOString()).eq('permission', 'granted').limit(2000);
+      .lte('min_until', new Date(nowMs).toISOString()).eq('permission', 'granted').order('min_until', { ascending: true }).limit(2000);
     if (planErr) throw planErr;
     if (!plans || !plans.length) return json({ ok: true, dry, ...counts });
     const userIds = [...new Set(plans.map((p) => p.user_id))];
@@ -110,8 +110,8 @@ Deno.serve(async (_req) => {
 
     // Already claimed sends of these devices (the claim below is the real guard; this keeps runs light).
     const sentKeys = new Set<string>();
-    const { data: recent } = await admin.from('notification_sends').select('dedupe_key').in('user_id', ids).gte('sent_at', new Date(nowMs - 2 * DAY).toISOString());
-    for (const r of recent || []) sentKeys.add(r.dedupe_key);
+    const recent = await readIn(admin, 'notification_sends', 'user_id, dedupe_key', ids, (q) => q.gte('sent_at', new Date(nowMs - 2 * DAY).toISOString()));
+    for (const r of recent) sentKeys.add(r.dedupe_key);
 
     const rcCache = new Map<string, Row | null>();
     const work: { device: Row; item: Row }[] = [];
@@ -172,7 +172,7 @@ Deno.serve(async (_req) => {
       const slice = part.map((w) => expoMessage(w.item, w.device.expo_token, nowMs));
       let tickets: Row[] = [];
       try {
-        const resp = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(slice) });
+        const resp = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(slice), signal: AbortSignal.timeout(20000) });
         const out = await resp.json().catch(() => null);
         tickets = resp.ok ? (out?.data || []) : [];
       } catch { tickets = []; }

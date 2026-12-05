@@ -476,7 +476,7 @@ test('SR-15: a token Expo / Apple reports as gone (send answer or receipt) is de
 
 // ── SR-16: leaving ──────────────────────────────────────────────────────────────────────────────
 test('SR-16: sign-out removes the token (and so the report), account deletion cascades, a replaced phone and permission off get nothing; registering never asks', () => {
-  assert.match(sliceBlock(read('lib/notifications.js'), 'export async function removePushToken('), /from\('push_tokens'\)\.delete\(\)\.eq\('expo_token', token\)/);
+  assert.match(sliceBlock(read('lib/notifications.js'), 'export async function removePushToken('), /from\('push_tokens'\)\.delete\(\)\.eq\('expo_token', tk\)/); // through lib/pushForget removeToken (delta council 1.3.2)
   const sql = read('supabase/migrations/20261205200000_server_reminders.sql');
   assert.match(sql, /user_id uuid not null references auth\.users\(id\) on delete cascade/);
   const dev = { permission: 'granted', timezone: 'America/New_York', device_id: 'phone-A' };
