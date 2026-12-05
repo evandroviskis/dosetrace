@@ -18,7 +18,8 @@ test('migration: scrub function nulls before/after for one user, security define
   const body = m[0];
   assert.match(body, /security definer/i);
   assert.match(body, /set search_path/i);
-  assert.match(body, /update public\.admin_actions_log\s+set before = null,\s*after = null/i);
+  assert.match(body, /update public\.admin_actions_log\s+set before = null,\s*after = null,\s*reason = null,\s*result = null/i); // delta council 1.3.2: the free-text reason and the result too
+  assert.match(body, /before is not null or after is not null or reason is not null or result is not null/i);
   assert.match(body, /where user_id = /i);
   assert.doesNotMatch(body, /delete from public\.admin_actions_log/i, 'the action itself stays');
   assert.match(mig, /revoke all on function public\.scrub_admin_actions_for_user\(uuid\) from public, anon, authenticated/i);
