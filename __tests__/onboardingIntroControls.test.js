@@ -93,12 +93,12 @@ test('observation scene: Melatonin via oral_melatonin, 3 mg at 22:00, no mark ch
 
 test('observation copy: the picture\'s words in 6 languages, and the feature\'s own keys', () => {
   const want = {
-    pt: ['Anote como você se sentiu', 'Depois de cada dose, registre o que notou. Leve ao seu médico quando quiser.', 'Antes de dormir. Senti sono uma hora depois.', 'Relatório para o seu médico'],
-    en: ['Note how you felt', 'After each dose, write down what you noticed. Take it to your doctor whenever you like.', 'Before bed. Felt sleepy an hour later.', 'Report for your doctor'],
-    es: ['Anota cómo te sentiste', 'Después de cada dosis, escribe lo que notaste. Llévalo a tu médico cuando quieras.', 'Antes de dormir. Me dio sueño una hora después.', 'Informe para tu médico'],
-    fr: ['Notez ce que vous avez ressenti', 'Après chaque dose, écrivez ce que vous avez remarqué. Montrez-le à votre médecin quand vous le souhaitez.', 'Avant le coucher. J\'ai eu sommeil une heure après.', 'Rapport pour votre médecin'],
-    de: ['Notiere, wie du dich gefühlt hast', 'Schreib nach jeder Dosis auf, was dir aufgefallen ist. Zeig es deinem Arzt, wann immer du willst.', 'Vor dem Schlafengehen. Eine Stunde später wurde ich müde.', 'Bericht für deinen Arzt'],
-    it: ['Annota cosa hai provato', 'Dopo ogni dose, scrivi cosa hai notato. Mostralo al tuo medico quando vuoi.', 'Prima di dormire. Ho avuto sonno un\'ora dopo.', 'Resoconto per il tuo medico'],
+    pt: ["Anote como você se sentiu", "Depois de cada dose, registre o que notou. Tudo fica no seu histórico e nos seus relatórios.", "Antes de dormir. Senti sono uma hora depois.", "Relatório para guardar ou compartilhar"],
+    en: ["Note how you felt", "After each dose, write down what you noticed. It all stays in your history and your reports.", "Before bed. Felt sleepy an hour later.", "A report to keep or share"],
+    es: ["Anota cómo te sentiste", "Después de cada dosis, escribe lo que notaste. Todo queda en tu historial y en tus informes.", "Antes de dormir. Me dio sueño una hora después.", "Informe para guardar o compartir"],
+    fr: ["Notez ce que vous avez ressenti", "Après chaque dose, écrivez ce que vous avez remarqué. Tout reste dans votre historique et dans vos rapports.", "Avant le coucher. J'ai eu sommeil une heure après.", "Rapport à conserver ou à partager"],
+    de: ["Notiere, wie du dich gefühlt hast", "Schreib nach jeder Dosis auf, was dir aufgefallen ist. Alles bleibt in deinem Verlauf und in deinen Berichten.", "Vor dem Schlafengehen. Eine Stunde später wurde ich müde.", "Bericht zum Aufbewahren oder Teilen"],
+    it: ["Annota cosa hai provato", "Dopo ogni dose, scrivi cosa hai notato. Tutto resta nel tuo storico e nei tuoi report.", "Prima di dormire. Ho avuto sonno un'ora dopo.", "Report da conservare o condividere"],
   };
   for (const [l, v] of Object.entries(want)) assert.deepEqual([tr[l].obi_obs_title, tr[l].obi_obs_sub, tr[l].obi_obs_note, tr[l].obi_obs_report], v, l);
   assert.deepEqual([tr.pt.dose_mark_label, tr.pt.dose_mark_fasted, tr.pt.dose_mark_meal, tr.pt.dose_note_label, tr.pt.optional, tr.pt.report_notes_label], ['Jejum ou refeição', 'Em jejum', 'Com refeição', 'Observação', 'Opcional', 'Observações:']);

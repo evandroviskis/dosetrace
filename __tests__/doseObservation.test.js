@@ -324,12 +324,13 @@ test('DO-7: the sheet shows the two pills with the tick and saves on the tap', (
 });
 
 test('DO-8: the help text is the picture\'s in 6 languages and is a placeholder', () => {
-  assert.equal(TR.pt.dose_obs_note_placeholder, 'Escreva o que quiser: quando tomou (antes da yoga, antes de dormir) ou como se sentiu depois. Fica no seu histórico e no relatório para o seu médico.');
-  assert.equal(TR.en.dose_obs_note_placeholder, 'Write anything: when you took it (before yoga, before bed) or how you felt afterwards. It stays in your history and in the report for your doctor.');
-  assert.equal(TR.es.dose_obs_note_placeholder, 'Escribe lo que quieras: cuándo la tomaste (antes del yoga, antes de dormir) o cómo te sentiste después. Queda en tu historial y en el informe para tu médico.');
-  assert.equal(TR.fr.dose_obs_note_placeholder, "Écrivez ce que vous voulez : quand vous l’avez prise (avant votre yoga, avant de dormir) ou ce que vous avez ressenti ensuite. Cela reste dans votre historique et dans le rapport pour votre médecin.");
-  assert.equal(TR.de.dose_obs_note_placeholder, 'Schreib, was du möchtest: wann du sie genommen hast (vor dem Yoga, vor dem Schlafen) oder wie es dir danach ging. Es bleibt in deinem Verlauf und im Bericht für deinen Arzt.');
-  assert.equal(TR.it.dose_obs_note_placeholder, "Scrivi quello che vuoi: quando l'hai presa (prima dello yoga, prima di dormire) o come stavi dopo. Resta nel tuo storico e nel report per il tuo medico.");
+  // Founder 2026-12-05 (panel 4b3daf5b A, chat "6 a"): no "your doctor"; the note stays in the history and the report.
+  assert.equal(TR.pt.dose_obs_note_placeholder, "Escreva o que quiser: quando tomou (antes da yoga, antes de dormir) ou como se sentiu depois. Fica no seu histórico e no seu relatório.");
+  assert.equal(TR.en.dose_obs_note_placeholder, "Write anything: when you took it (before yoga, before bed) or how you felt afterwards. It stays in your history and in your report.");
+  assert.equal(TR.es.dose_obs_note_placeholder, "Escribe lo que quieras: cuándo la tomaste (antes del yoga, antes de dormir) o cómo te sentiste después. Queda en tu historial y en tu informe.");
+  assert.equal(TR.fr.dose_obs_note_placeholder, "Écrivez ce que vous voulez : quand vous l’avez prise (avant votre yoga, avant de dormir) ou ce que vous avez ressenti ensuite. Cela reste dans votre historique et dans votre rapport.");
+  assert.equal(TR.de.dose_obs_note_placeholder, "Schreib, was du möchtest: wann du sie genommen hast (vor dem Yoga, vor dem Schlafen) oder wie es dir danach ging. Es bleibt in deinem Verlauf und in deinem Bericht.");
+  assert.equal(TR.it.dose_obs_note_placeholder, "Scrivi quello che vuoi: quando l'hai presa (prima dello yoga, prima di dormire) o come stavi dopo. Resta nel tuo storico e nel tuo report.");
   assert.equal(TR.pt.dose_obs_note_title, 'Observação');
   const c = COMP();
   assert.match(c, /placeholder=\{t\('dose_obs_note_placeholder'\)\}/, 'a placeholder: gone when typing, never saved');
