@@ -209,6 +209,17 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Founder panel 229 A (2026-12-05): the admin action log keeps the action but drops the before/after
+    // copies of this person's data. Tolerated only while the function is not yet in the database.
+    const { error: scrubError } = await adminClient.rpc('scrub_admin_actions_for_user', { p_user_id: user.id });
+    if (scrubError && !(scrubError.code === 'PGRST202' || scrubError.code === '42883')) {
+      console.error('[delete-user] failed on admin_actions_log scrub:', scrubError.code, scrubError.message);
+      return new Response(
+        JSON.stringify({ error: `Failed to scrub admin_actions_log: ${scrubError.message}` }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     // DV-011: the profile row is keyed by id (the core tables cascade from it); deleted by name, after
     // every other row of the user (referrals included), so erasure never relies on the cascade.
     const { error: profileError } = await adminClient
