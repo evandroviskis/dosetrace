@@ -31,7 +31,8 @@ const daily = (id, times = '08:00', extra = {}) => ({ id, user_id: 'u', reminder
 
 function planFor(protocols, { total = 54, windowDays = 10, persistent = false } = {}) {
   const slotsById = {};
-  for (const p of protocols) slotsById[p.id] = plan.doseSlots({ protocol: p, now, windowDays, persistent });
+  // SR-4 (server-reminders): iPhone shares whole slots, in slot order.
+  for (const p of protocols) slotsById[p.id] = plan.doseSlots({ protocol: p, now, windowDays, persistent, wholeSlots: true });
   const shares = plan.allocateSoonest(slotsById, total, NOW);
   return { slotsById, shares, end: plan.windowEndSlot({ slotsById, counts: shares.counts, protocols, now, windowDays, untilMs: shares.untilMs }) };
 }
@@ -57,7 +58,7 @@ test('RW-3: the 64 cap cut the plan → the last KEPT main reminder carries it (
   const ps = [1, 2, 3, 4, 5, 6].map((id) => daily(id, '08:00,20:00'));
   const { slotsById, shares, end } = planFor(ps, { total: 30, persistent: true });
   assert.ok(Number.isFinite(shares.untilMs), 'the cap cut the plan');
-  assert.ok(end && end.fireMs < shares.untilMs);
+  assert.ok(end && end.fireMs <= shares.untilMs); // whole slots (SR-4): another protocol's slot at the same minute may be the first left out
   let lastKept = 0;
   for (const id of Object.keys(slotsById)) for (const s of slotsById[id].slice(0, shares.counts[id])) if (s.kind === 'main') lastKept = Math.max(lastKept, s.fireMs);
   assert.equal(end.fireMs, lastKept);
@@ -130,10 +131,11 @@ test('RW-7: the sentence costs no slot of the 64 (same requests, same ids, with 
 });
 
 // ── Only iPhone, only through the full resync ───────────────────────────────────────────────────
-function resync(os) {
+function resync(os, { covered = false } = {}) {
   const calls = [];
   const fn = loadFn('lib/notifications.js', 'async function syncAllDoseRemindersNow(', 'syncAllDoseRemindersNow', {
-    usesServerPush: () => false, getCachedUser: async () => ({ id: 'u', user_metadata: {} }), getActiveProtocols: () => [daily(1), daily(2)],
+    getCachedUser: async () => ({ id: 'u', user_metadata: {} }), getActiveProtocols: () => [daily(1), daily(2)],
+    planBound: () => {}, windowBoundMs: () => 0, serverCoversNow: async () => covered, // SR-17
     getNotifications: () => ({ async getAllScheduledNotificationsAsync() { return []; }, async cancelScheduledNotificationAsync() {} }),
     orphanDoseIds: plan.orphanDoseIds, cancelAllDoseReminders: async () => {}, capExpiryAlerts: plan.capExpiryAlerts, vialExpiryPlan: plan.vialExpiryPlan, getActiveVials: () => [],
     Platform: { OS: os }, iosOtherPendingNow: async () => 10, doseBudget: plan.doseBudget,
@@ -149,6 +151,10 @@ test('RW-8: iPhone → only the protocol that holds the window\'s last reminder 
   const android = resync('android');
   await android.fn();
   assert.deepEqual(android.calls.map((c) => c.opts.windowEnd || null), [null, null], 'Android renews in the background (21 days)');
+  // SR-17 (server-reminders): with the server covering this iPhone the last reminder is an ordinary one.
+  const covered = resync('ios', { covered: true });
+  await covered.fn();
+  assert.deepEqual(covered.calls.map((c) => c.opts.windowEnd || null), [null, null]);
 });
 test('RW-8: iosDoseShares computes the window end from the same plan it shares out', async () => {
   const store = { m: {}, async setItem(k, v) { this.m[k] = v; } };

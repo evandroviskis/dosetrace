@@ -52,7 +52,7 @@ test('R2: a run that read the rows before the take and finishes after the cancel
   const scheduled = new Set(['dose-3-2026-10-17-t0']);
   let calls = 0;
   const syncAll = loadSync({
-    usesServerPush: () => false, getCachedUser: async () => ({ id: 'u', user_metadata: {} }), cancelAllDoseReminders: async () => {},
+    getCachedUser: async () => ({ id: 'u', user_metadata: {} }), cancelAllDoseReminders: async () => {},
     getActiveProtocols: () => [{ id: 3 }], orphanDoseIds: () => [], getActiveVials: () => [], Platform: { OS: 'ios' },
     doseBudget: () => ({ perProtocol: 24, windowDays: 3 }),
     iosDoseShares: async () => null, iosOtherPendingNow: async () => null, // DV-053 / F6 sharing is tested in rem132Schedule, rem132GateB

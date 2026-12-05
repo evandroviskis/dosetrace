@@ -19,7 +19,8 @@ const { isClockTime } = require('../lib/assistantTime');
 const W = require('../lib/wheelPick');
 const NP = require('../lib/notificationPlan');
 const RH = require('../lib/reminderHealth');
-const SERVER = require('../supabase/functions/send-reminders/plan.ts');
+const GEN = require('../supabase/functions/send-reminders/shared.gen.js'); // server-reminders SR-6: the sender's copy of lib/
+const SERVER = { reminderSlots: (p) => GEN.plan.reminderTimes(p && p.reminder_time) };
 
 const ROOT = path.join(__dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');

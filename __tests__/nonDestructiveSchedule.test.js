@@ -110,7 +110,7 @@ function foodFn(N, { user = { id: 'u1', user_metadata: {} }, start, startThrows 
     './foodLogActions': { loadFoodAccess: async () => ({ access: { kind: 'premium' } }) },
   };
   return loadFn('lib/notifications.js', 'export async function syncFoodLogReminder(', 'syncFoodLogReminder', {
-    getNotifications: () => N, usesServerPush: () => false, getCachedUser: async () => user, cancelUnwanted,
+    getNotifications: () => N, getCachedUser: async () => user, cancelUnwanted, planBound: () => {}, windowBoundMs: () => 0, _bounds: null,
     require: (m) => reqMap[m], ymd: plan.ymd, parseYmd: plan.parseYmd, closedDays: () => new Set(), getFoodLogsSince: () => [],
     foodNudgeDays: plan.foodNudgeDays, remindersForAccess: (d) => d, FOOD_WINDOW_DAYS: 7, FOOD_HOUR: 20, FOOD_MIN: 0,
     getT: async () => (k) => k, Platform: { OS: 'android' },
@@ -160,7 +160,7 @@ test('AC2: the morning summary schedules first and only then drops days no longe
   const fn = (scheduleReq) => loadFn('lib/notifications.js', 'export async function syncMorningSummary(', 'syncMorningSummary', {
     getNotifications: () => N, getCachedUser: async () => ({ id: 'u1', user_metadata: {} }), cancelByPrefix: async () => {}, cancelUnwanted,
     getT: async () => Object.assign((k) => k, { language: 'en' }), getActiveProtocols: () => [protocolAt('09:00')],
-    usesServerPush: () => false, ymd: plan.ymd, parseYmd: plan.parseYmd, morningSummaryPlan: plan.morningSummaryPlan,
+    planBound: () => {}, windowBoundMs: () => 0, ymd: plan.ymd, parseYmd: plan.parseYmd, morningSummaryPlan: plan.morningSummaryPlan,
     SUMMARY_WINDOW_DAYS: 7, SUMMARY_HORIZON_DAYS: 45, MORNING_HOUR: 7, MORNING_MIN: 0,
     showNamesInNotifications: async () => true, fill: (s) => s, formatList: (l) => l.join(', '), pluralKey: (k) => k, Platform: { OS: 'android' },
     protocolDisplayName: require('../lib/protocolName').protocolDisplayName, // A-134

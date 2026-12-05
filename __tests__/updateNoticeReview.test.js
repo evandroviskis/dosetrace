@@ -215,12 +215,14 @@ test('3 send-reminders reads the language from the token row too (the shared rul
   assert.equal(L.tokenLanguage({ language: null }), 'en');
   assert.equal(L.tokenLanguage({ language: 'pt-BR' }), 'en', 'only the app\'s own codes');
   assert.equal(L.tokenLanguage(null), 'en');
+  // Server reminders (2026-12-05, server-reminders SR-7): the language comes with the iPhone's own plan
+  // report (the app language, as on the token row), read with the same rule — only the app's codes.
   const sr = read('supabase/functions/send-reminders/index.ts');
-  assert.match(sr, /from '\.\.\/_shared\/pushLanguage\.js'/);
-  // Round 2 item 2: through the optional-column read (the column may not be there yet).
-  assert.match(sr, /selectWithOptionalLanguage\(/);
-  assert.match(sr, /const lang = tokenLanguage\(tok\)/);
-  assert.doesNotMatch(sr, /meta\.language/);
+  assert.match(sr, /select\('expo_token, user_id, device_id, timezone, language,/);
+  assert.doesNotMatch(sr, /meta\.language|user_metadata/);
+  const S = await import('../supabase/functions/send-reminders/plan.js');
+  for (const l of ['pt', 'es', 'fr', 'de', 'it']) assert.equal(S.tFor(l).language, L.tokenLanguage({ language: l }));
+  for (const l of [null, 'pt-BR']) assert.equal(S.tFor(l).language, L.tokenLanguage({ language: l }));
   const vn = read('supabase/functions/version-notice/index.ts');
   assert.match(vn, /language/);
   assert.doesNotMatch(vn, /m\.language|meta\.language/);
@@ -351,9 +353,8 @@ test('R2-2 both senders read the tokens with the language column and retry witho
   assert.equal(ok.withLanguage, true);
   const other = await L.selectWithOptionalLanguage(async () => ({ data: null, error: { code: '57014', message: 'timeout' } }), 'user_id');
   assert.equal(other.error.code, '57014', 'a real failure is not hidden');
-  const sr = read('supabase/functions/send-reminders/index.ts');
-  assert.match(sr, /selectWithOptionalLanguage\(/);
-  assert.doesNotMatch(sr, /select\('user_id, expo_token, platform, timezone, language'\)/, 'never a hard dependency on the column');
+  // send-reminders no longer reads the token's language column (the iPhone reports its language, SR-2).
+  assert.doesNotMatch(read('supabase/functions/send-reminders/index.ts'), /from\('push_tokens'\)\.select\([^)]*language/);
   const vn = read('supabase/functions/version-notice/index.ts');
   assert.match(vn, /selectWithOptionalLanguage\(/);
 });

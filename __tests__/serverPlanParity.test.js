@@ -1,7 +1,7 @@
 'use strict';
-// S-12 / RL-2: the server push sender (supabase/functions/send-reminders/plan.ts) must
-// plan EXACTLY what the app schedules (lib/notificationPlan.js). This imports the REAL
-// plan.ts (Node runs the TypeScript directly) and runs the same cases through both.
+// S-12 / RL-2: the server push sender (supabase/functions/send-reminders) must plan EXACTLY what the
+// app schedules (lib/notificationPlan.js). Since 2026-12-05 (server-reminders SR-6 / SR-22) it runs a
+// copy GENERATED from lib/ (shared.gen.js, scripts/gen-server-reminders.cjs); these cases run both.
 // The food rule (FL-18/41/42): daily 20:00 while a check is open, skipped for a closed
 // day, no day-21 cut-off, no backoff, none for locked users.
 process.env.TZ = 'America/New_York';
@@ -11,7 +11,8 @@ const fs = require('fs');
 const path = require('path');
 
 const client = require('../lib/notificationPlan');
-const server = require('../supabase/functions/send-reminders/plan.ts');
+const gen = require('../supabase/functions/send-reminders/shared.gen.js');
+const server = { ...gen.plan, reminderSlots: (p) => gen.plan.reminderTimes(p && p.reminder_time) };
 
 const protocols = [
   { name: 'A', start_date: '2026-09-20', interval_days: 1, reminder_time: '08:00,20:00' },
@@ -60,8 +61,8 @@ test('RL-2: none for locked users, and only until the last open day (remindersFo
 
 test('RL-2: the server reads the open check from reality_check_open and closed days from day_closed markers', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'send-reminders', 'index.ts'), 'utf8');
-  assert.match(src, /from\('reality_check_open'\)/);
-  assert.match(src, /'day_closed'/);
+  assert.match(src, /'reality_check_open', 'user_id, start_date', ids, \(q\) => q\.is\('stopped_at', null\)\)/);
+  assert.match(src, /r\.source === 'day_closed'/);
   assert.doesNotMatch(src, /calc_reality_open/);
   assert.doesNotMatch(src, /REALITY_CHECK_DAYS\)/, 'no day-21 cut-off passed to the food rule');
   const notif = fs.readFileSync(path.join(__dirname, '..', 'lib', 'notifications.js'), 'utf8');

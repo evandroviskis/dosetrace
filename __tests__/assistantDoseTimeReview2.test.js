@@ -12,7 +12,8 @@ const S = require('../lib/assistantSchema');
 const SV = require('../supabase/functions/protocol-assistant/schema.ts');
 const NP = require('../lib/notificationPlan');
 const RH = require('../lib/reminderHealth');
-const PLAN = require('../supabase/functions/send-reminders/plan.ts');
+const GEN = require('../supabase/functions/send-reminders/shared.gen.js'); // server-reminders SR-6
+const PLAN = { reminderSlots: (p) => GEN.plan.reminderTimes(p && p.reminder_time) };
 const { renderText } = require('../lib/assistantText');
 const { newProtocolForm } = require('../lib/protocolForm');
 
@@ -78,8 +79,9 @@ test('N1: defense in depth — the form save guard and the reminder plan reject 
   assert.equal(RH.dueInWindow([protocol], new Date(2026, 9, 3, 7, 0), 2), 2, 'the health check counts only real slots');
   const handled = NP.handledSlotIndexes({ reminderTime: '30:00,08:00', logs: [], protocolId: 'p1', dayKey: '2026-10-03' });
   assert.ok(handled instanceof Set);
-  const idx = read('supabase', 'functions', 'send-reminders', 'index.ts');
-  assert.match(idx, /if \(slots\[si\]\.invalid\) continue;/, 'the server never sends for a bad time');
+  // The server plans with the app's own doseSlots (generated copy), which never builds a slot from a bad time.
+  const srvSlots = GEN.plan.doseSlots({ protocol, now: new Date(2026, 9, 3, 7, 0), windowDays: 2 });
+  assert.deepEqual(srvSlots.map((s) => s.ti), slots.map((s) => s.ti), 'the server never sends for a bad time');
 });
 
 // ── N2: alternatives next to a number ────────────────────────────────────

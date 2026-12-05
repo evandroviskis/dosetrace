@@ -27,7 +27,7 @@ test('TB3-1: an older run that finishes last never re-arms a slot handled after 
   const scheduled = new Set(['dose-3-2026-10-17-t0']);
   let calls = 0;
   const fakes = {
-    usesServerPush: () => false,
+
     getCachedUser: async () => ({ id: 'u', user_metadata: {} }),
     cancelAllDoseReminders: async () => {},
     getActiveProtocols: () => [{ id: 3 }],
@@ -59,7 +59,7 @@ test('TB3-1: an older run that finishes last never re-arms a slot handled after 
 test('TB3-1: a run that throws does not block the next one', async () => {
   let n = 0;
   const fakes = {
-    usesServerPush: () => false,
+
     getCachedUser: async () => { n += 1; if (n === 1) throw new Error('boom'); return null; },
     cancelAllDoseReminders: async () => {}, getActiveProtocols: () => [], getNotifications: () => null,
     orphanDoseIds: () => [], getActiveVials: () => [], Platform: { OS: 'ios' }, doseBudget: () => ({}), scheduleDoseReminder: async () => {}, iosDoseShares: async () => null, iosOtherPendingNow: async () => null,

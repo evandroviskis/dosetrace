@@ -303,47 +303,25 @@ test('MR-10 / MR-13: re-planned on app open and after every food change; same ga
   assert.match(n, /return tile\.plan \? \{ kcal: tile\.plan\.kcal \|\| null, proteinG: tile\.plan\.protein_g \|\| null \} : null;/);
 });
 
-test('MR-14: the Android server sender plans the same meal reminders as the app (parity) and says the same words', () => {
-  const S = require('../supabase/functions/send-reminders/plan.ts');
+test('MR-14: the server sender plans the same meal reminders as the app (parity) and says the same words', () => {
+  // Since 2026-12-05 (docs/specs/server-reminders.md SR-7 / SR-11) the sender runs a copy of
+  // lib/mealReminders.js GENERATED from the app (shared.gen.js), and writes with its own words.
+  const G = require('../supabase/functions/send-reminders/shared.gen.js');
+  const S = G.meals;
   const stored = [null, {}, { plan: 'three' }, { plan: 'five' }, { plan: 'every3h' }, { plan: 'custom', meals: [{ at: '18:00', kind: 'dinner' }, { at: '06:15', kind: 'breakfast' }, { at: '18:00' }, { at: '25:00' }, { at: '11:00', kind: 'weird' }] }, { plan: 'custom', meals: [] }];
-  for (const s of stored) assert.deepEqual(S.normalizeMeals(s), M.normalizeMeals(s), JSON.stringify(s));
+  for (const st of stored) assert.deepEqual(S.normalizeMeals(st), M.normalizeMeals(st), JSON.stringify(st));
   for (const at of ['07:30', '12:30', '22:00', '23:15', '23:59', 'x']) assert.equal(S.mealFireMin(at), M.mealFireMin(at), at);
   for (const p of ['three', 'five', 'every3h']) {
     const meals = M.presetMeals(p);
     for (let i = 0; i < meals.length; i++) assert.equal(S.mealWindowStartMin(meals, i), M.mealWindowStartMin(meals, i), `${p} ${i}`);
   }
-  // The skip rule on the same rows (the server reads them in the user's time zone).
-  const day = '2026-11-18';
-  const meals = M.presetMeals('three');
-  const cases = [[], [entry(day, '07:10', 400, 30)], [entry(day, '08:45', 400, 30)], [entry(day, '12:50', 650, 45)], [entry('2026-11-17', '12:00', 600, 40)]];
-  for (const rows of cases) {
-    const srv = rows.map((r) => { const c = S.localParts(new Date(r.created_at), 'America/New_York'); return { entryKey: r.entry_date, key: c.key, minute: c.hour * 60 + c.minute }; });
-    for (let i = 0; i < meals.length; i++) assert.equal(S.loggedForMeal(srv, day, meals, i), M.loggedForMeal(rows, day, meals, i), `${JSON.stringify(rows)} ${i}`);
-  }
-  // Sent in the run window that holds the fire time (13:30 for lunch).
-  assert.deepEqual(S.mealsDueNow(meals, 13 * 60 + 35, 15), [1]);
-  assert.deepEqual(S.mealsDueNow(meals, 13 * 60 + 29, 15), []);
-  // The text: the app's words without the plan (the server has no plan engine), in each language.
-  const MEAL_STRINGS = serverMealStrings();
-  for (const l of LANGS) {
-    for (const [k, v] of Object.entries(MEAL_STRINGS[l])) assert.equal(v, tr[l][k], `server ${l}.${k}`);
-    const tt = (k) => MEAL_STRINGS[l][k];
-    for (const p of ['three', 'five', 'every3h']) {
-      const ms = M.presetMeals(p);
-      const items = M.mealReminderPlan({ meals: ms, days: [day], todayKey: day, nowMs: at(day, '00:10') });
-      for (const item of items) {
-        for (const totals of [{ kcal: 0, protein_g: 0 }, { kcal: 2480, protein_g: 45 }, { kcal: 12480, protein_g: 120 }]) {
-          assert.deepEqual(S.mealPushContent(tt, l, ms, item.index, totals), M.mealReminderContent({ t: tFor(l), language: l, item, totals, plan: null }), `${l} ${p} ${item.index}`);
-        }
-      }
-    }
-  }
-  // The sender reads the choice, sends with the buttons, one claim per meal and day.
-  const src = read('supabase/functions/send-reminders/index.ts');
-  assert.match(src, /normalizeMeals\(meta\.food_meals\)/);
-  assert.match(src, /categoryId: c\.category/);
-  assert.match(src, /_dedupe: `\$\{tok\.expo_token\}:food:\$\{lp\.key\}:\$\{m\.at\.replace\(':', ''\)\}`/);
-  assert.match(src, /from\('food_logs'\)\.select\('user_id, entry_date, created_at, kcal, protein_g, source'\)/);
+  for (const l of LANGS) for (const k of Object.keys(tr[l]).filter((x) => x.startsWith('notif_meal_'))) assert.equal(G.STRINGS[l][k], tr[l][k], `server ${l}.${k}`);
+  // The sender reads the choice from the account and sends the app's content with its buttons.
+  const plan = read('supabase/functions/send-reminders/plan.js');
+  assert.match(plan, /M\.normalizeMeals\(prefs\.food_meals\)/);
+  assert.match(plan, /M\.mealReminderContent\(/);
+  assert.match(plan, /categoryId: c\.category/);
+  assert.match(read('supabase/functions/send-reminders/index.ts'), /'food_logs', 'user_id, entry_date, created_at, kcal, protein_g, source'/);
 });
 
 // The REAL syncFoodLogReminder (helpers/extractFn) with a fake expo-notifications.
@@ -359,7 +337,7 @@ function runFood({ meta, entries = [], os = 'ios', targets = { kcal: 2200, prote
   const tr = require('../i18n/translations.js');
   const T2 = tr.translations || tr.default || tr;
   const fn = loadFn('lib/notifications.js', 'export async function syncFoodLogReminder(', 'syncFoodLogReminder', {
-    getNotifications: () => N, usesServerPush: () => false, getCachedUser: async () => ({ id: 'u1', user_metadata: meta }), cancelUnwanted,
+    getNotifications: () => N, getCachedUser: async () => ({ id: 'u1', user_metadata: meta }), cancelUnwanted, planBound: () => {}, windowBoundMs: () => 0, _bounds: null,
     require: (m) => reqMap[m], ymd: plan.ymd, parseYmd: plan.parseYmd, closedDays: require('../lib/nutrition').closedDays, getFoodLogsSince: () => entries,
     foodNudgeDays: plan.foodNudgeDays, remindersForAccess: plan.remindersForAccess, FOOD_WINDOW_DAYS: 7, FOOD_HOUR: 20, FOOD_MIN: 0,
     getT: async () => Object.assign((k) => T2.pt[k] || k, { language: 'pt' }), Platform: { OS: os }, _background: false,
@@ -405,17 +383,6 @@ test('MR-7 / MR-9 / MR-10 (run): the real schedule — one per meal with the day
   // Switch off: nothing.
   assert.equal((await runFood({ meta: { food_reminders: false, food_meals: { plan: 'three' } }, startIds: [`food-log-${tomorrow}-0730`] })).size, 0);
 });
-
-function serverMealStrings() {
-  const src = read('supabase/functions/send-reminders/index.ts');
-  const block = src.slice(src.indexOf('const MEAL_STRINGS'), src.indexOf('};', src.indexOf('const MEAL_STRINGS')));
-  const out = {};
-  for (const line of block.split('\n')) {
-    const m = /^\s{2}(\w{2}): (\{.*\}),$/.exec(line);
-    if (m) out[m[1]] = JSON.parse(m[2]);
-  }
-  return out;
-}
 
 test('MR-16 (simulator 2026-11-18): the Settings meal row lines up with the other notification rows', () => {
   // Seen on the simulator: the row's text started left of the other rows' text and its chevron ran past

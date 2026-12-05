@@ -145,25 +145,35 @@ function iosRun({ vials, other, protocols = 3 }) {
   const now = new Date(2026, 9, 20, 6, 0, 0, 0);
   const b = plan.doseBudget({ os: 'ios', protocolCount: protocols, expiryAlerts: vials, otherPending: other });
   const slotsById = {};
-  for (let id = 1; id <= protocols; id++) slotsById[id] = plan.doseSlots({ protocol: { id, reminder_time: '08:00,14:00,20:00', interval_days: 1, start_date: '2026-10-01' }, now, windowDays: b.windowDays, persistent: true });
+  for (let id = 1; id <= protocols; id++) slotsById[id] = plan.doseSlots({ protocol: { id, reminder_time: '08:00,14:00,20:00', interval_days: 1, start_date: '2026-10-01' }, now, windowDays: b.windowDays, persistent: true, wholeSlots: true });
   const shares = plan.allocateSoonest(slotsById, b.total, now.getTime());
   const kept = [];
   for (const id of Object.keys(slotsById)) kept.push(...slotsById[id].slice(0, shares.counts[id]));
-  return { b, shares, kept, now };
+  return { b, shares, kept, now, slotsById };
 }
-test('F6: three heavy persistent protocols → the main reminders cover the most days (repeats days out come last)', () => {
+// Replaced 2026-12-05 by docs/specs/server-reminders.md SR-4 (founder: build server reminders, 1.3.2): the
+// iPhone shares WHOLE slots (a reminder with its +5/+10 repeats), soonest slot first, and the first slot that
+// does not fit ends the plan — the server sends from there on. The old rule (main reminders of more days
+// first, far repeats last) left repeats out in the middle of the plan, so "planned until" could not be exact.
+test('F6 / SR-4: three heavy persistent protocols → whole slots only, soonest first, nothing kept after the first slot left out', () => {
   const r = iosRun({ vials: 20, other: plan.iosOtherPending({ summaries: 7, checkin: 1, weighIn: 0, food: 0 }) });
-  assert.equal(r.kept.length, r.b.total);
+  assert.equal(r.b.total, 44);
   const DAY = 86400000;
   const mainDays = new Set(r.kept.filter((s) => s.kind === 'main').map((s) => s.dayKey));
   const farRepeats = r.kept.filter((s) => s.kind === 'followup' && s.fireMs - r.now.getTime() > DAY);
-  // 64 − 8 expiry alerts (the iPhone cap, re-verification) − 12 others = 44 slots. Today (from 06:00):
-  // 9 mains + their 18 repeats = 27; then the MAIN reminders of the next days (9 + 8) before any
-  // repeat a day or more out. Soonest-first alone kept tomorrow's repeats instead.
+  // 64 − 8 expiry alerts − 12 others = 44 requests: 14 whole slots of 3 (today 9 + tomorrow 08:00 and
+  // 14:00 for two protocols…) = 42; the 15th slot does not fit and ends the plan.
   const mains = r.kept.filter((s) => s.kind === 'main').length;
-  assert.equal(mains, 26, `main reminders kept: ${mains}`);
-  assert.ok(mainDays.size >= 3, `main days ${mainDays.size}`);
-  assert.equal(farRepeats.length, 0, 'no repeat a day or more out while a main reminder is left out');
+  assert.equal(mains, 14, `main reminders kept: ${mains}`);
+  assert.equal(r.kept.length, 42);
+  assert.ok(mainDays.size >= 2, `main days ${mainDays.size}`);
+  assert.equal(farRepeats.length, r.kept.filter((s) => s.kind === 'followup' && s.slotMs - r.now.getTime() > DAY).length, 'each kept slot keeps its repeats');
+  // Per protocol: every kept slot is before its own first slot left out ("planned until" is exact).
+  for (const id of Object.keys(r.shares.untilById)) {
+    const until = r.shares.untilById[id];
+    assert.ok(Number.isFinite(until));
+    assert.ok(r.slotsById[id].slice(0, r.shares.counts[id]).every((s) => s.slotMs < until), `protocol ${id}`);
+  }
 });
 test('F6: only the kinds really scheduled are reserved (food, weigh-in, check-in off → more dose reminders)', () => {
   const full = plan.doseBudget({ os: 'ios', protocolCount: 3, expiryAlerts: 0, otherPending: plan.iosOtherPending({ summaries: 7, checkin: 1, weighIn: 1, food: 7 }) }).total;

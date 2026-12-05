@@ -661,7 +661,7 @@ function healthReader(syncing) {
     loadSnoozes: async () => [], nextScheduled: plan.nextScheduled, getCachedUser: async () => ({ id: 'u1', user_metadata: {} }),
     getActiveProtocols: () => [protocol], reminderTimes: plan.reminderTimes, getTodayLogs: () => [], ymd: plan.ymd,
     handledSlotIndexes: plan.handledSlotIndexes, doseBudget: plan.doseBudget, dueInWindow: R.dueInWindow, duePerProtocol: R.duePerProtocol,
-    canScheduleExactAlarms: () => null, isExemptFromHibernation: () => null,
+    canScheduleExactAlarms: () => null, isExemptFromHibernation: () => null, serverCoversNow: async () => false,
   });
 }
 
@@ -830,7 +830,7 @@ test('S25 blank conversation: an account lookup stuck behind the auth lock canno
     USER_WAIT_MS: 50, getCachedUser: () => new Promise(() => {}), peekCachedUser: () => ({ id: 'u1', user_metadata: {} }),
     loadSnoozes: async () => [], nextScheduled: plan.nextScheduled, getActiveProtocols: () => [], reminderTimes: plan.reminderTimes,
     getTodayLogs: () => [], ymd: plan.ymd, handledSlotIndexes: plan.handledSlotIndexes, doseBudget: plan.doseBudget,
-    dueInWindow: R.dueInWindow, duePerProtocol: R.duePerProtocol, canScheduleExactAlarms: () => null, isExemptFromHibernation: () => null,
+    dueInWindow: R.dueInWindow, duePerProtocol: R.duePerProtocol, canScheduleExactAlarms: () => null, isExemptFromHibernation: () => null, serverCoversNow: async () => false,
   });
   const t0 = Date.now();
   const h = await readH();

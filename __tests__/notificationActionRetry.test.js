@@ -12,7 +12,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { read, loadFn } = require('./helpers/extractFn');
 const { notificationTakeTarget } = require('../lib/markTaken');
-const { parseDoseId, foodReminderDay } = require('../lib/notificationPlan');
+const { parseDoseId, foodReminderDay, notifData } = require('../lib/notificationPlan');
 
 // shared.store: the phone's AsyncStorage, kept across a "kill" (a second module instance).
 function loadModule(over = {}, shared = {}) {
@@ -42,7 +42,7 @@ function loadModule(over = {}, shared = {}) {
     initDatabase: () => { log.push(['initDb']); },
     getProtocolById: (id) => ({ id, name: 'Testosterone', type: 'oral', active: 1 }),
     recordDoseTaken: (id) => { log.push(['write', id, background]); return { logId: 7, protocol: { name: 'Testosterone', type: 'oral' }, dayKey: `${TODAY}` }; },
-    notificationTakeTarget, parseDoseId, foodReminderDay,
+    notificationTakeTarget, parseDoseId, foodReminderDay, notifData,
     localISO: require('../lib/localDate').localISO,
     needsSiteQuestion: () => false,
     newQuestion: (q) => q,

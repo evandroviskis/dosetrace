@@ -50,7 +50,7 @@ test('DV-046: saveLastRun keeps the scheduled count; the dose resync reports a f
   await save({ at: 5, ok: true, reason: null, scheduled: 31 });
   assert.equal(JSON.parse(mem.L).scheduled, 31);
   const fn = loadFn('lib/notifications.js', 'async function syncAllDoseRemindersNow(', 'syncAllDoseRemindersNow', {
-    usesServerPush: () => false, getCachedUser: async () => ({ id: 'u1', user_metadata: {} }),
+    getCachedUser: async () => ({ id: 'u1', user_metadata: {} }),
     getActiveProtocols: () => { throw new Error('database not open'); },
   });
   assert.deepEqual(await fn(), { ok: false, reason: 'error' });

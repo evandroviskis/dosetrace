@@ -26,8 +26,8 @@ const common = (N, meta) => ({
   cancelByPrefix,
   getNotifications: () => N,
   getCachedUser: async () => user(meta),
-  usesServerPush: () => false,
   Platform: { OS: 'android' },
+  planBound: () => {}, windowBoundMs: require('../lib/serverReminders').windowBoundMs, SUMMARY_WINDOW_DAYS: 7, // SR-2
 });
 const IDS = ['dose-1-20261008-0', 'dose-2-20261009-0', 'summary-2026-10-08', 'vial-7', 'checkin-1', 'food-log-2026-10-08', 'other-1'];
 const left = (N) => [...N.scheduled.keys()].sort();
@@ -88,6 +88,7 @@ test('A-108: Silent mode off → the resync runs every scheduler as before', asy
     syncAllDoseReminders: spy('doses'), syncVialAlerts: spy('vials'), syncCheckinReminder: spy('checkin'),
     syncRealityCheckReminder: spy('rc'), syncFoodLogReminder: spy('food'), syncMorningSummary: spy('summary'), restoreSnoozes: spy('snoozes'),
     enforcePendingCap: spy('cap'), // DV-053: the iPhone 64 guard runs last
+    Platform: { OS: 'android' }, reportPlan: async () => calls.push('report'), // SR-2: iPhone only
   };
   await loadFn('lib/notifications.js', 'async function syncAllNotificationsNow(', 'syncAllNotificationsNow', deps)();
   assert.deepEqual(calls, ['categories', 'doses', 'vials', 'checkin', 'rc', 'food', 'summary', 'snoozes', 'cap']);
