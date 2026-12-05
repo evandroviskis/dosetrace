@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace : journal de santé"
 apple_subtitle: "Suivi des injections et doses"
-apple_keywords: "peptide,TRT,GLP-1,flacon,reconstitution,seringue,analyse,bilan,laboratoire,résultats,rappel,vaccin"
-apple_promo: "Suivi des injections et des doses, calcul de seringue à partir de vos chiffres, alertes de flacon et analyses. Ne conseille aucune dose, n'interprète aucune analyse."
+apple_keywords: "peptide,TRT,GLP-1,flacon,reconstitution,seringue,unités,UI,mg,ml,analyse,bilan,laboratoire,vaccin"
+apple_promo: "Un journal de doses, pas un manuel. Saisissez dose et flacon : voyez les unités sur la seringue, notez chaque injection, gardez vos analyses. Ne conseille aucune dose."
 play_title: "DoseTrace : journal de santé"
-play_short: "Suivi des injections et des doses, flacons, analyses. Aucune dose conseillée."
+play_short: "Suivi des injections et doses, unités sur la seringue. Aucune dose conseillée."
 ---
 Suivi des injections et journal des doses pour tout ce que vous prenez : médicaments, injectables, vitamines et compléments.
 
-Notez chaque dose avec des rappels, faites le calcul de la reconstitution et de la seringue à partir de vos propres chiffres, recevez une alerte quand un flacon touche à sa fin et gardez vos résultats d'analyses dans le temps.
+Notez chaque dose avec des rappels, voyez les unités sur la seringue pour la dose que vous saisissez, à partir des chiffres de votre flacon, recevez une alerte quand un flacon touche à sa fin et gardez vos résultats d'analyses dans le temps.
 
-DoseTrace est conçu pour seulement noter et calculer. Il ne conseille jamais de dose, de fréquence ni de traitement, et n'interprète jamais vos analyses. Ces décisions restent les vôtres et celles de votre professionnel de santé.
+DoseTrace est un journal, pas un manuel. Il ne conseille jamais de dose, de fréquence ni de traitement, et n'interprète jamais vos analyses. Ces décisions restent les vôtres et celles d'un professionnel de santé.
 
 AUJOURD'HUI, EN UN COUP D'ŒIL
 • Toutes les doses du jour : un geste pour les marquer comme effectuées, les sauter ou annuler
@@ -21,7 +21,7 @@ AUJOURD'HUI, EN UN COUP D'ŒIL
 VOS PROTOCOLES
 • Poudres à reconstituer, flacons prêts à l'emploi, stylos et comprimés
 • Un assistant de saisie : répondez avec vos mots et il remplit le formulaire — il ne recopie que les chiffres que vous tapez et ne suggère jamais de dose
-• Le calcul de la seringue à partir des chiffres que vous saisissez : combien prélever, en unités et en ml
+• Votre seringue : les unités et les ml sur la seringue pour la dose que vous avez saisie, à partir des chiffres de votre flacon
 • Flacons, stock restant et dates de péremption, avec une alerte avant d'en manquer
 • Terminez un protocole et gardez son historique ; relancez-le quand vous voulez
 

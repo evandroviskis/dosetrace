@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace: Health Journal"
 apple_subtitle: "Injection tracker & dose log"
-apple_keywords: "peptide,TRT,GLP-1,vial,reconstitution,syringe,bloodwork,blood,test,lab,results,reminder,vaccine,shot"
-apple_promo: "Injection tracker and dose log with syringe math from your own numbers, vial alerts and your lab results. It never recommends a dose or interprets labs."
+apple_keywords: "peptide,TRT,GLP-1,vial,reconstitution,syringe,units,mg,ml,math,bloodwork,lab,results,vaccine,shot"
+apple_promo: "A dose journal, not a manual. Enter your dose and your vial: see the units on the syringe, log every shot, get vial alerts, keep your labs. Never recommends a dose."
 play_title: "DoseTrace: Health Journal"
-play_short: "Injection tracker & dose log, vial math, lab results. Never recommends a dose."
+play_short: "Injection tracker & dose log, syringe units, labs. Never recommends a dose."
 ---
 Injection tracker and dose log for whatever you take: medications, injectables, vitamins and supplements.
 
-Log every dose with reminders, do reconstitution and syringe math from your own numbers, get an alert when a vial is running low, and keep your blood test results over time.
+Log every dose with reminders, see the units on the syringe for the dose you enter, from the numbers on your vial, get an alert when a vial is running low, and keep your blood test results over time.
 
-By design, DoseTrace only logs and calculates. It never recommends a dose, frequency or treatment, and never interprets your lab results. Those decisions stay with you and your health professional.
+By design, DoseTrace is a journal, not a manual. It never recommends a dose, frequency or treatment, and never interprets your lab results. Those decisions stay with you and a health professional.
 
 TODAY, AT A GLANCE
 • Every dose due today, with one tap to mark it complete, skip it or undo it
@@ -21,7 +21,7 @@ TODAY, AT A GLANCE
 YOUR PROTOCOLS
 • Powders you mix, ready-to-use vials, pens and pills
 • A setup assistant: answer in your own words and it fills in the form — it only copies the numbers you type and never suggests a dose
-• Syringe math from the numbers you enter: how much to draw, in units and ml
+• Your syringe: the units and ml on the syringe for the dose you entered, from the numbers on your vial
 • Vials, supply left and expiry dates, with alerts before you run out
 • End a protocol and keep its history; restart it whenever you want
 

@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace: Diario de Salud"
 apple_subtitle: "Control de inyecciones y dosis"
-apple_keywords: "péptido,TRT,GLP-1,vial,reconstitución,jeringa,análisis,laboratorio,resultados,recordatorio,vacuna"
-apple_promo: "Registro de inyecciones y dosis con el cálculo de la jeringa a partir de tus números, aviso de vial y tus análisis. Nunca recomienda dosis ni interpreta análisis."
+apple_keywords: "péptido,TRT,GLP-1,vial,reconstitución,jeringa,unidades,mg,ml,análisis,sangre,laboratorio,vacuna"
+apple_promo: "Un diario de dosis, no un manual. Indica dosis y vial: ve las unidades en la jeringa, anota cada inyección, recibe avisos y guarda tus análisis. Nunca recomienda dosis."
 play_title: "DoseTrace: Diario de Salud"
-play_short: "Registro de inyecciones y dosis, viales, análisis. Nunca recomienda dosis."
+play_short: "Registro de inyecciones y dosis, unidades en la jeringa. Nunca recomienda dosis."
 ---
 Registro de inyecciones y dosis para todo lo que tomas: medicamentos, inyectables, vitaminas y suplementos.
 
-Anota cada dosis con recordatorios, haz el cálculo de la reconstitución y de la jeringa con tus propios números, recibe un aviso cuando un vial se esté acabando y guarda los resultados de tus análisis a lo largo del tiempo.
+Anota cada dosis con recordatorios, ve las unidades en la jeringa para la dosis que indicas, a partir de los números de tu vial, recibe un aviso cuando un vial se esté acabando y guarda los resultados de tus análisis a lo largo del tiempo.
 
-DoseTrace está hecho para solo registrar y calcular. Nunca recomienda dosis, frecuencia ni tratamiento, y nunca interpreta tus análisis. Esas decisiones son tuyas y de tu profesional de la salud.
+DoseTrace es un diario, no un manual. Nunca recomienda dosis, frecuencia ni tratamiento, y nunca interpreta tus análisis. Esas decisiones son tuyas y de un profesional de la salud.
 
 HOY, DE UN VISTAZO
 • Todas las dosis del día, con un toque para marcarlas como completadas, saltarlas o deshacerlo
@@ -21,7 +21,7 @@ HOY, DE UN VISTAZO
 TUS PROTOCOLOS
 • Polvos que mezclas, viales listos para usar, plumas y pastillas
 • Un asistente de configuración: responde con tus palabras y rellena el formulario; solo copia los números que escribes y nunca sugiere una dosis
-• El cálculo de la jeringa a partir de los números que introduces: cuánto cargar, en unidades y ml
+• Tu jeringa: las unidades y los ml en la jeringa para la dosis que indicaste, a partir de los números de tu vial
 • Viales, existencias restantes y caducidad, con aviso antes de que se acaben
 • Termina un protocolo y conserva su historial; reinícialo cuando quieras
 

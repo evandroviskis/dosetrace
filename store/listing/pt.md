@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace: Diário de Saúde"
 apple_subtitle: "Registro de injeções e doses"
-apple_keywords: "peptídeo,TRT,GLP-1,frasco,reconstituição,seringa,exame,sangue,laboratório,resultado,lembrete,vacina"
-apple_promo: "Registro de injeções e doses com a conta da seringa a partir dos seus números, alerta de frasco acabando e seus exames. Nunca recomenda dose nem interpreta exames."
+apple_keywords: "peptídeo,TRT,GLP-1,frasco,reconstituição,seringa,unidades,mg,ml,exame,sangue,laboratório,vacina"
+apple_promo: "Um diário de doses, não um manual. Informe a dose e o frasco: veja as unidades na seringa, registre cada aplicação, receba alertas e guarde exames. Nunca recomenda dose."
 play_title: "DoseTrace: Diário de Saúde"
-play_short: "Registro de injeções e doses, conta do frasco, exames. Nunca recomenda dose."
+play_short: "Registro de injeções e doses, unidades na seringa, exames. Nunca recomenda dose."
 ---
 Registro de injeções e doses para tudo o que você usa: medicamentos, injetáveis, vitaminas e suplementos.
 
-Registre cada dose com lembretes, faça a conta da reconstituição e da seringa com os seus próprios números, receba um alerta quando o frasco estiver acabando e guarde os resultados dos seus exames ao longo do tempo.
+Registre cada dose com lembretes, veja as unidades na seringa para a dose que você digitou, a partir dos números do seu frasco, receba um alerta quando o frasco estiver acabando e guarde os resultados dos seus exames ao longo do tempo.
 
-O DoseTrace foi feito para apenas registrar e calcular. Ele nunca recomenda dose, frequência ou tratamento e nunca interpreta os seus exames. Essas decisões ficam com você e com o seu profissional de saúde.
+O DoseTrace é um diário, não um manual. Ele nunca recomenda dose, frequência ou tratamento e nunca interpreta os seus exames. Essas decisões ficam com você e com um profissional de saúde.
 
 HOJE, NUM RELANCE
 • Todas as doses do dia, com um toque para marcar como concluída, pular ou desfazer
@@ -21,7 +21,7 @@ HOJE, NUM RELANCE
 SEUS PROTOCOLOS
 • Pós para misturar, frascos prontos para uso, canetas e comprimidos
 • Um assistente de cadastro: responda com suas palavras e ele preenche o formulário — só copia os números que você digita e nunca sugere uma dose
-• A conta da seringa a partir dos números que você informa: quanto aspirar, em unidades e ml
+• Sua seringa: as unidades e os ml na seringa para a dose que você digitou, a partir dos números do seu frasco
 • Frascos, estoque restante e validade, com aviso antes de acabar
 • Encerre um protocolo e mantenha o histórico; recomece quando quiser
 

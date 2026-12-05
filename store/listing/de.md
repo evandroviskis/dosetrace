@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace: Gesundheitstagebuch"
 apple_subtitle: "Injektionen & Dosen im Blick"
-apple_keywords: "Peptid,TRT,GLP-1,Fläschchen,Rekonstitution,Spritze,Blutwerte,Labor,Ergebnisse,Erinnerung,Impfung"
-apple_promo: "Injektions- und Dosis-Tagebuch mit Spritzenrechnung aus deinen eigenen Zahlen, Fläschchen-Hinweisen und deinen Laborwerten. Empfiehlt nie eine Dosis, deutet keine Werte."
+apple_keywords: "Peptid,TRT,GLP-1,Fläschchen,Vial,Rekonstitution,Spritze,Einheiten,IE,mg,ml,Blutwerte,Labor,Impfung"
+apple_promo: "Ein Dosis-Tagebuch, kein Handbuch. Dosis und Fläschchen eingeben: Einheiten auf der Spritze sehen, jede Injektion festhalten, Laborwerte behalten. Empfiehlt keine Dosis."
 play_title: "DoseTrace: Gesundheitstagebuch"
-play_short: "Injektionen und Dosen im Blick, Fläschchen, Laborwerte. Empfiehlt keine Dosis."
+play_short: "Injektionen & Dosen im Blick, Einheiten auf der Spritze. Empfiehlt keine Dosis."
 ---
 Injektions- und Dosis-Tagebuch für alles, was du nimmst: Medikamente, Injektionen, Vitamine und Nahrungsergänzung.
 
-Trage jede Dosis mit Erinnerungen ein, rechne Rekonstitution und Spritze mit deinen eigenen Zahlen aus, erhalte einen Hinweis, wenn ein Fläschchen knapp wird, und behalte deine Laborwerte über die Zeit im Blick.
+Trage jede Dosis mit Erinnerungen ein, sieh die Einheiten auf der Spritze für die Dosis, die du eingibst, aus den Angaben deines Fläschchens, erhalte einen Hinweis, wenn ein Fläschchen knapp wird, und behalte deine Laborwerte über die Zeit im Blick.
 
-DoseTrace ist so gebaut, dass es nur festhält und rechnet. Es empfiehlt nie eine Dosis, Häufigkeit oder Behandlung und deutet nie deine Laborwerte. Diese Entscheidungen bleiben bei dir und deiner Ärztin oder deinem Arzt.
+DoseTrace ist ein Tagebuch, kein Handbuch. Es empfiehlt nie eine Dosis, Häufigkeit oder Behandlung und deutet nie deine Laborwerte. Diese Entscheidungen liegen bei dir und einer medizinischen Fachperson.
 
 HEUTE AUF EINEN BLICK
 • Alle fälligen Dosen des Tages – mit einem Tipp als erledigt markieren, auslassen oder rückgängig machen
@@ -21,7 +21,7 @@ HEUTE AUF EINEN BLICK
 DEINE PROTOKOLLE
 • Pulver zum Anmischen, gebrauchsfertige Fläschchen, Pens und Tabletten
 • Ein Einrichtungsassistent: Antworte in deinen eigenen Worten, und er füllt das Formular aus – er übernimmt nur die Zahlen, die du eintippst, und schlägt nie eine Dosis vor
-• Die Spritzenrechnung aus deinen Zahlen: wie viel aufziehen, in Einheiten und ml
+• Deine Spritze: Einheiten und ml auf der Spritze für die Dosis, die du eingegeben hast, aus den Angaben deines Fläschchens
 • Fläschchen, Restvorrat und Ablaufdaten, mit Hinweis, bevor etwas ausgeht
 • Beende ein Protokoll und behalte seinen Verlauf; starte es neu, wann du willst
 

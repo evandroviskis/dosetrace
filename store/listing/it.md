@@ -1,16 +1,16 @@
 ---
 apple_name: "DoseTrace: diario di salute"
 apple_subtitle: "Registro iniezioni e dosi"
-apple_keywords: "peptide,TRT,GLP-1,flacone,ricostituzione,siringa,analisi,laboratorio,risultati,promemoria,vaccino"
-apple_promo: "Registro di iniezioni e dosi con il calcolo della siringa dai tuoi numeri, avvisi sul flacone e i tuoi esami. Non consiglia mai una dose e non interpreta gli esami."
+apple_keywords: "peptide,TRT,GLP-1,flacone,ricostituzione,siringa,unità,UI,mg,ml,analisi,sangue,laboratorio,vaccino"
+apple_promo: "Un diario delle dosi, non un manuale. Inserisci dose e flacone: vedi le unità sulla siringa, registra ogni iniezione, conserva i tuoi esami. Non consiglia mai una dose."
 play_title: "DoseTrace: diario di salute"
-play_short: "Registro di iniezioni e dosi, flaconi, esami. Non consiglia mai una dose."
+play_short: "Registro di iniezioni e dosi, unità sulla siringa, esami. Non consiglia dosi."
 ---
 Registro di iniezioni e dosi per tutto ciò che prendi: farmaci, iniettabili, vitamine e integratori.
 
-Registra ogni dose con i promemoria, fai il calcolo della ricostituzione e della siringa con i tuoi numeri, ricevi un avviso quando un flacone sta per finire e conserva i risultati dei tuoi esami nel tempo.
+Registra ogni dose con i promemoria, vedi le unità sulla siringa per la dose che inserisci, dai numeri del tuo flacone, ricevi un avviso quando un flacone sta per finire e conserva i risultati dei tuoi esami nel tempo.
 
-DoseTrace è fatto per registrare e calcolare, nient'altro. Non consiglia mai dosi, frequenze o trattamenti e non interpreta mai i tuoi esami. Queste decisioni restano a te e al tuo professionista sanitario.
+DoseTrace è un diario, non un manuale. Non consiglia mai dosi, frequenze o trattamenti e non interpreta mai i tuoi esami. Queste decisioni restano a te e a un professionista sanitario.
 
 OGGI, A COLPO D'OCCHIO
 • Tutte le dosi del giorno, con un tocco per segnarle come completate, saltarle o annullare
@@ -21,7 +21,7 @@ OGGI, A COLPO D'OCCHIO
 I TUOI PROTOCOLLI
 • Polveri da ricostituire, flaconi pronti all'uso, penne e compresse
 • Un assistente per la configurazione: rispondi con parole tue e compila il modulo — copia solo i numeri che scrivi e non suggerisce mai una dose
-• Il calcolo della siringa dai numeri che inserisci: quanto aspirare, in unità e ml
+• La tua siringa: le unità e i ml sulla siringa per la dose che hai inserito, dai numeri del tuo flacone
 • Flaconi, scorte rimaste e scadenze, con un avviso prima che finiscano
 • Termina un protocollo e conserva la sua cronologia; riavvialo quando vuoi
 
