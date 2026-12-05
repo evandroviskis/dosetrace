@@ -84,7 +84,7 @@ function scheduler({ silent = false, showNames = true, lang = 'en', os = 'ios' }
     getT: async () => tOf(lang), isPersistentEnabled: async () => true, fill,
     decimalText: (v, l) => (l === 'en' ? String(v) : String(v).replace('.', ',')), unitText: String, ymd: plan.ymd, handledSlotIndexes: plan.handledSlotIndexes, getTodayLogs: () => [],
     showNamesInNotifications: async () => showNames, protocolDisplayName: () => 'Tirzepatide', needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
-    doseSlots: plan.doseSlots, snoozedDoseSlots: async () => new Set(), scheduleReq,
+    doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), scheduleReq,
   });
   return { added, fn };
 }

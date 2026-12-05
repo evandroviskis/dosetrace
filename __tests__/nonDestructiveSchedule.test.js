@@ -42,7 +42,7 @@ function load(N, { persistent = false, scheduleReq } = {}) {
     getTodayLogs: () => [],
     needsSiteQuestion,
     FOLLOWUP_DELAYS: [5, 10],
-    doseSlots: plan.doseSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
+    doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
     scheduleReq: scheduleReq || (async (n, req) => { n.scheduled.set(req.identifier, req); return req.identifier; }),
   };
   assert.ok(src.includes('export async function scheduleDoseReminder('));

@@ -517,7 +517,7 @@ test('SR-2 / SR-18: the report carries ids, moments, zone, language, version and
   assert.equal(SR.reportDue({ at: 1000, print: 'other' }, r, 2000), true);
   // Sent after the scheduling, never awaited; offline → the next resync.
   const n = read('lib/notifications.js');
-  assert.match(sliceBlock(n, 'async function reportPlan('), /rpc\('report_reminder_plan', \{ p: report \}\)/);
+  assert.match(sliceBlock(n, 'async function reportPlanNow('), /rpc\('report_reminder_plan', \{ p: report \}\)/);
   // Logs: counts only.
   const idx = read('supabase/functions/send-reminders/index.ts');
   const logs = idx.match(/console\.\w+\([^)]*\)/g) || [];
@@ -530,7 +530,8 @@ test('SR-2 / SR-18: the report carries ids, moments, zone, language, version and
 
 test('SR-2: the bounds are the phone\'s windows — doses (whole-slot share), 7 mornings, 7 food days, meals other than the last 24 h on iPhone', () => {
   const n = read('lib/notifications.js');
-  assert.match(n, /planBound\('dose', \{ untilById: shares\.untilById \|\| \{\}, bound: windowBoundMs\(new Date\(\), b\.windowDays\), protocols \}\)/);
+  // B1 (delta council 1.3.2): the same bound is computed once and also handed to the phone's own scheduling.
+  assert.match(n, /const doseBoundMs = shares \? windowBoundMs\(new Date\(\), b\.windowDays\) : null;\s*if \(shares\) planBound\('dose', \{ untilById: shares\.untilById \|\| \{\}, bound: doseBoundMs, protocols \}\)/);
   assert.match(n, /planBound\('summary', windowBoundMs\(new Date\(\), SUMMARY_WINDOW_DAYS\)\)/);
   assert.match(n, /planBound\('meal', Math\.min\(now\.getTime\(\) \+ MEAL_IOS_HORIZON_MS \+ 1/);
   inZone('America/New_York', () => {

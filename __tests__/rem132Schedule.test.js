@@ -89,7 +89,7 @@ test('DV-047: Silent switched on (cached user now true) → the next full resync
     getT: async () => Object.assign((k) => k, { language: 'en' }), isPersistentEnabled: async () => false, fill: (s) => s,
     decimalText: String, unitText: String, ymd: plan.ymd, handledSlotIndexes: plan.handledSlotIndexes, getTodayLogs: () => [],
     showNamesInNotifications: async () => true, protocolDisplayName: () => 'X', needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
-    doseSlots: plan.doseSlots, snoozedDoseSlots: async () => new Set(), scheduleReq,
+    doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), scheduleReq,
   });
   const start = new Date(); start.setDate(start.getDate() - 1);
   await schedule({ id: 1, user_id: 'u1', reminder_time: '08:00,20:00', interval_days: 1, start_date: plan.ymd(start), type: 'oral' }, 24, 10);
@@ -257,7 +257,7 @@ test('DV-224: stored snooze for t0 + resync at slot + 1 min → no dose-…-t0-f
     getT: async () => Object.assign((k) => k, { language: 'en' }), isPersistentEnabled: async () => true, fill: (s) => s,
     decimalText: String, unitText: String, ymd: plan.ymd, handledSlotIndexes: plan.handledSlotIndexes, getTodayLogs: () => [],
     showNamesInNotifications: async () => true, protocolDisplayName: () => 'X', needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
-    doseSlots: plan.doseSlots, snoozedDoseSlots, scheduleReq: async (n, req) => n.scheduleNotificationAsync(req),
+    doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots, scheduleReq: async (n, req) => n.scheduleNotificationAsync(req),
   });
   await fn({ id: 1, user_id: 'u', reminder_time: '08:00', interval_days: 1, start_date: '2026-10-19', type: 'oral' }, 60, 3);
   const ids = N.added.map((r) => r.identifier);

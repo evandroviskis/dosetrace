@@ -66,7 +66,7 @@ function runSchedule(todayLogs) {
     ymd: plan.ymd, parseYmd: plan.parseYmd, dueDateKeys: plan.dueDateKeys, handledSlotIndexes: plan.handledSlotIndexes,
     getTodayLogs: () => todayLogs, showNamesInNotifications: async () => true, protocolDisplayName: () => 'Vitmin C',
     needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
-    doseSlots: plan.doseSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
+    doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
     scheduleReq: (n, req) => n.scheduleNotificationAsync(req),
   });
   const protocol = { id: 3, user_id: 'u', reminder_time: '12:25', interval_days: 1, doses_per_day: 1, start_date: '2026-10-01', type: 'oral', dose: 500, dose_unit: 'mg' };

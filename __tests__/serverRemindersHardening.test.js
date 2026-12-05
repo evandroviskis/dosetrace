@@ -98,3 +98,24 @@ test('DV-011: delete-user names reminder_device_plans and notification_sends (th
   assert.ok(list.indexOf("'reminder_device_plans'") > -1 && list.indexOf("'reminder_device_plans'") < list.indexOf("'push_tokens'"));
   assert.ok(list.indexOf("'notification_sends'") > -1);
 });
+
+// Delta council 1.3.2, senior engineer (Gate B second pass of c86739a4, 2026-12-05).
+test('forget: a token remembered while a flush runs is kept (the list is read again before it is written)', async () => {
+  const storage = memStorage({ [PF.FORGET_KEY]: JSON.stringify(['A']) });
+  await PF.flushForget({ storage, rpc: async () => { await PF.removeToken({ token: 'NEW', storage, del: async () => ({ error: { message: 'offline' } }) }); return { error: null }; } });
+  assert.deepEqual(JSON.parse(await storage.getItem(PF.FORGET_KEY)), ['NEW']);
+});
+
+test('forget: one flush at a time, and registerPushToken waits for it before writing (a signed-out forget can never land after the new account\'s row)', () => {
+  const n = read('lib/notifications.js');
+  const fl = n.slice(n.indexOf('export async function flushPushForget'), n.indexOf('export async function registerPushToken'));
+  assert.match(fl, /if \(_forgetFlight\) return _forgetFlight;/);
+  const reg = n.slice(n.indexOf('export async function registerPushToken'), n.indexOf('export async function removePushToken'));
+  assert.ok(reg.indexOf('await flushPushForget()') > -1 && reg.indexOf('await flushPushForget()') < reg.indexOf("from('push_tokens').upsert"));
+});
+
+test('SR-2 / R2: plan reports go one at a time in call order, so the latest plan is the one the server keeps', () => {
+  const n = read('lib/notifications.js');
+  assert.match(n, /let _reportChain = Promise\.resolve\(\);/);
+  assert.match(n, /function reportPlan\(bounds, cutMs\) \{\s*_reportChain = _reportChain\.then\(\(\) => reportPlanNow\(bounds, cutMs\)\)/);
+});
