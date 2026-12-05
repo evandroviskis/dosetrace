@@ -55,9 +55,12 @@ Deno.serve(async (_req) => {
     const { data: claimed, error: claimErr } = await admin.rpc('claim_send_reminders');
     if (claimErr) throw claimErr;
     if (!claimed) return json({ ok: true, skipped: 'too_soon' });
-    const { data: flag } = await admin.from('app_flags').select('enabled, dry_run').eq('name', 'send_reminders').maybeSingle();
+    // select('*'): a column added later (test_users) can never make this read fail and turn the sender off.
+    const { data: flag } = await admin.from('app_flags').select('*').eq('name', 'send_reminders').maybeSingle();
     if (!flag || flag.enabled !== true) return json({ ok: true, skipped: 'off' }); // kill switch (SR-19)
     const dry = flag.dry_run !== false;
+    // SR-24: in dry run, the test accounts listed here get real pushes; everyone else is only counted.
+    const testUsers = new Set<string>(Array.isArray(flag.test_users) ? flag.test_users : []);
     const nowMs = Date.now();
 
     // Receipts of earlier sends: a token Apple says is gone is deleted with its report (SR-15).
@@ -148,7 +151,13 @@ Deno.serve(async (_req) => {
     }
     counts.due = work.length;
     for (const w of work) counts.byKind[w.item.kind] = (counts.byKind[w.item.kind] || 0) + 1;
-    if (dry) return json({ ok: true, dry, ...counts }); // SR-23: what it would send, nothing sent
+    if (dry) {
+      if (!testUsers.size) return json({ ok: true, dry, ...counts }); // SR-23: what it would send, nothing sent
+      // SR-24: only the test accounts' items go on; the counts above stay those of everyone.
+      const keep = (w: { device: Row; item: Row }) => testUsers.has(w.device.user_id);
+      work.splice(0, work.length, ...work.filter((w) => testUsers.has(w.device.user_id)));
+      skips.splice(0, skips.length, ...skips.filter(keep));
+    }
 
     const rec = (w: { device: Row; item: Row }, skipped = false) => ({
       dedupe_key: w.item.key, user_id: w.device.user_id, expo_token: w.device.expo_token, kind: w.item.kind,

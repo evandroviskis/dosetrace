@@ -119,3 +119,17 @@ test('SR-2 / R2: plan reports go one at a time in call order, so the latest plan
   assert.match(n, /let _reportChain = Promise\.resolve\(\);/);
   assert.match(n, /function reportPlan\(bounds, cutMs\) \{\s*_reportChain = _reportChain\.then\(\(\) => reportPlanNow\(bounds, cutMs\)\)/);
 });
+
+// Delta council 1.3.2, QA (2026-12-05): SR-24 must be testable on the test account alone. A list of test
+// accounts in app_flags gets real pushes while the switch stays in dry run for everyone else, and their phones
+// see "covered"; the flag row is read with select('*') so the sender never turns itself off before the column exists.
+test('SR-24: test accounts get real pushes in dry run, everyone else is only counted', () => {
+  const sql = read(MIG);
+  assert.match(sql, /alter table public\.app_flags add column if not exists test_users uuid\[\] not null default '\{\}'/);
+  assert.match(sql, /\(not coalesce\(f\.dry_run, true\) or uid = any\(coalesce\(f\.test_users, '\{\}'::uuid\[\]\)\)\)/);
+  const idx = read('supabase/functions/send-reminders/index.ts');
+  assert.match(idx, /from\('app_flags'\)\.select\('\*'\)/);
+  assert.match(idx, /const testUsers = new Set<string>\(Array\.isArray\(flag\.test_users\) \? flag\.test_users : \[\]\);/);
+  assert.match(idx, /if \(dry\) \{\s*if \(!testUsers\.size\) return json\(\{ ok: true, dry, \.\.\.counts \}\);/);
+  assert.match(idx, /work\.filter\(\(w\) => testUsers\.has\(w\.device\.user_id\)\)/);
+});

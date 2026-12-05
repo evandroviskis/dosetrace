@@ -564,7 +564,7 @@ test('SR-19 / SR-20: reads only reports past their earliest bound, 100 per Expo 
   const idx = read('supabase/functions/send-reminders/index.ts');
   assert.match(idx, /\.lte\('min_until', new Date\(nowMs\)\.toISOString\(\)\)/);
   assert.match(idx, /if \(!flag \|\| flag\.enabled !== true\) return json\(\{ ok: true, skipped: 'off' \}\)/);
-  assert.match(idx, /if \(dry\) return json\(\{ ok: true, dry, \.\.\.counts \}\)/);
+  assert.match(idx, /if \(!testUsers\.size\) return json\(\{ ok: true, dry, \.\.\.counts \}\)/ /* dry run: nothing sent but the SR-24 test accounts */);
   assert.match(idx, /if \(!hostIsUtc\(\)\)/);
   const sql = read('supabase/migrations/20261205200000_server_reminders.sql');
   assert.match(sql, /ran_at > now\(\) - interval '50 seconds'/);

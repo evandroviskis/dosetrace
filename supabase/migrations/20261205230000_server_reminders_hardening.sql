@@ -24,6 +24,9 @@ $$;
 revoke all on function public.forget_push_token(text) from public;
 grant execute on function public.forget_push_token(text) to anon, authenticated;
 
+-- SR-24 (delta council QA): test accounts get real pushes while the switch stays in dry run for everyone else.
+alter table public.app_flags add column if not exists test_users uuid[] not null default '{}';
+
 -- SR-17: "covering" only while the sender really runs (a run in the last 5 minutes), not from the switch alone:
 -- if the function stops (a redeploy that turned verify_jwt on refuses the cron call), phones see they are not
 -- covered at their next report and keep the AD-87 A fallback by themselves.
@@ -61,9 +64,9 @@ begin
     timezone = excluded.timezone, language = excluded.language, app_version = excluded.app_version, permission = excluded.permission,
     dose_until = excluded.dose_until, summary_until = excluded.summary_until, food_until = excluded.food_until,
     meal_until = excluded.meal_until, min_until = excluded.min_until;
-  select enabled, dry_run into f from public.app_flags where name = 'send_reminders';
+  select enabled, dry_run, test_users into f from public.app_flags where name = 'send_reminders';
   select exists (select 1 from public.send_reminder_runs where ran_at > now() - interval '5 minutes') into running;
-  return jsonb_build_object('accepted', true, 'covering', coalesce(f.enabled, false) and not coalesce(f.dry_run, true) and running);
+  return jsonb_build_object('accepted', true, 'covering', coalesce(f.enabled, false) and running and (not coalesce(f.dry_run, true) or uid = any(coalesce(f.test_users, '{}'::uuid[]))));
 end;
 $$;
 revoke all on function public.report_reminder_plan(jsonb) from public, anon;
