@@ -23,3 +23,14 @@ test('the PDF is "to keep or share" in every language', () => {
   const want = { en: /keep or share/, pt: /guardar ou compartilhar/, es: /guardar o compartir/, fr: /conserver ou à partager/, de: /Aufbewahren oder Teilen/, it: /conservare o condividere/ };
   for (const [l, re] of Object.entries(want)) assert.match(tr[l].pw_prem_pdf, re, l);
 });
+
+// Found while recapturing store photo 3 (2026-12-05): the German Today footer and share line still sent people to
+// "deinem Arzt" only, while the other five languages name a health professional (founder 4b3daf5b A, chat 6 a).
+test('German Today disclaimers name a health professional, like the other languages', () => {
+  const T = require('../i18n/translations.js');
+  const tr = T.translations || T.default || T;
+  for (const k of ['today_disclaimer', 'today_share_disclaimer']) {
+    assert.doesNotMatch(tr.de[k], /Arzt/, k);
+    assert.match(tr.de[k], /medizinische(n)? Fachperson/, k);
+  }
+});
