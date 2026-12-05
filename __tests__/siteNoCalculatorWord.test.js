@@ -29,3 +29,23 @@ test('the home page says what the app shows instead: the units on the syringe fo
   assert.match(web('index.html'), /the units on the syringe for the dose you entered/);
   assert.match(web('i18n.js'), /the units on the syringe for the dose you entered/);
 });
+
+// Ads panel 98 (04/12): the "doing the math" idea goes too, in the six languages (store wording: "a journal,
+// not a manual"; "you enter the dose, the app shows the units on the syringe"). The affiliate earnings
+// estimate ("Estimate my earnings", "Le calcul", "Die Rechnung", "Il calcolo") is about the affiliate's
+// money, not the app, and stays.
+const MATH = /syringe math|spritzen-?rechnung|does the math|run the numbers|units to draw|fait les calculs|calcul de la seringue|calcolo della siringa|conta da seringa|cuenta de la jeringa|faz as contas|hace las cuentas|fa i calcoli|unidades aspirar|unidades cargar|unités prélever|unità aspirare|logs and calculates/i;
+
+test('the public pages do not describe the app as doing the math (ads panel 98)', () => {
+  for (const f of ['index.html', 'i18n.js', 'download.html', 'divulgadores.html']) {
+    const hit = web(f).match(MATH);
+    assert.equal(hit, null, f + ': ' + (hit && hit[0]));
+  }
+});
+
+test('the home page uses the store line "a journal, not a manual" in every language', () => {
+  const s = web('i18n.js');
+  for (const phrase of ['A journal, not a manual', 'Un diario, no un manual', 'Um diário, não um manual', 'Ein Tagebuch, kein Handbuch']) {
+    assert.ok(s.includes(phrase), phrase);
+  }
+});

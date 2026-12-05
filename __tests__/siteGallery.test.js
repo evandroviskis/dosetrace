@@ -13,14 +13,16 @@ const i18n = fs.readFileSync(path.join(WEB, 'i18n.js'), 'utf8');
 
 const SHOTS = ['01-curve', '02-today', '03-doses', '04-progress', '05-labs', '06-food', '07-reminders'];
 
-// Store headlines (store/screenshots/captions.json, h without the cobalt markers).
+// Store headlines (store/screenshots/captions.json, h without the cobalt markers). Exception, ads panel 98
+// (04/12): cap2 drops "syringe math" (founder 2026-12-04, no calculation wording) and names the app screen
+// (Your syringe, in units and ml); the store's caption 03 still says "Syringe math" until the app session changes it.
 const CAPS = {
-  en: ['See how your doses add up', 'Every dose today, at a glance', 'Syringe math, done for you', 'Your real numbers', 'Every lab result on one chart', 'Log meals in your own words', 'Reminders that actually arrive'],
-  es: ['Mira cómo se suman tus dosis', 'Las dosis del día de un vistazo', 'La cuenta de la jeringa, ya hecha', 'Tus cifras reales', 'Todos tus análisis en un gráfico', 'Registra comidas con tus palabras', 'Recordatorios que sí llegan'],
-  pt: ['Veja suas doses se somarem', 'As doses do dia num relance', 'A conta da seringa, já feita', 'Seus números reais', 'Todos os exames num só gráfico', 'Registre refeições com suas palavras', 'Lembretes que chegam de verdade'],
-  fr: ["Voyez vos doses s'additionner", "Les doses du jour en un coup d'œil", 'Le calcul de la seringue, déjà fait', 'Vos vrais chiffres', 'Toutes vos analyses sur un graphique', 'Notez vos repas avec vos mots', 'Des rappels qui arrivent vraiment'],
-  de: ['Sieh, wie sich deine Dosen summieren', 'Alle Dosen des Tages auf einen Blick', 'Die Spritzenrechnung, schon erledigt', 'Deine echten Zahlen', 'Alle Laborwerte in einem Diagramm', 'Mahlzeiten in deinen Worten', 'Erinnerungen, die wirklich ankommen'],
-  it: ['Guarda come le dosi si sommano', "Le dosi del giorno a colpo d'occhio", 'Il calcolo della siringa, già fatto', 'I tuoi numeri reali', 'Tutti gli esami in un grafico', 'Registra i pasti con parole tue', 'Promemoria che arrivano davvero'],
+  en: ['See how your doses add up', 'Every dose today, at a glance', 'Your syringe, in units and ml', 'Your real numbers', 'Every lab result on one chart', 'Log meals in your own words', 'Reminders that actually arrive'],
+  es: ['Mira cómo se suman tus dosis', 'Las dosis del día de un vistazo', 'Tu jeringa, en unidades y ml', 'Tus cifras reales', 'Todos tus análisis en un gráfico', 'Registra comidas con tus palabras', 'Recordatorios que sí llegan'],
+  pt: ['Veja suas doses se somarem', 'As doses do dia num relance', 'Sua seringa, em unidades e ml', 'Seus números reais', 'Todos os exames num só gráfico', 'Registre refeições com suas palavras', 'Lembretes que chegam de verdade'],
+  fr: ["Voyez vos doses s'additionner", "Les doses du jour en un coup d'œil", 'Votre seringue, en unités et ml', 'Vos vrais chiffres', 'Toutes vos analyses sur un graphique', 'Notez vos repas avec vos mots', 'Des rappels qui arrivent vraiment'],
+  de: ['Sieh, wie sich deine Dosen summieren', 'Alle Dosen des Tages auf einen Blick', 'Deine Spritze, in Einheiten und ml', 'Deine echten Zahlen', 'Alle Laborwerte in einem Diagramm', 'Mahlzeiten in deinen Worten', 'Erinnerungen, die wirklich ankommen'],
+  it: ['Guarda come le dosi si sommano', "Le dosi del giorno a colpo d'occhio", 'La tua siringa, in unità e ml', 'I tuoi numeri reali', 'Tutti gli esami in un grafico', 'Registra i pasti con parole tue', 'Promemoria che arrivano davvero'],
 };
 const LANG_ORDER = ['en', 'es', 'pt', 'fr', 'de', 'it'];
 
