@@ -1,6 +1,6 @@
 -- Fourth session on the "Decisões" board: Website (the site-with-login session; card adm 111,
--- docs/specs/decisoes-quadro.md §7). NOT APPLIED. Apply only with the founder's own "pode publicar" given to the
--- panel session, with apply_migration (it wraps the transaction).
+-- docs/specs/decisoes-quadro.md §7). APPLIED 2026-12-06 (schema_migrations 20261206045825) with the founder's own
+-- "111 pode publicar" given to the panel session, through apply_migration (it wraps the transaction).
 -- Only the list of sessions changes: the four checks and the two functions that name the sessions.
 -- founder_decision_notify already follows the card's origem; Nina's inbox stays Ads only.
 -- The Website signal key is created after applying (sha256 only), outside this file.
