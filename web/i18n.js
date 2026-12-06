@@ -13,6 +13,7 @@
 
   var DICT = {
     en: {
+      nav_account: 'My account',
       nav_features: 'Features', nav_screens: 'Screens', nav_privacy: 'Privacy', nav_pricing: 'Pricing', nav_faq: 'FAQ', nav_cta: 'Get the app',
       hero_eyebrow: 'iPhone &amp; Android',
       hero_h1: 'Track every protocol with <span class="grad">clarity</span>. Keep your data private.',
@@ -65,6 +66,7 @@
     },
 
     es: {
+      nav_account: 'Mi cuenta',
       nav_features: 'Funciones', nav_screens: 'Pantallas', nav_privacy: 'Privacidad', nav_pricing: 'Precios', nav_faq: 'Preguntas', nav_cta: 'Descargar la app',
       hero_eyebrow: 'iPhone y Android',
       hero_h1: 'Controla cada protocolo con <span class="grad">claridad</span>. Mantén tus datos privados.',
@@ -117,6 +119,7 @@
     },
 
     pt: {
+      nav_account: 'Minha conta',
       nav_features: 'Recursos', nav_screens: 'Telas', nav_privacy: 'Privacidade', nav_pricing: 'Preços', nav_faq: 'Perguntas', nav_cta: 'Baixar o app',
       hero_eyebrow: 'iPhone e Android',
       hero_h1: 'Acompanhe cada protocolo com <span class="grad">clareza</span>. Mantenha seus dados privados.',
@@ -169,6 +172,7 @@
     },
 
     fr: {
+      nav_account: 'Mon compte',
       nav_features: 'Fonctions', nav_screens: 'Écrans', nav_privacy: 'Confidentialité', nav_pricing: 'Tarifs', nav_faq: 'FAQ', nav_cta: "Obtenir l'app",
       hero_eyebrow: 'iPhone et Android',
       hero_h1: 'Suivez chaque protocole avec <span class="grad">clarté</span>. Gardez vos données privées.',
@@ -221,6 +225,7 @@
     },
 
     de: {
+      nav_account: 'Mein Konto',
       nav_features: 'Funktionen', nav_screens: 'Ansichten', nav_privacy: 'Datenschutz', nav_pricing: 'Preise', nav_faq: 'FAQ', nav_cta: 'App holen',
       hero_eyebrow: 'iPhone &amp; Android',
       hero_h1: 'Verfolge jedes Protokoll mit <span class="grad">Klarheit</span>. Behalte deine Daten privat.',
@@ -273,6 +278,7 @@
     },
 
     it: {
+      nav_account: 'Il mio account',
       nav_features: 'Funzioni', nav_screens: 'Schermate', nav_privacy: 'Privacy', nav_pricing: 'Prezzi', nav_faq: 'FAQ', nav_cta: "Scarica l'app",
       hero_eyebrow: 'iPhone e Android',
       hero_h1: 'Monitora ogni protocollo con <span class="grad">chiarezza</span>. Mantieni i tuoi dati privati.',
@@ -355,6 +361,10 @@
     document.querySelectorAll('[data-i18n-href]').forEach(function (el) {
       var k = el.getAttribute('data-i18n-href');
       if (d[k] != null) el.setAttribute('href', d[k]);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-aria');
+      if (d[k] != null) el.setAttribute('aria-label', d[k]);
     });
     // Year (its span is re-created by the innerHTML swap above)
     var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
