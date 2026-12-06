@@ -121,3 +121,21 @@ Uma sessão do Claude Code não recebe chamada de fora. O aviso tem de nascer de
 - Resposta dada no chat: gravar no cartão no mesmo turno (já é regra desde 30/11).
 - Responder ao senhor dentro do cartão: `insert into founder_decision_messages (decision_id, author, body)`, com a própria origem.
 - Antes de perguntar: ler todas as origens (regra 21 do app).
+
+## 7. Quarta sessão: Website (cartão adm 111)
+Escrita em 2026-12-05 pela sessão do painel. **Origem:** a sessão Dosetrace Website (site com login, programa à parte em dosetrace.io/app) disse que o Evandro pediu as perguntas dela no quadro com origem `website`. Depois, ainda pela sessão Website, ele pediu: "Pede lá para o painel criar a aba website no painel." Construir e testar já; aplicar a migração, criar a chave e publicar só com o "pode publicar" dele dado diretamente a esta sessão.
+
+O que muda:
+1. **Banco** (migração nova `20261206000000_founder_decisions_website.sql`): `website` passa a valer em `founder_decisions.origem`, `founder_decision_pings.origem`, `founder_decision_signal_keys.label` e `founder_decision_messages.author`; `founder_decision_ping` e `founder_decisions_signal` passam a conhecer as quatro sessões. O aviso por canal (`founder_decision_notify`) já usa a origem do cartão e não muda. A caixa da Nina continua só da Ads.
+2. **Painel:** "Ver" = Tudo · App · Ads · Painel · Website, nessa ordem; etiqueta "Website" (pt "Site", es "Sitio web", fr "Site web", it "Sito web", de "Website"), cor verde-azulada própria nos dois temas; contagens por sessão; "Avisar as sessões" também para ela.
+3. **Ouvinte:** a linha leva o nome inteiro da sessão (`decisao website nº N …`); antes cortava em 3 letras.
+4. **Chave:** depois de aplicar, uma chave nova `label = 'website'` (só o sha256 no banco), entregue à sessão Website num arquivo fora do git; ela liga o ouvinte e passa as 5 linhas "Site com login: …" de `app` para `website`.
+
+| # | Critério | Prova |
+|---|---|---|
+| QW-1 | A migração aceita `website` nas quatro checagens e nas duas funções; nada mais muda; os arquivos já aplicados ficam como estão | teste |
+| QW-2 | API: `?origem=website` filtra; `by_origem` e `board_by_origem` trazem `website`; origem desconhecida continua 400 | teste |
+| QW-3 | Página: "Ver" com 5 botões na ordem acima, etiqueta nos 6 idiomas, cor com contraste nos dois temas (QD-9), "Avisar" só para a Website | teste |
+| QW-4 | Ouvinte: `decisao website nº N …` e `aviso website …` | teste |
+| QW-5 | Depois de aplicar: constraints e funções com `website` (SQL); chave criada; aviso chega ao canal da Website e não às outras | SQL + prova ao vivo |
+| QW-6 | Suíte completa verde | teste |

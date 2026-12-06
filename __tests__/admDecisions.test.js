@@ -137,6 +137,7 @@ test('DC2: GET lists every decision with counts per group (pending / being chang
     app: { pendentes: 2, depois: 0, alterando: 0, decididas: 0, executadas: 0, total: 2 },
     adm: { pendentes: 0, depois: 0, alterando: 0, decididas: 1, executadas: 0, total: 1 },
     ads: { pendentes: 0, depois: 0, alterando: 1, decididas: 1, executadas: 1, total: 2 },
+    website: { pendentes: 0, depois: 0, alterando: 0, decididas: 0, executadas: 0, total: 0 }, // fourth session, card adm 111
   });
   const ads = await get(W, '?origem=ads');
   assert.deepEqual(ads.json.items.map((x) => x.id).sort(), [D3, D5].sort());

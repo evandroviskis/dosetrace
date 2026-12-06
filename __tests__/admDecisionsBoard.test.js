@@ -67,7 +67,7 @@ function listReply(items) {
   const COLS = ['aguarda', 'decidido', 'execucao', 'feito', 'depois'];
   const col = (r) => (r.executed_at ? 'feito' : r.status === 'pendente' ? 'aguarda' : r.status === 'depois' ? 'depois' : r.status === 'alterando' || r.started_at ? 'execucao' : 'decidido');
   const z = () => Object.fromEntries(COLS.map((c) => [c, 0]));
-  const b = z(), bo = { app: z(), adm: z(), ads: z() };
+  const b = z(), bo = { app: z(), adm: z(), ads: z(), website: z() };
   const out = items.map((r) => Object.assign({}, r, { column: col(r) }));
   out.forEach((r) => { b[r.column]++; bo[r.origem][r.column]++; });
   return { items: out, counts: {}, by_origem: {}, board: b, board_by_origem: bo, last_ping_at: iso(3600e3), generated_at: new Date(NOW).toISOString() };
@@ -195,13 +195,13 @@ test('QD-2: order inside a column follows position (then nº); Feito by date', (
 });
 
 // ------------------------------------------------------------------ QD-11: the "Ver" switch
-test('QD-11: "Ver" = Tudo · App · Ads · Painel with what he owes each one; the whole board follows; remembered on this device', async () => {
+test('QD-11: "Ver" = Tudo · App · Ads · Painel (· Website, card adm 111) with what he owes each one; the whole board follows; remembered on this device', async () => {
   const store = memStore();
   const { D, st, win } = withBoard({ lang: 'pt', store });
   let h = D._board();
   const seg = h.match(/<div class="dc-seg"[\s\S]*?<\/div>/)[0];
-  assert.deepEqual([...seg.matchAll(/data-a="ver" data-v="([a-z]*)"/g)].map((m) => m[1]), ['', 'app', 'ads', 'adm']);
-  assert.deepEqual([...seg.matchAll(/<b>(\d+)<\/b>/g)].map((m) => m[1]), ['4', '1', '1', '2'], 'cards waiting for him per session');
+  assert.deepEqual([...seg.matchAll(/data-a="ver" data-v="([a-z]*)"/g)].map((m) => m[1]), ['', 'app', 'ads', 'adm', 'website']);
+  assert.deepEqual([...seg.matchAll(/<b>(\d+)<\/b>/g)].map((m) => m[1]), ['4', '1', '1', '2', '0'], 'cards waiting for him per session');
   assert.match(seg, />Tudo </); assert.match(seg, />Painel </);
   st.ver = 'ads';
   h = D._board();

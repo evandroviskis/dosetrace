@@ -15,7 +15,7 @@
       news_h: 'What changed since {d}', news_close: 'Close', n_executed: 'Carried out: {t}', n_rework: 'Being changed: {t}', n_new: 'New: {t}', n_version: 'New version waiting for you: {t}',
       sent_h: 'Notice sent at {d} to {s}', sent_all: 'the three sessions', sent_hint1: '1 of your answers waits to be carried out. The sessions start as soon as they read the notice.', sent_hint: '{n} of your answers wait to be carried out. The sessions start as soon as they read the notice.',
       e_transition: 'This card changed meanwhile. Open it again.', e_ping: 'Could not send the notice ({m}).',
-      title_h: 'Decisions', o_all: 'All', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', ver: 'View', wait_pill: 'Waiting for you · {n}', search_ph: 'Search by title',
+      title_h: 'Decisions', o_all: 'All', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', o_website: 'Website', ver: 'View', wait_pill: 'Waiting for you · {n}', search_ph: 'Search by title',
       loading: 'Loading the decisions…', e_conf: 'The Decisions tab is not active on the server yet (the migration has not been applied).', e_load: 'Could not load the decisions ({n}).', retry: 'Try again',
       col_aguarda: 'Waiting for you', col_decidido: 'Decided', col_execucao: 'In progress', col_feito: 'Done', col_depois: 'Kept for later', tab_aguarda: 'Waiting', tab_depois: 'Later',
       feito_14: '14 days', more: 'See more ({n})', less: 'See less', empty_col: 'No card here.', empty_ses: 'No card from the {s} session here.', empty_search: 'No title matches the search.',
@@ -39,7 +39,7 @@
       news_h: 'Novedades desde las {d}', news_close: 'Cerrar', n_executed: 'Ejecutada: {t}', n_rework: 'En cambio: {t}', n_new: 'Nueva: {t}', n_version: 'Nueva versión esperándote: {t}',
       sent_h: 'Aviso enviado a las {d} a {s}', sent_all: 'las tres sesiones', sent_hint1: '1 respuesta tuya espera ejecución. Las sesiones empiezan en cuanto leen el aviso.', sent_hint: '{n} respuestas tuyas esperan ejecución. Las sesiones empiezan en cuanto leen el aviso.',
       e_transition: 'Esta tarjeta cambió mientras tanto. Ábrela de nuevo.', e_ping: 'No se pudo enviar el aviso ({m}).',
-      title_h: 'Decisiones', o_all: 'Todo', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', ver: 'Ver', wait_pill: 'Te esperan · {n}', search_ph: 'Buscar por título',
+      title_h: 'Decisiones', o_all: 'Todo', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', o_website: 'Sitio web', ver: 'Ver', wait_pill: 'Te esperan · {n}', search_ph: 'Buscar por título',
       loading: 'Cargando las decisiones…', e_conf: 'La pestaña Decisiones aún no está activa en el servidor (falta aplicar la migración).', e_load: 'No se pudieron cargar las decisiones ({n}).', retry: 'Intentar de nuevo',
       col_aguarda: 'Te esperan', col_decidido: 'Decidido', col_execucao: 'En ejecución', col_feito: 'Hecho', col_depois: 'Guardado para después', tab_aguarda: 'Esperan', tab_depois: 'Después',
       feito_14: '14 días', more: 'Ver más ({n})', less: 'Ver menos', empty_col: 'Ninguna tarjeta aquí.', empty_ses: 'Ninguna tarjeta de la sesión {s} aquí.', empty_search: 'Ningún título coincide con la búsqueda.',
@@ -63,7 +63,7 @@
       news_h: 'Novidades desde {d}', news_close: 'Fechar', n_executed: 'Executou: {t}', n_rework: 'Em alteração: {t}', n_new: 'Nova: {t}', n_version: 'Nova versão aguardando o senhor: {t}',
       sent_h: 'Aviso enviado às {d} para {s}', sent_all: 'as três sessões', sent_hint1: '1 resposta do senhor aguarda execução. As sessões começam assim que lerem o aviso.', sent_hint: '{n} respostas do senhor aguardam execução. As sessões começam assim que lerem o aviso.',
       e_transition: 'Este cartão mudou enquanto isso. Abra de novo.', e_ping: 'Não foi possível enviar o aviso ({m}).',
-      title_h: 'Decisões', o_all: 'Tudo', o_app: 'App', o_adm: 'Painel', o_ads: 'Ads', ver: 'Ver', wait_pill: 'Aguarda o senhor · {n}', search_ph: 'Buscar pelo título',
+      title_h: 'Decisões', o_all: 'Tudo', o_app: 'App', o_adm: 'Painel', o_ads: 'Ads', o_website: 'Site', ver: 'Ver', wait_pill: 'Aguarda o senhor · {n}', search_ph: 'Buscar pelo título',
       loading: 'Carregando as decisões…', e_conf: 'A aba Decisões ainda não está ativa no servidor (falta aplicar a migração).', e_load: 'Não foi possível carregar as decisões ({n}).', retry: 'Tentar de novo',
       col_aguarda: 'Aguarda o senhor', col_decidido: 'Decidido', col_execucao: 'Em execução', col_feito: 'Feito', col_depois: 'Guardado para depois', tab_aguarda: 'Aguarda', tab_depois: 'Depois',
       feito_14: '14 dias', more: 'Ver mais ({n})', less: 'Ver menos', empty_col: 'Nenhum cartão aqui.', empty_ses: 'Nenhum cartão da sessão {s} aqui.', empty_search: 'Nenhum título corresponde à busca.',
@@ -87,7 +87,7 @@
       news_h: 'Nouveautés depuis {d}', news_close: 'Fermer', n_executed: 'Exécutée : {t}', n_rework: 'En modification : {t}', n_new: 'Nouvelle : {t}', n_version: 'Nouvelle version qui vous attend : {t}',
       sent_h: 'Avis envoyé à {d} à {s}', sent_all: 'les trois sessions', sent_hint1: '1 de vos réponses attend d’être exécutée. Les sessions commencent dès qu’elles lisent l’avis.', sent_hint: '{n} de vos réponses attendent d’être exécutées. Les sessions commencent dès qu’elles lisent l’avis.',
       e_transition: 'Cette carte a changé entre-temps. Ouvrez-la à nouveau.', e_ping: 'Impossible d’envoyer l’avis ({m}).',
-      title_h: 'Décisions', o_all: 'Tout', o_app: 'App', o_adm: 'Panneau', o_ads: 'Ads', ver: 'Voir', wait_pill: 'Vous attendent · {n}', search_ph: 'Rechercher par titre',
+      title_h: 'Décisions', o_all: 'Tout', o_app: 'App', o_adm: 'Panneau', o_ads: 'Ads', o_website: 'Site web', ver: 'Voir', wait_pill: 'Vous attendent · {n}', search_ph: 'Rechercher par titre',
       loading: 'Chargement des décisions…', e_conf: 'L’onglet Décisions n’est pas encore actif sur le serveur (la migration n’est pas appliquée).', e_load: 'Impossible de charger les décisions ({n}).', retry: 'Réessayer',
       col_aguarda: 'Vous attendent', col_decidido: 'Décidé', col_execucao: 'En cours', col_feito: 'Fait', col_depois: 'Gardé pour plus tard', tab_aguarda: 'Attente', tab_depois: 'Plus tard',
       feito_14: '14 jours', more: 'Voir plus ({n})', less: 'Voir moins', empty_col: 'Aucune carte ici.', empty_ses: 'Aucune carte de la session {s} ici.', empty_search: 'Aucun titre ne correspond à la recherche.',
@@ -111,7 +111,7 @@
       news_h: 'Neu seit {d}', news_close: 'Schließen', n_executed: 'Umgesetzt: {t}', n_rework: 'Wird geändert: {t}', n_new: 'Neu: {t}', n_version: 'Neue Version wartet auf Sie: {t}',
       sent_h: 'Nachricht um {d} an {s} gesendet', sent_all: 'die drei Sitzungen', sent_hint1: '1 Ihrer Antworten wartet auf Umsetzung. Die Sitzungen beginnen, sobald sie die Nachricht lesen.', sent_hint: '{n} Ihrer Antworten warten auf Umsetzung. Die Sitzungen beginnen, sobald sie die Nachricht lesen.',
       e_transition: 'Diese Karte hat sich inzwischen geändert. Öffnen Sie sie erneut.', e_ping: 'Die Nachricht konnte nicht gesendet werden ({m}).',
-      title_h: 'Entscheidungen', o_all: 'Alle', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', ver: 'Ansicht', wait_pill: 'Wartet auf Sie · {n}', search_ph: 'Nach Titel suchen',
+      title_h: 'Entscheidungen', o_all: 'Alle', o_app: 'App', o_adm: 'Panel', o_ads: 'Ads', o_website: 'Website', ver: 'Ansicht', wait_pill: 'Wartet auf Sie · {n}', search_ph: 'Nach Titel suchen',
       loading: 'Entscheidungen werden geladen…', e_conf: 'Der Tab Entscheidungen ist auf dem Server noch nicht aktiv (die Migration fehlt).', e_load: 'Entscheidungen konnten nicht geladen werden ({n}).', retry: 'Erneut versuchen',
       col_aguarda: 'Wartet auf Sie', col_decidido: 'Entschieden', col_execucao: 'In Arbeit', col_feito: 'Erledigt', col_depois: 'Für später', tab_aguarda: 'Wartet', tab_depois: 'Später',
       feito_14: '14 Tage', more: 'Mehr anzeigen ({n})', less: 'Weniger anzeigen', empty_col: 'Keine Karte hier.', empty_ses: 'Keine Karte der Sitzung {s} hier.', empty_search: 'Kein Titel passt zur Suche.',
@@ -135,7 +135,7 @@
       news_h: 'Novità dalle {d}', news_close: 'Chiudi', n_executed: 'Eseguita: {t}', n_rework: 'In modifica: {t}', n_new: 'Nuova: {t}', n_version: 'Nuova versione in attesa: {t}',
       sent_h: 'Avviso inviato alle {d} a {s}', sent_all: 'le tre sessioni', sent_hint1: '1 tua risposta attende l’esecuzione. Le sessioni iniziano appena leggono l’avviso.', sent_hint: '{n} tue risposte attendono l’esecuzione. Le sessioni iniziano appena leggono l’avviso.',
       e_transition: 'Questa scheda è cambiata nel frattempo. Riaprila.', e_ping: 'Impossibile inviare l’avviso ({m}).',
-      title_h: 'Decisioni', o_all: 'Tutto', o_app: 'App', o_adm: 'Pannello', o_ads: 'Ads', ver: 'Vedi', wait_pill: 'Attende te · {n}', search_ph: 'Cerca per titolo',
+      title_h: 'Decisioni', o_all: 'Tutto', o_app: 'App', o_adm: 'Pannello', o_ads: 'Ads', o_website: 'Sito web', ver: 'Vedi', wait_pill: 'Attende te · {n}', search_ph: 'Cerca per titolo',
       loading: 'Caricamento delle decisioni…', e_conf: 'La scheda Decisioni non è ancora attiva sul server (manca la migrazione).', e_load: 'Impossibile caricare le decisioni ({n}).', retry: 'Riprova',
       col_aguarda: 'Attende te', col_decidido: 'Deciso', col_execucao: 'In corso', col_feito: 'Fatto', col_depois: 'Messo da parte', tab_aguarda: 'In attesa', tab_depois: 'Dopo',
       feito_14: '14 giorni', more: 'Mostra altri ({n})', less: 'Mostra meno', empty_col: 'Nessuna scheda qui.', empty_ses: 'Nessuna scheda della sessione {s} qui.', empty_search: 'Nessun titolo corrisponde alla ricerca.',
@@ -159,7 +159,7 @@
 
   // Board columns, left to right (spec §1). Sessions in the order of the "Ver" switch: App (main session) · Ads · Painel.
   var COLS = ['aguarda', 'decidido', 'execucao', 'feito', 'depois'];
-  var ORIGENS = ['app', 'ads', 'adm'];
+  var ORIGENS = ['app', 'ads', 'adm', 'website'];
   var DECIDED = ['aprovado', 'recusado', 'ajustar'];
   var FEITO_DAYS = 14;
   var MAX_NOTE = 4000, MAX_MSG = 4000;
@@ -763,9 +763,9 @@
   // ------------------------------------------------------------------ styles
   // The three session colours (spec §1, QD-9), for Noite (the panel's default) and Dia; tint alpha chosen so the
   // tag text keeps 4.5:1 on its tint over the card in both themes. Everything else uses the panel tokens.
-  var COLORS = ':root{--dc-app:#7DBDF2;--dc-ads:#F0A087;--dc-adm:#D9B678;--dc-app-t:rgba(125,189,242,.12);--dc-ads-t:rgba(240,160,135,.12);--dc-adm-t:rgba(217,182,120,.12)}'
-    + ':root[data-theme="light"]{--dc-app:#1D669F;--dc-ads:#A8482A;--dc-adm:#7A5A26;--dc-app-t:rgba(29,102,159,.10);--dc-ads-t:rgba(168,72,42,.10);--dc-adm-t:rgba(122,90,38,.12)}';
-  var STYLE = '.dc{color:var(--ink)}.dc-o-app{--dc-c:var(--dc-app);--dc-t:var(--dc-app-t)}.dc-o-ads{--dc-c:var(--dc-ads);--dc-t:var(--dc-ads-t)}.dc-o-adm{--dc-c:var(--dc-adm);--dc-t:var(--dc-adm-t)}'
+  var COLORS = ':root{--dc-app:#7DBDF2;--dc-ads:#F0A087;--dc-adm:#D9B678;--dc-website:#6FD0B4;--dc-app-t:rgba(125,189,242,.12);--dc-ads-t:rgba(240,160,135,.12);--dc-adm-t:rgba(217,182,120,.12);--dc-website-t:rgba(111,208,180,.12)}'
+    + ':root[data-theme="light"]{--dc-app:#1D669F;--dc-ads:#A8482A;--dc-adm:#7A5A26;--dc-website:#1C6B57;--dc-app-t:rgba(29,102,159,.10);--dc-ads-t:rgba(168,72,42,.10);--dc-adm-t:rgba(122,90,38,.12);--dc-website-t:rgba(28,107,87,.10)}';
+  var STYLE = '.dc{color:var(--ink)}.dc-o-app{--dc-c:var(--dc-app);--dc-t:var(--dc-app-t)}.dc-o-ads{--dc-c:var(--dc-ads);--dc-t:var(--dc-ads-t)}.dc-o-adm{--dc-c:var(--dc-adm);--dc-t:var(--dc-adm-t)}.dc-o-website{--dc-c:var(--dc-website);--dc-t:var(--dc-website-t)}'
     + '.dc-top{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:2px 0 6px}.dc-h1{font-size:20px;font-weight:750;color:var(--ink);margin:0 4px 0 0;text-transform:none;letter-spacing:-.01em;display:block}'
     + '.dc-wait{display:inline-flex;align-items:center;background:var(--accent);color:var(--accent-ink);font-weight:750;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}'
     + '.dc-acts{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dc-stamp{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--muted)}'

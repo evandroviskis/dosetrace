@@ -40,8 +40,8 @@ const clean = (s, max) => String(s == null ? '' : s).replace(/[^\p{L}\p{N}:.+\- 
 export function lineFor(frame, label) {
   if (!frame || frame.event !== 'broadcast' || !frame.payload || frame.payload.event !== 'decisao') return null;
   const p = frame.payload.payload || {};
-  const o = clean(p.origem || label, 3) || clean(label, 3);
-  if (p.event === 'aviso') return 'aviso ' + (clean(p.origem, 3) || 'todas') + ' ' + clean(p.at);
+  const o = clean(p.origem || label, 7) || clean(label, 7);
+  if (p.event === 'aviso') return 'aviso ' + (clean(p.origem, 7) || 'todas') + ' ' + clean(p.at);
   // Nina's inbox (Ads session, 2026-12-02) rides the ads channel with id "nina:<id>" and no card number.
   if (p.event === 'nina' || /^nina:/.test(String(p.id || ''))) return 'nina ' + o + ' mensagem ' + clean(p.id, 60) + ' ' + clean(p.at);
   const ev = { resposta: 'resposta', mensagem: 'mensagem', feito: 'feito' }[p.event];

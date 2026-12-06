@@ -14,7 +14,8 @@
  *   Groups (founder 2026-11-24): Pendentes (his turn) · Alteração em andamento (status 'alterando', set only by a
  *   Claude session while it reworks the decision; read only) · Decididas (his answer, executed ones included;
  *   item.executed = true and "executadas" is a sub-filter of it). The badge counts only pendentes.
- *   ?origem=app|adm|ads = which Claude session posted it (App · Painel admin · Publicidade, founder 2026-11-24);
+ *   ?origem=app|adm|ads|website = which Claude session posted it (App · Painel admin · Publicidade, founder 2026-11-24;
+ *   Website = the site-with-login session, card adm 111);
  *   by_origem = the same counts per origin (never filtered either).
  * GET ?id=<uuid>            → { item } with images[].url = a signed URL valid for 10 minutes (private bucket)
  * PATCH { id, status, choice?, note? }  — only these four keys; status aprovado|recusado|ajustar, or depois ("Vou fazer
@@ -49,7 +50,7 @@ const MAX_NOTE = 4000;
 const MAX_CHOICE = 300;
 const LIST_LIMIT = 500;
 const AREAS = ['app', 'painel', 'site', 'divulgacao', 'outro'];
-const ORIGENS = ['app', 'adm', 'ads'];
+const ORIGENS = ['app', 'adm', 'ads', 'website'];
 const GROUPS = ['pendentes', 'depois', 'alterando', 'decididas', 'executadas'];
 const STATUSES = ['aprovado', 'recusado', 'ajustar', 'depois', 'pendente'];
 const WRITABLE = ['id', 'status', 'choice', 'note'];
@@ -216,14 +217,14 @@ async function handler(req, res, opts) {
       const all = (Array.isArray(r.j) ? r.j : []).map(shape);
       all.sort((a, b) => (a.sort - b.sort) || (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
       const zero = () => ({ pendentes: 0, depois: 0, alterando: 0, decididas: 0, executadas: 0, total: 0 });
-      const counts = zero(), by_origem = { app: zero(), adm: zero(), ads: zero() };
+      const counts = zero(), by_origem = Object.fromEntries(ORIGENS.map((o) => [o, zero()]));
       for (const x of all) for (const c of [counts, by_origem[x.origem]]) { c[x.group]++; if (x.executed) c.executadas++; c.total++; }
       // Conversation summary per card (the table may not exist yet: then 0).
       const ms = await call(sb, '/rest/v1/founder_decision_messages?select=decision_id,author,read_at&limit=20000');
       const mc = {}, mu = {};
       if (ms.ok && Array.isArray(ms.j)) for (const m of ms.j) { mc[m.decision_id] = (mc[m.decision_id] || 0) + 1; if (m.author !== 'evandro' && !m.read_at) mu[m.decision_id] = (mu[m.decision_id] || 0) + 1; }
       const zb = () => ({ aguarda: 0, decidido: 0, execucao: 0, feito: 0, depois: 0 });
-      const board = zb(), board_by_origem = { app: zb(), adm: zb(), ads: zb() };
+      const board = zb(), board_by_origem = Object.fromEntries(ORIGENS.map((o) => [o, zb()]));
       for (const x of all) {
         x.messages_count = mc[x.id] || 0; x.unread = mu[x.id] || 0;
         x.stale = x.column === 'aguarda' && (now - Date.parse(x.created_at)) > STALE_DAYS * 864e5;
