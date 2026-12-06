@@ -32,9 +32,11 @@ function listing(lang) {
   if (!m) throw new Error(lang + ": no front matter");
   const fm = {};
   for (const line of m[1].split("\n")) { const kv = /^(\w+):\s*"(.*)"\s*$/.exec(line); if (kv) fm[kv[1]] = kv[2].replace(/\\"/g, "\""); }
-  const L = { description: m[2].trim(), keywords: fm.apple_keywords, name: fm.apple_name, subtitle: fm.apple_subtitle };
+  const L = { description: m[2].trim() + "\n\n" + (fm.apple_terms || "").replace(/\\n/g, "\n"), keywords: fm.apple_keywords, name: fm.apple_name, subtitle: fm.apple_subtitle };
   const MAX = { description: 4000, keywords: 100, name: 30, subtitle: 30 };
   for (const [k, max] of Object.entries(MAX)) { if (!L[k]) throw new Error(lang + ": missing " + k); if ([...L[k]].length > max) throw new Error(lang + ": " + k + " " + [...L[k]].length + " > " + max); }
+  // Apple 3.1.2: the subscription terms and the EULA line (apple_terms, Apple only) must be in the description.
+  if (!L.description.includes("stdeula")) throw new Error(lang + ": no EULA line (apple_terms)");
   if (/\b(Android|Google Play)\b/.test(L.description)) throw new Error(lang + ": names Android in the App Store text");
   return L;
 }

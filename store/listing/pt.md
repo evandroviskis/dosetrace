@@ -3,6 +3,7 @@ apple_name: "DoseTrace: Diário de Saúde"
 apple_subtitle: "Registro de injeções e doses"
 apple_keywords: "peptídeo,TRT,GLP-1,frasco,reconstituição,seringa,unidades,mg,ml,exame,sangue,laboratório,vacina"
 apple_promo: "Um diário de doses, não um manual. Informe a dose e o frasco: veja as unidades na seringa, registre cada aplicação, receba alertas e guarde exames. Nunca recomenda dose."
+apple_terms: "O DoseTrace Premium está disponível como assinatura com renovação automática (mensal ou anual) ou como compra vitalícia única. O pagamento é cobrado no seu ID Apple ao confirmar a compra. A assinatura é renovada automaticamente, a menos que a renovação automática seja desativada pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele quando quiser nos ajustes da conta do seu ID Apple.\n\nTermos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 play_title: "DoseTrace: Diário de Saúde"
 play_short: "Registro de injeções e doses, unidades na seringa, exames. Nunca recomenda dose."
 ---
