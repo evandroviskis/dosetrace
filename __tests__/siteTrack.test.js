@@ -127,3 +127,37 @@ test('iPhone: with a live creator code, the App Store tap copies DTCODE:<code> a
   const i18n = web('i18n.js');
   assert.strictEqual((i18n.match(/\bdl_code_auto: /g) || []).length, 6);
 });
+
+// Website session, painel-site.md CC-7 (checklist signed by the founder 2026-12-06): a creator's code that came with the
+// visit reaches the site-with-login, so "Minha conta" carries it as /app?c=CODE; without a code it stays /app.
+function fakeWin(search) {
+  const acc = { attrs: { class: 'account-btn', href: '/app' }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = String(v); } };
+  const store = () => ({ m: {}, getItem(k) { return this.m[k] || null; }, setItem(k, v) { this.m[k] = v; } });
+  const doc = {
+    referrer: '',
+    querySelectorAll(sel) { return /account-btn/.test(sel) ? [acc] : []; },
+  };
+  return {
+    acc,
+    win: {
+      document: doc, location: { search, pathname: '/', hostname: 'dosetrace.io' },
+      URLSearchParams, URL, Blob,
+      navigator: { userAgent: 'Mozilla/5.0 (Macintosh)', maxTouchPoints: 0, sendBeacon() { return true; } },
+      localStorage: store(), sessionStorage: store(),
+    },
+  };
+}
+
+test('CC-7: with ?c= on the visit, "Minha conta" goes to /app?c=CODE; with nothing or a bad value it stays /app', () => {
+  let f = fakeWin('?c=ana-ig');
+  T.start(f.win);
+  assert.strictEqual(f.acc.attrs.href, '/app?c=ANA-IG');
+  f = fakeWin('?code=Bia7');
+  T.start(f.win);
+  assert.strictEqual(f.acc.attrs.href, '/app?c=BIA7');
+  for (const s of ['', '?src=tiktok', '?c=%3Cscript%3E', '?c=' + 'x'.repeat(40)]) {
+    f = fakeWin(s);
+    T.start(f.win);
+    assert.strictEqual(f.acc.attrs.href, '/app', s);
+  }
+});

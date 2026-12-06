@@ -123,6 +123,14 @@
       a.addEventListener('click', function () { send(isIos ? 'click_ios' : 'click_android'); });
     });
 
+    /* Website session, painel-site.md CC-7: the creator's code of this visit goes with "Minha conta" to the
+       site-with-login, which records it like the app (source "link"). o.creator is already cleaned to [a-z0-9_-]. */
+    if (o.creator) {
+      doc.querySelectorAll('a.account-btn[href="/app"]').forEach(function (a) {
+        a.setAttribute('href', '/app?c=' + encodeURIComponent(o.creator.toUpperCase()));
+      });
+    }
+
     return {
       page: page, origin: o, device: dev, counting: on,
       setCode: function (code) {
