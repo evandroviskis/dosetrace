@@ -71,3 +71,15 @@ test('site PDF and plan claims: no "for your doctor", 3 AI scans a month, Premiu
   assert.equal(staticText('prem_4'), D.en.prem_4);
   assert.equal(staticText('f6_d'), D.en.f6_d, 'the static English matches i18n.js');
 });
+
+// Ads card 101 A (pecas-2026-12-05/site-101-duas-frases.md): "never shared" says only what the policy says (not with
+// advertisers; the app needs its server and the AI reading), and the affiliates page drops "take to a doctor".
+test('site sharing claim matches the policy ("with advertisers") and the affiliates page never says "take to a doctor"', () => {
+  const D = dict();
+  const ADV = { en: /advertisers/, es: /anunciantes/, pt: /anunciantes/, fr: /annonceurs/, de: /Werbetreibende/, it: /inserzionisti/ };
+  for (const l of LANGS) for (const k of ['f6_d', 'priv_c3', 'q2_a']) assert.match(D[l][k], ADV[l], l + ' ' + k);
+  for (const k of ['f6_d', 'priv_c3', 'q2_a']) assert.match(String(staticText(k)), /advertisers/, 'index.html ' + k);
+  const div = read('web/divulgadores.html');
+  assert.doesNotMatch(div, /levar ao médico|take to a doctor|llevar al médico|montrer au médecin|Arztbesuch|portare al medico/);
+  for (const w of ['guardar ou compartilhar', 'keep or share', 'guardar o compartir', 'garder ou à partager', 'Aufbewahren oder Teilen', 'conservare o condividere']) assert.ok(div.includes(w), w);
+});
