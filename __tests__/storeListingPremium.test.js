@@ -22,7 +22,9 @@ test('every listing marks the lab charts, PDF export, AI food log and reality ch
     assert.doesNotMatch(exportLine, /PDF\/CSV/, `${l}: PDF export is not sold as free`);
     assert.match(exportLine, /PDF[^()]*: ?Premium/, `${l}: PDF export marked Premium`);
     assert.ok((s.match(/Premium\)/g) || []).length >= 4, `${l}: food log and reality check say "then Premium"`);
-    assert.ok(s.length <= 4000 + 400, `${l}: body still fits the Play 4000 limit (front matter excluded)`);
+    // The Play body only (after the front matter, which since 2026-12-05 also holds the Apple-only apple_terms).
+    const playBody = s.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+    assert.ok([...playBody].length <= 4000, `${l}: body still fits the Play 4000 limit (front matter excluded)`);
   }
 });
 
