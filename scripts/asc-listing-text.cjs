@@ -73,7 +73,8 @@ async function patch(kind, id, attrs, label) {
     for (const loc of il.b.data) {
       const lang = LOC[loc.attributes.locale]; if (!lang) continue;
       const L = listing(lang); const attrs = {};
-      if (loc.attributes.name !== L.name) attrs.name = L.name;
+      // The App Store name changes only with --with-name: item 77 / panel 278f5d37 approved the subtitle, not the name.
+      if (process.argv.includes("--with-name") && loc.attributes.name !== L.name) attrs.name = L.name;
       if (loc.attributes.subtitle !== L.subtitle) attrs.subtitle = L.subtitle;
       console.log("app info " + loc.attributes.locale + ": " + (Object.keys(attrs).length ? "CHANGE " + Object.keys(attrs).join(", ") : "already current"));
       if (COMMIT && Object.keys(attrs).length) await patch("appInfoLocalizations", loc.id, attrs, "app info " + loc.attributes.locale);
