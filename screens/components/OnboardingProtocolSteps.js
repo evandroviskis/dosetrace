@@ -427,7 +427,7 @@ function PreparingCard({ s, c, t }) {
     <View style={[s.card, s.prepCard]}>
       <SyringeScale units={0} size={100} width={260} />
       <View style={s.inline}>
-        <WholeWordText style={s.prepTitle}>{t('ob_ready_prep_title')}</WholeWordText>
+        <WholeWordText style={s.prepTitleInline}>{t('ob_ready_prep_title')}</WholeWordText>
         <View style={s.dots}>{[0, 1, 2].map((i) => <Dot key={i} c={c} i={i} />)}</View>
       </View>
       <WholeWordText style={s.rowSub}>{t('ob_ready_prep_body')}</WholeWordText>
@@ -505,7 +505,9 @@ function makeStyles(c) {
     sumValue: { fontSize: 17, lineHeight: 22, color: c.ink, fontWeight: '600' },
     prepCard: { paddingVertical: 16, gap: 10, borderColor: c.data, borderWidth: 1.5 },
     prepTitle: { fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.ink },
-    dots: { flexDirection: 'row', gap: 5, alignItems: 'center' },
+    // In a row with the loading dots: it shrinks and wraps, so the dots stay inside the card (German, largest text).
+    prepTitleInline: { fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.ink, flexShrink: 1 },
+    dots: { flexDirection: 'row', gap: 5, alignItems: 'center', flexShrink: 0 },
   };
 }
 

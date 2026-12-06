@@ -501,8 +501,9 @@ const makeStyles = (c) => StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingHorizontal: 16, gap: 8 },
   navSide: { flex: 1, minWidth: 64, minHeight: 44, justifyContent: 'center' }, // A-134: shares the room the title leaves
   navBack: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 6 },
-  navBackText: { fontSize: 17, color: c.ink },
-  navTitle: { flexShrink: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: c.ink },
+  // Largest text, German, 411 dp wide: the label stays inside its side and the title leaves room for both (they overlapped).
+  navBackText: { fontSize: 17, color: c.ink, flexShrink: 1 },
+  navTitle: { flexShrink: 1, maxWidth: '60%', textAlign: 'center', fontSize: 17, fontWeight: '600', color: c.ink },
   content: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 8, gap: 24 },
 
   hero: { gap: 10, alignItems: 'center' },
