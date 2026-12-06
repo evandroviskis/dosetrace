@@ -198,6 +198,11 @@ test('SEO-14 the Google verification file is at the root, unchanged, and not a p
   assert.equal(read(F), 'google-site-verification: ' + F);
   assert.ok(!publicHtml().includes(F), 'not a page');
   assert.doesNotMatch(read('sitemap.xml'), /google[0-9a-f]{16}/);
+  // The HTML-tag method too (the file sits behind the cleanUrls 308), on the home page only.
+  const TAG = '<meta name="google-site-verification" content="5ewwQwRaI2DKVmJF5dshSAt3JG5oWFsxF3Bi7zIbw2M" />';
+  const home = read('index.html');
+  assert.equal(home.split(TAG).length, 2, 'once on the home page');
+  assert.ok(home.indexOf(TAG) < home.indexOf('</head>'), 'in the head');
 });
 
 // Ads session check 2026-12-06 (ads card 104, recommendation A; same rule as app 233): the site never says
