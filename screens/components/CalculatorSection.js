@@ -1756,7 +1756,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // daily burn becomes Measured, from the user's own weigh-ins and food log.
   const rcHead = (
     <View style={s.rowC}>
-      <FeatureIcon name="type_glp1" size={22} color={colors.ink2} />
+      <FeatureIcon name="calc_trend" size={22} color={colors.ink2} />
       <WholeWordText style={[s.title, s.grow]}>{t('cal_rc_title')}</WholeWordText>
       {!rcAllowed ? <WholeWordText style={s.otag}>{t('paywall_premium')}</WholeWordText> : null}
     </View>

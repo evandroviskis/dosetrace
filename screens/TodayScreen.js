@@ -1957,7 +1957,7 @@ export default function TodayScreen() {
         : kind === 'ready' ? t('today_alert_rc_ready')
         : t('today_alert_rc_when').replace('{date}', formatDate(remind, language, 'dayMonth'));
       if (todayShowsCheckAlert(kind)) list.push({
-        id: 'reality_check', iconName: 'type_glp1', due: kind !== 'when',
+        id: 'reality_check', iconName: 'calc_trend', due: kind !== 'when',
         title: t('today_alert_rc_title'),
         body,
         // Lands on the reality check itself: Progress, scrolled to its card (pre-build pass m6).

@@ -31,10 +31,10 @@ test('part 2: the Dose accumulation tile icon is the prototype\'s loose curve (J
   assert.match(read('screens/components/DashTile.js'), /<FeatureIcon name=\{icon\} size=\{22\} color=\{iconColor \|\| colors\.ink2\} \/>/);
 });
 
-test('part 8: the Reality check title icon is the balance scale (prototype JX.scale), not three bars', () => {
+test('part 8: the Reality check title icon is the Progress trend (founder 2026-12-06, 37a6cb25, replaces the prototype balance scale, which is the GLP-1 mark), not three bars', () => {
   const src = read('screens/components/CalculatorSection.js');
   const head = src.match(/const rcHead = \(([\s\S]*?)\n  \);/)[1];
-  assert.match(head, /<FeatureIcon name="type_glp1" size=\{22\} color=\{colors\.ink2\} \/>/, 'the set\'s balance scale (also the Today reality-check alert)');
+  assert.match(head, /<FeatureIcon name="calc_trend" size=\{22\} color=\{colors\.ink2\} \/>/, 'the Progress trend icon (also the Today reality-check alert)');
   assert.doesNotMatch(head, /calc_bars/);
 });
 
