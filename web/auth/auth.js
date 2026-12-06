@@ -39,6 +39,7 @@
       reset_pw_done_title: 'Senha atualizada',
       web_reset_done_msg: 'Abra o DoseTrace e entre com seu e-mail e a nova senha.',
       web_open_app: 'Abrir o DoseTrace',
+      web_open_panel: 'Entrar no painel',
       auth_link_failed_title: 'Link expirado',
       link_new_body_unknown: 'Este link expirou ou já foi usado. Digite seu e-mail para receber um novo.',
       onboarding_email: 'E-mail',
@@ -81,6 +82,7 @@
       reset_pw_done_title: 'Password updated',
       web_reset_done_msg: 'Open DoseTrace and sign in with your email and new password.',
       web_open_app: 'Open DoseTrace',
+      web_open_panel: 'Open the dashboard',
       auth_link_failed_title: 'Link expired',
       link_new_body_unknown: 'This link has expired or has already been used. Enter your email to get a new one.',
       onboarding_email: 'Email address',
@@ -123,6 +125,7 @@
       reset_pw_done_title: 'Contraseña actualizada',
       web_reset_done_msg: 'Abre DoseTrace e inicia sesión con tu correo y la nueva contraseña.',
       web_open_app: 'Abrir DoseTrace',
+      web_open_panel: 'Entrar al panel',
       auth_link_failed_title: 'Enlace caducado',
       link_new_body_unknown: 'Este enlace ha caducado o ya se ha usado. Escribe tu correo para recibir uno nuevo.',
       onboarding_email: 'Correo electrónico',
@@ -165,6 +168,7 @@
       reset_pw_done_title: 'Mot de passe mis à jour',
       web_reset_done_msg: 'Ouvrez DoseTrace et connectez-vous avec votre e-mail et le nouveau mot de passe.',
       web_open_app: 'Ouvrir DoseTrace',
+      web_open_panel: 'Ouvrir le tableau de bord',
       auth_link_failed_title: 'Lien expiré',
       link_new_body_unknown: 'Ce lien a expiré ou a déjà été utilisé. Saisissez votre e-mail pour en recevoir un nouveau.',
       onboarding_email: 'Adresse e-mail',
@@ -207,6 +211,7 @@
       reset_pw_done_title: 'Passwort aktualisiert',
       web_reset_done_msg: 'Öffne DoseTrace und melde dich mit deiner E-Mail-Adresse und dem neuen Passwort an.',
       web_open_app: 'DoseTrace öffnen',
+      web_open_panel: 'Zum Dashboard',
       auth_link_failed_title: 'Link abgelaufen',
       link_new_body_unknown: 'Dieser Link ist abgelaufen oder wurde bereits verwendet. Gib deine E-Mail-Adresse ein, um einen neuen zu erhalten.',
       onboarding_email: 'E-Mail-Adresse',
@@ -249,6 +254,7 @@
       reset_pw_done_title: 'Password aggiornata',
       web_reset_done_msg: 'Apri DoseTrace e accedi con la tua email e la nuova password.',
       web_open_app: 'Apri DoseTrace',
+      web_open_panel: 'Apri la dashboard',
       auth_link_failed_title: 'Link scaduto',
       link_new_body_unknown: 'Questo link è scaduto o è già stato usato. Inserisci la tua email per riceverne uno nuovo.',
       onboarding_email: 'Indirizzo email',
@@ -520,6 +526,12 @@
           setBusy(go, false);
           if (r.ok) {
             tokenHash = '';
+            // Website session, painel-site.md CC-6: an account created on the website (signup_source 'web', set only
+            // by the website sign-up) also gets "Entrar no painel"; an account made in the app keeps today's page.
+            var meta = (r.body.user && r.body.user.user_metadata) || {};
+            var web = meta.signup_source === 'web';
+            $('c2-panel').hidden = !web;
+            $('c2-open').setAttribute('class', web ? 'btn sec2' : 'btn'); // the panel is the main way; the app button is the outlined one
             show('c2');
             if (r.body.access_token) return signOut(r.body.access_token);
             return;

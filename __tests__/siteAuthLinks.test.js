@@ -377,6 +377,48 @@ for (const type of ['email', 'signup']) {
   });
 }
 
+// AL-10 (Website session, spec painel-site.md CC-6, checklist signed by the founder 2026-12-06): an account created on
+// the website (user_metadata.signup_source === 'web', set only by the website sign-up) ends the confirmation with
+// "Entrar no painel" to /app; an account made in the app keeps today's page.
+const PANEL = { pt: 'Entrar no painel', en: 'Open the dashboard', es: 'Entrar al panel', fr: 'Ouvrir le tableau de bord', de: 'Zum Dashboard', it: 'Apri la dashboard' };
+const verifyWith = (meta) => ({ status: 200, body: { access_token: 'AT-123', token_type: 'bearer', user: { email: 'teste@exemplo.com', user_metadata: meta } } });
+
+test('AL-10: a website sign-up gets "Entrar no painel" to /app after the confirmation; the app buttons stay', async () => {
+  const p = load('confirm.html', '/auth/confirm?token_hash=th_w&type=signup', {
+    routes: { 'POST /auth/v1/verify': verifyWith({ signup_source: 'web' }), 'POST /auth/v1/logout': { status: 204 } },
+  });
+  assert.equal(p.el('c2-panel').hidden, true, 'hidden before the confirmation');
+  await p.click('c1-go');
+  assert.equal(p.screen(), 'c2');
+  const b = p.el('c2-panel');
+  assert.equal(b.hidden, false);
+  assert.equal(b.textContent, 'Entrar no painel');
+  assert.equal(b.attrs.href, '/app');
+  assert.equal(p.el('c2-open').getAttribute('class'), 'btn sec2', 'the app button becomes the outlined one');
+  assert.deepEqual(p.calls.map((c) => c.key), ['POST /auth/v1/verify', 'POST /auth/v1/logout']);
+  const html = read('auth/confirm.html');
+  const c2 = html.match(/<section id="c2"[\s\S]*?<\/section>/)[0];
+  assert.ok(c2.indexOf('id="c2-panel"') < c2.indexOf('id="c2-open"') && c2.includes('class="stores"'), 'panel button first, then the app button and the stores');
+  assert.doesNotMatch(c2.match(/<a[^>]*id="c2-panel"[^>]*>/)[0], /target=|data-phone|data-desktop/, 'same tab, phone and computer');
+});
+
+for (const meta of [undefined, {}, { signup_source: 'app' }, { signup_source: 'WEB' }]) {
+  test('AL-10: an account not made on the website keeps today\'s page (user_metadata ' + JSON.stringify(meta) + ')', async () => {
+    const p = load('confirm.html', '/auth/confirm?token_hash=th_a&type=email', {
+      routes: { 'POST /auth/v1/verify': verifyWith(meta), 'POST /auth/v1/logout': { status: 204 } },
+    });
+    await p.click('c1-go');
+    assert.equal(p.screen(), 'c2');
+    assert.equal(p.el('c2-panel').hidden, true);
+    assert.equal(p.el('c2-open').getAttribute('class'), 'btn');
+  });
+}
+
+test('AL-10: "Entrar no painel" in the six languages (Website session wording)', () => {
+  const S = load('confirm.html', '/auth/confirm').S;
+  for (const [l, v] of Object.entries(PANEL)) assert.equal(S[l].web_open_panel, v, l);
+});
+
 test('AL-5: confirm with an expired link shows c3; with no token shows c3 without a call', async () => {
   const p = load('confirm.html', '/auth/confirm?token_hash=th_x&type=email', {
     routes: { 'POST /auth/v1/verify': { status: 403, body: { error_code: 'otp_expired' } } },
