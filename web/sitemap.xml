@@ -12,9 +12,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dosetrace.io/" />
   </url>
   <url>
-    <loc>https://dosetrace.io/about-outcom-help-and-limits</loc>
-  </url>
-  <url>
     <loc>https://dosetrace.io/affiliates</loc>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://dosetrace.io/divulgadores" />
     <xhtml:link rel="alternate" hreflang="en" href="https://dosetrace.io/affiliates" />
@@ -95,7 +92,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://dosetrace.io/download" />
   </url>
   <url>
-    <loc>https://dosetrace.io/how-a-lab-marker-is-charted-over-time</loc>
+    <loc>https://dosetrace.io/help-and-limits</loc>
   </url>
   <url>
     <loc>https://dosetrace.io/how-do-i-log-a-vaccine</loc>
@@ -120,18 +117,6 @@
   </url>
   <url>
     <loc>https://dosetrace.io/how-is-half-of-a-tablet-calculated</loc>
-  </url>
-  <url>
-    <loc>https://dosetrace.io/how-to-calculate-a-tablet-fraction</loc>
-  </url>
-  <url>
-    <loc>https://dosetrace.io/how-to-calculate-reconstitution-concentration</loc>
-  </url>
-  <url>
-    <loc>https://dosetrace.io/how-to-convert-mcg-and-mg</loc>
-  </url>
-  <url>
-    <loc>https://dosetrace.io/how-to-convert-mg-to-ml-for-a-syringe</loc>
   </url>
   <url>
     <loc>https://dosetrace.io/is-250-mcg-the-same-as-250-mg</loc>

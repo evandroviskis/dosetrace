@@ -44,7 +44,7 @@ const attr = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#
 test('SEO-2 every public page, llms.txt and the arithmetic-page scripts avoid "calculator" and "does the math"', () => {
   const WORD = /\b(calculators?|calculadoras?|calculatrices?|calculateurs?|\w*rechner\w*|calcolator[ei]|calcolatric[ei])\b/i;
   const MATH = /syringe math|does the math|run the numbers|logs and calculates|calculates with|faz as contas|hace las cuentas|fait les calculs|fa i calcoli/i;
-  for (const f of [...publicHtml(), 'llms.txt', 'calc-ui.js', 'calc-math.js']) {
+  for (const f of [...publicHtml(), 'llms.txt']) {
     const t = read(f).replace(/<script type="application\/ld\+json">/g, '<script>');
     const w = t.match(WORD); assert.equal(w, null, f + ': ' + (w && w[0]));
     const m = t.match(MATH); assert.equal(m, null, f + ': ' + (m && m[0]));
@@ -56,7 +56,7 @@ test('SEO-3 the PR 3 pages say the PDF is to keep or share and call DoseTrace a 
     assert.doesNotMatch(read(f), /clinician|for your doctor|journal and calculator/i, f);
   }
   assert.match(read('how-dosetrace-keeps-a-dose-history.html'), /PDF[^.]*to keep or share/);
-  assert.match(read('about-outcom-help-and-limits.html'), /a personal journal for iPhone and Android/);
+  assert.match(read('help-and-limits.html'), /a personal journal for iPhone and Android/);
 });
 
 test('SEO-4 every public page has one absolute canonical equal to its own address (the partner page uses its hreflang pair)', () => {
@@ -169,4 +169,24 @@ test('SEO-10 the home JSON-LD names Outcom with the real logo, never a rating or
   assert.ok(fs.existsSync(path.join(WEB, 'assets/logo/dosetrace-drop.png')));
   assert.doesNotMatch(html, /aggregateRating|ratingValue|reviewCount/);
   for (const f of publicHtml()) assert.doesNotMatch(read(f), /nosnippet|max-snippet/, f + ': keeps the page in AI answers');
+});
+
+// Founder card adm 114 A ("114a", 2026-12-06): no page that does the syringe math on the site, one page per question
+// (the lab-marker pair merged into the guide), no sentences written for a reviewer; and website b5cae98e: the pages
+// do not put Outcom forward (the company stays in the footer and the policy only, as the law asks).
+test('SEO-11 (adm 114 A) no math pages, one page per question, no reviewer filler, Outcom only in the footer', () => {
+  const GONE = ['how-to-convert-mg-to-ml-for-a-syringe', 'how-to-calculate-reconstitution-concentration', 'how-to-convert-mcg-and-mg',
+    'how-to-calculate-a-tablet-fraction', 'how-a-lab-marker-is-charted-over-time', 'about-outcom-help-and-limits'];
+  for (const g of GONE) assert.equal(fs.existsSync(path.join(WEB, g + '.html')), false, g);
+  for (const f of ['calc-math.js', 'calc-ui.js']) assert.equal(fs.existsSync(path.join(WEB, f)), false, f);
+  assert.ok(fs.existsSync(path.join(WEB, 'help-and-limits.html')));
+  const FILLER = /already published on this site|does not publish a Premium price|not on this page yet|Nothing is shown in its place|home page says the same thing|does arithmetic only|arithmetic pages|Who publishes DoseTrace/i;
+  for (const f of [...publicHtml(), 'llms.txt']) {
+    const t = read(f);
+    for (const g of GONE) assert.ok(!t.includes('/' + g + '"') && !t.includes('/' + g + ')'), f + ' links to ' + g);
+    assert.doesNotMatch(t, /calc-math\.js|calc-ui\.js/, f);
+    const m = t.match(FILLER); assert.equal(m, null, f + ': ' + (m && m[0]));
+    const main = (t.match(/<main[\s\S]*?<\/main>/) || [''])[0];
+    if (f !== 'privacy-policy.html') assert.doesNotMatch(main, /Outcom/, f + ': Outcom in the page body (the policy names it by law)');
+  }
 });
