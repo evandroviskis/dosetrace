@@ -25,7 +25,7 @@ function walk(dir, acc) {
 }
 function publicHtml() {
   return walk(WEB, []).map((a) => path.relative(WEB, a).split(path.sep).join('/'))
-    .filter((r) => r.endsWith('.html') && r !== 'adm.html' && !/^(auth|criador)\//.test(r));
+    .filter((r) => r.endsWith('.html') && r !== 'adm.html' && !/^(auth|criador)\//.test(r) && !/^google[0-9a-f]{16}\.html$/.test(r));
 }
 function address(rel) {
   const p = rel.replace(/\.html$/, '').replace(/(^|\/)index$/, '');
@@ -189,4 +189,13 @@ test('SEO-11 (adm 114 A) no math pages, one page per question, no reviewer fille
     const main = (t.match(/<main[\s\S]*?<\/main>/) || [''])[0];
     if (f !== 'privacy-policy.html') assert.doesNotMatch(main, /Outcom/, f + ': Outcom in the page body (the policy names it by law)');
   }
+});
+
+// Search Console (website 4be4784f A, card adm 117): Google's ownership file sits at the site root, exactly as
+// Google gave it (one line), and stays out of the sitemap and the canonical step (it is not a page).
+test('SEO-14 the Google verification file is at the root, unchanged, and not a public page', () => {
+  const F = 'googlea5789debf7f1489f.html';
+  assert.equal(read(F), 'google-site-verification: ' + F);
+  assert.ok(!publicHtml().includes(F), 'not a page');
+  assert.doesNotMatch(read('sitemap.xml'), /google[0-9a-f]{16}/);
 });

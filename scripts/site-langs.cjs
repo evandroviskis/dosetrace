@@ -42,7 +42,7 @@ function walk(dir, acc) {
 }
 function publicHtml() {
   return walk(WEB, []).map((a) => path.relative(WEB, a).split(path.sep).join('/'))
-    .filter((r) => r.endsWith('.html') && r !== 'adm.html' && !/^(auth|criador)\//.test(r)).sort();
+    .filter((r) => r.endsWith('.html') && r !== 'adm.html' && !/^(auth|criador)\//.test(r) && !/^google[0-9a-f]{16}\.html$/.test(r)).sort();
 }
 function address(rel) {
   return SITE + '/' + rel.replace(/\.html$/, '').replace(/(^|\/)index$/, '');

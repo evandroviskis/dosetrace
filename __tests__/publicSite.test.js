@@ -34,6 +34,7 @@ function publicHtml() {
     const rel = path.relative(WEB, abs).split(path.sep).join('/');
     if (!rel.endsWith('.html')) return false;
     if (rel === 'adm.html' || rel.startsWith('auth/') || rel.startsWith('criador/')) return false;
+    if (/^google[0-9a-f]{16}\.html$/.test(rel)) return false; // Search Console ownership file, not a page
     return true;
   }).map((abs) => path.relative(WEB, abs).split(path.sep).join('/'));
 }
