@@ -237,3 +237,13 @@ test('new guide and tutorial pages are public, limited, and free of banned terms
   assert.ok(home.includes('/help-and-limits'));
   assert.ok(home.includes('id="guides-nav"'));
 });
+
+// Measured in the browser 2026-12-06 (Site SEO review): the live site's menu covered the logo from 821 to 960 px.
+// Fix (cherry-picked from 69b1feb2 without the "Minha conta" rule, which waits for card adm 113): the logo never
+// shrinks and the section links hide below 1040 px.
+test('the menu never covers the logo between the phone and the wide computer layouts', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'styles.css'), 'utf8');
+  assert.match(css, /\.nav \.brand \{ flex-shrink: 0; \}/);
+  assert.match(css, /@media \(max-width: 1040px\) \{ \.nav-links \{ display: none; \} \}/);
+  assert.doesNotMatch(css, /@media \(max-width: 820px\) \{ \.nav-links/);
+});
