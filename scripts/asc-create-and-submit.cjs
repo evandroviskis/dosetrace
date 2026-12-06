@@ -75,12 +75,15 @@ function die(step, r) {
 
 // OD-11 (founder 2026-10-30): the App Review notes say the demo account is used on one device at a time.
 const ONE_DEVICE_NOTE = 'The demo account is meant for one device at a time: DoseTrace keeps an account active on one phone, so signing in on a second device moves the account there and the first device shows a notice. Please use it on a single device during the review.';
-function withOneDeviceNote(notes) {
+// Council 1.3.2 (release engineer; founder 232): the code field records the referring creator and unlocks nothing (3.1.1).
+const REFERRAL_NOTE = 'New in 1.3.2: the optional code field on the paywall and in Settings only records which content creator referred the person. It unlocks nothing: no discount, no free period and no feature. Every purchase goes through Apple In-App Purchase.';
+function withNote(notes, note) {
   const n = notes || '';
-  if (n.includes(ONE_DEVICE_NOTE)) return n;
+  if (n.includes(note)) return n;
   const i = n.lastIndexOf('\n\nThank you,');
-  return i >= 0 ? n.slice(0, i) + '\n\n' + ONE_DEVICE_NOTE + n.slice(i) : (n ? n + '\n\n' : '') + ONE_DEVICE_NOTE;
+  return i >= 0 ? n.slice(0, i) + '\n\n' + note + n.slice(i) : (n ? n + '\n\n' : '') + note;
 }
+const withOneDeviceNote = (notes) => withNote(notes, ONE_DEVICE_NOTE);
 async function reviewDetail(versionId) {
   const d = await get(`/v1/appStoreVersions/${versionId}/appStoreReviewDetail`);
   return d.s < 300 ? d.b.data : null;
@@ -254,11 +257,11 @@ async function screenshotReport(versionId, label) {
   // 5b. OD-11: the one-device sentence in the App Review notes (the detail is carried over from the last version)
   const rd = await reviewDetail(versionId);
   if (!rd) { console.error('\n✖ no App Review detail on this version: set the demo account and notes on the website first'); process.exit(1); }
-  const notes = withOneDeviceNote(rd.attributes.notes);
+  const notes = withNote(withNote(rd.attributes.notes, ONE_DEVICE_NOTE), REFERRAL_NOTE);
   if (notes !== (rd.attributes.notes || '')) {
     const up = await write('PATCH', `/v1/appStoreReviewDetails/${rd.id}`, { data: { type: 'appStoreReviewDetails', id: rd.id, attributes: { notes } } });
     if (up.s >= 300) die('review notes (OD-11)', up);
-    console.log('review notes: one-device sentence added');
+    console.log('review notes: one-device and referral-code sentences present');
   }
 
   // 6. read everything back; never submit on a mismatch
