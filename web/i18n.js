@@ -336,10 +336,11 @@
     var base = null;
     try { var s = localStorage.getItem('dt-lang'); if (s && DICT[s]) base = s; } catch (e) {}
     if (!base) { var n = (navigator.language || 'en').slice(0, 2).toLowerCase(); base = DICT[n] ? n : 'en'; }
-    /* The partner program page exists in Portuguese (/divulgadores) and English (/affiliates): the address decides.
-       data-page-lang="pt" shows Portuguese; "intl" keeps the visitor's language unless it is Portuguese. */
+    /* The address decides when the page has one per language: /pt, /es, /fr, /de, /it (static pages made by
+       scripts/site-langs.cjs) and the partner page (/divulgadores Portuguese, /affiliates English) carry
+       data-page-lang="<code>"; "intl" keeps the visitor's language unless it is Portuguese. */
     var page = document.documentElement.getAttribute && document.documentElement.getAttribute('data-page-lang');
-    if (page === 'pt') return 'pt';
+    if (page && DICT[page]) return page;
     if (page === 'intl' && base === 'pt') return 'en';
     return base;
   }
@@ -365,6 +366,16 @@
     try { localStorage.setItem('dt-lang', code); } catch (e) {}
   }
 
+  /* The page's own address in another language, from its hreflang links (path only, so a preview stays on its
+     host); null when the page has no address per language and the language changes in place. */
+  function langPath(code) {
+    var want = pick(code).html, links = document.querySelectorAll('link[rel="alternate"][hreflang]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].getAttribute('hreflang') === want) return links[i].getAttribute('href').replace(/^https?:\/\/[^\/]+/, '') || '/';
+    }
+    return null;
+  }
+
   function initSwitcher() {
     var wrap = document.getElementById('lang'); if (!wrap) return;
     var btn = wrap.querySelector('.lang-btn'), menu = wrap.querySelector('.lang-menu');
@@ -376,7 +387,13 @@
     });
     menu.querySelectorAll('[data-lang]').forEach(function (b) {
       b.addEventListener('click', function () {
-        apply(b.getAttribute('data-lang'));
+        var code = b.getAttribute('data-lang'), to = langPath(code);
+        if (to && to !== location.pathname) {
+          try { localStorage.setItem('dt-lang', code); } catch (e) {}
+          location.href = to + (location.search || '') + (location.hash || '');
+          return;
+        }
+        apply(code);
         menu.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', 'false');
       });
     });

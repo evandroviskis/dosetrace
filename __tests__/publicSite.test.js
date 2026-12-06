@@ -34,14 +34,14 @@ function publicHtml() {
   return walk(WEB, []).filter((abs) => {
     const rel = path.relative(WEB, abs).split(path.sep).join('/');
     if (!rel.endsWith('.html')) return false;
-    if (rel === 'adm.html' || rel.startsWith('auth/')) return false;
+    if (rel === 'adm.html' || rel.startsWith('auth/') || rel.startsWith('criador/')) return false;
     return true;
   }).map((abs) => path.relative(WEB, abs).split(path.sep).join('/'));
 }
 
 function canonical(rel) {
-  if (rel === 'index.html') return 'https://dosetrace.io/';
-  return 'https://dosetrace.io/' + rel.replace(/\.html$/, '');
+  // Site SEO (docs/specs/site-seo.md): the language folders serve /pt, /es... from <code>/index.html.
+  return 'https://dosetrace.io/' + rel.replace(/\.html$/, '').replace(/(^|\/)index$/, '');
 }
 
 function jsonLdBlocks(html) {
@@ -101,7 +101,8 @@ test('sitemap lists exactly the public html pages and skips admin and auth', () 
   assert.equal(pages.some((rel) => rel.startsWith('auth/')), false);
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.slice().sort(), pages.map(canonical).sort());
+  // /affiliates is the English address of divulgadores.html (vercel.json rewrite).
+  assert.deepEqual(locs.slice().sort(), pages.map(canonical).concat('https://dosetrace.io/affiliates').sort());
   assert.equal(/\/adm(?:\.|\/|<)/.test(xml), false);
   assert.equal(xml.includes('/auth'), false);
   const calculators = pages.filter((rel) => rel.startsWith('how-to-'));
@@ -181,7 +182,7 @@ test('homepage JSON-LD is free DoseTrace from Outcom, without ratings or a Premi
   collect(blocks[0], 'price', prices);
   assert.deepEqual(prices, ['0']);
   assertClean('json-ld', JSON.stringify(blocks[0]).replace(/injectables/g, 'products'));
-  const nav = html.slice(html.indexOf('id="calculators-nav"'), html.indexOf('f_getapp'));
+  const nav = html.slice(html.indexOf('id="arithmetic-nav"'), html.indexOf('f_getapp'));
   for (const href of [
     '/how-to-convert-mg-to-ml-for-a-syringe',
     '/how-to-calculate-reconstitution-concentration',
@@ -262,7 +263,7 @@ test('calculator pages keep the safety text, real store links, and public routes
 });
 
 test('new guide and tutorial pages are public, limited, and free of banned terms', () => {
-  const LIMITS = 'DoseTrace calculates with the numbers you type. It does not choose a dose, does not interpret a lab result, and does not check drug interactions. It is for your own records, not a clinical tool for treating patients.';
+  const LIMITS = 'DoseTrace does arithmetic only with the numbers you type. It does not choose a dose, does not interpret a lab result, and does not check drug interactions. It is for your own records, not a clinical tool for treating patients.';
   const TODO = '<!-- TODO: real Demo screenshot coming from Claude -->';
   const extraBanned = [/tirzepatide/i, /\bbpc\b/i, /glp-?1/i, /semaglutide/i, /compared with other apps/i];
   const pages = [

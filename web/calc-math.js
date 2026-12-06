@@ -8,7 +8,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var PRESCRIBER = 'Your dose comes from your prescriber. This page only calculates with the numbers you type. It does not recommend a dose, diagnose, or interpret a lab result.';
+  var PRESCRIBER = 'Your dose comes from your prescriber. This page only does arithmetic with the numbers you type. It does not recommend a dose, diagnose, or interpret a lab result.';
   var SELF_USE = 'DoseTrace is for your own records. It is not for a healthcare professional dosing a patient.';
   var TABLET_NOTICE = 'This is arithmetic only. It does not mean this tablet, or any particular tablet, is suitable for splitting. Check with your prescriber or pharmacist. Do not split extended-release, enteric-coated, or other tablets that are not suitable for splitting.';
   var SYRINGE_CALIBRATION = 'Insulin-syringe units depend on the calibration printed on that syringe. U-100 means 100 units = 1 mL. U-40 means 40 units = 1 mL. Those counts are not interchangeable.';
@@ -194,7 +194,7 @@
       return 'Enter a number greater than zero. Division by zero is not performed.';
     }
     if (code === 'empty' || code === 'zero' || code === 'negative') return 'Enter a number greater than zero.';
-    return 'That entry is not a number this calculator can use. Use digits, with a dot or a comma as the decimal point.';
+    return 'That entry is not a number this page can use. Use digits, with a dot or a comma as the decimal point.';
   }
 
   function bad(field, code) {

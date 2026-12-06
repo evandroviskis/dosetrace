@@ -1,4 +1,4 @@
-/* Wires a calculator form to DoseTraceCalc. Text only; no dose advice. */
+/* Wires an arithmetic form to DoseTraceCalc. Text only; no dose advice. */
 (function () {
   'use strict';
   var calc = window.DoseTraceCalc;
@@ -106,7 +106,7 @@
         desiredUnit: val('desiredUnit')
       });
     }
-    return { ok: false, field: 'form', message: 'This calculator is not available.' };
+    return { ok: false, field: 'form', message: 'This page is not available.' };
   }
 
   function calculate() {

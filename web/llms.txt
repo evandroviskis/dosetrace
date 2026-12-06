@@ -1,13 +1,13 @@
 # DoseTrace
 
-> DoseTrace is a free personal journal and arithmetic calculator for iPhone and Android, published by Outcom. It records what you enter. It does not recommend a dose, diagnose, or interpret lab results. Optional paid Premium is sold inside the app. This file is a short summary. It does not control search ranking.
+> DoseTrace is a free personal journal for iPhone and Android, published by Outcom. It records what you enter. It does not recommend a dose, diagnose, or interpret lab results. Optional paid Premium is sold inside the app. This file is a short summary. It does not control search ranking.
 
 DoseTrace is for a person's own records. It is not for a healthcare professional dosing a patient.
 
 ## What the app does
 
 - Dose log with reminders and history
-- Syringe and reconstitution calculators that only do arithmetic
+- Syringe and reconstitution arithmetic, using only the numbers you type
 - Vial tracking, with an alert when about 7 days of use are left
 - Lab results stored by marker, with a chart over time and no interpretation
 - Weigh-ins and a food log
