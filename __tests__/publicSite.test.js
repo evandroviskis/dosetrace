@@ -234,7 +234,7 @@ test('new guide and tutorial pages are public, limited, and free of banned terms
   assert.ok(read('how-dosetrace-charts-a-lab-marker.html').includes('Vitamin D'));
   assert.match(read('how-dosetrace-charts-a-lab-marker.html'), /24, then 31, then 36 ng\/mL/);
   assert.ok(read('how-dosetrace-reminders-work.html').includes('/img/reminders-check.webp'));
-  assert.match(read('how-is-half-of-a-tablet-calculated.html'), /It does not mean this tablet, or any particular tablet, is suitable for splitting\. Check with your prescriber or pharmacist\./);
+  assert.match(read('how-is-half-of-a-tablet-calculated.html'), /It does not mean this tablet, or any particular tablet, is suitable for splitting\. Ask your pharmacist\./);
   assert.ok(home.includes('/help-and-limits'));
   assert.ok(home.includes('id="guides-nav"'));
 });

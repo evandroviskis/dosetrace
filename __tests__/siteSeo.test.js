@@ -199,3 +199,17 @@ test('SEO-14 the Google verification file is at the root, unchanged, and not a p
   assert.ok(!publicHtml().includes(F), 'not a page');
   assert.doesNotMatch(read('sitemap.xml'), /google[0-9a-f]{16}/);
 });
+
+// Ads session check 2026-12-06 (ads card 104, recommendation A; same rule as app 233): the site never says
+// "prescribed" or points to "your doctor"/"prescriber". The two old video title cards that read "Prescribed: 250 mcg"
+// and "Prescribed: 800 mg" leave the guides, and the tablet guide says to ask a pharmacist. The partner page keeps
+// its list of businesses that may not be promoted ("clinics that prescribe").
+test('SEO-15 no page says prescribed, prescriber or doctor, and no prescribed title card is shown', () => {
+  for (const f of publicHtml()) {
+    if (f === 'divulgadores.html') continue;
+    const t = read(f);
+    assert.doesNotMatch(t, /prescri|doctor|physician/i, f);
+  }
+  assert.doesNotMatch(read('llms.txt'), /prescri|doctor|physician/i, 'llms.txt');
+  assert.match(read('how-is-half-of-a-tablet-calculated.html'), /Ask your pharmacist\./);
+});
