@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 test('DV-162: the age field requires a valid birth year and month', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'lib/supabase.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lib/profileGate.js'), 'utf8');
   assert.match(src, /case 'age': return validBirthYear\(m\.birth_year\) && validBirthMonth\(m\.birth_month\);/);
   const { validBirthYear, validBirthMonth } = require('../lib/profileName');
   assert.equal(validBirthYear('abc'), false);
@@ -22,9 +22,7 @@ test('DV-162: the age field requires a valid birth year and month', () => {
 
 // Gate B review N3: the gate itself, with real metadata.
 test('DV-162 behaviour: the age field with real user metadata', () => {
-  const { loadFn } = require('./helpers/extractFn');
-  const { validBirthYear, validBirthMonth } = require('../lib/profileName');
-  const present = loadFn('lib/supabase.js', 'function fieldPresent(', 'fieldPresent', { validBirthYear, validBirthMonth });
+  const { fieldPresent: present } = require('../lib/profileGate');
   assert.equal(present({ birth_year: 1985, birth_month: 0 }, 'age'), true, 'a legacy 0-based month');
   assert.equal(present({ birth_year: '1985', birth_month: '3' }, 'age'), true);
   assert.equal(present({ birth_year: 'abc', birth_month: 3 }, 'age'), false);

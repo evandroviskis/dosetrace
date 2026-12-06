@@ -22,15 +22,9 @@ const LANGS = ['en', 'es', 'pt', 'fr', 'de', 'it'];
 const NOW = new Date(2026, 10, 1, 10, 0);
 const USER = { id: 'u1', user_metadata: { display_name: 'Carla', birth_year: 2012, birth_month: 3, theme: 'dark' } };
 
-// The profile gate rule of lib/supabase (ESM there): the same field checks, read from the source.
+// The profile gate rule (lib/profileGate, pure; lib/supabase re-exports it).
 function profileGate() {
-  const src = read('lib/supabase.js');
-  const start = src.indexOf('export const REQUIRED_PROFILE_FIELDS');
-  const end = src.indexOf('export function isProfileComplete');
-  const body = src.slice(start, end).replace(/export /g, '');
-  // eslint-disable-next-line no-new-func
-  const { validBirthYear, validBirthMonth } = require('../lib/profileName');
-  return new Function('validBirthYear', 'validBirthMonth', `${body}; return { missingProfileFields };`)(validBirthYear, validBirthMonth);
+  return require('../lib/profileGate');
 }
 
 function memStorage(init = {}) {
