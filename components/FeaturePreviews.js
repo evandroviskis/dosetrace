@@ -73,7 +73,7 @@ function RealityFx({ c, t: tr, width, label }) {
 
       <Box t={t} at={2700} dur={400} ease="lin">
         <T x={4} y={152} size={12} color={c.ink2} width={200}>{tr('pw_prev_estimated')}</T>
-        <T x={268} y={152} size={14} color={c.ink2} mono anchor="end" width={60}>2,780</T>
+        <T x={268} y={152} size={14} color={c.ink2} mono anchor="end" width={60}>{groupNum(2780, sep, min)}</T>
         <T x={322} y={152} size={10} color={c.ink3} mono anchor="end" width={52}>{perDay}</T>
       </Box>
       <Box t={t} at={3100} dur={300} ease="lin">

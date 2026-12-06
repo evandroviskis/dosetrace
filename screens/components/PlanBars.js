@@ -15,6 +15,9 @@ import { isOne } from '../../lib/plural';
 import { barParts } from '../../lib/planActual';
 import WholeWordText from '../../components/WholeWordText';
 
+// The difference ("· 2.509 unter dem Ziel") moves to the next line whole, never split mid-phrase (2026-12-06).
+const nbsp = (s) => String(s).replace(/ /g, '\u00A0');
+
 const LABEL = { kcal: 'pa_kcal', protein: 'pa_protein', carbs: 'pa_carbs' };
 
 // maxScale: a fixed place's ceiling (the food chat's day panel stops at 1.4x); the cards keep the full size.
@@ -38,7 +41,7 @@ export default function PlanBars({ rows, short = false, maxScale = undefined }) 
               ) : null}
               <WholeWordText style={s.value} maxScale={maxScale}>
                 {p.of}
-                {p.diff ? <Text style={p.above ? s.over : s.diff}>{` · ${p.diff}`}</Text> : null}
+                {p.diff ? <Text style={p.above ? s.over : s.diff}>{` ·\u00A0${nbsp(p.diff)}`}</Text> : null}
               </WholeWordText>
             </View>
           </View>
