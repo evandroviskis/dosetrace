@@ -31,6 +31,7 @@ Not walked on the device this round: the syringe empty state ("Complete your dos
 
 ### Finding (not fixed, visual)
 At the largest accessibility text size (AX XXXL, German), Today's "Aus deiner Erinnerung" card header overflows to the right: "08:00 - 20:00" and the "Erinnerung" badge are cut at the card edge (FINDING-reminder-card-header-clipped-de-largest-light.png; screens/TodayScreen.js, the card under today_notif_focus_title). Everything else on Today wraps. A layout change, so it goes to the founder with a picture before any code (standing rule "show the layout before building").
+Fixed in 60f44694 and verified 2026-12-05 19:10 EST on 8F0C (Release build with the 60f44694 JS bundle swapped in, +qa with 3 protocols at 2x/day): German at the largest size, light and dark, the Today dose card ("Composto 2", 09:00 / 21:00 wrapped, "Faellig" inside the card) and the "Aus deiner Erinnerung" card from a notification tap ("Composto 1", 08:00 / 20:00 wrapped, "Erinnerung" inside) show the name, wrap the times and keep the tag in the card; en and pt at the normal size look as before. PASS. FIX-*.png. The normal Settings sign-out afterwards removed qa's push_tokens row (0 rows; L-62 online path on the active device) and left 0 pending notifications.
 
 ### Pending counts compared with 1.3.1
 1.3.1 was not installed on the simulator; the counts were checked against the 1.3.2 rules (64 cap, food <= 7 + meals - 1, last-reminder line) instead. The 1.3.1 -> 1.3.2 update comparison stays on the store binary (P0 #2).
