@@ -47,3 +47,14 @@ test('Minha conta: same outline as the language button; on a phone only the icon
   assert.match(phone, /\.account-btn \.account-label \{ display: none; \}/);
   assert.doesNotMatch(rule, /#[0-9a-f]{3,6}\b/i, 'tokens only, both themes');
 });
+
+// Measured in the browser 2026-12-06 (Site SEO review): with "Minha conta" the menu squeezed the logo from 821 to
+// ~1100 px in all 6 languages, and the site already overlapped from 821 to 960 px without it. Fix: the logo never
+// shrinks, the section links hide below 1040 px (as below 820 before), "Minha conta" is icon only below 1100 px.
+test('Minha conta: the menu never covers the logo between the phone and the wide computer layouts', () => {
+  const css = read('web/styles.css');
+  assert.match(css, /\.nav \.brand \{ flex-shrink: 0; \}/);
+  assert.match(css, /@media \(max-width: 1040px\) \{ \.nav-links \{ display: none; \} \}/);
+  assert.doesNotMatch(css, /@media \(max-width: 820px\) \{ \.nav-links/);
+  assert.match(css, /@media \(max-width: 1099px\) \{ \.account-btn \{ width: 40px; padding: 0; justify-content: center; \} \.account-btn \.account-label \{ display: none; \} \}/);
+});
