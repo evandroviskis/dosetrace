@@ -23,7 +23,7 @@ test('the vial note claims no stability and assumes no water; it points to the l
 });
 
 test('the calculator texts give no diet advice and do not interpret the result', () => {
-  assert.equal(T.pt.cal_estimate_note, 'São estimativas por fórmula, um ponto de partida. Seus números reais, medidos com as suas pesagens e o seu registro de comida, mostram quanto você gasta de verdade.');
+  assert.equal(T.pt.cal_estimate_note, 'São estimativas por fórmula, um ponto de partida. Seus números reais são calculados com as suas pesagens e o seu registro de comida.');
   for (const l of LANGS) {
     assert.doesNotMatch(T[l].cal_estimate_note, /ajuste|adjust|ajústalo|ajustez|passe sie|regolalo|3[-–]4/i, `${l} estimate`);
     assert.doesNotMatch(T[l].cal_expl_deficit_body, /reduza a meta|lower the target|baja el objetivo|baissez l'objectif|senke das Ziel|abbassa l'obiettivo/i, `${l} deficit`);

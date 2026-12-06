@@ -279,7 +279,7 @@ test('BF-10: the strings in 6 languages, native, no judgement, Hall cited', () =
   assert.match(tr.de.cal_bfm_why, /7\.700 kcal/);
   assert.match(tr.it.cal_bfm_why, /7\.700 kcal/);
   // As in the picture (pt).
-  assert.equal(tr.pt.cal_bc_note, 'Massa magra = músculo, água, glicogênio, ossos. Sobe com treino pesado e com água retida; nem toda subida é músculo.');
+  assert.equal(tr.pt.cal_bc_note, 'Massa magra é tudo o que não é gordura: músculo, água, glicogênio e ossos. Nem toda subida é músculo.');
   assert.equal(tr.pt.cal_bfm_fat_line, 'Calculado com peso e gordura: média de {a} pesagens com gordura no início e {b} no fim dos {n} dias. Comida: média de {kcal} kcal por dia.');
   assert.match(tr.pt.cal_bf_hint, /mesma balança, ao acordar, antes de comer/);
 });

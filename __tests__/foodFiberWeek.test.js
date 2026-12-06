@@ -105,7 +105,7 @@ test('FW-7: texts in 6 languages, pt as approved, never "muito/pouco" or a targe
   assert.equal(T.pt.nutri_week_head, 'Últimos 7 dias · comida em {n} dias');
   assert.equal(T.pt.nutri_week_avg, 'Média por dia');
   assert.equal(T.pt.nutri_week_avg_food, 'Média por dia com comida');
-  assert.equal(T.pt.nutri_week_talk, 'Para mudar proteína, carboidrato ou calorias, converse com o treinador ou o profissional de saúde que acompanha você. O DoseTrace só mostra os seus números.');
+  assert.equal(T.pt.nutri_week_talk, 'Para mudar proteína, carboidrato ou calorias, converse com o profissional de saúde ou o nutricionista que acompanha você. O DoseTrace só mostra os seus números.');
   for (const l of LANGS) assert.doesNotMatch(Object.values({ a: T[l].nutri_week_avg, b: T[l].nutri_week_avg_food, c: T[l].nutri_week_talk }).join(' '), /muito|pouco|too much|too little|meta|target|goal|objetivo/i, l);
 });
 

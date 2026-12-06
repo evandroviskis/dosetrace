@@ -86,8 +86,8 @@ test('PA-2: todayBars — of the plan, filled up to the plan, over flagged, numb
 test('PA-3: barText — "120 of 180 g · 60 g to go", "20 g above", short and plan-less forms, six languages', () => {
   const t = tFor('en');
   const [kcal, protein, carbs] = PA.todayBars({ kcal: 1650, protein_g: 120, carb_g: 270 }, PLAN);
-  assert.equal(PA.barText(kcal, { t, fmt: fmtEn }), '1,650 of 2,200 kcal · 550 to go');
-  assert.equal(PA.barText(protein, { t, fmt: fmtEn }), '120 of 180 g · 60 g to go');
+  assert.equal(PA.barText(kcal, { t, fmt: fmtEn }), '1,650 of 2,200 kcal · 550 below goal');
+  assert.equal(PA.barText(protein, { t, fmt: fmtEn }), '120 of 180 g · 60 g below goal');
   assert.equal(PA.barText(carbs, { t, fmt: fmtEn }), '270 of 250 g · 20 g above');
   assert.equal(PA.barText(kcal, { t, fmt: fmtEn, short: true }), '1,650 of 2,200 kcal');
   assert.equal(PA.barText(PA.todayBars({ kcal: 2200, protein_g: 0, carb_g: 0 }, PLAN)[0], { t, fmt: fmtEn }), '2,200 of 2,200 kcal');
@@ -96,11 +96,11 @@ test('PA-3: barText — "120 of 180 g · 60 g to go", "20 g above", short and pl
   // Portuguese, the picture's words; singular for 1.
   const pt = tFor('pt');
   const fmtPt = (n) => Number(n).toLocaleString('pt-BR');
-  assert.equal(PA.barText(kcal, { t: pt, fmt: fmtPt }), '1.650 de 2.200 kcal · faltam 550');
-  assert.equal(PA.barText(protein, { t: pt, fmt: fmtPt }), '120 de 180 g · faltam 60 g');
+  assert.equal(PA.barText(kcal, { t: pt, fmt: fmtPt }), '1.650 de 2.200 kcal · 550 abaixo da meta');
+  assert.equal(PA.barText(protein, { t: pt, fmt: fmtPt }), '120 de 180 g · 60 g abaixo da meta');
   assert.equal(PA.barText(carbs, { t: pt, fmt: fmtPt }), '270 de 250 g · 20 g acima');
   const oneShort = PA.todayBars({ kcal: 0, protein_g: 179, carb_g: 0 }, PLAN)[1];
-  assert.equal(PA.barText(oneShort, { t: pt, fmt: fmtPt }), '179 de 180 g · falta 1 g');
+  assert.equal(PA.barText(oneShort, { t: pt, fmt: fmtPt }), '179 de 180 g · 1 g abaixo da meta');
   // Every key exists in every language with the same placeholders.
   for (const l of LANGS) {
     for (const k of Object.keys(tr.en).filter((x) => x.startsWith('pa_'))) {
