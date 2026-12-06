@@ -31,6 +31,29 @@ export const FOOD_EXPIRY = { hour: 23, minute: 59 }; // the food question: until
 export const MEAL_EXPIRY_MS = 3 * HOUR; // a meal reminder other than the day's last: 3 h (decided by logic)
 export const SENDS_KEPT_DAYS = 4;
 
+// ── SR-25 (founder 2026-12-05, panel c5a44ab9, chat "2 a"): 30 days without the app → the server stops ──
+// The phone reports its plan at every app open (reported_at). From reported_at + 30 days (720 hours of
+// real time, whatever the clock changes) the server sends nothing more to that iPhone — a phone kept
+// but never opened would otherwise be reminded forever (Apple prunes only an uninstalled app's token).
+// The LAST dose slot the server sends before that moment (across all the device's protocols, by its
+// reminder's moment; ties: the first protocol listed, as the phone) — its reminder and its +5/+10
+// repeats that fall before the cut — ends with the app's own AD-87 A sentence (notif_window_end_body,
+// "… Open DoseTrace to keep getting your reminders.") and data.windowEnd, exactly as the phone marks
+// its own window end (lib/notificationPlan windowEndSlot), and like it only while a dose reminder is
+// still owed at or after the cut (a course that ends before the cut gets none). Decided by logic: the
+// morning summary and the food question never carry it (the phone puts it only on dose reminders, and
+// their text is a list or a question); they too stop at the cut. A device with no dose slot left
+// before the cut gets no sentence (nothing would carry it).
+export const STALE_AFTER_MS = 30 * DAY;
+export function staleCutoffMs(device) {
+  const r = toMs(device && device.reported_at);
+  return Number.isFinite(r) ? r + STALE_AFTER_MS : null;
+}
+export function deviceStale(device, nowMs) {
+  const cut = staleCutoffMs(device);
+  return cut != null && nowMs >= cut;
+}
+
 // The sender's own rule: the app's planning runs only on a UTC host (local time = wall clock).
 export function hostIsUtc() {
   return [0, 2, 5, 8, 10].every((m) => new Date(2026, m, 15).getTimezoneOffset() === 0);
@@ -136,6 +159,8 @@ function doseUntilOf(device, protocolId) {
 export function planDevice({ device, protocols = [], logs = [], prefs = {}, food = null, nowMs = Date.now(), nameRule = SERVER_NAME_RULE }) {
   const tz = device && device.timezone;
   if (!validZone(tz) || !prefs || prefs.silent_mode === true) return []; // SR-9: Silent mode
+  const cut = staleCutoffMs(device);
+  if (cut != null && nowMs >= cut) return []; // SR-25: 30 days without the app → nothing more
   const t = tFor(device.language);
   const lang = t.language;
   const showNames = showServerNames(prefs, nameRule);
@@ -150,6 +175,7 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
   if (prefs.dose_reminders !== false) {
     const wallLogs = (logs || []).map((l) => ({ protocol_id: l.protocol_id, outcome: l.outcome, logged_at: wallIso(l.logged_at, tz) }));
     const from = new Date(wallAt(yesterdayKey, 0, 0) - 1); // the plan of yesterday and today (wall clock)
+    const owned = []; // SR-25: the protocols the server covers, for the last slot before the cut
     for (const p of wallProtocols) {
       const { until, local } = doseUntilOf(device, p.id);
       if (!Number.isFinite(until)) continue; // no plan reported: the phone's window is all there is
@@ -157,6 +183,7 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
         .filter((s) => s.dayKey === yesterdayKey || s.dayKey === todayKey);
       const handled = {};
       for (const day of [yesterdayKey, todayKey]) handled[day] = P.handledSlotIndexes({ reminderTime: p.reminder_time, logs: wallLogs, protocolId: p.id, dayKey: day });
+      owned.push({ p, until, handled });
       const inj = SQ.needsSiteQuestion(p.type);
       const category = ((p.interval_days || 1) > 1 ? 'dose-reminder-long' : 'dose-reminder') + (inj ? '-inj' : '');
       const doseVars = { dose: p.dose ? LF.decimalText(Number(p.dose), lang) : '', unit: p.dose_unit ? LF.unitText(p.dose_unit, lang) : '' };
@@ -178,6 +205,15 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
           title, body: TX.fill(t(main ? 'notif_dose_body' : 'notif_followup_body'), doseVars), data,
           categoryId: local != null ? category : null,
         });
+      }
+    }
+    // SR-25: the last dose slot before the cut ends with the phone's AD-87 A sentence (it and its repeats).
+    if (cut != null && out.length) {
+      const last = lastSlotBeforeCut({ owned, from, cut, tz });
+      for (const it of out) {
+        if (it.group !== last) continue;
+        it.body = TX.fill(t('notif_window_end_body'), { body: it.body });
+        it.data = { ...it.data, windowEnd: true };
       }
     }
 
@@ -241,7 +277,34 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
       }
     }
   }
-  return out;
+  return cut != null ? out.filter((it) => it.momentMs < cut) : out; // SR-25: nothing at or after the cut
+}
+
+// SR-25: the group of the last dose slot the server sends before the cut — the latest reminder moment
+// before it, after the protocol's "planned until", not Taken / Skipped; ties: the first protocol listed
+// (strictly later wins, as windowEndSlot). Only while a dose reminder is still owed at or after the cut
+// (some protocol has a slot there): a course that ends before the cut gets no sentence, as the phone's
+// own window end (the sentence would promise reminders that would not come anyway). Each protocol's
+// slots run one interval past the cut (an open-ended one always has a slot there) and are read from the
+// latest backwards, so only a few real moments are computed per run.
+function lastSlotBeforeCut({ owned, from, cut, tz }) {
+  const days = Math.ceil((wallOf(cut, tz) - from.getTime()) / DAY) + 2;
+  let best = null;
+  let owedAfter = false;
+  for (const { p, until, handled } of owned) {
+    const mains = P.doseSlots({ protocol: p, now: from, windowDays: days + Math.max(1, Number(p.interval_days) || 1), wholeSlots: true }).filter((s) => s.kind === 'main');
+    if (mains.length && instantOf(mains[mains.length - 1].slotMs, tz) >= cut) owedAfter = true;
+    for (let i = mains.length - 1; i >= 0; i--) {
+      const s = mains[i];
+      const at = instantOf(s.slotMs, tz);
+      if (at >= cut) continue;
+      if (at < until) break; // the phone planned it and every earlier one
+      if (handled[s.dayKey] && handled[s.dayKey].has(s.ti)) continue;
+      if (!best || at > best.at) best = { at, group: `${p.id}:${s.dayKey}:t${s.ti}` };
+      break;
+    }
+  }
+  return best && owedAfter ? best.group : null;
 }
 
 // SR-13 / SR-14: what to send now — due (moment passed, not expired) and not sent before; of one slot

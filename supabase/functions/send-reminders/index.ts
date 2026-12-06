@@ -13,7 +13,7 @@
 // app_flags 'send_reminders': enabled (kill switch) and dry_run (counts only, nothing sent).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
-  EXPO_BATCH, SENDS_KEPT_DAYS, hostIsUtc, deviceEligible, planDevice, dueItems, expoMessage,
+  EXPO_BATCH, SENDS_KEPT_DAYS, STALE_AFTER_MS, hostIsUtc, deviceEligible, planDevice, dueItems, expoMessage,
   deadTokens, deadFromReceipts, entitlementInfo, foodAccess,
 } from './plan.js';
 
@@ -49,7 +49,7 @@ async function rcLookup(secret: string | undefined, userId: string, nowMs: numbe
 
 Deno.serve(async (_req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const counts: Row = { devices: 0, due: 0, sent: 0, skipped: 0, failed: 0, pruned: 0, receipts: 0, accessUnknown: 0, byKind: {} };
+  const counts: Row = { devices: 0, due: 0, sent: 0, skipped: 0, failed: 0, pruned: 0, receipts: 0, accessUnknown: 0, stale: 0, byKind: {} };
   try {
     if (!hostIsUtc()) return json({ ok: false, skipped: 'host_tz' });
     const { data: claimed, error: claimErr } = await admin.rpc('claim_send_reminders');
@@ -82,10 +82,18 @@ Deno.serve(async (_req) => {
     }
 
     // SR-19: only reports whose earliest "planned until" has passed (usually none).
-    const { data: plans, error: planErr } = await admin.from('reminder_device_plans')
-      .select('expo_token, user_id, device_id, timezone, language, permission, dose_until, summary_until, food_until, meal_until')
-      .lte('min_until', new Date(nowMs).toISOString()).eq('permission', 'granted').order('min_until', { ascending: true }).limit(2000);
+    // SR-25: and only reports younger than 30 days — an iPhone whose app was not opened for 30 days gets
+    // nothing more (counted, never read: stale rows, oldest min_until first, would otherwise fill the limit).
+    const staleIso = new Date(nowMs - STALE_AFTER_MS).toISOString();
+    const [{ data: plans, error: planErr }, { count: staleCount }] = await Promise.all([
+      admin.from('reminder_device_plans')
+        .select('expo_token, user_id, device_id, timezone, language, permission, dose_until, summary_until, food_until, meal_until, reported_at')
+        .lte('min_until', new Date(nowMs).toISOString()).gt('reported_at', staleIso).eq('permission', 'granted').order('min_until', { ascending: true }).limit(2000),
+      admin.from('reminder_device_plans').select('expo_token', { count: 'exact', head: true })
+        .lte('reported_at', staleIso).eq('permission', 'granted'),
+    ]);
     if (planErr) throw planErr;
+    counts.stale = staleCount || 0;
     if (!plans || !plans.length) return json({ ok: true, dry, ...counts });
     const userIds = [...new Set(plans.map((p) => p.user_id))];
 
