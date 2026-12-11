@@ -133,14 +133,19 @@ async function fetchGooglePlay() {
       const file = await readCsv(name);
       installs = file; // files are sorted, so the last one is the latest month
       const iD = col(file.header, 'Date'), iU = col(file.header, 'Daily User Installs'), iDev = col(file.header, 'Daily Device Installs');
+      const iUn = col(file.header, 'Daily Device Uninstalls'); // card 121: per device (founder); no column = null (not measured), never 0
       if (iD < 0) continue;
       for (const r of file.rows) {
         const date = String(r[iD] || '').replace(/"/g, '').trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-        byDay[date] = { date, user_installs: iU >= 0 ? (num(r[iU]) || 0) : 0, device_installs: iDev >= 0 ? (num(r[iDev]) || 0) : 0 };
+        byDay[date] = { date, user_installs: iU >= 0 ? (num(r[iU]) || 0) : 0, device_installs: iDev >= 0 ? (num(r[iDev]) || 0) : 0, device_uninstalls: iUn >= 0 ? num(r[iUn]) : null };
       }
     }
     data.days = Object.keys(byDay).sort().map(d => byDay[d]);
+    const unDays = data.days.filter(d => d.device_uninstalls != null);
+    data.uninstalls = unDays.length
+      ? { status: 'ok', unit: 'device', latest_day: unDays[unDays.length - 1].date, total: unDays.reduce((s, d) => s + d.device_uninstalls, 0) }
+      : { status: 'not_measured', reason: 'column_missing', unit: 'device', latest_day: null, total: null };
     if (installs && installs.rows.length) {
       const last = installs.rows[installs.rows.length - 1];
       const gi = n => { const i = col(installs.header, n); return i >= 0 ? num(last[i]) : null; };
@@ -617,6 +622,12 @@ function storeWindow(apple, google, w) {
     out.days_total = days.length;
     out.missing = days.filter((d) => !have.has(d));
     out.latest = rows.length ? rows.map((r) => r.date).sort().pop() : null;
+    if (fields.includes('device_installs')) { // Google only: uninstalls per device; null (not 0) when no day in the window carries the figure
+      const un = rows.filter((r) => r.device_uninstalls != null && isFinite(Number(r.device_uninstalls)));
+      out.uninstalls = un.length
+        ? { device: un.reduce((s, r) => s + Number(r.device_uninstalls), 0), latest: un.map((r) => r.date).sort().pop(), why: null }
+        : { device: null, latest: null, why: 'not_measured' };
+    }
     return out;
   }
   return { apple: sum(apple, ['downloads', 'redownloads', 'updates']), google: sum(google, ['user_installs', 'device_installs']) };

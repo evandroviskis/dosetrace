@@ -628,7 +628,7 @@ test('MV-6 storeWindow: sums only the full UTC days of the window, lists days wi
   ] } };
   const s = adm.storeWindow(apple, google, w);
   assert.deepEqual(s.apple, { status: 'ok', downloads: 4, redownloads: 1, updates: 8, days_reported: 3, days_total: 7, missing: ['2026-09-22', '2026-09-23', '2026-09-25', '2026-09-26'], latest: '2026-09-27' });
-  assert.deepEqual(s.google, { status: 'ok', user_installs: 3, device_installs: 4, days_reported: 3, days_total: 7, missing: ['2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'], latest: '2026-09-23' });
+  assert.deepEqual(s.google, { status: 'ok', user_installs: 3, device_installs: 4, days_reported: 3, days_total: 7, missing: ['2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'], latest: '2026-09-23', uninstalls: { device: null, latest: null, why: 'not_measured' } });
   const none = adm.storeWindow({ status: 'not_configured' }, { status: 'error', message: 'list 403: x' }, w);
   assert.deepEqual(none.apple, { status: 'not_configured' });
   assert.deepEqual(none.google, { status: 'error', message: 'list 403: x' });
@@ -708,7 +708,7 @@ test('MV-6 fetchGooglePlay: reads every monthly *_overview.csv (UTF-16, never th
     const r = await adm.fetchGooglePlay();
     assert.equal(r.status, 'ok', JSON.stringify(r));
     assert.deepEqual(fetched.sort(), [old, prev, cur].map((m) => `stats/installs/installs_${pkg}_${m}_overview.csv`).sort(), 'every overview file, nothing else');
-    assert.deepEqual(r.data.days, [{ date: '2020-01-01', user_installs: 99, device_installs: 99 }, { date: dPrev, user_installs: 3, device_installs: 3 }, { date: yday, user_installs: 1, device_installs: 2 }]);
+    assert.deepEqual(r.data.days, [{ date: '2020-01-01', user_installs: 99, device_installs: 99, device_uninstalls: 0 }, { date: dPrev, user_installs: 3, device_installs: 3, device_uninstalls: 0 }, { date: yday, user_installs: 1, device_installs: 2, device_uninstalls: 0 }]);
     assert.equal(r.data.active_device_installs, 18); assert.equal(r.data.installs_this_month, 2); assert.equal(r.data.month, cur);
     // S4 (founder 2026-10-17: "I need the numbers"): Google retired the Total User Installs column (always 0), so the total is the sum of every day's user installs
     assert.equal(r.data.total_user_installs, 103); assert.equal(r.data.total_device_installs, 104); assert.equal(r.data.total_since, '2020-01-01');
@@ -739,6 +739,63 @@ test('S4 (founder 2026-10-17): the card shows the all-time total of user install
   assert.ok(s4.includes("Sum of \\\"Daily User Installs\\\" over every monthly overview file"), "S4 def"); assert.match(s4, /retired/);
 });
 
+
+// Card 121 (founder: count uninstalls PER DEVICE): the Play CSV column "Daily Device Uninstalls".
+// A missing column is "not measured" (null with a reason), never 0.
+async function gpRun(header, rowOf) {
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  process.env.GOOGLE_PLAY_SA_JSON = JSON.stringify({ client_email: 'dummy@example.test', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
+  process.env.GOOGLE_PLAY_BUCKET = 'dummy_bucket';
+  const cur = new Date().toISOString().slice(0, 7).replace('-', ''), pkg = 'io.outcom.dosetrace';
+  const mk = (d) => d.toISOString().slice(0, 10);
+  const d1 = mk(new Date(Date.now() - 3 * 86400000)), d2 = mk(new Date(Date.now() - 2 * 86400000));
+  const csv = Buffer.from('﻿' + header + '\n' + [d1, d2].map(rowOf).join('\n'), 'utf16le');
+  const done = restoreFetch(global.fetch, ['GOOGLE_PLAY_SA_JSON', 'GOOGLE_PLAY_BUCKET']);
+  global.fetch = async (u) => {
+    const s = String(u);
+    if (s.startsWith('https://oauth2.googleapis.com/token')) return fakeRes(200, '{"access_token":"dummy-at"}');
+    if (s.includes('/o?prefix=')) return fakeRes(200, decodeURIComponent(s).includes('stats/installs/') ? JSON.stringify({ items: [{ name: `stats/installs/installs_${pkg}_${cur}_overview.csv` }] }) : '{}');
+    if (s.includes('?alt=media')) return fakeRes(200, csv, 'text/csv');
+    return fakeRes(500, 'unexpected ' + s);
+  };
+  try { return { r: await adm.fetchGooglePlay(), d1, d2 }; } finally { done(); }
+}
+test('Card 121 fetchGooglePlay: reads "Daily Device Uninstalls" per day and reports the latest day with a report', async () => {
+  const { r, d1, d2 } = await gpRun('Date,Package name,Daily Device Installs,Daily Device Uninstalls,Daily User Installs', (d) => `${d},p,5,${d.endsWith(String(new Date(Date.now() - 3 * 86400000).getUTCDate()).padStart(2, '0')) ? 4 : 0},2`);
+  assert.equal(r.status, 'ok', JSON.stringify(r));
+  assert.deepEqual(r.data.days.map((x) => [x.date, x.device_uninstalls]), [[d1, 4], [d2, 0]], 'a real 0 stays 0');
+  assert.deepEqual(r.data.uninstalls, { status: 'ok', unit: 'device', latest_day: d2, total: 4 });
+});
+test('Card 121 fetchGooglePlay: a CSV without the column gives "not measured" (null with a reason), never 0', async () => {
+  const { r } = await gpRun('Date,Package name,Daily Device Installs,Daily User Installs', (d) => `${d},p,5,2`);
+  assert.equal(r.status, 'ok', JSON.stringify(r));
+  assert.ok(r.data.days.every((x) => x.device_uninstalls === null), 'null, not 0');
+  assert.deepEqual(r.data.uninstalls, { status: 'not_measured', reason: 'column_missing', unit: 'device', latest_day: null, total: null });
+  assert.equal(r.data.days[0].device_installs, 5, 'installs unchanged');
+});
+test('Card 121 storeWindow: sums the window uninstalls, skips days without the figure, says "not measured" when no day has it', () => {
+  const w = adm.fullDayWindow(NOW, 7); // 2026-09-21 .. 2026-09-27
+  const g = { status: 'ok', data: { days: [
+    { date: '2026-09-20', user_installs: 1, device_installs: 1, device_uninstalls: 50 }, // before
+    { date: '2026-09-21', user_installs: 1, device_installs: 2, device_uninstalls: 3 },
+    { date: '2026-09-22', user_installs: 0, device_installs: 0, device_uninstalls: 0 },
+    { date: '2026-09-23', user_installs: 2, device_installs: 2, device_uninstalls: null },
+  ] } };
+  assert.deepEqual(adm.storeWindow(null, g, w).google.uninstalls, { device: 3, latest: '2026-09-22', why: null });
+  const nm = { status: 'ok', data: { days: [{ date: '2026-09-21', user_installs: 1, device_installs: 2, device_uninstalls: null }] } };
+  assert.deepEqual(adm.storeWindow(null, nm, w).google.uninstalls, { device: null, latest: null, why: 'not_measured' });
+});
+test('Card 121 page: uninstalls shown next to the Google installs with the last report day; iPhone "not measured"; DEFS row; 6 languages, tokens only', () => {
+  const { html, T } = pageT();
+  const keys = ['st_unin', 'st_unin_nm', 'st_unin_apple_nm', 'st_unin_lag', 'k_uninstalls'];
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of keys) { const v = String(T[l][k] || ''); assert.ok(v.trim(), l + ' ' + k); assert.ok(!/—/.test(v) && !/\p{Extended_Pictographic}/u.test(v), 'no em dash/emoji ' + l + ' ' + k); }
+  assert.ok(T.en.st_unin.includes('{n}') && T.en.st_unin.includes('{d}'));
+  assert.match(html, /function storeNote\([^\n]*\n[\s\S]*?st_unin_apple_nm/, 'iPhone says not measured');
+  assert.match(html, /function storeNote\([^\n]*\n[\s\S]*?uninstalls/, 'the W0 note carries the Google uninstalls');
+  assert.match(html, /function mobStoresList\(W\)\{[\s\S]*?st_unin/, 'phone list too');
+  const s8 = html.match(/\{id:"S8"[^\n]*\}/)[0];
+  assert.ok(s8.includes('Daily Device Uninstalls') && /range:/.test(s8) && /src:/.test(s8) && /def:/.test(s8));
+});
 
 // Engineering review 2026-11-02 (GP-ERR): a bucket read that fails (403/404) was decoded as UTF-16 garbage and the month
 // vanished with status "ok". Now the source reports the failure.
