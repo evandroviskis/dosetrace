@@ -58,3 +58,17 @@ test('Minha conta: the menu never covers the logo between the phone and the wide
   assert.doesNotMatch(css, /@media \(max-width: 820px\) \{ \.nav-links/);
   assert.match(css, /@media \(max-width: 1099px\) \{ \.account-btn \{ width: 40px; padding: 0; justify-content: center; \} \.account-btn \.account-label \{ display: none; \} \}/);
 });
+
+// Website session 2026-12-10 (end-to-end check of /app): a visitor who lands straight on /pt has no saved dt-lang, so
+// /app opened in English. /app reads ?lang= first, so each language address sends its own code. English (/) keeps
+// /app: there the language comes from the visitor's saved choice or browser, which /app reads the same way.
+test('Minha conta: each language address sends its language to /app (?lang=), the English page keeps /app', () => {
+  assert.match(read('web/index.html'), /<a class="account-btn" href="\/app"/);
+  for (const l of LANGS.filter((x) => x !== 'en')) {
+    for (const p of ['web/' + l + '/index.html', 'web/' + l + '/download.html']) {
+      const html = read(p);
+      if (!/class="account-btn"/.test(html)) continue;
+      assert.match(html, new RegExp('<a class="account-btn" href="/app\\?lang=' + l + '"'), p);
+    }
+  }
+});

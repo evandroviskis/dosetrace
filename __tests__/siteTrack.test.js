@@ -130,8 +130,8 @@ test('iPhone: with a live creator code, the App Store tap copies DTCODE:<code> a
 
 // Website session, painel-site.md CC-7 (checklist signed by the founder 2026-12-06): a creator's code that came with the
 // visit reaches the site-with-login, so "Minha conta" carries it as /app?c=CODE; without a code it stays /app.
-function fakeWin(search) {
-  const acc = { attrs: { class: 'account-btn', href: '/app' }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = String(v); } };
+function fakeWin(search, href) {
+  const acc = { attrs: { class: 'account-btn', href: href || '/app' }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = String(v); } };
   const store = () => ({ m: {}, getItem(k) { return this.m[k] || null; }, setItem(k, v) { this.m[k] = v; } });
   const doc = {
     referrer: '',
@@ -160,4 +160,14 @@ test('CC-7: with ?c= on the visit, "Minha conta" goes to /app?c=CODE; with nothi
     T.start(f.win);
     assert.strictEqual(f.acc.attrs.href, '/app', s);
   }
+});
+
+// The language addresses send /app?lang=<code> (siteAccountLink): the creator's code is added after it, never replacing it.
+test('CC-7 + lang: on a language address the code is appended (/app?lang=pt&c=CODE); without a code the link stays', () => {
+  let f = fakeWin('?c=ana-ig', '/app?lang=pt');
+  T.start(f.win);
+  assert.strictEqual(f.acc.attrs.href, '/app?lang=pt&c=ANA-IG');
+  f = fakeWin('', '/app?lang=es');
+  T.start(f.win);
+  assert.strictEqual(f.acc.attrs.href, '/app?lang=es');
 });

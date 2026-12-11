@@ -126,8 +126,11 @@
     /* Website session, painel-site.md CC-7: the creator's code of this visit goes with "Minha conta" to the
        site-with-login, which records it like the app (source "link"). o.creator is already cleaned to [a-z0-9_-]. */
     if (o.creator) {
-      doc.querySelectorAll('a.account-btn[href="/app"]').forEach(function (a) {
-        a.setAttribute('href', '/app?c=' + encodeURIComponent(o.creator.toUpperCase()));
+      // Language addresses link to /app?lang=<code> (scripts/site-langs.cjs); the code goes after it.
+      doc.querySelectorAll('a.account-btn[href^="/app"]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h !== '/app' && !/^\/app\?lang=[a-z]{2}$/.test(h)) return;
+        a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'c=' + encodeURIComponent(o.creator.toUpperCase()));
       });
     }
 

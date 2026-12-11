@@ -103,6 +103,8 @@ function langPage(source, page, code, D) {
   // Links to the home page and /download stay in this language.
   h = h.replace(/href="\/(#[^"]*)?"/g, (all, hash) => 'href="/' + code + (hash || '') + '"');
   h = h.replace(/href="\/download([?#][^"]*)?"/g, (all, rest) => 'href="/' + code + '/download' + (rest || '') + '"');
+  // "Minha conta" opens /app in this language (Website session 2026-12-10: /app reads ?lang= first).
+  h = h.replace(/<a class="account-btn" href="\/app"/g, '<a class="account-btn" href="/app?lang=' + code + '"');
   return h;
 }
 
