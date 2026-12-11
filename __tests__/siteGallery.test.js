@@ -16,13 +16,17 @@ const SHOTS = ['01-curve', '02-today', '03-doses', '04-progress', '05-labs', '06
 // Store headlines (store/screenshots/captions.json, h without the cobalt markers). Exception, ads panel 98
 // (04/12): cap2 drops "syringe math" (founder 2026-12-04, no calculation wording) and names the app screen
 // (Your syringe, in units and ml); the store's caption 03 still says "Syringe math" until the app session changes it.
+// Exception, Website session 2026-12-10 (checked in app 1.3.2, siteHomeTruth.test.js): cap0, cap3, cap4 and cap5 say what
+// is Premium (Dose in the body, Your real numbers, the marker chart, the food log after 7 free days) and cap6 sells the
+// reminder check (iPhone server reminders still in test) instead of "Reminders that actually arrive". The store
+// headlines keep the old wording until the app session changes them.
 const CAPS = {
-  en: ['See how your doses add up', 'Every dose today, at a glance', 'Your syringe, in units and ml', 'Your real numbers', 'Every lab result on one chart', 'Log meals in your own words', 'Reminders that actually arrive'],
-  es: ['Mira cómo se suman tus dosis', 'Las dosis del día de un vistazo', 'Tu jeringa, en unidades y ml', 'Tus cifras reales', 'Todos tus análisis en un gráfico', 'Registra comidas con tus palabras', 'Recordatorios que sí llegan'],
-  pt: ['Veja suas doses se somarem', 'As doses do dia num relance', 'Sua seringa, em unidades e ml', 'Seus números reais', 'Todos os exames num só gráfico', 'Registre refeições com suas palavras', 'Lembretes que chegam de verdade'],
-  fr: ["Voyez vos doses s'additionner", "Les doses du jour en un coup d'œil", 'Votre seringue, en unités et ml', 'Vos vrais chiffres', 'Toutes vos analyses sur un graphique', 'Notez vos repas avec vos mots', 'Des rappels qui arrivent vraiment'],
-  de: ['Sieh, wie sich deine Dosen summieren', 'Alle Dosen des Tages auf einen Blick', 'Deine Spritze, in Einheiten und ml', 'Deine echten Zahlen', 'Alle Laborwerte in einem Diagramm', 'Mahlzeiten in deinen Worten', 'Erinnerungen, die wirklich ankommen'],
-  it: ['Guarda come le dosi si sommano', "Le dosi del giorno a colpo d'occhio", 'La tua siringa, in unità e ml', 'I tuoi numeri reali', 'Tutti gli esami in un grafico', 'Registra i pasti con parole tue', 'Promemoria che arrivano davvero'],
+  en: ['Dose in the body — an estimate (Premium)', 'Every dose today, at a glance', 'Your syringe, in units and ml', 'Your real numbers (Premium)', 'Every lab result on one chart (Premium)', 'Log meals in your own words — free for 7 days from first use, then Premium', 'Check your reminders are on'],
+  es: ['Dosis en el cuerpo — una estimación (Premium)', 'Las dosis del día de un vistazo', 'Tu jeringa, en unidades y ml', 'Tus cifras reales (Premium)', 'Todos tus análisis en un gráfico (Premium)', 'Registra comidas con tus palabras — gratis 7 días desde el primer uso, luego Premium', 'Comprueba que tus recordatorios estén activos'],
+  pt: ['Dose no corpo — uma estimativa (Premium)', 'As doses do dia num relance', 'Sua seringa, em unidades e ml', 'Seus números reais (Premium)', 'Todos os exames num só gráfico (Premium)', 'Registre refeições com suas palavras — grátis por 7 dias a partir do primeiro uso, depois Premium', 'Verifique se seus lembretes estão ligados'],
+  fr: ['Dose dans le corps — une estimation (Premium)', "Les doses du jour en un coup d'œil", 'Votre seringue, en unités et ml', 'Vos vrais chiffres (Premium)', 'Toutes vos analyses sur un graphique (Premium)', 'Notez vos repas avec vos mots — gratuit 7 jours dès la première utilisation, puis Premium', 'Vérifiez que vos rappels sont actifs'],
+  de: ['Dosis im Körper — eine Schätzung (Premium)', 'Alle Dosen des Tages auf einen Blick', 'Deine Spritze, in Einheiten und ml', 'Deine echten Zahlen (Premium)', 'Alle Laborwerte in einem Diagramm (Premium)', 'Mahlzeiten in deinen Worten — 7 Tage ab der ersten Nutzung gratis, dann Premium', 'Prüfe, ob deine Erinnerungen aktiv sind'],
+  it: ['Dose nel corpo — una stima (Premium)', "Le dosi del giorno a colpo d'occhio", 'La tua siringa, in unità e ml', 'I tuoi numeri reali (Premium)', 'Tutti gli esami in un grafico (Premium)', 'Registra i pasti con parole tue — gratis per 7 giorni dal primo uso, poi Premium', 'Verifica che i promemoria siano attivi'],
 };
 const LANG_ORDER = ['en', 'es', 'pt', 'fr', 'de', 'it'];
 

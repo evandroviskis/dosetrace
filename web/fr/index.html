@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="google-site-verification" content="5ewwQwRaI2DKVmJF5dshSAt3JG5oWFsxF3Bi7zIbw2M" />
 <title>DoseTrace — Suivez chaque protocole avec clarté. Gardez vos données privées.</title>
-<meta name="description" content="DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et tracez vos analyses — synchronisé en toute sécurité avec votre compte privé." />
+<meta name="description" content="DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et consignez vos analyses — synchronisé en toute sécurité avec votre compte privé." />
 <!-- seo:start (scripts/site-langs.cjs) -->
 <link rel="canonical" href="https://dosetrace.io/fr" />
 <link rel="alternate" hreflang="en" href="https://dosetrace.io/" />
@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="/assets/logo/dosetrace-drop.png" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="DoseTrace — Suivez chaque protocole avec clarté. Gardez vos données privées." />
-<meta property="og:description" content="DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et tracez vos analyses — synchronisé en toute sécurité avec votre compte privé." />
+<meta property="og:description" content="DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et consignez vos analyses — synchronisé en toute sécurité avec votre compte privé." />
 <meta property="og:url" content="https://dosetrace.io/fr" />
 <meta property="og:image" content="https://dosetrace.io/assets/og/dosetrace-share-1200x630.jpg" />
 <meta property="og:image:type" content="image/jpeg" />
@@ -53,7 +53,7 @@
         "Vial supply alert when about 7 days of use are left",
         "Lab results by marker, charted over time, without interpretation",
         "Weigh-ins and a food log",
-        "Estimated dose-accumulation curve",
+        "Dose in the body estimate (Premium)",
         "30-day adherence report",
         "English, Spanish, Portuguese, French, German, and Italian"
       ],
@@ -129,7 +129,7 @@
       <p class="eyebrow reveal" data-i18n="hero_eyebrow">iPhone et Android</p>
       <h1 class="reveal d1" data-i18n="hero_h1">Suivez chaque protocole avec <span class="grad">clarté</span>. Gardez vos données privées.</h1>
       <p class="hero-tagline reveal d1" data-i18n="hero_tagline">Un journal, pas un manuel : jamais d’interprétation ni de conseil.</p>
-      <p class="lead reveal d2" data-i18n="hero_lead">DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et tracez vos analyses — synchronisé en toute sécurité avec votre compte privé.</p>
+      <p class="lead reveal d2" data-i18n="hero_lead">DoseTrace est un journal privé pour les médicaments, les injectables et les compléments. Enregistrez les doses, voyez les unités sur la seringue pour la dose saisie, suivez les flacons et consignez vos analyses — synchronisé en toute sécurité avec votre compte privé.</p>
       <div class="hero-cta reveal d3" id="get">
         <div class="stores">
           <a class="store-badge" href="https://apps.apple.com/app/id6761788157" target="_blank" rel="noopener" aria-label="Download on the App Store">
@@ -194,7 +194,7 @@
       <article class="fcard reveal d2">
         <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3.5-4 3 2.5L20 8"/></svg></div>
         <h3 data-i18n="f3_t">Journal d’analyses + scan IA</h3>
-        <p data-i18n="f3_d">Photographiez ou importez une analyse et DoseTrace extrait vos valeurs en graphiques — dans n’importe quelle langue. Il organise ; il n’interprète jamais.</p>
+        <p data-i18n="f3_d">Photographiez ou importez une analyse et DoseTrace reporte vos valeurs dans votre journal — dans n’importe quelle langue. Premium ajoute un graphique par marqueur dans le temps. Il organise ; il n’interprète jamais.</p>
         <span class="tag" data-i18n="f3_tag">3 scans offerts/mois</span>
       </article>
       <article class="fcard reveal">
@@ -204,7 +204,7 @@
       </article>
       <article class="fcard reveal d1">
         <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c2 0 2-4 4-4s2 6 4 6 2-9 4-9 2 5 4 5"/></svg></div>
-        <h3 data-i18n="f5_t">Projection de courbe sérique</h3>
+        <h3 data-i18n="f5_t">Dose dans le corps (Premium)</h3>
         <p data-i18n="f5_d">Voyez comment vos doses s’accumulent dans le temps selon des demi-vies publiées. Une estimation mathématique — jamais une mesure.</p>
       </article>
       <article class="fcard reveal d2">
@@ -229,13 +229,13 @@
    <div class="shots-wrap">
     <button type="button" class="shots-nav prev" aria-label="Previous screenshot">&#8249;</button>
     <div class="shots reveal d1">
-      <figure class="shot"><div class="frame"><img src="/assets/shots/01-curve.jpg" alt="Estimated dose accumulation curve built from logged doses and published half-lives" loading="lazy" /></div><figcaption class="cap" data-i18n="cap0">Voyez vos doses s'additionner</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="/assets/shots/01-curve.jpg" alt="Dose in the body: an estimate built from logged doses and published half-lives" loading="lazy" /></div><figcaption class="cap" data-i18n="cap0">Dose dans le corps — une estimation (Premium)</figcaption></figure>
       <figure class="shot"><div class="frame"><img src="/assets/shots/02-today.jpg" alt="Today screen with the doses taken and still to take, 7- and 30-day activity and today&#39;s meals" loading="lazy" /></div><figcaption class="cap" data-i18n="cap1">Les doses du jour en un coup d'œil</figcaption></figure>
       <figure class="shot"><div class="frame"><img src="/assets/shots/03-doses.jpg" alt="Dose card with the syringe drawn in units and ml and the vial counted down" loading="lazy" /></div><figcaption class="cap" data-i18n="cap2">Votre seringue, en unités et ml</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="/assets/shots/04-progress.jpg" alt="Progress screen with weigh-ins and the daily energy and protein estimate" loading="lazy" /></div><figcaption class="cap" data-i18n="cap3">Vos vrais chiffres</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="/assets/shots/05-labs.jpg" alt="Lab results from several reports on one chart" loading="lazy" /></div><figcaption class="cap" data-i18n="cap4">Toutes vos analyses sur un graphique</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="/assets/shots/06-food.jpg" alt="AI food log with calories and protein from a meal described in words" loading="lazy" /></div><figcaption class="cap" data-i18n="cap5">Notez vos repas avec vos mots</figcaption></figure>
-      <figure class="shot"><div class="frame"><img src="/assets/shots/07-reminders.jpg" alt="Check reminders screen showing whether notifications are allowed and the next reminder" loading="lazy" /></div><figcaption class="cap" data-i18n="cap6">Des rappels qui arrivent vraiment</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="/assets/shots/04-progress.jpg" alt="Progress screen with weigh-ins and the daily energy and protein estimate" loading="lazy" /></div><figcaption class="cap" data-i18n="cap3">Vos vrais chiffres (Premium)</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="/assets/shots/05-labs.jpg" alt="Lab results from several reports on one chart" loading="lazy" /></div><figcaption class="cap" data-i18n="cap4">Toutes vos analyses sur un graphique (Premium)</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="/assets/shots/06-food.jpg" alt="AI food log with calories and protein from a meal described in words" loading="lazy" /></div><figcaption class="cap" data-i18n="cap5">Notez vos repas avec vos mots — gratuit 7 jours dès la première utilisation, puis Premium</figcaption></figure>
+      <figure class="shot"><div class="frame"><img src="/assets/shots/07-reminders.jpg" alt="Check reminders screen showing whether notifications are allowed and the next reminder" loading="lazy" /></div><figcaption class="cap" data-i18n="cap6">Vérifiez que vos rappels sont actifs</figcaption></figure>
     </div>
     <button type="button" class="shots-nav next" aria-label="Next screenshot">&#8250;</button>
    </div>
@@ -315,9 +315,9 @@
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_1">Tout le Gratuit</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_2">Protocoles illimités</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_3">Plus de scans IA d’analyses, vaccins et flacons — photo ou PDF, toute langue</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_4">Export PDF à garder ou à partager</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_4">PDF des analyses et vaccins à garder ou partager (l’export CSV est gratuit)</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_5">Vos vrais chiffres et suivi des progrès</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_8">Accumulation des doses et courbes sériques</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_8">Estimation de la dose dans le corps</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="prem_7">Support prioritaire</span></li>
         </ul>
         <p class="note" data-i18n="prem_note">Mensuel, annuel ou à vie en un paiement. Annulable à tout moment.</p>
@@ -331,11 +331,11 @@
   <div class="container">
     <div class="section-head"><p class="eyebrow reveal" data-i18n="faq_eyebrow">Questions</p><h2 class="reveal d1" data-i18n="faq_h2">Questions fréquentes</h2></div>
     <div class="faq reveal d1">
-      <details class="qa"><summary><span data-i18n="q1_q">DoseTrace est-il gratuit ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q1_a">Oui. Le suivi des doses, les rappels, jusqu’à 3 protocoles actifs, les unités sur la seringue, l’estimation d’énergie et protéines, les journaux d’analyses et vaccins, la synchro cloud et 3 scans IA par mois sont gratuits. Premium débloque protocoles illimités, plus de scans, export PDF et suivi des progrès — avec essai gratuit.</div></details>
+      <details class="qa"><summary><span data-i18n="q1_q">DoseTrace est-il gratuit ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q1_a">Oui. Le suivi des doses, les rappels, jusqu’à 3 protocoles actifs, les unités sur la seringue, l’estimation d’énergie et protéines, les journaux d’analyses et vaccins, la synchro cloud et 3 scans IA par mois sont gratuits. Premium débloque protocoles illimités, plus de scans, le PDF des analyses et vaccins et suivi des progrès — avec essai gratuit.</div></details>
       <details class="qa"><summary><span data-i18n="q2_q">Mes données sont-elles privées ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q2_a">Vos données sont synchronisées, chiffrées en transit et au repos, avec votre compte privé, et l’app fonctionne hors ligne. Aucune pub, et vos données de santé ne sont jamais vendues ni partagées avec des annonceurs. Vous pouvez tout supprimer depuis l’app à tout moment.</div></details>
       <details class="qa"><summary><span data-i18n="q3_q">Donne-t-il des conseils médicaux ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q3_a">Non. DoseTrace est un journal, pas un manuel. Il organise ce que vous saisissez et affiche les chiffres — il n’interprète jamais les résultats, ne diagnostique pas et ne recommande pas quoi prendre. Pour toute question médicale, consultez un professionnel qualifié.</div></details>
-      <details class="qa"><summary><span data-i18n="q4_q">Que puis-je suivre ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q4_a">Médicaments, injectables et compléments : doses, calendriers, flacons et stock, analyses dans le temps, vaccins, plus des estimations d’énergie/protéines et une projection de courbe sérique à partir de vos doses.</div></details>
-      <details class="qa"><summary><span data-i18n="q5_q">Comment fonctionne le scan IA ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q5_a">Importez ou photographiez une analyse — dans n’importe quelle langue — et DoseTrace extrait les valeurs dans votre journal et les met en graphiques. Il lit les chiffres de la page ; il ne les interprète pas. L’offre gratuite inclut 3 scans par mois ; Premium en inclut davantage.</div></details>
+      <details class="qa"><summary><span data-i18n="q4_q">Que puis-je suivre ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q4_a">Médicaments, injectables et compléments : doses, calendriers, flacons et stock, analyses dans le temps, vaccins, plus des estimations d’énergie/protéines et une estimation « Dose dans le corps » à partir de vos doses (Premium).</div></details>
+      <details class="qa"><summary><span data-i18n="q5_q">Comment fonctionne le scan IA ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q5_a">Importez ou photographiez une analyse — dans n’importe quelle langue — et DoseTrace extrait les valeurs dans votre journal ; Premium ajoute un graphique par marqueur dans le temps. Il lit les chiffres de la page ; il ne les interprète pas. L’offre gratuite inclut 3 scans par mois ; Premium en inclut davantage.</div></details>
       <details class="qa"><summary><span data-i18n="q6_q">Quelles plateformes et langues ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></summary><div class="qa-body" data-i18n="q6_a">iPhone et Android, en 6 langues : anglais, espagnol, portugais, français, allemand et italien.</div></details>
     </div>
   </div>
