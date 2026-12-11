@@ -5,6 +5,8 @@
 //  2. the PDF is "to keep or share", never "for your doctor";
 //  3. free plan: 3 AI scans a month (the server's FREE_SCAN_LIMIT), Premium "more" scans (never "unlimited", rule S-24);
 //     "up to 3 active protocols" until the app's new free plan starts (then "1 active protocol", same day).
+//     The new free plan started 2026-12-10 17:00 UTC (app 1.3.2 lib/freePlan NEW_FREE_PLAN_FROM; website card 5dd39782 A):
+//     every new account has 1 active protocol free, older accounts keep 3 (more, never less).
 // Checked over web/i18n.js (6 languages) and the static English of web/index.html. SITE_ROOT lets the test run on
 // another checkout (it failed on main 58ccdfe4).
 const test = require('node:test');
@@ -66,7 +68,12 @@ test('site PDF and plan claims: no "for your doctor", 3 AI scans a month, Premiu
     assert.doesNotMatch(v, DOCTOR, 'index.html ' + k);
     assert.doesNotMatch(v, UNLIMITED_SCAN, 'index.html ' + k);
   }
-  assert.equal(D.en.free_2, 'Up to 3 active protocols', 'today; "1 active protocol" the day the new free plan starts');
+  const ONE = { en: '1 active protocol', es: '1 protocolo activo', pt: '1 protocolo ativo', fr: '1 protocole actif', de: '1 aktives Protokoll', it: '1 protocollo attivo' };
+  for (const l of LANGS) {
+    assert.equal(D[l].free_2, ONE[l].charAt(0).toUpperCase() + ONE[l].slice(1), l + ' free_2: the free plan of a new account');
+    assert.ok(D[l].q1_a.includes(ONE[l]), l + ' q1_a says 1 active protocol');
+    assert.doesNotMatch(D[l].q1_a + D[l].free_2, /\b3 (active )?protocol|3 protocolos|3 protocoles|3 aktive|3 protocolli/i, l + ' no 3 protocols');
+  }
   assert.equal(staticText('free_2'), D.en.free_2);
   assert.equal(staticText('prem_4'), D.en.prem_4);
   assert.equal(staticText('f6_d'), D.en.f6_d, 'the static English matches i18n.js');
