@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saúde do sistema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+/* Desenho do cartão "Saúde do sistema" (spec admin-panel.md, SA16). Só imagem: números de exemplo, sem dados reais.
+   Tokens copiados de web/adm.html (Marinho / Marfim / Ouro). Noite abre; Dia é o tema claro. */
+:root{--bg:#F4F1EA;--card:#FBF9F4;--ink:#172D4D;--muted:#5B6577;--line:#DDD5C5;--gold:#806030;
+  --f:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#122640;--card:#172D4D;--ink:#F4F1EA;--muted:#AEB6C2;--line:#2E4A73;--gold:#D2AC6B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f);font-variant-numeric:tabular-nums}
+.page{max-width:1240px;margin:0 auto;padding:28px 20px 70px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:38px 0 6px;font-weight:700}
+p{margin:0 0 10px;max-width:78ch}
+.what{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+.what h3{margin:0 0 6px;font-size:15px}
+.note{font-size:13px;color:var(--muted)}
+.note b{color:var(--ink)}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.scroll{overflow-x:auto;max-width:100%;flex:1 1 640px;min-width:0}
+.fig{margin:0}
+.fig figcaption{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+
+/* ---- temas do painel ---- */
+.noite{--bg:#172D4D;--surface:#1D3659;--surface2:#24406A;--line:#2E4A73;--ink:#F4F1EA;--muted:#AEB6C2;--accent:#D2AC6B;
+  --good:#6CC7A1;--warn:#E9A35F;--bad:#EE8F7D;--good-soft:rgba(108,199,161,.15);--warn-soft:rgba(233,163,95,.16);--bad-soft:rgba(238,143,125,.15);
+  --top:#122640;--top-ink:#F4F1EA;--top-muted:#AEB6C2;--top-line:#2E4A73;--brand:#4FA3E8;--bar:rgba(244,241,234,.30);--page:#122640}
+.dia{--bg:#F4F1EA;--surface:#FBF9F4;--surface2:#EEE9DE;--line:#DDD5C5;--ink:#172D4D;--muted:#5B6577;--accent:#806030;
+  --good:#2E7558;--warn:#8F5310;--bad:#A8432F;--good-soft:rgba(46,117,88,.12);--warn-soft:rgba(143,83,16,.12);--bad-soft:rgba(168,67,47,.12);
+  --top:#172D4D;--top-ink:#F4F1EA;--top-muted:#AEB6C2;--top-line:#2E4A73;--brand:#4FA3E8;--bar:rgba(23,45,77,.26);--page:#EEE9DE}
+.pn{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pn.desk{min-width:760px}
+.pn .top{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:10px 16px;background:var(--top);color:var(--top-ink)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.tabs{display:flex;gap:2px}.tabs span{padding:8px 10px;font-weight:600;color:var(--top-muted);font-size:13.5px}
+.tabs span.on{color:var(--top-ink);box-shadow:inset 0 -2px 0 var(--top-ink)}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.sys{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--top-line)}
+.sys i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sys.ok{color:#6CC7A1}.sys.slow{color:#E9A35F;border-color:#E9A35F}.sys.none{color:#EE8F7D;border-color:#EE8F7D}
+.sys.slow i{border-radius:2px;transform:rotate(45deg)}
+.sys.none i{background:none;border:2px solid currentColor}
+.stamp{font-size:12.5px;color:var(--top-muted)}
+.body{padding:16px;background:var(--bg)}
+.ghost{height:46px;border:1px dashed var(--line);border-radius:12px;margin-bottom:12px;display:flex;align-items:center;padding:0 14px;color:var(--muted);font-size:12.5px}
+
+/* ---- o cartão ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card h3{margin:0;font-size:14px;font-weight:700}
+.card .span{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.slow{background:var(--warn-soft);color:var(--warn)}.pill.slow i{border-radius:2px;transform:rotate(45deg)}
+.pill.none{background:var(--bad-soft);color:var(--bad)}.pill.none i{background:none;border:2px solid currentColor}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kp div{background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0}
+.kp span{display:block;font-size:12px;color:var(--muted)}
+.kp b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:2px 0}
+.kp em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.kp b.w{color:var(--warn)}.kp b.n{color:var(--muted)}
+.strip{margin-bottom:14px}
+.strip .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px}
+.bars{position:relative;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:64px;align-items:end;border-bottom:1px solid var(--line)}
+.bars i{display:block;background:var(--bar);border-radius:2px 2px 0 0;min-height:3px}
+.bars i.s{background:var(--warn)}
+.bars i.g{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px);min-height:0;height:100%;opacity:.7;border-radius:2px}
+.bars .lim{position:absolute;left:0;right:0;border-top:1px dashed var(--warn);opacity:.8}
+.bars .lim u{position:absolute;right:0;top:-15px;font-size:10.5px;text-decoration:none;color:var(--warn)}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;font-size:10px;color:var(--muted);margin-top:3px;text-align:center}
+.hrs span{overflow:visible;white-space:nowrap}
+.al h4{margin:0 0 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.al ul{list-style:none;margin:0;padding:0}
+.al li{display:grid;grid-template-columns:46px 92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start;font-size:13.5px}
+.al li:first-child{border-top:0}
+.al time{color:var(--muted)}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-align:center;justify-self:start}
+.tag.slow{background:var(--warn-soft);color:var(--warn)}.tag.rec{background:var(--good-soft);color:var(--good)}.tag.down{background:var(--bad-soft);color:var(--bad)}
+.al li small{display:block;color:var(--muted);font-size:12px}
+.al .none{color:var(--muted);font-size:13.5px;padding:6px 0}
+.warnbox{border:1px solid var(--bad);background:var(--bad-soft);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13.5px}
+.warnbox b{color:var(--bad)}
+.foot{font-size:11.5px;color:var(--muted);margin-top:10px}
+.act{font-size:13.5px;font-weight:700;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:9px;padding:6px 12px;font-family:inherit}
+
+/* ---- celular de 390 px ---- */
+.phone{width:390px;max-width:100%;flex:0 0 auto}
+.phone .pn{border-radius:26px;border-width:3px}
+.phone .top{padding:10px 12px;flex-wrap:nowrap}
+.phone .brand{font-size:15.5px}
+.phone .right{gap:8px}
+.phone .sys{font-size:12px;padding:2px 8px}
+.phone .menu{width:34px;height:34px;border:1px solid var(--top-line);border-radius:9px;display:grid;place-items:center}
+.phone .menu b{display:block;width:14px;height:2px;background:var(--top-ink);box-shadow:0 -5px 0 var(--top-ink),0 5px 0 var(--top-ink)}
+.phone .body{padding:12px}
+.phone .card{padding:14px}
+.phone .kp{grid-template-columns:1fr 1fr}
+.phone .kp div:first-child{grid-column:1/-1}
+.phone .kp b{font-size:20px}
+.phone .al li{grid-template-columns:42px 1fr;gap:2px 10px}
+.phone .al li .tag{grid-column:2;grid-row:1}
+.phone .al li div{grid-column:1/-1}
+.phone .hrs span:nth-child(n){visibility:hidden}
+.phone .hrs span:nth-child(6n+1){visibility:visible}
+.pair{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+.dataref{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.dataref th,.dataref td{text-align:left;padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+.dataref th{color:var(--muted);font-weight:600;font-size:12.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0}
+.q h3{margin:0 0 6px;font-size:15px}
+.q ul{margin:4px 0 8px;padding-left:20px}
+.q .rec{color:var(--gold);font-weight:700}
+.ex{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Cartão "Saúde do sistema" <span class="ex">desenho, números de exemplo</span></h1>
+
+<div class="what">
+<h3>O que é este desenho</h3>
+<p>É uma imagem para o senhor aprovar antes de qualquer construção. O cartão mostra, no painel, se o DoseTrace está respondendo bem nas últimas 24 horas: a palavra de estado no cabeçalho, a hora da última verificação, o tempo de resposta mediano e o pior, uma faixa com uma barra por hora e a lista curta de alertas. Abaixo estão os três estados (normal, lento e sem verificação), cada um no computador e no celular de 390 px, nos temas Noite e Dia. Nada aqui lê dados reais. Os horários são de Nova York, como nos avisos que já existem.</p>
+</div>
+
+<h2>1. Tudo normal</h2>
+<p class="note">A verificação roda a cada 5 minutos. A faixa mostra, por hora, o pior tempo de resposta. A barra mais alta (14 h) passou do limite de 1 s e já foi resolvida, por isso aparece no histórico.</p>
+<div id="s-ok"></div>
+
+<h2>2. Lento agora, com o alerta ativo</h2>
+<p class="note">Duas verificações seguidas acima de 1 s abrem o alerta de lentidão (regra que já existe). Enquanto o alerta está aberto, o cabeçalho diz "Lento".</p>
+<div id="s-slow"></div>
+
+<h2>3. Sem dados de verificação (verificação parada)</h2>
+<p class="note">A última verificação tem mais de 15 minutos (limite que proponho; a pergunta 3 abaixo trata disso). A faixa mostra hachura onde não há dados, não verde.</p>
+<div id="s-none"></div>
+
+<h2>De onde vem cada informação</h2>
+<p class="note">Todas vêm de <b>GET /api/adm-health</b> (autenticação completa do painel). O cartão só precisa dos campos abaixo; nada de usuário ou conta passa por ali.</p>
+<table class="dataref">
+<tr><th>No desenho</th><th>Campo que existe hoje</th><th>Observação</th></tr>
+<tr><td>Última verificação</td><td><code>last_check_at</code> (system_health_checks.checked_at)</td><td>Existe.</td></tr>
+<tr><td>Faixa de 24 h</td><td><code>checks[]</code>: checked_at, probe (rest, auth, db), ms, ok, detail</td><td>Existe, últimas 24 h, até 1000 linhas. O pior tempo por hora é calculado na tela.</td></tr>
+<tr><td>Lista de alertas</td><td><code>alerts[]</code>: id, created_at, kind (slow, down, recovered), probe, ms, message</td><td>Existe, últimas 24 h, até 200. O texto já vem em português formal.</td></tr>
+<tr><td>Mediano e pior das 24 h</td><td>calculados de <code>checks[].ms</code></td><td>O servidor não devolve mediano nem pior pronto: não existe hoje; a página calcula.</td></tr>
+<tr><td>Palavra de estado (Normal, Lento)</td><td>derivada de <code>alerts[]</code> (último alerta de cada verificação: slow ou down aberto = Lento)</td><td>Não existe hoje um campo de estado; a página deduz. Alerta "fora do ar" ainda não tem palavra própria no desenho (ver nota abaixo).</td></tr>
+<tr><td>Sem verificação</td><td>derivada de <code>last_check_at</code> antiga ou nula; <code>status:'not_configured'</code> quando as tabelas não existem</td><td>Alerta de "verificação parada" não existe hoje: se a verificação para, nada avisa o telefone. Só o cartão mostraria.</td></tr>
+<tr><td>Nome da verificação em palavras</td><td><code>probe</code>: rest, auth, db</td><td>A tradução (leitura de dados, entrada, banco) é proposta deste desenho; a mensagem do alerta hoje só cita "leitura de dados".</td></tr>
+</table>
+<p class="note" style="margin-top:8px"><b>Nota:</b> a especificação diz que esses dados "já vêm no GET completo" do painel; na verdade vêm de um endereço separado, /api/adm-health, não de /api/adm. O painel precisaria de uma chamada a mais.</p>
+
+<h2>Perguntas para o Evandro</h2>
+<div class="q"><h3>1. Onde fica o cartão?</h3>
+<ul><li>A. No Resumo, como bloco que abre e fecha, com a palavra de estado na linha de resposta.</li><li>B. Numa aba própria "Sistema".</li></ul>
+<p class="rec">Recomendação: A. O cabeçalho já mostra o estado o tempo todo; o cartão é só o detalhe de 24 h e não justifica uma aba nova.</p></div>
+<div class="q"><h3>2. Mostrar a faixa de 24 h ou só os números?</h3>
+<ul><li>A. Números e faixa de barras por hora.</li><li>B. Só os números e a lista de alertas.</li></ul>
+<p class="rec">Recomendação: A. A faixa mostra de relance quando foi a lentidão e se foi um pico ou um período longo; custa pouco espaço, inclusive no celular.</p></div>
+<div class="q"><h3>3. O que fazer quando a verificação para?</h3>
+<ul><li>A. Só mostrar "Sem verificação" no cartão e no cabeçalho depois de 15 minutos (sem trabalho no servidor).</li><li>B. Além disso, criar um alerta novo de "verificação parada" que também chega como aviso no DT Admin (trabalho novo no servidor).</li></ul>
+<p class="rec">Recomendação: B. Hoje, se a verificação parar, o telefone fica em silêncio e parece que está tudo bem, que é o pior engano possível para um sistema de alerta.</p></div>
+</div>
+
+<script>
+/* Dados de exemplo, só para desenhar. Pior tempo por hora (ms), das 21 h de ontem até as 20 h de hoje. */
+var HRS=[21,22,23,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+var BASE=[310,280,330,290,300,270,310,340,360,420,380,410,450,520,480,500,610,1240,640,430,390,410,380,360];
+var OK=BASE.slice();
+var SLOW=BASE.slice();SLOW[23]=2400;SLOW[22]=1500;
+var NONE=BASE.slice(0,20).concat([null,null,null,null]); /* sem dados depois das 17 h */
+var S={
+ ok:{word:'Sistema normal',cls:'ok',pill:'Normal',last:'20:10',ago:'há 4 min',med:'0,3 s',medN:'mediana das últimas 24 h',worst:'1,2 s',worstN:'às 14:05',data:OK,
+  alerts:[['14:20','rec','Normalizado','A leitura de dados voltou ao normal às 14:20 (0,3 s).'],['14:05','slow','Lentidão','A leitura de dados levou 1,2 s às 14:05 (limite 1 s).']]},
+ slow:{word:'Lento',cls:'slow',pill:'Lento agora',last:'20:10',ago:'há 4 min',med:'0,4 s',medN:'mediana das últimas 24 h',worst:'2,4 s',worstN:'às 20:05, ainda aberto',data:SLOW,
+  alerts:[['20:05','slow','Lentidão','A leitura de dados levou 2,4 s às 20:05 (limite 1 s).','alerta aberto'],['14:20','rec','Normalizado','A leitura de dados voltou ao normal às 14:20 (0,3 s).'],['14:05','slow','Lentidão','A leitura de dados levou 1,2 s às 14:05 (limite 1 s).']]},
+ none:{word:'Sem verificação',cls:'none',pill:'Sem verificação',last:'17:05',ago:'há 3 h 9 min',med:'0,4 s',medN:'das verificações até 17:05',worst:'1,2 s',worstN:'às 14:05',data:NONE,
+  alerts:[['14:20','rec','Normalizado','A leitura de dados voltou ao normal às 14:20 (0,3 s).'],['14:05','slow','Lentidão','A leitura de dados levou 1,2 s às 14:05 (limite 1 s).']],
+  warn:'Nenhuma verificação desde 17:05. Enquanto isso o painel não sabe se o sistema está bom ou ruim. Hoje não existe alerta para esta situação.'}
+};
+function bars(d){
+  var h='<div class="bars"><span class="lim" style="bottom:'+(1000/3000*100)+'%"><u>limite 1 s</u></span>';
+  d.forEach(function(v){
+    if(v==null)h+='<i class="g"></i>';
+    else h+='<i class="'+(v>1000?'s':'')+'" style="height:'+Math.min(100,Math.max(5,v/3000*100))+'%"></i>';
+  });
+  h+='</div><div class="hrs">'+HRS.map(function(x){return '<span>'+(x<10?'0'+x:x)+'h</span>'}).join('')+'</div>';
+  return h;
+}
+function card(s,mob){
+  var a=s.alerts.map(function(x){
+    return '<li><time>'+x[0]+'</time><span class="tag '+x[1]+'">'+x[2]+'</span><div>'+x[3]+(x[4]?'<small>'+x[4]+'</small>':'')+'</div></li>';
+  }).join('');
+  return '<div class="card"><div class="hd"><h3>Saúde do sistema</h3><span class="pill '+s.cls+'"><i></i>'+s.pill+'</span><span class="span">Últimas 24 horas</span></div>'
+   +(s.warn?'<div class="warnbox"><b>Sem verificação.</b> '+s.warn+'</div>':'')
+   +'<div class="kp"><div><span>Última verificação</span><b class="'+(s.cls==='none'?'w':'')+'">'+s.last+'</b><em>'+s.ago+'</em></div>'
+   +'<div><span>Tempo de resposta mediano</span><b>'+s.med+'</b><em>'+s.medN+'</em></div>'
+   +'<div><span>Pior das 24 h</span><b class="'+(s.cls==='slow'?'w':'')+'">'+s.worst+'</b><em>'+s.worstN+'</em></div></div>'
+   +'<div class="strip"><div class="lab"><span>Pior tempo de resposta por hora</span><span>hoje, até 20 h</span></div>'+bars(s.data)+'</div>'
+   +'<div class="al"><h4>Alertas das últimas 24 horas</h4><ul>'+a+'</ul></div>'
+   +'<div class="foot">Horário de Nova York. Verificação a cada 5 minutos. Exemplo.</div></div>';
+}
+function panel(s,theme,mob){
+  var top='<div class="top"><span class="brand"><i></i>DoseTrace Painel</span>'
+   +(mob?'':'<nav class="tabs"><span class="on">Resumo</span><span>Detalhes</span><span>Contas</span><span>Criadores</span><span>Decisões</span></nav>')
+   +'<div class="right"><span class="sys '+s.cls+'"><i></i>'+s.word+'</span>'+(mob?'<span class="menu"><b></b></span>':'<span class="stamp">atualizado 20:14</span>')+'</div></div>';
+  return '<div class="pn '+theme+(mob?'':' desk')+'">'+top+'<div class="body">'+(mob?'':'<div class="ghost">Precisa de você / indicadores do Resumo (como hoje)</div>')+card(s,mob)+'</div></div>';
+}
+['ok','slow','none'].forEach(function(k){
+  var s=S[k],el=document.getElementById('s-'+k);
+  el.innerHTML='<div class="row"><div class="scroll"><figure class="fig">'+panel(s,'noite',false)+'<figcaption>Computador, Noite (o tema que abre)</figcaption></figure></div>'
+   +'<div class="scroll"><figure class="fig">'+panel(s,'dia',false)+'<figcaption>Computador, Dia</figcaption></figure></div></div>'
+   +'<div class="pair"><figure class="fig phone">'+panel(s,'noite',true)+'<figcaption>Celular 390 px, Noite</figcaption></figure>'
+   +'<figure class="fig phone">'+panel(s,'dia',true)+'<figcaption>Celular 390 px, Dia</figcaption></figure></div>';
+});
+</script>
+</body>
+</html>
