@@ -1440,7 +1440,7 @@ export const translations = {
     curve_disclaimer: 'Estimated model based on published elimination half-lives, the doses you logged (before Now; before you added a protocol, its schedule from your start date), and your planned schedule (after Now). Individual pharmacokinetics vary significantly. This is an educational visualization — not a measurement of actual blood levels. Confirm with real bloodwork. This is not medical advice, and DoseTrace is not a medical device.',
     curve_combined: 'Combined total',
     curve_combined_toggle: 'Show combined total',
-    curve_combined_hint: 'Adds one line summing protocols of the same active substance (e.g. testosterone esters). A rough total of the compound amounts you logged — not active-hormone mass, and not an assay.',
+    curve_combined_hint: 'Adds one line summing protocols of the same active substance (e.g. testosterone esters), counted as that substance (for esters, without the weight of the ester). An estimate, not an assay.',
     substance_testosterone: 'Testosterone',
     substance_nandrolone: 'Nandrolone',
     substance_boldenone: "Boldenone",
@@ -1645,7 +1645,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "And my blood test?",
-            a: "A blood test measures the concentration in the blood at the moment of the draw. DoseTrace marks the date of each draw you logged on the curve, only as a point in time. The curve does not explain the test result; the health professional who follows your care is the one who interprets the test. The test and the curve measure different things: the test is a concentration (for example ng/dL); the curve is an amount (mg) of the compound as you logged it — for esters, part of that weight is the ester, not the hormone. For hormones the body also makes, the test includes that production, which the curve does not count."
+            a: "A blood test measures the concentration in the blood at the moment of the draw. DoseTrace marks the date of each draw you logged on the curve, only as a point in time. The curve does not explain the test result; the health professional who follows your care is the one who interprets the test. The test and the curve measure different things: the test is a concentration (for example ng/dL); the curve is an estimated amount (mg) in the body — for esters, only the hormone itself (for example mg of testosterone), without the weight of the ester. For hormones the body also makes, the test includes that production, which the curve does not count."
           },
           {
             id: 'curve_estimate',
@@ -5033,7 +5033,7 @@ export const translations = {
     curve_disclaimer: 'Modelo estimado basado en vidas medias de eliminación publicadas, en las dosis que registraste (antes de «Ahora»; antes de añadir un protocolo, su esquema desde tu fecha de inicio) y en tu esquema planificado (después de «Ahora»). La farmacocinética individual varía mucho. Es una visualización educativa, no una medición de tus niveles reales en sangre. Confírmalo con análisis de sangre. No es consejo médico y DoseTrace no es un dispositivo médico.',
     curve_combined: 'Total combinado',
     curve_combined_toggle: 'Mostrar total combinado',
-    curve_combined_hint: 'Añade una línea que suma los protocolos de la misma sustancia activa (p. ej., ésteres de testosterona). Es un total aproximado de las cantidades de compuesto que registraste: no es la masa de hormona activa ni un análisis.',
+    curve_combined_hint: 'Añade una línea que suma los protocolos de la misma sustancia activa (p. ej., ésteres de testosterona), contada como esa sustancia (en los ésteres, sin el peso del éster). Es una estimación, no un análisis.',
     substance_testosterone: 'Testosterona',
     substance_nandrolone: 'Nandrolona',
     substance_boldenone: "Boldenona",
@@ -5238,7 +5238,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "¿Y el análisis de sangre?",
-            a: "El análisis mide la concentración en sangre en el momento de la extracción. DoseTrace marca en la curva la fecha de cada extracción registrada, solo como referencia de tiempo. La curva no explica el resultado del análisis; quien lo interpreta es el profesional de la salud que te acompaña. El análisis y la curva miden cosas distintas: el análisis es concentración (por ejemplo, ng/dL); la curva es cantidad (mg) del compuesto tal como lo registraste; en los ésteres, parte de ese peso es el éster, no la hormona. En las hormonas que el cuerpo también produce, el análisis incluye esa producción, que la curva no cuenta."
+            a: "El análisis mide la concentración en sangre en el momento de la extracción. DoseTrace marca en la curva la fecha de cada extracción registrada, solo como referencia de tiempo. La curva no explica el resultado del análisis; quien lo interpreta es el profesional de la salud que te acompaña. El análisis y la curva miden cosas distintas: el análisis es concentración (por ejemplo, ng/dL); la curva es una cantidad estimada (mg) en el cuerpo; en los ésteres, solo la hormona en sí (por ejemplo, mg de testosterona), sin el peso del éster. En las hormonas que el cuerpo también produce, el análisis incluye esa producción, que la curva no cuenta."
           },
           {
             id: 'curve_estimate',
@@ -8626,7 +8626,7 @@ export const translations = {
     curve_disclaimer: 'Modelo estimado com base em meias-vidas de eliminação publicadas, nas doses que você registrou (antes de “Agora”; antes de você adicionar um protocolo, o esquema do protocolo a partir da data de início) e no seu esquema planejado (depois de “Agora”). A farmacocinética individual varia significativamente. Esta é uma visualização educativa — não uma medição dos seus níveis sanguíneos reais. Confirme com exames de sangue reais. Isto não é aconselhamento médico e o DoseTrace não é um dispositivo médico.',
     curve_combined: 'Total combinado',
     curve_combined_toggle: 'Mostrar total combinado',
-    curve_combined_hint: 'Adiciona uma linha somando protocolos da mesma substância ativa (ex.: ésteres de testosterona). Um total aproximado das quantidades de composto que você registrou — não da massa de hormônio ativo, e não é um exame.',
+    curve_combined_hint: 'Adiciona uma linha somando protocolos da mesma substância ativa (ex.: ésteres de testosterona), contada como essa substância (nos ésteres, sem o peso do éster). É uma estimativa, não um exame.',
     substance_testosterone: 'Testosterona',
     substance_nandrolone: 'Nandrolona',
     substance_boldenone: "Boldenona",
@@ -8831,7 +8831,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "E o exame de sangue?",
-            a: "O exame mede a concentração no sangue no momento da coleta. O DoseTrace marca na curva a data de cada coleta registrada, só como referência de tempo. A curva não explica o resultado do exame; quem interpreta o exame é o profissional de saúde que acompanha você. O exame e a curva medem coisas diferentes: o exame é concentração (por exemplo ng/dL); a curva é quantidade (mg) do composto como registrado — nos ésteres, parte desse peso é o éster, não o hormônio. Para hormônios que o corpo também produz, o exame inclui essa produção, que a curva não conta."
+            a: "O exame mede a concentração no sangue no momento da coleta. O DoseTrace marca na curva a data de cada coleta registrada, só como referência de tempo. A curva não explica o resultado do exame; quem interpreta o exame é o profissional de saúde que acompanha você. O exame e a curva medem coisas diferentes: o exame é concentração (por exemplo ng/dL); a curva é uma quantidade estimada (mg) no corpo — nos ésteres, só o próprio hormônio (por exemplo mg de testosterona), sem o peso do éster. Para hormônios que o corpo também produz, o exame inclui essa produção, que a curva não conta."
           },
           {
             id: 'curve_estimate',
@@ -12218,7 +12218,7 @@ export const translations = {
     curve_disclaimer: 'Modèle estimatif basé sur des demi-vies d’élimination publiées, les doses que vous avez enregistrées (avant « Maintenant » ; avant l’ajout d’un protocole, son schéma depuis votre date de début) et votre schéma prévu (après « Maintenant »). La pharmacocinétique individuelle varie considérablement. Il s’agit d’une visualisation éducative — pas d’une mesure de vos taux sanguins réels. Confirmez par une vraie prise de sang. Ceci ne constitue pas un avis médical et DoseTrace n’est pas un dispositif médical.',
     curve_combined: 'Total combiné',
     curve_combined_toggle: 'Afficher le total combiné',
-    curve_combined_hint: 'Ajoute une ligne additionnant les protocoles d’une même substance active (ex. esters de testostérone). Un total approximatif des quantités de composé que vous avez enregistrées — ni une masse d’hormone active, ni un dosage en laboratoire.',
+    curve_combined_hint: 'Ajoute une ligne additionnant les protocoles d’une même substance active (ex. esters de testostérone), comptée comme cette substance (pour les esters, sans le poids de l’ester). Une estimation, pas un dosage en laboratoire.',
     substance_testosterone: 'Testostérone',
     substance_nandrolone: 'Nandrolone',
     substance_boldenone: "Boldénone",
@@ -12423,7 +12423,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "Et la prise de sang ?",
-            a: "L’analyse mesure la concentration dans le sang au moment du prélèvement. DoseTrace marque sur la courbe la date de chaque prélèvement enregistré, uniquement comme repère dans le temps. La courbe n’explique pas le résultat de l’analyse ; c’est le professionnel de santé qui vous suit qui l’interprète. L’analyse et la courbe mesurent des choses différentes : l’analyse est une concentration (par exemple en ng/dL) ; la courbe est une quantité (mg) du composé tel que vous l’avez enregistré — pour les esters, une partie de ce poids est l’ester, pas l’hormone. Pour les hormones que le corps produit aussi, l’analyse inclut cette production, que la courbe ne compte pas."
+            a: "L’analyse mesure la concentration dans le sang au moment du prélèvement. DoseTrace marque sur la courbe la date de chaque prélèvement enregistré, uniquement comme repère dans le temps. La courbe n’explique pas le résultat de l’analyse ; c’est le professionnel de santé qui vous suit qui l’interprète. L’analyse et la courbe mesurent des choses différentes : l’analyse est une concentration (par exemple en ng/dL) ; la courbe est une quantité estimée (mg) dans le corps — pour les esters, seulement l’hormone elle-même (par exemple mg de testostérone), sans le poids de l’ester. Pour les hormones que le corps produit aussi, l’analyse inclut cette production, que la courbe ne compte pas."
           },
           {
             id: 'curve_estimate',
@@ -15810,7 +15810,7 @@ export const translations = {
     curve_disclaimer: 'Geschätztes Modell auf Basis veröffentlichter Eliminationshalbwertszeiten, der von dir erfassten Dosen (vor „Jetzt“; vor dem Hinzufügen eines Protokolls: dessen Schema ab deinem Startdatum) und deines geplanten Schemas (nach „Jetzt“). Die individuelle Pharmakokinetik schwankt erheblich. Dies ist eine Veranschaulichung zu Informationszwecken – keine Messung tatsächlicher Blutspiegel. Gleiche sie mit echten Blutwerten ab. Dies ist keine medizinische Beratung, und DoseTrace ist kein Medizinprodukt.',
     curve_combined: 'Gesamtsumme',
     curve_combined_toggle: 'Gesamtsumme anzeigen',
-    curve_combined_hint: 'Fügt eine Linie hinzu, die Protokolle desselben Wirkstoffs summiert (z. B. Testosteron-Ester). Eine grobe Summe der von dir erfassten Wirkstoffmengen – nicht der aktiven Hormonmasse und kein Laborwert.',
+    curve_combined_hint: 'Fügt eine Linie hinzu, die Protokolle desselben Wirkstoffs summiert (z. B. Testosteron-Ester), gerechnet als dieser Wirkstoff (bei Estern ohne das Gewicht des Esters). Eine Schätzung, kein Laborwert.',
     substance_testosterone: 'Testosteron',
     substance_nandrolone: 'Nandrolon',
     substance_boldenone: "Boldenon",
@@ -16015,7 +16015,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "Und der Bluttest?",
-            a: "Der Bluttest misst die Konzentration im Blut im Moment der Abnahme. DoseTrace markiert auf der Kurve das Datum jeder erfassten Blutabnahme, nur als zeitlichen Bezug. Die Kurve erklärt das Testergebnis nicht; das Ergebnis deutet die medizinische Fachperson, die dich begleitet. Test und Kurve messen Verschiedenes: Der Test ist eine Konzentration (zum Beispiel ng/dl); die Kurve ist eine Menge (mg) der Substanz, wie du sie erfasst hast – bei Estern ist ein Teil dieses Gewichts der Ester, nicht das Hormon. Bei Hormonen, die der Körper auch selbst bildet, enthält der Test diese Eigenproduktion, die die Kurve nicht mitzählt."
+            a: "Der Bluttest misst die Konzentration im Blut im Moment der Abnahme. DoseTrace markiert auf der Kurve das Datum jeder erfassten Blutabnahme, nur als zeitlichen Bezug. Die Kurve erklärt das Testergebnis nicht; das Ergebnis deutet die medizinische Fachperson, die dich begleitet. Test und Kurve messen Verschiedenes: Der Test ist eine Konzentration (zum Beispiel ng/dl); die Kurve ist eine geschätzte Menge (mg) im Körper – bei Estern nur das Hormon selbst (zum Beispiel mg Testosteron), ohne das Gewicht des Esters. Bei Hormonen, die der Körper auch selbst bildet, enthält der Test diese Eigenproduktion, die die Kurve nicht mitzählt."
           },
           {
             id: 'curve_estimate',
@@ -19403,7 +19403,7 @@ export const translations = {
     curve_disclaimer: 'Modello stimato basato sulle emivite di eliminazione pubblicate, sulle dosi che hai registrato (prima di «Ora»; prima di aggiungere un protocollo, il suo schema dalla data di inizio) e sugli orari che hai pianificato (dopo «Ora»). La farmacocinetica varia molto da persona a persona. È una visualizzazione a scopo educativo, non una misurazione dei livelli ematici reali. Verifica con analisi del sangue reali. Non è un consiglio medico e DoseTrace non è un dispositivo medico.',
     curve_combined: 'Totale combinato',
     curve_combined_toggle: 'Mostra totale combinato',
-    curve_combined_hint: 'Aggiunge una linea che somma i protocolli della stessa sostanza attiva (es. esteri del testosterone). Un totale approssimativo delle quantità di composto che hai registrato: non è la massa di ormone attivo né un esame.',
+    curve_combined_hint: 'Aggiunge una linea che somma i protocolli della stessa sostanza attiva (es. esteri del testosterone), contata come quella sostanza (negli esteri, senza il peso dell’estere). Una stima, non un esame.',
     substance_testosterone: 'Testosterone',
     substance_nandrolone: 'Nandrolone',
     substance_boldenone: "Boldenone",
@@ -19608,7 +19608,7 @@ export const translations = {
           {
             id: 'curve_lab',
             q: "E l’esame del sangue?",
-            a: "L’esame misura la concentrazione nel sangue al momento del prelievo. DoseTrace segna sulla curva la data di ogni prelievo registrato, solo come riferimento di tempo. La curva non spiega il risultato dell’esame; a interpretarlo è il professionista sanitario che ti segue. L’esame e la curva misurano cose diverse: l’esame è una concentrazione (per esempio ng/dL); la curva è una quantità (mg) del composto così come l’hai registrato — negli esteri, parte di quel peso è l’estere, non l’ormone. Per gli ormoni che il corpo produce anche da sé, l’esame include questa produzione, che la curva non conta."
+            a: "L’esame misura la concentrazione nel sangue al momento del prelievo. DoseTrace segna sulla curva la data di ogni prelievo registrato, solo come riferimento di tempo. La curva non spiega il risultato dell’esame; a interpretarlo è il professionista sanitario che ti segue. L’esame e la curva misurano cose diverse: l’esame è una concentrazione (per esempio ng/dL); la curva è una quantità stimata (mg) nel corpo — negli esteri, solo l’ormone in sé (per esempio mg di testosterone), senza il peso dell’estere. Per gli ormoni che il corpo produce anche da sé, l’esame include questa produzione, che la curva non conta."
           },
           {
             id: 'curve_estimate',
