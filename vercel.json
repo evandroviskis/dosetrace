@@ -244,6 +244,14 @@
     {
       "source": "/affiliates",
       "destination": "/divulgadores"
+    },
+    {
+      "source": "/app",
+      "destination": "https://dosetrace-app.vercel.app/app"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "https://dosetrace-app.vercel.app/app/:path*"
     }
   ],
   "crons": [
