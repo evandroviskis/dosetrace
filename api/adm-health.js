@@ -17,8 +17,8 @@
  *      last_used_at) → otherwise 429. Wrong / missing / malformed token → 401; tables missing → 503.
  *
  *   2. The full admin auth (api/_admAuth.js: password + TOTP in the browser, or the DT Admin device key):
- *      GET → { alerts (last 24 h), checks (last 24 h), last_check_at } for a panel card. The card itself
- *        is NOT built: the founder approves visuals from pictures first (TODO, Phase 5 SA16).
+ *      GET → { alerts (last 24 h), checks (last 24 h), last_check_at } for a panel card. Read by the panel card
+ *        "Saúde do sistema" (web/adm.html, SA16/SA19); the page computes the median, the worst and the state word.
  *      POST { action: 'alerts_token' } → only on the device path (role admin, Origin dosetrace.io):
  *        mints a new alerts token for that device, stores its sha256 (upsert per device; the old one stops
  *        working) and returns { token } once. The page asks for it only inside the app, when the app says it
