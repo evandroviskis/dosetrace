@@ -102,7 +102,7 @@ test('82: the Resumo starts with "Precisa de você" on the desktop and on the ph
 });
 
 test('86 B: on the desktop the Resumo blocks sit in a 2-column grid (each opens inside its own column); the phone stays one column', () => {
-  assert.match(SCRIPT, /'<div class="rgrid"><div class="rcol">'\+secChegam\(\)\+secCanais\(\)\+'<\/div><div class="rcol">'\+secFunnelQ\(\)\+secFicam\(\)\+'<\/div><\/div>'/);
+  assert.match(SCRIPT, /'<div class="rgrid"><div class="rcol">'\+secChegam\(\)\+secCanais\(\)\+'<\/div><div class="rcol">'\+secFunnelQ\(\)\+secPremium\(\)\+secFicam\(\)\+'<\/div><\/div>'/);
   assert.match(HTML, /\.rgrid\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);gap:12px;align-items:start\}/);
   assert.match(HTML, /@media\(max-width:820px\)\{\.rgrid\{grid-template-columns:minmax\(0,1fr\)\}\}/);
 });

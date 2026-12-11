@@ -845,6 +845,53 @@ async function fetchPlans(nowMs) {
   return { start, days: list, latest, by_user };
 }
 
+// Card 121 (founder): the Premium funnel per week. GET /api/adm?part=premium → { generated_at, premium }.
+// Read from public.analytics_events like the other panel reads (service key, PostgREST; no new SQL): the app writes
+// paywall_viewed, paywall_cta_tapped and purchase_completed with user_id always null and the device in
+// properties->>'install_id'. premium = { start, weeks: [{ week (Monday, UTC), partial (the running week), <event>: { events, devices } }] }
+// for the last 8 UTC weeks, or { missing: true } without the table. A week with no event is a measured 0. Distinct
+// devices count each install_id once per week and type; an event without install_id counts as an event only.
+// Install ids never leave the server. It is a floor: only signed-in accounts that did not turn measurement off.
+const PREMIUM_EVENTS = ['paywall_viewed', 'paywall_cta_tapped', 'purchase_completed'];
+function weekStartOf(day) { const dow = new Date(day + 'T00:00:00Z').getUTCDay(); return addDaysStr(day, -((dow + 6) % 7)); }
+function premiumWeeks(rows, nowMs) {
+  const cur = weekStartOf(utcDay(nowMs)), start = addDaysStr(cur, -49);
+  const weeks = [], by = {};
+  for (let i = 0; i < 8; i++) {
+    const w = { week: addDaysStr(start, i * 7), partial: i === 7 };
+    for (const e of PREMIUM_EVENTS) w[e] = { events: 0, devices: 0 };
+    weeks.push(w); by[w.week] = { w, seen: {} };
+  }
+  for (const r of rows || []) {
+    if (!r || !PREMIUM_EVENTS.includes(r.event) || !r.created_at) continue;
+    const ms = Date.parse(r.created_at);
+    if (!isFinite(ms)) continue;
+    const slot = by[weekStartOf(utcDay(ms))];
+    if (!slot) continue;
+    slot.w[r.event].events++;
+    if (r.install_id) {
+      const k = r.event + '|' + r.install_id;
+      if (!slot.seen[k]) { slot.seen[k] = true; slot.w[r.event].devices++; }
+    }
+  }
+  return { start, weeks };
+}
+async function fetchPremium(nowMs) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { error: 'not_configured' };
+  const base = url.replace(/\/$/, '');
+  const H = { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' };
+  const start = addDaysStr(weekStartOf(utcDay(nowMs)), -49);
+  let rows;
+  try {
+    rows = await siteRows(base, H, 'analytics_events?select=event,created_at,install_id:properties->>install_id&event=in.(' + PREMIUM_EVENTS.join(',') + ')&created_at=gte.' + start + 'T00:00:00Z&order=created_at.asc');
+  } catch (e) {
+    if (e && e.status === 404) return { missing: true };
+    return { error: 'load_failed' };
+  }
+  return premiumWeeks(rows, nowMs);
+}
+
 // RS5 (founder 2026-11-30, "você precisa me relembrar só talvez em mais 4, 5, 6, 7 dias"): what the admin already did
 // from the panel, so "Precisa de você" can wait before asking again. GET /api/adm?part=acted → { generated_at, acted }.
 // acted = { <account id>: { resend: <iso>, message: <iso> } }: the newest successful (status ok) resend_confirmation /
@@ -937,6 +984,12 @@ module.exports = async (req, res) => {
     res.status(200).json({ generated_at: new Date().toISOString(), plans: plans && plans.status === 'error' ? { error: 'timeout' } : plans });
     return;
   }
+  // Card 121: the Premium funnel per week (?part=premium), apart from the summary.
+  if (new URL(req.url || '/', 'http://x').searchParams.get('part') === 'premium') {
+    const premium = await withDeadline('premium', fetchPremium(Date.now()), null);
+    res.status(200).json({ generated_at: new Date().toISOString(), premium: premium && premium.status === 'error' ? { error: 'timeout' } : premium });
+    return;
+  }
   // RS5: what the admin already did from the panel (?part=acted), apart from the summary; admin role only.
   if (new URL(req.url || '/', 'http://x').searchParams.get('part') === 'acted') {
     if (auth.role !== 'admin') { res.status(403).json({ error: 'Forbidden', code: 'role' }); return; }
@@ -978,5 +1031,5 @@ Object.assign(module.exports, {
   isAnonymousRcId, dailyNew, weeklyCohorts, weeklyNew, fetchAnnotations, annotationWrite, buildManagement, fetchRevenueCatCustomers, withRcMatch,
   storeWindow, fetchApple, fetchGooglePlay, withDeadline, SOURCE_DEADLINE_MS, ASC_BATCH, audienceTotals, ageRange,
   fetchSite, buildSite, buildSiteWindow, SITE_LABELS,
-  fetchRevenueCat, fetchPlans, attachFunnelStops, fetchActed,
+  fetchRevenueCat, fetchPlans, attachFunnelStops, fetchActed, premiumWeeks, fetchPremium,
 });
