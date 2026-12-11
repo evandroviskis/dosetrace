@@ -367,7 +367,7 @@ test('F2-7 page: Plano column, the filter bar with counts (computer) and the she
   assert.ok(!/#[0-9a-f]{3,8}\b|rgba?\(|\bwhite\b|\bblack\b/i.test(css[1].replace(/white-space/g, '')), 'tokens only, both themes');
 });
 
-test('F2-8 page: a courtesy ending within 7 days appears in "Precisa de você" with Abrir conta; later, past or other plans do not', () => {
+test('F2-8 page: a courtesy ending within 14 days appears in "Precisa de você" with Abrir conta; later, past or other plans do not', () => {
   const P = pagePure();
   const c = P.f2Courtesy(PLANS, ROWS, NOWP);
   assert.deepEqual(c.map((x) => [x.id, x.days, x.end]), [[ID(3), 5, '2026-12-05']]);
@@ -375,6 +375,9 @@ test('F2-8 page: a courtesy ending within 7 days appears in "Precisa de você" w
   const past = { by_user: { [ID(1)]: { p: 'cortesia', e: '2026-11-29T00:00:00Z' }, [ID(2)]: { p: 'cortesia', e: '2026-12-01T00:00:00Z' } } };
   assert.deepEqual(P.f2Courtesy(past, ROWS, NOWP).map((x) => x.id), [ID(2)]);
   assert.deepEqual(P.f2Courtesy({ missing: true }, ROWS, NOWP), []);
+  const win = { by_user: { [ID(1)]: { p: 'cortesia', e: '2026-12-10T12:00:00Z' }, [ID(2)]: { p: 'cortesia', e: '2026-12-14T12:00:00Z' }, [ID(3)]: { p: 'cortesia', e: '2026-12-14T12:00:01Z' } } };
+  assert.deepEqual(P.f2Courtesy(win, ROWS, NOWP).map((x) => [x.id, x.days]), [[ID(1), 10], [ID(2), 14]], 'the window is 14 days: day 14 is in, just after is out');
+  for (const l of LANGS) assert.ok(/14/.test(T[l].f2_ny_sub) && !/\b7\b/.test(T[l].f2_ny_sub), l + ' label says 14 days');
   assert.match(SCRIPT, /window\.nyCourt=function\(id\)\{/);
   assert.match(SCRIPT, /f2_ny_open/);
   assert.match(SCRIPT, /function secPrecisa\(\)\{[\s\S]*?f2Courtesy\(PLANS,/);
