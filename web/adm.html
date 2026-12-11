@@ -17,7 +17,8 @@
     --good-soft:rgba(108,199,161,.15); --muted-soft:rgba(174,182,194,.15); --bad-soft:rgba(238,143,125,.15);
     --chart-ink:#F4F1EA; --chart-muted:#AEB6C2; --chart-grid:rgba(244,241,234,.08); --chart-bar:rgba(244,241,234,.30);
     /* F1 redesign (decision 91 picture): top bar and the MRR hero card */
-    --top:#122640; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D;
+    --top:#122640; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D; --top-good:#6CC7A1;
+    --warn-soft:rgba(233,163,95,.16);
     --hero:#24406A; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2; --hero-accent:#D2AC6B; --hero-line:rgba(244,241,234,.16);
     color-scheme:dark;
   }
@@ -30,7 +31,8 @@
     --good-soft:rgba(46,117,88,.12); --muted-soft:rgba(91,101,119,.12); --bad-soft:rgba(168,67,47,.12);
     --chart-ink:#172D4D; --chart-muted:#5B6577; --chart-grid:rgba(23,45,77,.08); --chart-bar:rgba(23,45,77,.24);
     /* Day: the top bar and the MRR card stay navy with ivory letters (picture approved 2026-11-30) */
-    --top:#172D4D; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D;
+    --top:#172D4D; --top-ink:#F4F1EA; --top-muted:#AEB6C2; --top-line:#2E4A73; --top-brand:#4FA3E8; --top-warn:#E9A35F; --top-bad:#EE8F7D; --top-good:#6CC7A1;
+    --warn-soft:rgba(143,83,16,.12);
     --hero:#172D4D; --hero-ink:#F4F1EA; --hero-muted:#AEB6C2; --hero-accent:#D2AC6B; --hero-line:rgba(244,241,234,.16);
     color-scheme:light;
   }
@@ -601,6 +603,63 @@
   .pfg .pfc small{display:block;color:var(--muted);font-size:11px}
   .pfnote{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
   /* [pf-css-end] */
+  /* [sh-css-start] */
+  .shword{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;line-height:1.3;padding:3px 10px;border-radius:999px;border:1px solid var(--top-line);white-space:nowrap}
+  .shword i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .shword.ok{color:var(--top-good)}
+  .shword.slow{color:var(--top-warn);border-color:var(--top-warn)}.shword.slow i{border-radius:2px;transform:rotate(45deg)}
+  .shword.none{color:var(--top-bad);border-color:var(--top-bad)}.shword.none i{background:none;border:2px solid currentColor}
+  .shhd{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-bottom:12px}
+  .shpill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;max-width:100%}
+  .shpill i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+  .shpill.ok{background:var(--good-soft);color:var(--good)}
+  .shpill.slow{background:var(--warn-soft);color:var(--warn)}.shpill.slow i{border-radius:2px;transform:rotate(45deg)}
+  .shpill.none{background:var(--bad-soft);color:var(--bad)}.shpill.none i{background:none;border:2px solid currentColor}
+  .shspan{margin-left:auto;font-size:12.5px;color:var(--muted)}
+  .shwarn{border:1px solid var(--bad);background:var(--bad-soft);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;overflow-wrap:anywhere}
+  .shkp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .shkp>div{background:var(--surface2);border-radius:10px;padding:10px 12px;min-width:0}
+  .shkp span{display:block;font-size:12px;color:var(--muted)}
+  .shkp b{display:block;font-size:22px;font-weight:700;line-height:1.2;margin:2px 0;overflow-wrap:anywhere}
+  .shkp b.w{color:var(--warn)}.shkp b.n{color:var(--muted)}
+  .shkp em{display:block;font-style:normal;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .shstrip{margin-bottom:14px}
+  .shlab{font-size:12px;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}
+  .shbars{position:relative;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;height:64px;align-items:end;border-bottom:1px solid var(--line)}
+  .shbars i{display:block;background:var(--chart-bar);border-radius:2px 2px 0 0;min-height:3px}
+  .shbars i.s{background:var(--warn)}
+  .shbars i.f{background:var(--bad)}
+  .shbars i.shgap{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px);min-height:0;height:100%;opacity:.7;border-radius:2px}
+  .shbars .shlim{position:absolute;left:0;right:0;border-top:1px dashed var(--warn);opacity:.8;background:none;border-radius:0;min-height:0;height:0}
+  .shbars .shlim u{position:absolute;right:0;top:-15px;font-size:10.5px;text-decoration:none;color:var(--warn)}
+  .shhrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:10px;color:var(--muted);margin-top:3px;text-align:center}
+  .shhrs span{white-space:nowrap;visibility:hidden}
+  .shhrs span:nth-child(3n+1){visibility:visible}
+  .shal h4{margin:0 0 6px;font-size:12.5px;color:var(--muted);font-weight:600}
+  .shal ul{list-style:none;margin:0;padding:0}
+  .shal li{display:grid;grid-template-columns:46px minmax(0,92px) minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start;font-size:13px}
+  .shal li:first-child{border-top:0}
+  .shal time{color:var(--muted)}
+  .shtag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-align:center;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+  .shtag.slow{background:var(--warn-soft);color:var(--warn)}.shtag.rec{background:var(--good-soft);color:var(--good)}.shtag.down{background:var(--bad-soft);color:var(--bad)}
+  .shal li div{min-width:0;overflow-wrap:anywhere}
+  .shal li small{display:block;color:var(--muted);font-size:12px}
+  .shal .shnone{color:var(--muted);font-size:13px;padding:6px 0}
+  .shfoot{font-size:11.5px;color:var(--muted);margin-top:10px}
+  @media(max-width:699px){
+    .shkp{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shkp>div:first-child{grid-column:1/-1}
+    .shkp b{font-size:20px}
+    .shal li{grid-template-columns:42px minmax(0,1fr);gap:2px 10px}
+    .shal li .shtag{grid-column:2;grid-row:1}
+    .shal li div{grid-column:1/-1}
+    .shhrs span:nth-child(3n+1){visibility:hidden}
+    .shhrs span:nth-child(6n+1){visibility:visible}
+    .mobtop .shword{flex:none;font-size:12px;padding:2px 8px;gap:5px}
+    .mobtop .mobtitle{overflow:hidden}
+    .mobtop .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  /* [sh-css-end] */
 </style>
 </head>
 <body>
@@ -682,6 +741,7 @@
       rev_plan:'Plan (Supabase field)', rev_plan_note:'Authoritative subscription status is RevenueCat above.', not_configured:'Not configured.',
       aud_country:'Country', aud_activity:'Activity', aud_gender:'Gender', aud_age:'Age', not_set:'Not set',
       q_premium:"Premium funnel", pf_viewed:"saw the paywall", pf_tapped:"tapped subscribe", pf_bought:"bought", pf_devices:"Main number: distinct devices. Below it: events.", pf_events:"{n} events", pf_note:"This is a floor: it only counts people who signed in and did not turn measurement off, and it includes test accounts. The official subscription number is the one from RevenueCat.", pf_week:"Week of {d}", pf_week_h:"Week", pf_partial:"running week", pf_nm:"Not measured", pf_nm_why:"The events are not readable yet.", pf_line:"Last full week: {v} devices saw it, {b} bought", k_uninstalls:"Android uninstalls (devices)", st_unin:"Android uninstalls (devices): {n}, last day with a report {d}", st_unin_nm:"Android uninstalls: not measured", st_unin_apple_nm:"iPhone uninstalls: not measured (Apple does not report them)", st_unin_lag:"Google reports 2 to 4 days late", k_unin_last:"last day with a report {d}", store_apple:'Apple App Store', store_google:'Google Play', k_downloads_30:'Downloads · 30d', k_updates_30:'Updates · 30d', k_latest_day:'Latest day', n_dl:'{n} dl', k_total_installs:'Total user installs', k_since:'since {d} · sum of daily user installs', k_active_devices:'Active devices', k_installs_month:'Installs · month', k_avg_rating:'Avg rating',
+      sh_title:"System health", sh_word_ok:"System normal", sh_word_slow:"Slow", sh_word_none:"No check", sh_last:"Last check", sh_ago:"{n} min ago", sh_ago_h:"{h} h {m} min ago", sh_median:"Median response time", sh_median_n:"median of the last 24 h", sh_median_until:"of the checks up to {t}", sh_worst:"Worst of 24 h", sh_worst_at:"at {t}", sh_strip:"Worst response time per hour", sh_limit:"limit 1 s", sh_alerts:"Alerts in the last 24 hours", sh_alerts_none:"No alerts in the last 24 hours.", sh_tag_slow:"Slowness", sh_tag_down:"Down", sh_tag_rec:"Back to normal", sh_open:"open alert", sh_stale:"No check since {t}. Meanwhile the panel cannot tell whether the system is good or bad.", sh_never:"No check has been recorded yet. The panel cannot tell whether the system is good or bad.", sh_nm:"Not measured", sh_nm_why:"The health reading did not answer. The rest of the panel is not affected.", sh_foot:"New York time. A check every 5 minutes.", sh_span:"Last 24 hours", sh_loading:"Reading the health of the system…", sh_more:"{n} older alerts not shown", sh_nodata:"no data",
       pill_live:'live', pill_error:'error', pill_pending:'pending', pill_notset:'not set up', no_data:'No data.',
       nav_adoption:'Adoption', sec_adoption:'Feature adoption',
       fa_feature:'Feature', fa_users:'Users', fa_reach:'Reach', fa_events:'Uses',
@@ -770,6 +830,7 @@
       rev_plan:'Plan (campo de Supabase)', rev_plan_note:'El estado de suscripción autorizado es el de RevenueCat de arriba.', not_configured:'No configurado.',
       aud_country:'País', aud_activity:'Actividad', aud_gender:'Género', aud_age:'Edad', not_set:'Sin definir',
       q_premium:"Embudo de Premium", pf_viewed:"vieron el paywall", pf_tapped:"tocaron suscribirse", pf_bought:"compraron", pf_devices:"Número principal: dispositivos distintos. Debajo: eventos.", pf_events:"{n} eventos", pf_note:"Es un piso: solo cuenta a quien inició sesión y no desactivó la medición, e incluye cuentas de prueba. El número oficial de suscripciones es el de RevenueCat.", pf_week:"Semana del {d}", pf_week_h:"Semana", pf_partial:"semana en curso", pf_nm:"No medido", pf_nm_why:"Los eventos aún no se pueden leer.", pf_line:"Última semana completa: {v} dispositivos lo vieron, {b} compraron", k_uninstalls:"Desinstalaciones en Android (dispositivos)", st_unin:"Desinstalaciones en Android (dispositivos): {n}, último día con informe {d}", st_unin_nm:"Desinstalaciones en Android: no medido", st_unin_apple_nm:"Desinstalaciones en iPhone: no medido (Apple no las informa)", st_unin_lag:"Google informa con 2 a 4 días de retraso", k_unin_last:"último día con informe {d}", store_apple:'App Store de Apple', store_google:'Google Play', k_downloads_30:'Descargas · 30d', k_updates_30:'Actualizaciones · 30d', k_latest_day:'Último día', n_dl:'{n} desc.', k_total_installs:'Instalaciones totales de usuarios', k_since:'desde {d} · suma de las instalaciones diarias de usuarios', k_active_devices:'Dispositivos activos', k_installs_month:'Instalaciones · mes', k_avg_rating:'Valoración media',
+      sh_title:"Salud del sistema", sh_word_ok:"Sistema normal", sh_word_slow:"Lento", sh_word_none:"Sin verificación", sh_last:"Última verificación", sh_ago:"hace {n} min", sh_ago_h:"hace {h} h {m} min", sh_median:"Tiempo de respuesta mediano", sh_median_n:"mediana de las últimas 24 h", sh_median_until:"de las verificaciones hasta las {t}", sh_worst:"Peor de 24 h", sh_worst_at:"a las {t}", sh_strip:"Peor tiempo de respuesta por hora", sh_limit:"límite 1 s", sh_alerts:"Alertas de las últimas 24 horas", sh_alerts_none:"Ninguna alerta en las últimas 24 horas.", sh_tag_slow:"Lentitud", sh_tag_down:"Caído", sh_tag_rec:"Normalizado", sh_open:"alerta abierta", sh_stale:"Ninguna verificación desde las {t}. Mientras tanto, el panel no sabe si el sistema está bien o mal.", sh_never:"Todavía no hay ninguna verificación registrada. El panel no sabe si el sistema está bien o mal.", sh_nm:"No medido", sh_nm_why:"La lectura de la salud del sistema no respondió. El resto del panel no se ve afectado.", sh_foot:"Hora de Nueva York. Una verificación cada 5 minutos.", sh_span:"Últimas 24 horas", sh_loading:"Leyendo la salud del sistema…", sh_more:"{n} alertas más antiguas no mostradas", sh_nodata:"sin datos",
       pill_live:'en vivo', pill_error:'error', pill_pending:'pendiente', pill_notset:'sin configurar', no_data:'Sin datos.',
       nav_adoption:'Adopción', sec_adoption:'Adopción de funciones',
       fa_feature:'Función', fa_users:'Usuarios', fa_reach:'Alcance', fa_events:'Usos',
@@ -857,6 +918,7 @@
       rev_plan:'Plano (campo do Supabase)', rev_plan_note:'O status de assinatura oficial é o do RevenueCat acima.', not_configured:'Não configurado.',
       aud_country:'País', aud_activity:'Atividade', aud_gender:'Gênero', aud_age:'Idade', not_set:'Não definido',
       q_premium:"Funil do Premium", pf_viewed:"viram", pf_tapped:"tocaram em assinar", pf_bought:"compraram", pf_devices:"Número principal: aparelhos distintos. Abaixo: eventos.", pf_events:"{n} eventos", pf_note:"É um piso: só conta quem entrou na conta e não desligou a medição, e inclui contas de teste. O número oficial de assinaturas é o do RevenueCat.", pf_week:"Semana de {d}", pf_week_h:"Semana", pf_partial:"semana em andamento", pf_nm:"Não medido", pf_nm_why:"Os eventos ainda não podem ser lidos.", pf_line:"Última semana completa: {v} aparelhos viram, {b} compraram", k_uninstalls:"Desinstalações no Android (aparelhos)", st_unin:"Desinstalações no Android (aparelhos): {n}, último dia com relatório {d}", st_unin_nm:"Desinstalações no Android: não medido", st_unin_apple_nm:"Desinstalações no iPhone: não medido (a Apple não informa)", st_unin_lag:"O Google informa com 2 a 4 dias de atraso", k_unin_last:"último dia com relatório {d}", store_apple:'App Store da Apple', store_google:'Google Play', k_downloads_30:'Downloads · 30d', k_updates_30:'Atualizações · 30d', k_latest_day:'Último dia', n_dl:'{n} down.', k_total_installs:'Instalações totais de usuários', k_since:'desde {d} · soma das instalações diárias de usuários', k_active_devices:'Dispositivos ativos', k_installs_month:'Instalações · mês', k_avg_rating:'Avaliação média',
+      sh_title:"Saúde do sistema", sh_word_ok:"Sistema normal", sh_word_slow:"Lento", sh_word_none:"Sem verificação", sh_last:"Última verificação", sh_ago:"há {n} min", sh_ago_h:"há {h} h {m} min", sh_median:"Tempo de resposta mediano", sh_median_n:"mediana das últimas 24 h", sh_median_until:"das verificações até {t}", sh_worst:"Pior das 24 h", sh_worst_at:"às {t}", sh_strip:"Pior tempo de resposta por hora", sh_limit:"limite 1 s", sh_alerts:"Alertas das últimas 24 horas", sh_alerts_none:"Nenhum alerta nas últimas 24 horas.", sh_tag_slow:"Lentidão", sh_tag_down:"Fora do ar", sh_tag_rec:"Normalizado", sh_open:"alerta aberto", sh_stale:"Nenhuma verificação desde {t}. Enquanto isso, o painel não sabe se o sistema está bom ou ruim.", sh_never:"Ainda não há nenhuma verificação registrada. O painel não sabe se o sistema está bom ou ruim.", sh_nm:"Não medido", sh_nm_why:"A leitura da saúde do sistema não respondeu. O restante do painel não é afetado.", sh_foot:"Horário de Nova York. Uma verificação a cada 5 minutos.", sh_span:"Últimas 24 horas", sh_loading:"Lendo a saúde do sistema…", sh_more:"{n} alertas mais antigos não exibidos", sh_nodata:"sem dados",
       pill_live:'ao vivo', pill_error:'erro', pill_pending:'pendente', pill_notset:'não configurado', no_data:'Sem dados.',
       nav_adoption:'Adoção', sec_adoption:'Adoção de recursos',
       fa_feature:'Recurso', fa_users:'Usuários', fa_reach:'Alcance', fa_events:'Usos',
@@ -946,6 +1008,7 @@
       rev_plan:'Forfait (champ Supabase)', rev_plan_note:'Le statut d’abonnement faisant foi est celui de RevenueCat ci-dessus.', not_configured:'Non configuré.',
       aud_country:'Pays', aud_activity:'Activité', aud_gender:'Genre', aud_age:'Âge', not_set:'Non défini',
       q_premium:"Entonnoir Premium", pf_viewed:"ont vu le paywall", pf_tapped:"ont touché s'abonner", pf_bought:"ont acheté", pf_devices:"Chiffre principal : appareils distincts. Dessous : événements.", pf_events:"{n} événements", pf_note:"C'est un plancher : il ne compte que les personnes connectées qui n'ont pas désactivé la mesure, et il inclut les comptes de test. Le chiffre officiel des abonnements est celui de RevenueCat.", pf_week:"Semaine du {d}", pf_week_h:"Semaine", pf_partial:"semaine en cours", pf_nm:"Non mesuré", pf_nm_why:"Les événements ne sont pas encore lisibles.", pf_line:"Dernière semaine complète : {v} appareils l'ont vu, {b} ont acheté", k_uninstalls:"Désinstallations Android (appareils)", st_unin:"Désinstallations Android (appareils) : {n}, dernier jour avec rapport {d}", st_unin_nm:"Désinstallations Android : non mesuré", st_unin_apple_nm:"Désinstallations iPhone : non mesuré (Apple ne les communique pas)", st_unin_lag:"Google communique avec 2 à 4 jours de retard", k_unin_last:"dernier jour avec rapport {d}", store_apple:'App Store d’Apple', store_google:'Google Play', k_downloads_30:'Téléchargements · 30j', k_updates_30:'Mises à jour · 30j', k_latest_day:'Dernier jour', n_dl:'{n} tél.', k_total_installs:'Installations totales d’utilisateurs', k_since:'depuis le {d} · somme des installations quotidiennes d’utilisateurs', k_active_devices:'Appareils actifs', k_installs_month:'Installations · mois', k_avg_rating:'Note moyenne',
+      sh_title:"Santé du système", sh_word_ok:"Système normal", sh_word_slow:"Lent", sh_word_none:"Sans vérification", sh_last:"Dernière vérification", sh_ago:"il y a {n} min", sh_ago_h:"il y a {h} h {m} min", sh_median:"Temps de réponse médian", sh_median_n:"médiane des dernières 24 h", sh_median_until:"des vérifications jusqu’à {t}", sh_worst:"Pire des 24 h", sh_worst_at:"à {t}", sh_strip:"Pire temps de réponse par heure", sh_limit:"limite 1 s", sh_alerts:"Alertes des dernières 24 heures", sh_alerts_none:"Aucune alerte au cours des dernières 24 heures.", sh_tag_slow:"Lenteur", sh_tag_down:"Hors service", sh_tag_rec:"Rétabli", sh_open:"alerte ouverte", sh_stale:"Aucune vérification depuis {t}. Entre-temps, le panneau ne sait pas si le système va bien ou mal.", sh_never:"Aucune vérification n’est encore enregistrée. Le panneau ne sait pas si le système va bien ou mal.", sh_nm:"Non mesuré", sh_nm_why:"La lecture de la santé du système n’a pas répondu. Le reste du panneau n’est pas affecté.", sh_foot:"Heure de New York. Une vérification toutes les 5 minutes.", sh_span:"Dernières 24 heures", sh_loading:"Lecture de la santé du système…", sh_more:"{n} alertes plus anciennes non affichées", sh_nodata:"pas de données",
       pill_live:'en direct', pill_error:'erreur', pill_pending:'en attente', pill_notset:'non configuré', no_data:'Aucune donnée.',
       nav_adoption:'Adoption', sec_adoption:'Adoption des fonctionnalités',
       fa_feature:'Fonctionnalité', fa_users:'Utilisateurs', fa_reach:'Portée', fa_events:'Utilisations',
@@ -1039,6 +1102,7 @@
       rev_plan:'Plan (Supabase-Feld)', rev_plan_note:'Maßgeblich ist der Abo-Status von RevenueCat oben.', not_configured:'Nicht konfiguriert.',
       aud_country:'Land', aud_activity:'Aktivität', aud_gender:'Geschlecht', aud_age:'Alter', not_set:'Nicht gesetzt',
       q_premium:"Premium-Trichter", pf_viewed:"sahen die Paywall", pf_tapped:"tippten auf Abonnieren", pf_bought:"kauften", pf_devices:"Hauptzahl: verschiedene Geräte. Darunter: Ereignisse.", pf_events:"{n} Ereignisse", pf_note:"Das ist ein Mindestwert: Er zählt nur, wer angemeldet war und die Messung nicht abgeschaltet hat, und enthält Testkonten. Die offizielle Abozahl kommt von RevenueCat.", pf_week:"Woche vom {d}", pf_week_h:"Woche", pf_partial:"laufende Woche", pf_nm:"Nicht gemessen", pf_nm_why:"Die Ereignisse sind noch nicht lesbar.", pf_line:"Letzte volle Woche: {v} Geräte sahen sie, {b} kauften", k_uninstalls:"Android-Deinstallationen (Geräte)", st_unin:"Android-Deinstallationen (Geräte): {n}, letzter Tag mit Bericht {d}", st_unin_nm:"Android-Deinstallationen: nicht gemessen", st_unin_apple_nm:"iPhone-Deinstallationen: nicht gemessen (Apple meldet sie nicht)", st_unin_lag:"Google meldet mit 2 bis 4 Tagen Verzug", k_unin_last:"letzter Tag mit Bericht {d}", store_apple:'Apple App Store', store_google:'Google Play', k_downloads_30:'Downloads · 30T', k_updates_30:'Updates · 30T', k_latest_day:'Letzter Tag', n_dl:'{n} DL', k_total_installs:'Nutzerinstallationen gesamt', k_since:'seit {d} · Summe der täglichen Nutzerinstallationen', k_active_devices:'Aktive Geräte', k_installs_month:'Installationen · Monat', k_avg_rating:'Ø-Bewertung',
+      sh_title:"Systemzustand", sh_word_ok:"System normal", sh_word_slow:"Langsam", sh_word_none:"Keine Prüfung", sh_last:"Letzte Prüfung", sh_ago:"vor {n} Min.", sh_ago_h:"vor {h} Std. {m} Min.", sh_median:"Mittlere Antwortzeit", sh_median_n:"Median der letzten 24 Std.", sh_median_until:"der Prüfungen bis {t}", sh_worst:"Schlechteste der 24 Std.", sh_worst_at:"um {t}", sh_strip:"Schlechteste Antwortzeit pro Stunde", sh_limit:"Grenze 1 s", sh_alerts:"Warnungen der letzten 24 Stunden", sh_alerts_none:"Keine Warnungen in den letzten 24 Stunden.", sh_tag_slow:"Langsamkeit", sh_tag_down:"Ausgefallen", sh_tag_rec:"Wieder normal", sh_open:"offene Warnung", sh_stale:"Keine Prüfung seit {t}. Bis dahin weiß das Panel nicht, ob das System gut oder schlecht läuft.", sh_never:"Es ist noch keine Prüfung aufgezeichnet. Das Panel weiß nicht, ob das System gut oder schlecht läuft.", sh_nm:"Nicht gemessen", sh_nm_why:"Die Abfrage des Systemzustands hat nicht geantwortet. Der Rest des Panels ist nicht betroffen.", sh_foot:"New Yorker Zeit. Eine Prüfung alle 5 Minuten.", sh_span:"Letzte 24 Stunden", sh_loading:"Systemzustand wird gelesen…", sh_more:"{n} ältere Warnungen nicht angezeigt", sh_nodata:"keine Daten",
       pill_live:'live', pill_error:'Fehler', pill_pending:'ausstehend', pill_notset:'nicht eingerichtet', no_data:'Keine Daten.',
       nav_adoption:'Nutzung', sec_adoption:'Funktionsnutzung',
       fa_feature:'Funktion', fa_users:'Nutzer', fa_reach:'Reichweite', fa_events:'Nutzungen',
@@ -1129,6 +1193,7 @@
       rev_plan:'Piano (campo Supabase)', rev_plan_note:'Lo stato di abbonamento ufficiale è quello di RevenueCat sopra.', not_configured:'Non configurato.',
       aud_country:'Paese', aud_activity:'Attività', aud_gender:'Genere', aud_age:'Età', not_set:'Non impostato',
       q_premium:"Imbuto Premium", pf_viewed:"hanno visto il paywall", pf_tapped:"hanno toccato abbonati", pf_bought:"hanno acquistato", pf_devices:"Numero principale: dispositivi distinti. Sotto: eventi.", pf_events:"{n} eventi", pf_note:"È un minimo: conta solo chi ha effettuato l'accesso e non ha disattivato la misurazione, e include account di prova. Il numero ufficiale degli abbonamenti è quello di RevenueCat.", pf_week:"Settimana del {d}", pf_week_h:"Settimana", pf_partial:"settimana in corso", pf_nm:"Non misurato", pf_nm_why:"Gli eventi non sono ancora leggibili.", pf_line:"Ultima settimana completa: {v} dispositivi l'hanno visto, {b} hanno acquistato", k_uninstalls:"Disinstallazioni Android (dispositivi)", st_unin:"Disinstallazioni Android (dispositivi): {n}, ultimo giorno con rapporto {d}", st_unin_nm:"Disinstallazioni Android: non misurato", st_unin_apple_nm:"Disinstallazioni iPhone: non misurato (Apple non le comunica)", st_unin_lag:"Google comunica con 2-4 giorni di ritardo", k_unin_last:"ultimo giorno con rapporto {d}", store_apple:'Apple App Store', store_google:'Google Play', k_downloads_30:'Download · 30g', k_updates_30:'Aggiornamenti · 30g', k_latest_day:'Ultimo giorno', n_dl:'{n} dl', k_total_installs:'Installazioni totali utenti', k_since:'dal {d} · somma delle installazioni giornaliere di utenti', k_active_devices:'Dispositivi attivi', k_installs_month:'Installazioni · mese', k_avg_rating:'Valutazione media',
+      sh_title:"Salute del sistema", sh_word_ok:"Sistema normale", sh_word_slow:"Lento", sh_word_none:"Nessun controllo", sh_last:"Ultimo controllo", sh_ago:"{n} min fa", sh_ago_h:"{h} h {m} min fa", sh_median:"Tempo di risposta mediano", sh_median_n:"mediana delle ultime 24 h", sh_median_until:"dei controlli fino alle {t}", sh_worst:"Peggiore delle 24 h", sh_worst_at:"alle {t}", sh_strip:"Peggior tempo di risposta per ora", sh_limit:"limite 1 s", sh_alerts:"Avvisi delle ultime 24 ore", sh_alerts_none:"Nessun avviso nelle ultime 24 ore.", sh_tag_slow:"Lentezza", sh_tag_down:"Non raggiungibile", sh_tag_rec:"Tornato normale", sh_open:"avviso aperto", sh_stale:"Nessun controllo dalle {t}. Nel frattempo il pannello non sa se il sistema sta bene o male.", sh_never:"Non è ancora registrato alcun controllo. Il pannello non sa se il sistema sta bene o male.", sh_nm:"Non misurato", sh_nm_why:"La lettura della salute del sistema non ha risposto. Il resto del pannello non è interessato.", sh_foot:"Ora di New York. Un controllo ogni 5 minuti.", sh_span:"Ultime 24 ore", sh_loading:"Lettura della salute del sistema…", sh_more:"{n} avvisi meno recenti non mostrati", sh_nodata:"nessun dato",
       pill_live:'live', pill_error:'errore', pill_pending:'in attesa', pill_notset:'non configurato', no_data:'Nessun dato.',
       nav_adoption:'Adozione', sec_adoption:'Adozione funzioni',
       fa_feature:'Funzione', fa_users:'Utenti', fa_reach:'Copertura', fa_events:'Utilizzi',
@@ -1387,6 +1452,7 @@
     {id:"S6",name:"Google installs · month",src:"Google Play · stats bucket",def:"Sum of \"Daily Device Installs\" over the latest monthly installs CSV. Includes test installs.",range:"Month of the latest file",proven:null},
     {id:"P5",name:"Premium funnel",src:"Supabase \u00b7 analytics_events (paywall_viewed, paywall_cta_tapped, purchase_completed)",def:"Per UTC week (starting Monday): events of each type, and distinct devices of each type (properties install_id counted once per week and type; an event without install_id counts as an event only). It is a floor: only people who signed in and did not turn measurement off are counted, and test accounts are included. The official subscription number is the one from RevenueCat (V1).",range:"The last 8 UTC weeks, the running week included (partial)",proven:null},
     {id:"S8",name:"Android uninstalls (devices)",src:"Google Play \u00b7 stats bucket (monthly installs overview CSV)",def:"Sum of \"Daily Device Uninstalls\" over the days of the window, counted per device (founder choice), from the same monthly overview files as S4 and S6. When the column is missing from the file the figure is not measured (never 0). iPhone: not measured, Apple does not report uninstalls. Includes test devices: store reports cannot be filtered by account.",range:"The selected window; Google lags 2 to 4 days, so the last days are usually empty (the card names the last day with a report)",proven:null},
+    {id:"SH1",name:"System health · last 24 h",src:"Supabase \u00b7 system_health_checks (checks), system_alerts (alerts), via GET /api/adm-health with the panel's admin session",def:"Written every 5 minutes by the health-probe function (three probes: rest, auth, db). Last check = the newest checked_at. Median and worst = computed on the page from the ms of the last 24 h of checks (failures without a time are left out). Strip = the worst ms per New York hour, dashed line at the 1 s limit, hatching where an hour has no check. State word: Slow while the latest alert of any probe is slow or down (not recovered); No check when the last check is older than 15 minutes or missing; the word is hidden when the reading itself fails. Alerts = the rows of system_alerts of the last 24 h, text as written by the server. No user data.",range:"Last 24 hours, rolling; New York time",proven:null},
     {id:"S7",name:"Google average rating",src:"Google Play · stats bucket",def:"Latest ratings CSV, last row, \"Total Average Rating\". Includes test ratings, if any.",range:"Cumulative to the latest day",proven:null}
   ];
   var DEF_BY={};DEFS.forEach(function(d){DEF_BY[d.id]=d;});
@@ -1732,6 +1798,69 @@
     return h+'<div class="pfnote">'+esc(t('pf_note'))+'</div>';
   }
   function pfLine(){var w=PREM&&PREM.weeks&&PREM.weeks[6];return w?t('pf_line',{v:fmt(w.paywall_viewed.devices),b:fmt(w.purchase_completed.devices)}):t('nm');}
+  // [sh-pure-start]
+  // Saúde do sistema (SA16/SA19): everything the card shows is worked out here from GET /api/adm-health
+  // ({last_check_at, checks[], alerts[], status}); nothing is read or computed on the server.
+  var SH_STALE_MS=15*60*1000, SH_HOUR=3600000, SH_SCALE_MS=3000;
+  function shNy(ms,o){try{return new Intl.DateTimeFormat('en-GB',Object.assign({timeZone:'America/New_York',hourCycle:'h23'},o)).format(new Date(ms));}catch(e){return '';}}
+  function shClock(ms){return shNy(ms,{hour:'2-digit',minute:'2-digit'});}
+  function shSec(ms,lang){var v=(Number(ms)/1000);try{return v.toLocaleString(lang||'en',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';}catch(e){return v.toFixed(1)+' s';}}
+  function shAgo(ms,nowMs){var m=Math.max(0,Math.floor((nowMs-ms)/60000));return {h:Math.floor(m/60),m:m%60};}
+  function shMs(c){return c&&c.ms!=null&&isFinite(Number(c.ms))?Number(c.ms):null;}
+  // The alerts that are still open: the latest alert of each probe (by id) when it is slow or down.
+  function shOpen(alerts){var last={};(alerts||[]).forEach(function(a){if(!a)return;var k=String(a.probe||''),p=last[k];if(!p||Number(a.id)>Number(p.id))last[k]=a;});
+    return Object.keys(last).map(function(k){return last[k];}).filter(function(a){return a.kind==='slow'||a.kind==='down';});}
+  function shState(h,nowMs){
+    if(!h||h.fail||typeof h!=='object')return 'nm';
+    var last=h.last_check_at?Date.parse(h.last_check_at):NaN;
+    if(h.status==='not_configured'||!isFinite(last)||nowMs-last>SH_STALE_MS)return 'none';
+    return shOpen(h.alerts).length?'slow':'ok';
+  }
+  function shStats(checks){var v=[],worst=null,at=null;(checks||[]).forEach(function(c){var m=shMs(c);if(m==null)return;v.push(m);if(worst==null||m>worst){worst=m;at=Date.parse(c.checked_at);}});
+    if(!v.length)return null;v.sort(function(a,b){return a-b;});var n=v.length,med=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
+    return {median:med,worst:worst,worstAt:at,n:n};}
+  // 24 buckets of one UTC hour (New York offsets are whole hours, so they are New York hours too), the current hour last.
+  function shHours(checks,nowMs){var cur=Math.floor(nowMs/SH_HOUR),out=[],i;
+    for(i=0;i<24;i++){var st=(cur-23+i)*SH_HOUR;out.push({start:st,hour:shNy(st,{hour:'2-digit'}),worst:null,fail:false});}
+    (checks||[]).forEach(function(c){var ts=Date.parse(c&&c.checked_at);if(!isFinite(ts))return;var idx=Math.floor(ts/SH_HOUR)-(cur-23);if(idx<0||idx>23)return;var b=out[idx],m=shMs(c);
+      if(m!=null&&(b.worst==null||m>b.worst))b.worst=m;if(c.ok===false||m==null)b.fail=true;});
+    return out;}
+  function shAgoText(ms,nowMs,t){var a=shAgo(ms,nowMs);return a.h?t('sh_ago_h',{h:a.h,m:a.m}):t('sh_ago',{n:a.m});}
+  function shBars(hrs,t,esc,lang){
+    var h='<div class="shbars" role="img" aria-label="'+esc(t('sh_strip'))+'"><i class="shlim" style="bottom:'+(1000/SH_SCALE_MS*100).toFixed(1)+'%"><u>'+esc(t('sh_limit'))+'</u></i>';
+    hrs.forEach(function(b){var tip=esc(b.hour+'h · '+(b.worst!=null?shSec(b.worst,lang):(b.fail?t('sh_tag_down'):t('sh_nodata'))));
+      if(b.worst==null&&!b.fail)h+='<i class="shgap" title="'+tip+'"></i>';
+      else if(b.worst==null)h+='<i class="f" title="'+tip+'" style="height:100%"></i>';
+      else h+='<i class="'+(b.fail?'f':(b.worst>1000?'s':''))+'" title="'+tip+'" style="height:'+Math.min(100,Math.max(5,b.worst/SH_SCALE_MS*100)).toFixed(1)+'%"></i>';});
+    return h+'</div><div class="shhrs">'+hrs.map(function(b){return '<span>'+esc(b.hour)+'h</span>';}).join('')+'</div>';
+  }
+  function shInner(h,nowMs,t,esc,lang){
+    var st=shState(h,nowMs);
+    if(st==='nm')return '<div class="shnm"><span class="nm">'+esc(t('sh_nm'))+'</span> <span class="nmwhy">\u2014 '+esc(t('sh_nm_why'))+'</span></div>';
+    var last=h.last_check_at?Date.parse(h.last_check_at):NaN,has=isFinite(last),stats=shStats(h.checks),word=t('sh_word_'+st);
+    var out='<div class="shhd"><span class="shpill '+st+'"><i></i>'+esc(word)+'</span><span class="shspan">'+esc(t('sh_span'))+'</span></div>';
+    if(st==='none')out+='<div class="shwarn" role="alert">'+esc(has?t('sh_stale',{t:shClock(last)}):t('sh_never'))+'</div>';
+    out+='<div class="shkp"><div><span>'+esc(t('sh_last'))+'</span><b class="'+(st==='none'?'w':'')+(has?'':'n')+'">'+(has?esc(shClock(last)):'\u2014')+'</b><em>'+(has?esc(shAgoText(last,nowMs,t)):'')+'</em></div>'
+      +'<div><span>'+esc(t('sh_median'))+'</span><b class="'+(stats?'':'n')+'">'+(stats?esc(shSec(stats.median,lang)):'\u2014')+'</b><em>'+(stats?esc(st==='none'&&has?t('sh_median_until',{t:shClock(last)}):t('sh_median_n')):'')+'</em></div>'
+      +'<div><span>'+esc(t('sh_worst'))+'</span><b class="'+(stats&&stats.worst>1000?'w':(stats?'':'n'))+'">'+(stats?esc(shSec(stats.worst,lang)):'\u2014')+'</b><em>'+(stats?esc(t('sh_worst_at',{t:shClock(stats.worstAt)})):'')+'</em></div></div>';
+    out+='<div class="shstrip"><div class="shlab">'+esc(t('sh_strip'))+'</div>'+shBars(shHours(h.checks,nowMs),t,esc,lang)+'</div>';
+    var open={};shOpen(h.alerts).forEach(function(a){open[a.id]=1;});
+    var list=(h.alerts||[]).slice().sort(function(a,b){return Number(b.id)-Number(a.id);}),shown=list.slice(0,20);
+    out+='<div class="shal"><h4>'+esc(t('sh_alerts'))+'</h4>';
+    if(!shown.length)out+='<div class="shnone">'+esc(t('sh_alerts_none'))+'</div>';
+    else{out+='<ul>'+shown.map(function(a){var k=a.kind==='down'?'down':(a.kind==='recovered'?'rec':'slow'),ts=Date.parse(a.created_at);
+      return '<li><time>'+esc(isFinite(ts)?shClock(ts):'')+'</time><span class="shtag '+k+'">'+esc(t('sh_tag_'+k))+'</span><div>'+esc(a.message||'')+(open[a.id]?'<small>'+esc(t('sh_open'))+'</small>':'')+'</div></li>';}).join('')+'</ul>';
+      if(list.length>shown.length)out+='<div class="shnone">'+esc(t('sh_more',{n:list.length-shown.length}))+'</div>';}
+    return out+'</div><div class="shfoot">'+esc(t('sh_foot'))+'</div>';
+  }
+  // [sh-pure-end]
+  // The card and the loader. HEALTH: null while loading, {fail:true} when the call failed, else the server body.
+  var HEALTH=null;
+  function loadHealth(){AUTH.api('GET',null,'/api/adm-health').then(function(x){HEALTH=(x&&x.status===200&&x.j&&typeof x.j==='object')?x.j:{fail:true};render();},function(){HEALTH={fail:true};render();});}
+  function shWord(){var st=shState(HEALTH,Date.now());if(st==='nm')return '';return '<span class="shword '+st+'"><i></i>'+esc(t('sh_word_'+st))+'</span>';}
+  function shLine(){if(!HEALTH)return t('sh_loading');var st=shState(HEALTH,Date.now());if(st==='nm')return t('sh_nm');var last=HEALTH.last_check_at?Date.parse(HEALTH.last_check_at):NaN;return t('sh_word_'+st)+(isFinite(last)?' · '+t('sh_last')+' '+shClock(last):'');}
+  function shBody(){return srcBtn('SH1')+(HEALTH?shInner(HEALTH,Date.now(),t,esc,LANG):'<div class="muted">'+esc(t('sh_loading'))+'</div>');}
+  function secSaude(){return blk('saude',t('sh_title'),shLine(),shBody());}
   function secPremium(){return blk('premium',t('q_premium'),pfLine(),pfBody());}
   function secFicam(){return blk('ficam',t('q_ficam'),t('nm'),'<div class="qsub2">'+esc(t('q_ficam_sub'))+'</div><div class="nm" style="font-weight:400;font-size:12.5px">'+esc(t('q_ficam_nm'))+'</div>');}
   window.nyCreator=function(id){if(!id)return;if(isMobile()){MOB.tab='criadores';MOB.more=null;MOB.menu=false;}else{TAB='creators';try{localStorage.setItem('dt_adm_tab',TAB);}catch(e){}}if(window.CRTab&&window.CRTab.select)window.CRTab.select(id);render();try{window.scrollTo(0,0);}catch(e){}};
@@ -2925,7 +3054,7 @@
     // line under the bar says the numbers refresh when the page is pulled down (decision 88). Nothing may push the page past the viewport.
     var stamp=ptrTab();
     return '<div class="mobtop"><div class="mobtitle"><div class="brand"><span class="dot"></span>DoseTrace Admin</div><div class="mobmeta">'+(stamp?'':esc(t('updated',{d:timeOf(D.generated_at)})))+(UPD_FAILED?'<span class="stale err" title="'+esc(t('upd_fail',{d:timeOf(D.generated_at)}))+'">'+esc(t('upd_failed_chip',{d:timeOf(D.generated_at)}))+'</span>':FROM_CACHE?'<span class="stale">'+esc(t('upd_stale'))+'</span>':'')+'</div></div>'
-      +'<button class="mobreload" onclick="mobRefresh()" aria-label="'+esc(t('refresh'))+'">'+RELOAD_SVG.replace('<svg ','<svg class="'+(LOADING?'spin':'')+'" ')+'</button>'
+      +shWord()+'<button class="mobreload" onclick="mobRefresh()" aria-label="'+esc(t('refresh'))+'">'+RELOAD_SVG.replace('<svg ','<svg class="'+(LOADING?'spin':'')+'" ')+'</button>'
       +'<button class="mobmenu" onclick="mobMenu(true)" aria-label="'+esc(t('mob_menu'))+'">≡</button></div>'
       +(stamp?'<div class="mobstamp">'+esc(t('f1_pull',{d:timeOf(D.generated_at)}))+'</div>':'');
   }
@@ -2998,6 +3127,7 @@
     h+=mobSection('premium',t('q_premium'),pfLine(),function(){return pfBody();});
     h+=mobSection('canais',t('q_canais'),siteLine(),function(){return siteTables();});
     h+=mobSection('ficam',t('q_ficam'),t('nm'),function(){return '<div class="muted">'+esc(t('q_ficam_nm'))+'</div>';});
+    h+=mobSection('saude',t('sh_title'),shLine(),function(){return shBody();});
     h+=mobSection('stores',t('mob_stores_title'),t('mob_stores_line',{a:ss.apple.ok?fmt(ss.apple.n):t('mob_no_answer'),g:ss.google.ok?fmt(ss.google.n):t('mob_no_answer')}),function(){return mobStoresList(W);});
     return h;
   }
@@ -3074,11 +3204,11 @@
     // Top bar (picture of decision 91): navy in both themes, ivory letters, the tabs inside it.
     var h='<header class="top"><div class="brand"><span class="dot"></span>DoseTrace Admin</div>';
     h+=tabsBar();
-    h+='<div class="controls"><span class="meta">'+t('updated',{d:esc(timeOf(D.generated_at))})+(UPD_FAILED?'<span class="stale err" title="'+esc(t('upd_fail',{d:timeOf(D.generated_at)}))+'">'+esc(t('upd_failed_chip',{d:timeOf(D.generated_at)}))+'</span>':FROM_CACHE?'<span class="stale">'+esc(t('upd_stale'))+'</span>':'')+'</span>'
+    h+='<div class="controls">'+shWord()+'<span class="meta">'+t('updated',{d:esc(timeOf(D.generated_at))})+(UPD_FAILED?'<span class="stale err" title="'+esc(t('upd_fail',{d:timeOf(D.generated_at)}))+'">'+esc(t('upd_failed_chip',{d:timeOf(D.generated_at)}))+'</span>':FROM_CACHE?'<span class="stale">'+esc(t('upd_stale'))+'</span>':'')+'</span>'
       +'<button id="refresh">'+t('refresh')+'</button>'+langSelect()+themeBtn()+'<button id="signout">'+esc(t('li_signout'))+'</button></div></header>';
     if(TAB!=='mgmt')h+='<nav class="sections">'+navItems().map(function(n){return '<a href="#'+n[0]+'">'+t(n[1])+'</a>';}).join('')+'</nav>';
     if(TAB==='mgmt'){
-      if(MG){h+=secPrecisa();h+=secKpis();h+='<div class="rgrid"><div class="rcol">'+secChegam()+secCanais()+'</div><div class="rcol">'+secFunnelQ()+secPremium()+secFicam()+'</div></div>';}
+      if(MG){h+=secPrecisa();h+=secKpis();h+='<div class="rgrid"><div class="rcol">'+secChegam()+secCanais()+'</div><div class="rcol">'+secFunnelQ()+secPremium()+secFicam()+secSaude()+'</div></div>';}
       else h+='<section><div class="card muted">'+t('mv_na')+'</div></section>';
       h+=secSources();if(MG)h+=secRecon();
     } else if(TAB==='accounts'){
@@ -3173,6 +3303,7 @@
       loadCreatorsNeed();
       loadPlans();
       loadPremium();
+      loadHealth();
       loadActed();
       triggerSnapshot();
       if(US)usLoad(true);

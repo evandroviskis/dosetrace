@@ -119,7 +119,7 @@ test('RB1: funnelSteps gives each step its % against the PREVIOUS step (never th
 test('RB2: the desktop Summary is organised by question (kpis → chegam → funil/precisa → canais/ficam), the reconciliation lives with the sources, the old funnel table and the daily chart live in Details, and "not measured" is grey', () => {
   for (const fn of ['secKpis', 'secChegam', 'secFunnelQ', 'secPrecisa', 'secCanais', 'secFicam', 'marksHtml']) assert.match(HTML, new RegExp('function ' + fn + '\\('), fn);
   // Redesign F1 (decisions 82 and 86 B): Precisa de você first, then the numbers, then the 2-column grid.
-  assert.match(HTML, /if\(TAB==='mgmt'\)\{\n\s*if\(MG\)\{h\+=secPrecisa\(\);h\+=secKpis\(\);h\+='<div class="rgrid"><div class="rcol">'\+secChegam\(\)\+secCanais\(\)\+'<\/div><div class="rcol">'\+secFunnelQ\(\)\+secPremium\(\)\+secFicam\(\)\+'<\/div><\/div>';\}/);
+  assert.match(HTML, /if\(TAB==='mgmt'\)\{\n\s*if\(MG\)\{h\+=secPrecisa\(\);h\+=secKpis\(\);h\+='<div class="rgrid"><div class="rcol">'\+secChegam\(\)\+secCanais\(\)\+'<\/div><div class="rcol">'\+secFunnelQ\(\)\+secPremium\(\)\+secFicam\(\)\+secSaude\(\)\+'<\/div><\/div>';\}/);
   assert.match(HTML, /h\+=secSources\(\);if\(MG\)h\+=secRecon\(\);/, 'reconciliation after the sources');
   assert.match(HTML, /h\+=secOverview\(\);if\(MG\)\{h\+=secFunnel\(\);h\+=secCharts\(\);\}/, 'detailed funnel table + daily chart in Details');
   assert.match(HTML, /\.nm\{color:var\(--muted\);font-weight:700\}/, 'not measured is grey, not a warning');
