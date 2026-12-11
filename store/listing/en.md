@@ -30,7 +30,7 @@ ESTIMATED LEVELS (PREMIUM)
 • See how the doses you log add up over time on an estimated curve built from published half-lives — an educational model, never a blood measurement
 
 YOUR BODY
-• Lab journal: snap a photo or upload a PDF of a report from any lab, in any language, and the values are read for you — you check them before saving. Chart any marker over time (Premium).
+• Lab journal: snap a photo or upload a PDF of a report from any lab, in any language, and the values are read and saved for you; you can check and correct any of them afterwards. Chart any marker over time (Premium).
 • Vaccine records: log them or scan your vaccine card
 • Weigh-ins and daily energy and protein estimates (free), and a reality check in about 3 weeks (result: Premium)
 • AI food log: tell it what you ate in your own words (free for 7 days, then Premium)

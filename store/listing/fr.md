@@ -30,7 +30,7 @@ COURBE D'ACCUMULATION (PREMIUM)
 • Voyez comment les doses que vous enregistrez s'additionnent dans le temps sur une courbe estimée à partir des demi-vies publiées — un modèle pédagogique, jamais une mesure sanguine
 
 VOTRE CORPS
-• Journal d'analyses : prenez en photo ou importez le PDF d'un compte rendu de n'importe quel laboratoire, dans n'importe quelle langue, et les valeurs sont lues pour vous — vous les vérifiez avant d'enregistrer. Suivez chaque marqueur sur un graphique (Premium).
+• Journal d'analyses : prenez en photo ou importez le PDF d'un compte rendu de n'importe quel laboratoire, dans n'importe quelle langue, et les valeurs sont lues et enregistrées pour vous ; vous pouvez ensuite vérifier et corriger chacune d’elles. Suivez chaque marqueur sur un graphique (Premium).
 • Vaccins : saisissez-les ou scannez votre carnet de vaccination
 • Pesées et estimation de l'énergie et des protéines du jour (gratuit), et « Vos vrais chiffres » en environ 3 semaines (résultat : Premium)
 • Journal alimentaire IA : dites ce que vous avez mangé avec vos mots (gratuit 7 jours, puis Premium)

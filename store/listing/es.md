@@ -30,7 +30,7 @@ CURVA DE ACUMULACIÓN (PREMIUM)
 • Mira cómo se suman con el tiempo las dosis que registras en una curva estimada a partir de vidas medias publicadas: un modelo educativo, nunca una medición en sangre
 
 TU CUERPO
-• Diario de análisis: haz una foto o sube el PDF de un informe de cualquier laboratorio, en cualquier idioma, y se leen los valores por ti; los revisas antes de guardar. Sigue cualquier marcador en un gráfico (Premium).
+• Diario de análisis: haz una foto o sube el PDF de un informe de cualquier laboratorio, en cualquier idioma, y se leen y guardan los valores por ti; después puedes revisar y corregir cualquiera de ellos. Sigue cualquier marcador en un gráfico (Premium).
 • Vacunas: regístralas o escanea tu cartilla de vacunación
 • Pesajes y estimación diaria de energía y proteína (gratis), y «Tus cifras reales» en unas 3 semanas (resultado: Premium)
 • Registro de comidas con IA: cuéntale lo que comiste con tus palabras (gratis 7 días, luego Premium)

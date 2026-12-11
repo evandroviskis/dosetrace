@@ -30,7 +30,7 @@ CURVA DI ACCUMULO (PREMIUM)
 • Guarda come le dosi che registri si sommano nel tempo su una curva stimata dalle emivite pubblicate — un modello educativo, mai una misura nel sangue
 
 IL TUO CORPO
-• Diario degli esami: fotografa o carica il PDF di un referto di qualsiasi laboratorio, in qualsiasi lingua, e i valori vengono letti per te — li controlli prima di salvare. Segui ogni valore in un grafico (Premium).
+• Diario degli esami: fotografa o carica il PDF di un referto di qualsiasi laboratorio, in qualsiasi lingua, e i valori vengono letti e salvati per te; poi puoi controllare e correggere ciascuno di essi. Segui ogni valore in un grafico (Premium).
 • Vaccini: registrali o scansiona il tuo libretto vaccinale
 • Pesate e stima giornaliera di energia e proteine (gratis), e «I tuoi numeri reali» in circa 3 settimane (risultato: Premium)
 • Diario alimentare con IA: racconta cosa hai mangiato con parole tue (gratis per 7 giorni, poi Premium)

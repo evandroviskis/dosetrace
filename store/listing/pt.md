@@ -30,7 +30,7 @@ CURVA DE ACÚMULO (PREMIUM)
 • Veja como as doses que você registra se somam ao longo do tempo numa curva estimada a partir de meias-vidas publicadas — um modelo educativo, nunca uma medida do sangue
 
 SEU CORPO
-• Diário de exames: tire uma foto ou envie o PDF de um laudo de qualquer laboratório, em qualquer idioma, e os valores são lidos para você — você confere antes de salvar. Veja qualquer marcador num gráfico ao longo do tempo (Premium).
+• Diário de exames: tire uma foto ou envie o PDF de um laudo de qualquer laboratório, em qualquer idioma, e os valores são lidos e salvos para você; depois, você pode conferir e corrigir cada um. Veja qualquer marcador num gráfico ao longo do tempo (Premium).
 • Vacinas: registre ou escaneie seu cartão de vacinação
 • Pesagens e estimativa de energia e proteína do dia (grátis), e "Seus números reais" em cerca de 3 semanas (resultado: Premium)
 • Registro de comida com IA: conte o que comeu com suas palavras (grátis por 7 dias, depois Premium)

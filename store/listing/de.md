@@ -30,7 +30,7 @@ AKKUMULATIONSKURVE (PREMIUM)
 • Sieh, wie sich deine eingetragenen Dosen über die Zeit summieren – auf einer geschätzten Kurve aus veröffentlichten Halbwertszeiten. Ein Lernmodell, nie eine Blutmessung.
 
 DEIN KÖRPER
-• Labortagebuch: Fotografiere einen Befund oder lade das PDF hoch – aus jedem Labor, in jeder Sprache – und die Werte werden für dich ausgelesen; du prüfst sie vor dem Speichern. Verfolge jeden Wert in einem Diagramm (Premium).
+• Labortagebuch: Fotografiere einen Befund oder lade das PDF hoch – aus jedem Labor, in jeder Sprache – und die Werte werden für dich ausgelesen und gespeichert; danach kannst du jeden Wert prüfen und korrigieren. Verfolge jeden Wert in einem Diagramm (Premium).
 • Impfungen: eintragen oder deinen Impfpass scannen
 • Wägungen und geschätzter Tagesbedarf an Energie und Protein (gratis) sowie „Deine echten Zahlen“ in etwa 3 Wochen (Ergebnis: Premium)
 • KI-Essensprotokoll: erzähl in deinen Worten, was du gegessen hast (7 Tage gratis, dann Premium)
