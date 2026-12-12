@@ -162,7 +162,7 @@ function formSave(now, form = {}) {
     showMissingName() {}, showCheckValues() {},
     getCachedUser: async () => ({ id: 'user-A' }),
     getActiveProtocols: () => [], hasPremium: async () => true,
-    freeProtocolLimit: require('../lib/freePlan').freeProtocolLimit, atFreeProtocolLimit: require('../lib/freePlan').atFreeProtocolLimit, // OB-28
+    freeProtocolLimit: require('../lib/freePlan').freeProtocolLimit, freeLimitBlocks: require('../lib/insulinDiary').freeLimitBlocks, // OB-28; DI-8 the diary counts as one
     promptUpgrade() {}, closeWizard: () => { calls.closed++; },
     currentForm: () => ({}), protocolPayload: () => ({ name: 'Tirzepatide', type: f.type }), frequencyLabel: () => 'weekly',
     insertProtocol: (row) => { calls.protocols.push(row); return 42; },

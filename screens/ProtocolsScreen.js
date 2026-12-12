@@ -24,7 +24,8 @@ import { getOfferings, checkTrialEligibility } from '../lib/purchases';
 import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
-import { freeProtocolLimit, atFreeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
+import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
+import { freeLimitBlocks, hasActiveInsulin } from '../lib/insulinDiary';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
 import { quotaLimitFrom, fillQuotaMessage } from '../lib/scanQuotaMessage';
@@ -1615,7 +1616,7 @@ export default function ProtocolsScreen() {
   // protocol is already active (a second run would double its reminders).
   async function askRestart(p, { openAfter = false } = {}) {
     // DV-217: the free limit first — never a question whose answer would then be refused.
-    if (await isOverFreeLimit()) { promptUpgrade(); return; }
+    if (await isOverFreeLimit(p)) { promptUpgrade(); return; }
     const name = protocolName(p);
     let container = null;
     try { if (getVialsForProtocol(p.id).length > 0) container = 'vial'; } catch { /* none */ } // deleted vials ignored
@@ -1652,7 +1653,7 @@ export default function ProtocolsScreen() {
     if (restartingRef.current) return;
     restartingRef.current = true;
     try {
-    if (await isOverFreeLimit()) { promptUpgrade(); return; }
+    if (await isOverFreeLimit(getProtocolById(id))) { promptUpgrade(); return; }
     // All or nothing (lib/protocolEnd restartAsNew): a failed write changes nothing and says so.
     let newId = null;
     try { newId = restartEndedProtocol(id, opts); } catch (err) {
@@ -1672,7 +1673,7 @@ export default function ProtocolsScreen() {
     // A protocol ended before it was deleted goes back to Ended: no vial, no reminders (A-83).
     // A-89: one deleted before today, or restored at the free limit, also goes to Ended (Restart
     // makes it active and asks for Premium) — never more active protocols than the plan allows.
-    const allowActive = !(await isOverFreeLimit());
+    const allowActive = !(await isOverFreeLimit(getProtocolById(id)));
     const outcome = restoreProtocolDB(id, { allowActive });
     if (outcome == null) { fetchProtocols(); return; } // already restored (a second tap): nothing to do
     if (outcome === 'ended') {
@@ -2422,8 +2423,8 @@ export default function ProtocolsScreen() {
       // somehow opened over it (stale count, reopened modal). Checks the live
       // DB count, so the extra protocol is never created — the block happens
       // before insert, not after.
-      const activeCount = (getActiveProtocols(user.id) || []).length;
-      if (atFreeProtocolLimit({ activeCount, limit: freeProtocolLimit(user), premium: false }) && !(await hasPremium())) {
+      // DI-8: every active insulin together counts as one protocol (lib/insulinDiary freeLimitBlocks).
+      if (freeLimitBlocks({ protocols: getActiveProtocols(user.id) || [], adding: null, limit: freeProtocolLimit(user) }) && !(await hasPremium())) {
         setSaving(false);
         closeWizard();
         promptUpgrade();
@@ -2672,16 +2673,31 @@ export default function ProtocolsScreen() {
     });
   }
 
-  async function isOverFreeLimit() {
+  // DI-8 (docs/specs/diario-insulina.md): adding = the protocol being added, restarted or restored (or
+  // { is_insulin: 1 } for a new insulin); null = not known yet. Every active insulin counts as one protocol,
+  // so a second insulin is never refused while the diary exists.
+  async function isOverFreeLimit(adding = null) {
     const user = await getCachedUser();
-    const count = user ? (getActiveProtocols(user.id) || []).length : protocols.length;
-    if (!atFreeProtocolLimit({ activeCount: count, limit: freeProtocolLimit(user), premium: false })) return false;
+    const list = user ? (getActiveProtocols(user.id) || []) : protocols;
+    if (!freeLimitBlocks({ protocols: list, adding, limit: freeProtocolLimit(user) })) return false;
     return !(await hasPremium());
   }
 
+  // At the free limit with the diary open, "+" still opens: only the Insulina card goes on (adding an
+  // insulin never counts); another card asks for Premium (insulinOnlyFree).
+  const [insulinOnlyFree, setInsulinOnlyFree] = useState(false);
   async function openAdd() {
-    if (await isOverFreeLimit()) { promptUpgrade(); return; }
+    if (await isOverFreeLimit()) {
+      const user = await getCachedUser().catch(() => null);
+      const list = user ? (getActiveProtocols(user.id) || []) : protocols;
+      if (!hasActiveInsulin(list)) { promptUpgrade(); return; }
+      resetForm();
+      setInsulinOnlyFree(true);
+      setShowModal(true);
+      return;
+    }
     resetForm();
+    setInsulinOnlyFree(false);
     setShowModal(true);
   }
 

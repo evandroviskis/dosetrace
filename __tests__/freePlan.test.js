@@ -103,11 +103,13 @@ test('OB-28: every gate reads the account\'s limit from lib/freePlan (no second 
   const PS = read('screens', 'ProtocolsScreen.js');
   assert.match(PS, /require\('\.\.\/lib\/freePlan'\)|from '\.\.\/lib\/freePlan'/);
   // the Add button, the assistant's save (the wizard's safety net), Restart and Restore all use isOverFreeLimit / the same check
-  const over = PS.slice(PS.indexOf('async function isOverFreeLimit()'), PS.indexOf('async function openAdd()'));
+  // Insulin diary DI-8 (2026-12-11): the gate counts the diary as one protocol (lib/insulinDiary freeLimitBlocks),
+  // still with the account's limit from lib/freePlan.
+  const over = PS.slice(PS.indexOf('async function isOverFreeLimit(adding = null)'), PS.indexOf('async function openAdd()'));
   assert.match(over, /freeProtocolLimit\(user\)/);
-  assert.match(over, /atFreeProtocolLimit\(/);
+  assert.match(over, /freeLimitBlocks\(/);
   const net = PS.slice(PS.indexOf('// Safety net: never persist beyond the free limit'), PS.indexOf('insertNewProtocol({', PS.indexOf('// Safety net: never persist beyond the free limit')));
-  assert.match(net, /atFreeProtocolLimit\(\{ activeCount, limit: freeProtocolLimit\(user\)/);
+  assert.match(net, /freeLimitBlocks\(\{ protocols: getActiveProtocols\(user\.id\) \|\| \[\], adding: null, limit: freeProtocolLimit\(user\) \}\)/);
   assert.match(PS, /fillFreeProtocols\(t\(trial \? 'protocols_limit_msg' : 'protocols_limit_msg_notrial'\), t, /);
   const OA = read('lib', 'onboardingApp.js');
   assert.match(OA, /limit: freeProtocolLimit\(user\)/);

@@ -152,7 +152,7 @@ test('F8 + Restart wiring: the free limit is checked first; the new run gets its
   const i = s.indexOf('async function restartProtocol(id, opts = {}, openAfter = false) {');
   assert.ok(i > 0);
   const body = s.slice(i, i + 900);
-  assert.match(body, /if \(await isOverFreeLimit\(\)\) \{ promptUpgrade\(\); return; \}/);
+  assert.match(body, /if \(await isOverFreeLimit\(getProtocolById\(id\)\)\) \{ promptUpgrade\(\); return; \}/); // DI-8: asked with the protocol
   assert.match(body, /try \{ newId = restartEndedProtocol\(id, opts\); \} catch \(err\) \{/, "a failed restart shows an error and changes nothing");
   assert.match(body, /getProtocolById\(newId\)/);
   assert.doesNotMatch(read('lib/protocolEnd.js'), /function restartProtocol/, 'the same-row restart is gone');
