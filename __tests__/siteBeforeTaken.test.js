@@ -151,7 +151,7 @@ test('FX-27: injectable reminders use their own categories whose Taken button op
   assert.match(src, /setNotificationCategoryAsync\('dose-reminder-long-inj'/);
   assert.match(src, /setNotificationCategoryAsync\('dose-snoozed-inj'/);
   assert.match(src, /TAKEN_OPEN = \{[^}]*opensAppToForeground: true/);
-  assert.match(src, /needsSiteQuestion\(protocol\.type\)/, 'the category follows the protocol type');
+  assert.match(src, /needsSiteQuestion\(protocol\.type, protocol\)/, 'the category follows the protocol type');
 });
 
 test('FX-27: the notification handler writes nothing for an injectable — it keeps the question for the app', () => {
@@ -187,7 +187,7 @@ test('FX-22: the vial prompt follows the write and opens after the picker has cl
 test('FX-23: on an injectable card the button does not show "Taken" before the answer', () => {
   const src = read('screens', 'TodayScreen.js');
   assert.match(src, /function TakeButton\(\{[^}]*askFirst/);
-  assert.match(src, /askFirst=\{needsSiteQuestion\(p\.type\)\}/);
+  assert.match(src, /askFirst=\{needsSiteQuestion\(p\.type, p\)\}/);
 });
 
 /* ---------- code review 2026-10-01 (fix first) ---------- */

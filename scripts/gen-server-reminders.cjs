@@ -16,7 +16,7 @@ const OUT = path.join(ROOT, 'supabase', 'functions', 'send-reminders', 'shared.g
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // Whole pure modules (CommonJS) copied as they are.
-const CJS = ['notificationPlan', 'nutrition', 'mealReminders', 'vialExpiry', 'doseMath', 'localeFormat', 'timeFormat', 'foodThread', 'realityCheckRules', 'protocolName', 'siteQuestion'];
+const CJS = ['notificationPlan', 'nutrition', 'mealReminders', 'vialExpiry', 'doseMath', 'localeFormat', 'timeFormat', 'foodThread', 'realityCheckRules', 'protocolName', 'insulinFlag', 'siteQuestion'];
 // Pure ES modules turned into CommonJS (export function / export const → module.exports).
 const ESM = ['localDate', 'plural'];
 

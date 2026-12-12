@@ -310,7 +310,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   // S-25 (founder 2026-10-01): a Missed injectable changed to Taken is asked where it
   // was injected first (Skip allowed); Cancel leaves it Missed.
   function setMissedOutcome(log, outcome) {
-    if (outcome === 'Taken' && needsSiteQuestion(log.protocols?.type)) {
+    if (outcome === 'Taken' && needsSiteQuestion(log.protocols?.type, log.protocols)) {
       setTimeout(() => openSiteEditor(log, 'ask'), 350); // after the sheet has closed
       return;
     }
@@ -571,7 +571,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   }
   // A-50: Skipped → complete from the dose sheet; an injectable asks its site first (S-25).
   function takeFromSheet(log) {
-    if (needsSiteQuestion(log.protocols?.type)) leaveSheetThen(() => openSiteEditor(log, 'ask'));
+    if (needsSiteQuestion(log.protocols?.type, log.protocols)) leaveSheetThen(() => openSiteEditor(log, 'ask'));
     else leaveSheetThen(() => { releasePopup(); markRowTaken(log, null); });
   }
 

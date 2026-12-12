@@ -129,7 +129,7 @@ test('ED-5: an early Concluir asks first and writes nothing until Sim', () => {
   const h = fnBody(TODAY, 'function handleTake(');
   const pend = h.indexOf('pendingPromptFor(');
   const guard = h.indexOf('isEarlyTake(slot.slotMs, tapMs)');
-  const site = h.indexOf('needsSiteQuestion(p.type)');
+  const site = h.indexOf('needsSiteQuestion(p.type, p)');
   const write = h.indexOf('markTaken(p,');
   assert.ok(pend > 0 && guard > pend, "after yesterday's which-day question");
   assert.ok(site > guard && write > guard, 'before the site question and any write');

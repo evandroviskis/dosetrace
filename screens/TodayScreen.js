@@ -60,6 +60,7 @@ import { planUndoTake, takeRefusal } from '../lib/markTaken';
 import { loggedOnly } from '../lib/declared';
 import { wasDeleted } from '../lib/deleteDose';
 import { planSitePickerAction } from '../lib/sitePickerActions';
+import { isInsulinProtocol } from '../lib/insulinFlag';
 import { needsSiteQuestion, newQuestion, commitOpts, loadQuestions, saveQuestion, dropQuestion, onQuestionsChanged, reminderCancelCount } from '../lib/siteQuestion';
 import BodyMapModal from './components/BodyMapModal';
 import { describeStored, hasSavedSite } from '../lib/injectionSites';
@@ -1008,7 +1009,7 @@ export default function TodayScreen() {
   // is asked where it was injected first (S-25); the answer writes it.
   function takePending(item) {
     const p = protocols.find(x => x.id === item.protocolId) || getProtocolById(item.protocolId);
-    if (p && needsSiteQuestion(p.type)) {
+    if (p && needsSiteQuestion(p.type, p)) {
       askSite(newQuestion({ protocolId: item.protocolId, tapMs: Date.now(), dayKey: item.dayKey, slotMs: item.slotMs, source: 'pending' }));
       return;
     }
@@ -1182,7 +1183,7 @@ export default function TodayScreen() {
       if (opts.deferUi) fx.applyT = setTimeout(applyTaken, opts.deferUi); else applyTaken();
       fetchStreakData();
       fetchProtocolStreaks();
-      Analytics.doseLogged({ name: protocol.name, type: protocol.type, outcome: 'Taken' });
+      if (!isInsulinProtocol(protocol)) Analytics.doseLogged({ name: protocol.name, type: protocol.type, outcome: 'Taken' });
       // Cancel today's reminder(s) for the slots now taken, so no "dose pending" fires later.
       cancelTodaysDoseReminders(protocol.id, Math.max(newTakenToday, opts.cancelUpTo || 0)).catch(() => {});
       // Review of ed5d8bf item 2: the cancel runs outside the reminder lock; a run that read the rows
@@ -1544,7 +1545,7 @@ export default function TodayScreen() {
           if (handled.size) cancelTodaysDoseReminders(protocol.id, Math.max(...handled) + 1).catch(() => {});
         } catch { /* the resync below still re-plans */ }
         syncAllNotifications().catch(() => {}); // A-141 (6) (DL-08): a skipped slot is never reminded
-        Analytics.doseLogged({ name: protocol.name, type: protocol.type, outcome: 'Skipped' });
+        if (!isInsulinProtocol(protocol)) Analytics.doseLogged({ name: protocol.name, type: protocol.type, outcome: 'Skipped' });
         setTimeout(checkStillGoingWhenSynced, 450); // A-121 SG-17: a Skip also answers the last slot
         requestSync();
       } catch (err) {
@@ -1840,7 +1841,7 @@ export default function TodayScreen() {
       return;
     }
     // An injectable: ask where it was injected; the answer writes it (S-25).
-    if (needsSiteQuestion(p.type)) {
+    if (needsSiteQuestion(p.type, p)) {
       askSite(newQuestion({ protocolId: p.id, tapMs, skipYesterday: opts.skipYesterday || null, source: 'today', slotMs: slot.slotMs, flipRowId: slot.flipRowId, ti: slot.ti }));
       return;
     }
@@ -2532,7 +2533,7 @@ export default function TodayScreen() {
               label={nextTime ? t('today_take_time').replace('{time}', nextTime) : t('today_mark_taken')}
               takenLabel={takenLabel}
               onTake={(rect) => handleTake(p, rect, 0, { slot: opts.takeSlot || cp.next, cancelUpTo: opts.cancelUpTo })}
-              askFirst={needsSiteQuestion(p.type)}
+              askFirst={needsSiteQuestion(p.type, p)}
               confirmFirst={isEarlyTake((opts.takeSlot || cp.next).slotMs, Date.now())}
               s={s}
               colors={colors}
