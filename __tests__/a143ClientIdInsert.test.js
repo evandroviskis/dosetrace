@@ -52,6 +52,8 @@ const SEED = {
   calc_targets: (db) => db.runSync(`INSERT INTO calc_targets (user_id, entry_date, target_weight_kg, updated_at, sync_status) VALUES (?, '2026-10-20', 78, 'L1', 'pending')`, [USER]).lastInsertRowId,
   // DV-006 (merged in wave 3): lab stars and labels sync through the same engine.
   lab_prefs: (db) => db.runSync(`INSERT INTO lab_prefs (user_id, kind, test_key, item_key, value, updated_at, sync_status) VALUES (?, 'star', '', 'Testosterone', '1', 'L1', 'pending')`, [USER]).lastInsertRowId,
+  // Insulin diary: a glucose reading (late table, pushed by the same engine).
+  diary_entries: (db) => db.runSync(`INSERT INTO diary_entries (user_id, logged_at, glucose_value, glucose_unit, updated_at, sync_status) VALUES (?, '2026-12-11T12:48:00.000Z', 112, 'mg/dL', 'L1', 'pending')`, [USER]).lastInsertRowId,
   reality_check_open: (db) => db.runSync(`INSERT INTO reality_check_open (user_id, start_date, start_weight_kg, created_at, updated_at, sync_status) VALUES (?, '2026-10-20', 82.5, '2026-10-20T08:00:00.000Z', 'L1', 'pending')`, [USER]).lastInsertRowId,
 };
 // Profile synced: account_profile is one row per account too, merged per key like calc_inputs (lib/profileStore).
@@ -89,7 +91,7 @@ for (const how of ['error', 'throw']) {
       const cloud = makeCloud();
       const p = await syncedProtocol(db, cloud);
       // DV-006: a late table pushes once this phone has read it in full (as the app does after a pull).
-      if (table === 'lab_prefs') await pullChanges(db, cloud, USER);
+      if (S.LATE_TABLES.has(table)) await pullChanges(db, cloud, USER); // insulin diary: diary_entries is late too
       const id = SEED[table](db, p);
       const before = cloud.rows(table, USER).length;
       const back = dropAfterLanding(cloud, how);

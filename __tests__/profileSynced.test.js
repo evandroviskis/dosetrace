@@ -96,7 +96,7 @@ test('PS-1: account_profile is a synced table like the others (local table, engi
   assert.deepEqual(toCloudPayload(T, { payload: '{"display_name":"Sam"}' }), { payload: { display_name: 'Sam' } });
   const dbSrc = read('lib/database.js');
   assert.match(dbSrc, /export function clearLocalDatabase\(\) \{[\s\S]*?DELETE FROM account_profile;[\s\S]*?\n\}/, 'the intended sign-out wipe clears it');
-  assert.match(dbSrc, /export function getLocalDataUserId\(\) \{[\s\S]*?'lab_prefs', 'account_profile'\]/, 'the local owner check sees it (cross-account guard)');
+  assert.match(dbSrc, /export function getLocalDataUserId\(\) \{[\s\S]*?'lab_prefs', 'account_profile'(, '[a-z_]+')*\]/, 'the local owner check sees it (cross-account guard)');
   assert.match(read('supabase/functions/delete-user/index.ts'), /'lab_prefs',\n\s+'account_profile',/, 'account deletion names it');
   assert.ok(require('../lib/exportTables').exportTableNames(core.TABLES).includes(T), 'Export my data covers it');
   assert.match(read('lib/sync.js'), /if \(table === 'calc_inputs' \|\| table === 'account_profile'\) \{\n\s+return await supabase\.from\(table\)\.upsert\(payload, \{ onConflict: 'user_id', ignoreDuplicates: true \}\)/, 'one row per account: a racing first insert never replaces the row');

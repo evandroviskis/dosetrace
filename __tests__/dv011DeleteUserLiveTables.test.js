@@ -20,7 +20,9 @@ const LIVE_USER_TABLES = ['account_devices', 'creator_attributions', 'account_pr
 const EXEMPT = ['admin_actions_log', 'admin_users', 'admin_devices', 'admin_plan_days'];
 // Profile synced (docs/specs/profile-synced.md): migration applied in production 2026-12-03 (panel 227); its
 // copy-error log keeps the user_id with no link to the account, so both are deleted by name (council 1.3.2).
-const NOT_YET_APPLIED = [];
+// Insulin diary (2026-12-11): migration 20261211000000_insulin_diary written in the cloud session, NOT applied —
+// delete-user names diary_entries already (it cascades too), so the deletion covers it from the day it exists.
+const NOT_YET_APPLIED = ['diary_entries'];
 const NAMED_NO_FK = ['account_profile', 'account_profile_copy_errors'];
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'supabase/functions/delete-user/index.ts'), 'utf8');

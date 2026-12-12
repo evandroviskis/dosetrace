@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
       'calc_inputs',
       'lab_prefs',
       'account_profile',
+      'diary_entries', // insulin diary (DI-30, migration 20261211000000): health data named so the erasure is provable
       // Same migration: a failed profile copy is logged with the user_id and no link to the account,
       // so it would outlive the deletion unless named (council 1.3.2, 2026-12-03).
       'account_profile_copy_errors',
