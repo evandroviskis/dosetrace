@@ -10,7 +10,9 @@ const { makeDb, makeCloud } = require('./helpers/syncHarness');
 const USER = 'user-A';
 
 function startCheck(db, over = {}) {
-  const t = over.updated_at || new Date().toISOString();
+  // A fixed stamp, never the wall clock: every later stamp of these tests is a fixed 2026-09-2x time, so the order
+  // of the writes must not depend on when (or how slowly) the suite runs.
+  const t = over.updated_at || '2026-09-20T08:00:00.000Z';
   return db.runSync(
     `INSERT INTO reality_check_open (user_id, start_date, start_weight_kg, stopped_at, created_at, updated_at, sync_status) VALUES (?, ?, ?, NULL, ?, ?, 'pending')`,
     [USER, over.start_date || '2026-09-20', over.start_weight_kg ?? 88.4, t, t]

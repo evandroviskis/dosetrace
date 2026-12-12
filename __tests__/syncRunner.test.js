@@ -58,18 +58,27 @@ test('lib/sync uses the runner and the SIGNED_OUT wipe waits for it', () => {
   assert.match(fs.readFileSync(path.join(__dirname, '../lib/signedOut.js'), 'utf8'), /await d\.waitForSyncIdle\(\)/); // behaviour: signedOutHandler.test.js
 });
 
+// Deterministic (no timers racing the machine's load): every wait is a gate the test opens, and "the pass has
+// started" / "the import is running" are observed in the log, never guessed with a sleep.
+const gate = () => { let open; const p = new Promise((r) => { open = r; }); return { p, open }; };
+const later = () => new Promise((r) => setImmediate(r));
 test('an exclusive job (the full import) never overlaps a pass, and waitIdle waits for it', async () => {
   const log = [];
-  const runner = createSyncRunner(async () => { log.push('pass'); await tick(5); });
+  const firstPass = gate(); const importGate = gate();
+  let passes = 0;
+  const runner = createSyncRunner(async () => { log.push('pass'); if (++passes === 1) await firstPass.p; });
   runner.run();
-  const imp = runner.runExclusive(async () => { log.push('import-start'); await tick(10); log.push('import-end'); });
-  await tick(1);
+  const imp = runner.runExclusive(async () => { log.push('import-start'); await importGate.p; log.push('import-end'); });
+  await later(); // the first pass has started and is held open
   const late = runner.run(); // asked while the pass still runs: one follow-up pass first (2026-11-27)
-  await tick(12); // the import is running now
+  firstPass.open();
+  while (!log.includes('import-start')) await later(); // the import is running now
   const shared = runner.run(); // requested during the import: shares it
-  await runner.waitIdle();
+  const idle = runner.waitIdle().then(() => log.slice());
+  importGate.open();
   await imp; await shared; await late;
   assert.deepEqual(log, ['pass', 'pass', 'import-start', 'import-end']);
+  assert.deepEqual(await idle, ['pass', 'pass', 'import-start', 'import-end'], 'waitIdle returned only after the import');
 });
 
 // A-93 (senior review 2026-10-04, reproduced: max concurrency 2): forceSync awaited the running
