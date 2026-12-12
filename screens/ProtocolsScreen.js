@@ -25,7 +25,10 @@ import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
-import { freeLimitBlocks, hasActiveInsulin } from '../lib/insulinDiary';
+import { freeLimitBlocks, hasActiveInsulin, needsInsulinQuestion } from '../lib/insulinDiary';
+import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
+import { startFromName } from '../lib/insulinCreate';
+import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
 import { quotaLimitFrom, fillQuotaMessage } from '../lib/scanQuotaMessage';
@@ -1536,6 +1539,8 @@ export default function ProtocolsScreen() {
 
   // The closed sheet is reset to a new protocol only after it has left the screen.
   useEffect(() => {
+    // Insulin diary: a window closed in any way (swipe down included) leaves the insulin path.
+    if (!showModal && !wizardPresented) setInsulinFlow((f) => (f ? null : f));
     if (!showModal && !wizardPresented && resetOnHiddenRef.current) {
       resetOnHiddenRef.current = false;
       resetForm();
@@ -1819,6 +1824,8 @@ export default function ProtocolsScreen() {
 
   // Pick a canonical compound from the list — stores the key + display name.
   function selectCompound({ key, label }) {
+    // DI-10: a catalog insulin always takes the insulin path (no vial, concentration, syringe or dose step).
+    if (isCatalogInsulinId(key)) { openInsulinFlow(startFromName({ compoundId: key }, { catalogInsulinForName })); return; }
     setName(label);
     // A different blend has a different recipe: don't carry the old one over.
     if (compositionForRef.current && key !== compositionForRef.current) setComposition('');
@@ -1834,6 +1841,8 @@ export default function ProtocolsScreen() {
   function addCustomCompound(typed) {
     const custom = (typeof typed === 'string' ? typed : (searchQuery || '')).trim();
     if (!custom) return;
+    // DI-10: a typed catalog insulin ("Lantus", "NovoLog") goes to the insulin path, never asking.
+    if (catalogInsulinForName(custom)) { openInsulinFlow(startFromName({ name: custom }, { catalogInsulinForName })); return; }
     setName(custom);
     setCompoundId(null);
     setShowSuggestions(false);
@@ -2497,6 +2506,52 @@ export default function ProtocolsScreen() {
   function closeWizard() {
     resetOnHiddenRef.current = true;
     setShowModal(false);
+  }
+
+  // Insulin diary (DI-1, DI-9, DI-10): the insulin path replaces the wizard — the wizard closes first and
+  // the insulin screens open once it is gone (two full-screen modals never stack).
+  const [insulinFlow, setInsulinFlow] = useState(null); // { start } while open
+  const [insulinNo, setInsulinNo] = useState(null); // the typed name answered "Não" (the question goes away)
+  // Drawn inside the new-protocol window (never a second popup beside it); from the Insulinas page it opens
+  // that window on the insulin path directly.
+  function openInsulinFlow(start = null) {
+    setInsulinFlow({ start });
+    if (!showModal) { resetForm(); setShowModal(true); }
+  }
+  function closeInsulinFlow() {
+    setInsulinFlow(null);
+    closeWizard();
+  }
+  function isKnownCompoundName(n) {
+    const q = String(n || '').trim().toLowerCase();
+    return !!q && getCompoundKeys().some((key) => String(t(key)).toLowerCase() === q);
+  }
+  // "Criar protocolo" of the insulin path: one protocols row per insulin (lib/insulinCreate insulinRows). The
+  // free plan counts every active insulin together as one protocol (DI-8); the first insulin at the limit asks
+  // for Premium like any other protocol. No analytics event for an insulin (health data).
+  async function createInsulins(rows) {
+    const user = await getCachedUser().catch(() => null);
+    if (!user?.id || !rows || !rows.length) return false;
+    const list = getActiveProtocols(user.id) || [];
+    if (freeLimitBlocks({ protocols: list, adding: { is_insulin: 1 }, limit: freeProtocolLimit(user) }) && !(await hasPremium())) {
+      closeInsulinFlow();
+      promptUpgrade();
+      return false;
+    }
+    try {
+      for (const row of rows) {
+        const id = insertProtocol({ ...row, user_id: user.id });
+        const saved = id != null ? getProtocolById(id) : null;
+        if (saved) afterProtocolChange({ saved }).catch(() => {});
+      }
+    } catch (err) {
+      setScreenSheet(errorSheet(t, 'save', friendlyError(err, t, 'error_save_failed')));
+      return false;
+    }
+    notifyDataChanged('protocol');
+    requestSync();
+    await fetchProtocols();
+    return true;
   }
 
   // Cancel (part 20, approved P6): a new protocol with something typed asks before what
@@ -3376,6 +3431,7 @@ export default function ProtocolsScreen() {
           // The assistant open: back / swipe-down returns to the form with every answer kept
           // (AP-16; senior review 2026-10-03, MED 6).
           if (assistant) { if (assistantCloseRef.current) assistantCloseRef.current(); return; }
+          if (insulinFlow) { closeInsulinFlow(); return; } // the insulin path: back closes it
           // Android system back (edge-swipe / nav-bar button): step back, or close
           // from the first step — mirrors the footer Back, so it's reachable
           // without hitting the top of the screen.
@@ -3385,7 +3441,17 @@ export default function ProtocolsScreen() {
       >
         <SafeAreaView style={s.modal}>
           <View style={editorKb.lift ? [EDITOR_FLEX, { paddingBottom: editorLiftBottom }] : EDITOR_FLEX} onLayout={editorKb.onLayout}>
-          {assistant ? (
+          {insulinFlow ? (
+            // Insulin diary creation path (DI-1..DI-9), in this window.
+            <InsulinCreateFlow
+              visible={!!insulinFlow}
+              start={insulinFlow.start}
+              addingToDiary={hasActiveInsulin(protocols)}
+              userId={null}
+              onCreate={createInsulins}
+              onClose={closeInsulinFlow}
+            />
+          ) : assistant ? (
             <ProtocolAssistant
               key={assistant.door}
               door={assistant.door}
@@ -3443,6 +3509,8 @@ export default function ProtocolsScreen() {
                       { val: 'recon', icon: 'type_vial', label: t('protocols_lyophilized'), sub: t('protocols_mix_with_water') },
                       { val: 'rtu', icon: 'syringe', label: t('protocols_rtu'), sub: t('protocols_pre_mixed') },
                       { val: 'oral', icon: 'type_capsule', label: t('protocols_oral'), sub: t('protocols_supplement') },
+                      // DI-1: the insulin card (wizard-only; saved as type 'rtu' with is_insulin, lib/insulinCreate).
+                      ...(!editingId ? [{ val: 'insulin', icon: 'droplet', label: t('ins_type_title'), sub: t('ins_type_sub') }] : []),
                     ].map((typeOpt) => {
                       const on = type === typeOpt.val;
                       return (
@@ -3450,6 +3518,9 @@ export default function ProtocolsScreen() {
                           key={typeOpt.val}
                           style={[s.tile, on && s.tileOn]}
                           onPress={() => {
+                            if (typeOpt.val === 'insulin') { openInsulinFlow(null); return; }
+                            // DI-8: at the free limit with the diary open, only the Insulina card goes on.
+                            if (insulinOnlyFree && !editingId) { closeWizard(); promptUpgrade(); return; }
                             setType(typeOpt.val);
                             touch('type');
                             setSyringeSize((sz) => allowedSyringe(typeOpt.val, sz));
@@ -3542,6 +3613,23 @@ export default function ProtocolsScreen() {
 
                 {name && !compoundId ? (
                   <WholeWordText style={[s.footAttn, s.flush]}>{t('protocols_custom_hint')}</WholeWordText>
+                ) : null}
+                {/* DI-9 (picture screen 4): an unknown typed name asks "É uma insulina?" on its own line
+                    under the field, never beside it. Sim → the insulin path; Não → as today. */}
+                {!editingId && (type === 'rtu' || type === 'recon') && name && insulinNo !== name
+                  && needsInsulinQuestion({ compoundId, name }, { isKnownName: isKnownCompoundName }) ? (
+                  <View style={s.insQ}>
+                    <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
+                    <View style={s.insQRow}>
+                      <TouchableOpacity style={s.insQBtn} onPress={() => openInsulinFlow(startFromName({ name }, { catalogInsulinForName }))} accessibilityRole="button">
+                        <WholeWordText style={s.insQBtnText}>{t('ins_q_yes')}</WholeWordText>
+                      </TouchableOpacity>
+                      <TouchableOpacity style={s.insQBtn} onPress={() => setInsulinNo(name)} accessibilityRole="button">
+                        <WholeWordText style={s.insQBtnText}>{t('ins_q_no')}</WholeWordText>
+                      </TouchableOpacity>
+                    </View>
+                    <WholeWordText style={s.insQHint}>{t('ins_q_hint')}</WholeWordText>
+                  </View>
                 ) : null}
                 <WholeWordText style={[s.footC3, s.flush]}>{t('protocols_spelling_note')}</WholeWordText>
 
@@ -4469,6 +4557,13 @@ const protocolsGraduated = (c) => ({
   flush: { paddingHorizontal: 0 }, // a foot line straight in the step, not in a field (prototype)
   footC3: { paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.ink3 },
   footAttn: { paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.attention },
+  // DI-9 "É uma insulina?" (picture screen 4): its own block under the name field.
+  insQ: { gap: 8, marginTop: 6, paddingHorizontal: 4 },
+  insQTitle: { fontSize: 15, fontWeight: '700', color: c.ink },
+  insQRow: { flexDirection: 'row', gap: 8 },
+  insQBtn: { minHeight: 40, minWidth: 84, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  insQBtnText: { fontSize: 15, fontWeight: '600', color: c.ink },
+  insQHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   bodyC2: { fontSize: 17, color: c.ink2 },
   bodyInk: { fontSize: 17, color: c.ink },
   tiles: { flexDirection: 'row', gap: 8 },

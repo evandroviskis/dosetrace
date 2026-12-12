@@ -196,7 +196,7 @@ test('modal keyboard: the protocol editor\'s footer and composer sit above the k
   assert.match(src, /const editorScrollRef = useCallback\(\(n\) => \{ modalScrollRef\.current = n; if \(editorKb\.scrollProps\.ref\) editorKb\.scrollProps\.ref\(n\); \}, \[editorKb\.scrollProps\]\);/, 'one scroll view, both refs');
   const start = src.indexOf('onDismiss={() => setWizardPresented(false)}');
   const body = src.slice(start, src.indexOf('</Modal>', start));
-  assert.match(body, /<SafeAreaView style=\{s\.modal\}>\s*<View style=\{editorKb\.lift \? \[EDITOR_FLEX, \{ paddingBottom: editorLiftBottom \}\] : EDITOR_FLEX\} onLayout=\{editorKb\.onLayout\}>\s*\{assistant \? \(/, 'one wrapper around the assistant and the form');
+  assert.match(body, /<SafeAreaView style=\{s\.modal\}>\s*<View style=\{editorKb\.lift \? \[EDITOR_FLEX, \{ paddingBottom: editorLiftBottom \}\] : EDITOR_FLEX\} onLayout=\{editorKb\.onLayout\}>\s*\{insulinFlow \? \([\s\S]*?<InsulinCreateFlow[\s\S]*?\) : assistant \? \(/, 'one wrapper around the insulin path (insulin diary), the assistant and the form');
   assert.doesNotMatch(body, /<KeyboardAvoidingView/, 'no KeyboardAvoidingView: the wrapper lifts on both platforms');
   assert.match(body, /\) : \(\n\s+<View style=\{EDITOR_FLEX\}>/, 'the form is a plain flex view');
   assert.match(body, /<ScrollView \{\.\.\.editorKb\.scrollProps\} ref=\{editorScrollRef\} style=\{s\.modalBody\}/);

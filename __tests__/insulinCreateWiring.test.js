@@ -1,0 +1,47 @@
+'use strict';
+// DI-1, DI-2, DI-8, DI-9, DI-10, DI-12 (screens): the creation path is wired into the new-protocol window.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const PS = read('screens/ProtocolsScreen.js');
+const FLOW = read('screens/components/InsulinCreateFlow.js');
+
+test('DI-1: a fourth card "Insulina" next to the three existing ones (unchanged), new protocols only', () => {
+  assert.match(PS, /\{ val: 'recon', icon: 'type_vial', label: t\('protocols_lyophilized'\), sub: t\('protocols_mix_with_water'\) \},\n\s+\{ val: 'rtu', icon: 'syringe', label: t\('protocols_rtu'\), sub: t\('protocols_pre_mixed'\) \},\n\s+\{ val: 'oral', icon: 'type_capsule', label: t\('protocols_oral'\), sub: t\('protocols_supplement'\) \},/);
+  assert.match(PS, /\.\.\.\(!editingId \? \[\{ val: 'insulin', icon: 'droplet', label: t\('ins_type_title'\), sub: t\('ins_type_sub'\) \}\] : \[\]\)/);
+  assert.match(PS, /if \(typeOpt\.val === 'insulin'\) \{ openInsulinFlow\(null\); return; \}/);
+});
+
+test('DI-2: the notice comes first unless this account saw it; Entendi records it', () => {
+  assert.match(FLOW, /insulinNoticeSeen\(\)\.then\(\(seen\) => \{ if \(alive\) setStep\(seen \? after : 'notice'\); \}\)/);
+  assert.match(FLOW, /dismissInsulinNotice\(\)/);
+  assert.match(FLOW, /t\('ins_notice_ok'\)/);
+});
+
+test('DI-9 / DI-10: the question under the name field; a catalog insulin (picked or typed) always takes the insulin path', () => {
+  assert.match(PS, /needsInsulinQuestion\(\{ compoundId, name \}, \{ isKnownName: isKnownCompoundName \}\)/);
+  assert.match(PS, /openInsulinFlow\(startFromName\(\{ name \}, \{ catalogInsulinForName \}\)\)/, 'Sim: straight to the insulin path');
+  assert.match(PS, /onPress=\{\(\) => setInsulinNo\(name\)\}/, 'Não: as today');
+  assert.match(PS, /if \(isCatalogInsulinId\(key\)\) \{ openInsulinFlow\(startFromName\(\{ compoundId: key \}, \{ catalogInsulinForName \}\)\); return; \}/);
+  assert.match(PS, /if \(catalogInsulinForName\(custom\)\) \{ openInsulinFlow/);
+});
+
+test('DI-12: the insulin path has no vial, concentration, syringe or dose field', () => {
+  const code = FLOW.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+  for (const w of ['concentration', 'syringe', 'vial', 'protocols_dose', 'dosesPerVial']) assert.ok(!new RegExp(w, 'i').test(code), w);
+});
+
+test('DI-8 + privacy: creating insulins asks the free-plan rule with an insulin and fires no analytics event', () => {
+  const fn = PS.slice(PS.indexOf('async function createInsulins(rows) {'), PS.indexOf('function closeWizard()') > PS.indexOf('async function createInsulins(rows) {') ? undefined : PS.indexOf('// ── ', PS.indexOf('async function createInsulins(rows) {')));
+  const body = fn.slice(0, fn.indexOf('\n  }\n') + 4);
+  assert.match(body, /freeLimitBlocks\(\{ protocols: list, adding: \{ is_insulin: 1 \}, limit: freeProtocolLimit\(user\) \}\)/);
+  assert.ok(!/Analytics\./.test(body), 'no analytics for an insulin');
+  assert.match(body, /afterProtocolChange\(\{ saved \}\)/, 'its reminders are planned');
+});
+
+test('DI-34: theme tokens only, no emoji, in the creation screens', () => {
+  assert.doesNotMatch(FLOW, /#[0-9a-fA-F]{3,8}\b|'(white|black)'|rgba?\(/);
+  assert.doesNotMatch(FLOW, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+});

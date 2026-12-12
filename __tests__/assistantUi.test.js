@@ -33,7 +33,7 @@ test('AP-1: four ways in, one window — Build (new, empty step 1), Finish (any 
   assert.equal((SCREEN.match(/aiDoor\('finish', 'ap_door_finish_sub'\)/g) || []).length, 3, 'steps 2, 4 and 5');
   assert.match(SCREEN, /onPress=\{\(\) => openAssistant\('fit'\)\}/, 'Ask AI for help on the warning');
   assert.match(SCREEN, /onAskAI=\{\(\) => \{ setExplainerOpen\(false\); setTimeout\(\(\) => openAssistant\('fit'\), 450\); \}\}/, 'and from the explainer');
-  assert.match(SCREEN, /\{assistant \? \(\s*<ProtocolAssistant/, 'the same window, inside the add / edit sheet');
+  assert.match(SCREEN, /\) : assistant \? \(\s*<ProtocolAssistant/, 'the same window, inside the add / edit sheet (after the insulin path, insulin diary)');
 });
 
 test('AP-15: the shared AI consent is asked first; declining leaves the form', () => {
