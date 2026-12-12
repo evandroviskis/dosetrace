@@ -30,6 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
+import { splitInsulins, groupLines } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
@@ -2812,9 +2813,9 @@ export default function ProtocolsScreen() {
   }
 
   const totalSteps = editingId ? 4 : type === 'recon' ? 5 : 4;
-  const reconProtocols = protocols.filter(p => p.type === 'recon');
-  const rtuProtocols = protocols.filter(p => p.type === 'rtu');
-  const oralProtocols = protocols.filter(p => p.type === 'oral');
+  const reconProtocols = protocols.filter(p => p.type === 'recon' && !isInsulinProtocol(p));
+  const rtuProtocols = protocols.filter(p => p.type === 'rtu' && !isInsulinProtocol(p));
+  const oralProtocols = protocols.filter(p => p.type === 'oral' && !isInsulinProtocol(p));
 
   // A-121 (option A, SG-6): "Termina em" → the end-date wheel, opening on the saved date or a month on.
   function openEndDate(p) {
@@ -3006,6 +3007,49 @@ export default function ProtocolsScreen() {
     );
   };
 
+  // Insulin diary (picture screen 5): every active insulin as ONE grouped card "Insulinas", above the other
+  // protocols. One protocols row per insulin stays underneath: each line opens that insulin's own page, where the
+  // "É uma insulina" switch and End live (End keeps the history; an insulin has no Delete).
+  const renderInsulinGroup = (list) => {
+    const lines = groupLines(list);
+    if (!lines.length) return null;
+    return (
+      <View key="insulin-group" style={s.blk}>
+        <View style={s.insGroup}>
+          <View style={s.insGroupHead}>
+            <FeatureIcon name="droplet" size={18} color={colors.ink} />
+            <WholeWordText style={s.insGroupTitle}>{t('ins_group_title')}</WholeWordText>
+          </View>
+          {lines.map((ln, i) => {
+            const p = ln.protocol;
+            const nm = p.compound_id ? t(p.compound_id) : p.name;
+            const when = ln.time ? t('ins_today_habitual').replace('{time}', formatTime(ln.time, language, timeFormat)) : t('ins_sched_no_time');
+            const rem = ln.reminder ? t('ins_reminders_label') + ' ' + formatTime(ln.time, language, timeFormat) : t('ins_no_reminder');
+            return (
+              <TouchableOpacity
+                key={p.id}
+                style={[s.insGroupRow, i > 0 && s.insGroupSep]}
+                onPress={() => openProtocolById(p.id)}
+                accessibilityRole="button"
+                accessibilityLabel={nm + ', ' + t('ins_kind_' + (ln.kind || 'other')) + ', ' + when + ', ' + rem}
+              >
+                <View style={s.insGroupText}>
+                  <WholeWordText style={s.pname}>{nm}{' · '}{t('ins_kind_' + (ln.kind || 'other'))}</WholeWordText>
+                  <WholeWordText style={s.pmeta}>{when}{' · '}{rem}</WholeWordText>
+                </View>
+                <View style={s.pchev}><RowChevron color={colors.tick} /></View>
+              </TouchableOpacity>
+            );
+          })}
+          <TouchableOpacity style={[s.insGroupRow, s.insGroupSep]} onPress={() => openInsulinFlow(null)} accessibilityRole="button">
+            <WholeWordText style={s.insGroupAdd}>{t('ins_add_insulin')}</WholeWordText>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+  const insulinsInList = splitInsulins(protocols).insulins;
+
   // Which view the tab shows: the two heroes, the list, or one protocol's screen.
   // An Ended protocol opens its read-only page too (founder 2026-11-08); a deleted one never does.
   const shownProtocol = (id) => protocols.find(p => p.id === id) || endedProtocols.find(p => p.id === id) || null;
@@ -3048,6 +3092,7 @@ export default function ProtocolsScreen() {
   );
   const listCards = sortBy === 'type' ? (
     <>
+      {renderInsulinGroup(insulinsInList)}
       {[
         ['protocols_section_lyophilized', reconProtocols],
         ['protocols_section_rtu', rtuProtocols],
@@ -3060,7 +3105,10 @@ export default function ProtocolsScreen() {
       ))}
     </>
   ) : (
-    <View style={s.blk}>{sortedProtocols().map(renderCard)}</View>
+    <>
+      {renderInsulinGroup(insulinsInList)}
+      <View style={s.blk}>{splitInsulins(sortedProtocols()).rest.map(renderCard)}</View>
+    </>
   );
   const emptyState = (
     <View style={s.emptyCard}>
@@ -4614,6 +4662,13 @@ const protocolsGraduated = (c) => ({
   footC3: { paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.ink3 },
   footAttn: { paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.attention },
   // DI-9 "É uma insulina?" (picture screen 4): its own block under the name field.
+  insGroup: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 8 },
+  insGroupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
+  insGroupTitle: { fontSize: 15, fontWeight: '600', color: c.ink2 },
+  insGroupRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 52 },
+  insGroupSep: { borderTopWidth: 1, borderTopColor: c.line },
+  insGroupText: { flex: 1, gap: 2 },
+  insGroupAdd: { fontSize: 15, fontWeight: '600', color: c.ink },
   insQ: { gap: 8, marginTop: 6, paddingHorizontal: 4 },
   insSwitchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   insSwitchText: { flex: 1, gap: 2 },
