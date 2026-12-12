@@ -15,7 +15,8 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'theme.js'), 'utf8
 test('TSC-1: "Sistema" hands the theme back to the phone with setColorScheme(\'auto\'), never null', () => {
   const fn = src.slice(src.indexOf('function applyNative'), src.indexOf('function setMode'));
   assert.ok(fn.length > 0, 'applyNative found');
-  assert.match(fn, /Appearance\.setColorScheme\(m === 'system' \? 'auto' : m\)/);
+  assert.match(fn, /Appearance\.setColorScheme\(nativeSchemeArg\(m\)\)/);
+  assert.equal(require('../lib/themeScheme').nativeSchemeArg('system'), 'auto');
   assert.doesNotMatch(fn, /setColorScheme\(\s*null|\? null :/);
 });
 
