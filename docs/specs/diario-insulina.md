@@ -49,7 +49,7 @@
 | DI-33 | Every new string exists in EN / ES / PT / FR / DE / IT, written naturally (pt formal, no regionalisms), placeholders kept; the parity test is green. | missing | | |
 | DI-34 | Theme tokens only, no emoji (a new FeatureIcon for the card); every new screen and sheet is seen in light and dark on the four virtual devices, including the open and closed Fold. | missing | | |
 | DI-35 | The diary never calculates or suggests a dose and never interprets glucose; marketing and store text say "diário" and "registro" only (AI / SaMD hard line). Publication only after the regulatory consultant. | missing | | |
-| DI-36 | When concluding an insulin, an optional injection-site step uses the existing body-site map with the usual insulin areas marked (abdomen, thighs, back of the upper arms, buttocks); it never blocks saving and never tells the person where to inject next beyond what the existing map already shows. BUILD ONLY AFTER the founder approves the design docs/design/diario-insulina-local.html. | missing | | |
+| DI-36 | When concluding an insulin, an optional injection-site step uses the existing body-site map with the usual insulin areas marked (abdomen, thighs, back of the upper arms, buttocks); it never blocks saving and never tells the person where to inject next beyond what the existing map already shows. Design approved by the founder 2026-12-11 (panel 82349ef9 A): docs/design/diario-insulina-local.html, one optional row per marked insulin, subcutaneous only, "Outro local" as today. | missing | | |
 
 ## Founder answers (2026-12-11, in the app session chat)
 1. Meu corpo card: option A, full width under the two tiles, above Dose no corpo (panel bc4374c9 A).
