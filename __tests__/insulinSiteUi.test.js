@@ -50,3 +50,10 @@ test('DI-36: the new strings exist in the 6 languages; no colour literal and no 
   assert.doesNotMatch(src, /#[0-9a-fA-F]{3,8}\b|'(white|black)'|rgba?\(/);
   assert.doesNotMatch(src, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
 });
+
+test('Android walk: on a phone the insulin map figure is capped by the window height so the area list under it shows more than one clipped row', () => {
+  const src = read('screens/components/BodyMapModal.js');
+  assert.match(src, /const \{ width: winW, height: winH \} = useWindowSize\(\)/);
+  assert.match(src, /const figCap = insulin \? Math\.max\(190, winH \* 0\.34 \* \(IMG_W \/ IMG_H\)\) : Infinity;/);
+  assert.match(src, /const figW = Math\.min\(figCap, 300, Math\.max\(insulin \? 0 : 220, Math\.min\(winW, CONTENT_MAX_WIDTH\) - 64\)\);/);
+});

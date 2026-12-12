@@ -149,7 +149,7 @@ export default function BodyMapModal({
   // scrolled into view, and the navigation-bar pad (under the keyboard) drops. iPhone unchanged.
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 0, topRoom: 24 });
   const sheetPad = kb.lift ? 24 : restPad;
-  const { width: winW } = useWindowSize(); // the measured window: a fold re-sizes the map (A-129)
+  const { width: winW, height: winH } = useWindowSize(); // the measured window: a fold re-sizes the map (A-129)
   // An older typed-in site ("left glute") has no spot: show the saved text itself so the
   // user sees what is stored; it is kept unless they pick a spot (A-55).
   const freeText = parseStored(initialStored).freeText;
@@ -206,7 +206,9 @@ export default function BodyMapModal({
     return () => { live = false; };
   }, [visible]);
 
-  const figW = Math.min(300, Math.max(220, Math.min(winW, CONTENT_MAX_WIDTH) - 64));
+  // The insulin map has fewer areas but the same sheet: on a phone the figure leaves room for the area list under it.
+  const figCap = insulin ? Math.max(190, winH * 0.34 * (IMG_W / IMG_H)) : Infinity;
+  const figW = Math.min(figCap, 300, Math.max(insulin ? 0 : 220, Math.min(winW, CONTENT_MAX_WIDTH) - 64));
   const figH = figW * (IMG_H / IMG_W);
   const k = figW / IMG_W;
   const points = useMemo(() => (insulin ? insulinFigurePoints(sex, view, figW) : figurePoints(sex, view, type, figW)), [sex, view, type, figW, insulin]);
