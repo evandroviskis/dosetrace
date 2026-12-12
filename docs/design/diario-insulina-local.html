@@ -1,0 +1,148 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local da aplicação (insulina)</title>
+<style>
+*{box-sizing:border-box}
+:root{--page:#F1F2EF;--pfg:#15171A;--pmut:#5B6066;--pline:#D5D8D2;--sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0C0D0F;--pfg:#ECEDEF;--pmut:#9AA0A8;--pline:#2A2E33;color-scheme:dark}
+body{background:var(--page);color:var(--pfg);font-family:var(--sans);margin:0;padding:28px 16px 56px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:26px;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+h2 .n{font:600 12px var(--mono);color:var(--pmut);border:1px solid var(--pline);border-radius:6px;padding:2px 6px}
+section{margin-top:44px}
+p.lead{color:var(--pmut);max-width:76ch;margin:0 0 14px;line-height:1.5;font-size:15px}
+.box{border:1px solid var(--pline);border-radius:14px;padding:14px 18px;max-width:80ch;margin-top:14px}
+.box ul{margin:4px 0 0;padding-left:20px;color:var(--pmut);font-size:14.5px;line-height:1.55}.box b{color:var(--pfg)}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%;width:390px}
+.tag{align-self:flex-start;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;border:1px solid var(--pline);color:var(--pmut)}
+.cap{font-size:13px;color:var(--pmut);line-height:1.4}.cap b{color:var(--pfg)}
+
+/* tokens = lib/theme.js (light / dark) */
+.lt{--ground:#DDE0DB;--raised:#FFFFFF;--well:#EEF0EC;--line:#C3C7C0;--tick:#71766F;--ink:#111315;--ink2:#454A4F;--ink3:#53585D;--onInk:#FFFFFF;--data:#2350D8;--act:#111315;--onAct:#FFFFFF;--segOn:#FFFFFF;--segOnLine:#C3C7C0;--overlay:rgba(0,0,0,.45)}
+.dk{--ground:#121416;--raised:#282B30;--well:#1D2024;--line:#3C4147;--tick:#747A7F;--ink:#EEEFEB;--ink2:#B5B9B4;--ink3:#9A9F9A;--onInk:#121416;--data:#8AA8FF;--act:#EEEFEB;--onAct:#121416;--segOn:#4A4F56;--segOnLine:#5E646B;--overlay:rgba(0,0,0,.6)}
+.ph{width:390px;max-width:100%;background:var(--ground);border-radius:34px;border:1px solid var(--pline);overflow:hidden;color:var(--ink);position:relative;display:flex;flex-direction:column;font-size:15px}
+.scr{padding:22px 16px 12px;flex:1;min-height:0;overflow:hidden;opacity:.55}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.5px;margin:4px 3px 0}
+.sub{font-size:14px;color:var(--ink2);margin:2px 3px 14px}
+.grp{background:var(--raised);border-radius:17px;padding:0 14px}
+.it{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.ico{width:36px;height:36px;border-radius:50%;background:var(--well);display:grid;place-items:center;flex:none}
+.tx{display:flex;flex-direction:column;gap:2px}.tx b{font-size:16px;font-weight:600}.tx span{font-size:13px;color:var(--ink2)}
+.scrim{position:absolute;inset:0;background:var(--overlay)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--raised);border-radius:26px 26px 0 0;padding:20px 16px 22px;display:flex;flex-direction:column;gap:8px}
+.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.sh .t{font-size:22px;line-height:28px;font-weight:700}.sh .s{font-size:15px;line-height:20px;color:var(--ink2)}
+.x{width:36px;height:36px;border-radius:50%;background:var(--well);display:grid;place-items:center;flex:none;color:var(--ink2)}
+.fl{font-size:12px;color:var(--ink2);margin:6px 3px 0}
+.ins{display:flex;align-items:center;gap:10px;background:var(--well);border-radius:14px;padding:6px 12px;min-height:52px}
+.cb{width:22px;height:22px;border-radius:50%;background:var(--act);color:var(--onAct);display:grid;place-items:center;flex:none}
+.nm{flex:1;display:flex;flex-direction:column}.nm b{font-size:16px;font-weight:600}.nm span{font-size:12px;color:var(--ink2)}
+.un{display:flex;align-items:baseline;gap:4px;border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:6px 12px;min-width:72px;justify-content:flex-end}
+.un.act{border:1.5px solid var(--ink)}
+.num{font:500 17px var(--mono)}.u{font-size:12px;color:var(--ink2)}
+.caret{display:inline-block;width:1.5px;height:17px;background:var(--ink);margin-left:1px;vertical-align:-3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:18px;min-height:34px;padding:0 13px;font-size:14px;color:var(--ink2)}
+.chip.on{border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
+.inp{min-height:44px;border-radius:13px;border:1px solid var(--line);background:var(--raised);padding:0 13px;display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.inp.ph0{color:var(--ink3)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}.kp span{min-height:36px;border-radius:9px;background:var(--well);display:grid;place-items:center;font:500 17px var(--mono)}
+.save{min-height:52px;border-radius:26px;background:var(--act);color:var(--onAct);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;margin-top:4px}
+/* the new row */
+.loc{display:flex;align-items:center;gap:10px;background:var(--well);border-radius:13px;min-height:48px;padding:0 12px;box-shadow:0 0 0 2px var(--data)}
+.loc .lt1{flex:1;font-size:15px;color:var(--ink2)}.loc .lt1.has{color:var(--ink);font-weight:600}
+.loc svg.chev{color:var(--ink3);flex:none}
+.loc .clr{width:30px;height:30px;border-radius:50%;background:var(--raised);display:grid;place-items:center;color:var(--ink2);flex:none}
+/* body map = screens/components/BodyMapModal.js */
+.seg{display:flex;gap:2px;padding:3px;border-radius:14px;background:var(--well);align-self:stretch}
+.seg span{flex:1;min-height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid var(--well);font-size:15px;font-weight:500;color:var(--ink2);text-align:center}
+.seg span.on{background:var(--segOn);border-color:var(--segOnLine);color:var(--ink);font-weight:700}
+.seg.sm{width:196px;flex:none}.seg.sm{background:var(--ground)}.seg.sm span{min-height:38px;font-size:14px;border-color:var(--ground)}.seg.sm span.on{background:var(--segOn);border-color:var(--segOnLine)}
+.seg.sm span.hint{border:1px dashed var(--ink2)}
+.figwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.figwrap .seg{width:100%}
+.figcap{display:flex;justify-content:space-between;width:300px;font-size:12px;line-height:16px;font-weight:500;color:var(--ink2)}
+.mapscroll{display:flex;flex-direction:column;gap:12px}
+.areanote{align-self:center;font-size:12px;line-height:16px;color:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:3px 10px;display:inline-flex;gap:6px;align-items:center}
+.areanote i{width:8px;height:8px;border-radius:50%;background:var(--data);display:inline-block}
+.list{background:var(--well);border-radius:16px;padding:2px 12px}
+.lr{display:flex;align-items:center;gap:8px;min-height:54px}.lr+.lr{border-top:1px solid var(--line)}
+.lr .rt{flex:1;font-size:17px;line-height:22px}
+.sbtn{min-width:152px;min-height:40px;padding:0 12px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--raised);border:1.5px solid var(--line);font-size:14px;font-weight:600}
+.foot{font-size:13px;line-height:18px;color:var(--ink2)}
+.sug{display:flex;gap:6px;align-items:flex-start}.sug i{width:12px;height:12px;border-radius:6px;border:1.2px dashed var(--ink2);margin-top:3px;flex:none}
+.sum{font-size:17px;line-height:22px;min-height:22px}
+.btns{display:flex;gap:10px}.btn{min-height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.btn.sec{flex:1;background:var(--well)}.btn.pri{flex:1.4;background:var(--act);color:var(--onAct)}.btn.dim{opacity:.35}
+.link{align-self:center;min-height:40px;display:flex;align-items:center;font-size:17px;text-decoration:underline}
+svg text{font-family:var(--sans)}
+</style></head><body><div class="wrap">
+<h1>Diário de insulina: local da aplicação</h1>
+<p class="lead">Pedido de 11/12/2026: para a insulina, "a tela que já temos, mas com os pontos recomendados". Esta página mostra o <b>seletor de local de injeção que já existe no app</b> (o mesmo mapa do corpo, com os mesmos pontos, botões, texto e indicação de "mais tempo sem uso"), reduzido às áreas que a insulina costuma usar: <b>abdômen</b> (longe do umbigo), <b>frente da coxa</b>, <b>parte de trás do braço</b> e <b>glúteo superior</b>. Ele entra como um passo <b>opcional</b> dentro da folha "Concluir dose" da insulina.</p>
+<div class="box"><ul>
+<li><b>Decisões do fundador (11/12/2026):</b> a insulina é só subcutânea, então não há a barra Subcutânea / Intramuscular; "Outro local / Digite" fica exatamente como no mapa atual.</li>
+<li><b>Opcional e sem bloqueio:</b> "Salvar" da dose funciona com ou sem local. Quem não quiser registrar o local não toca na linha.</li>
+<li><b>O app não aconselha:</b> o mapa só oferece as áreas e mostra o que a pessoa já registrou. A legenda diz "Áreas usadas para insulina", nunca "recomendadas". Não há "próximo local sugerido", apenas a mesma linha "Mais tempo sem uso no seu registro" que o mapa atual já tem.</li>
+<li><b>Diferenças do mapa atual:</b> some a escolha Subcutânea / Intramuscular; a vista Frente mostra só abdômen e coxa; a vista Costas mostra só o braço e o glúteo superior; saem lateral do abdômen e coxa posterior; o resto (lado, ambos, "Outro local", aviso, botões) é idêntico.</li>
+<li>Bonecos, pontos e zonas azuis usam as mesmas coordenadas de <code>lib/bodySites.js</code> e as imagens de <code>assets/body</code>; as cores vêm dos tokens de <code>lib/theme.js</code>. Linhas de abdômen ficam nos quadrantes laterais, longe do umbigo.</li>
+</ul></div>
+<div id="out"></div>
+</div>
+<script>
+var I={x:'<path d="M6 6l12 12M18 6L6 18"/>',chk:'<path d="M5.5 12.5l4.2 4.2L18.5 8"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',chev:'<path d="M9 6l6 6-6 6"/>',pen:'<path d="M3 12h3M6 9.5h10v5H6zM16 8v8M16 12h3M19 10v4"/>',bs:'<path d="M9 6h10a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 18H9l-5.5-6z"/><path d="M12.5 9.5l4 5M16.5 9.5l-4 5"/>'};
+function ic(n,s,cls){return '<svg '+(cls?'class="'+cls+'" ':'')+'width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';}
+/* points from lib/bodySites.js (male figure, 768 x 960 image units): only the insulin areas */
+var PT={front:{abdomen_ur:[329,355,40,34],abdomen_ul:[439,355,40,34],abdomen_lr:[329,460,40,34],abdomen_ll:[439,460,40,34],thigh_f_r:[300,690,40,68],thigh_f_l:[468,690,40,68]},
+ back:{arm_back_l_b:[185,255,24,48],arm_back_r_b:[583,255,24,48],glute_dimple_l:[310,480,36,32],glute_dimple_r:[458,480,36,32]}};
+function fig(view,sel,sug){var W=300,k=W/768,H=W*960/768,z='',d='';
+ for(var id in PT[view]){var p=PT[view][id],x=p[0]*k,y=p[1]*k,on=sel.indexOf(id)>=0;
+  if(on)z+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+p[2]*k+'" ry="'+p[3]*k+'" fill="#2350D8"/>';
+  else if(id===sug)z+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+p[2]*k+'" ry="'+p[3]*k+'" fill="none" stroke="#111315" stroke-width="'+4*k+'" stroke-dasharray="'+11*k+' '+8*k+'"/>';
+  d+=on?'<path d="M'+(x-11*k)+' '+y+' l'+7.5*k+' '+8*k+' '+14.5*k+' '+(-16*k)+'" fill="none" stroke="#FFFFFF" stroke-width="'+5.5*k+'" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="'+x+'" cy="'+y+'" r="'+12*k+'" fill="#FFFFFF" stroke="#111315" stroke-width="'+4.5*k+'"/>';}
+ return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block"><image href="body/m_'+view+'.webp" width="'+W+'" height="'+H+'"/>'+z+d+'</svg>';}
+function segsm(items,v,hintKey){return '<div class="seg sm">'+items.map(function(i){return '<span class="'+(i[0]===v?'on':'')+(i[0]===hintKey?' hint':'')+'">'+i[1]+'</span>';}).join('')+'</div>';}
+function listrow(area,items,v,hint){return '<div class="lr"><span class="rt">'+area+'</span>'+segsm(items,v,hint)+'</div>';}
+var RD=[['r','Direita'],['l','Esquerda'],['b','Ambos']],LD=[['l','Esquerda'],['r','Direita'],['b','Ambos']];
+function today(){return '<div class="scr"><div class="h1">Hoje</div><div class="sub">Sexta, 11 de dezembro</div><div class="grp"><div class="it"><span class="ico">'+ic('pen',18)+'</span><div class="tx"><b>Lantus · basal</b><span>Horário habitual 07:30</span></div></div><div class="it"><span class="ico">'+ic('pen',18)+'</span><div class="tx"><b>Humalog · rápida</b><span>Unidades a cada aplicação</span></div></div></div></div><div class="scrim"></div>';}
+function locrow(name,local){
+ var row=local?'<div class="loc"><span style="color:var(--ink)">'+ic('pin',18)+'</span><span class="lt1 has">'+local+'</span><span class="clr" aria-label="Limpar local">'+ic('x',14)+'</span></div>':'<div class="loc"><span style="color:var(--ink2)">'+ic('pin',18)+'</span><span class="lt1">Escolher o local</span>'+ic('chev',18,'chev')+'</div>';
+ return '<div class="fl">Local · '+name+' (opcional)</div>'+row;}
+function concluir(hl,ll){
+ return today()+'<div class="sheet"><div class="sh"><span class="t">Concluir dose</span><span class="x">'+ic('x',18)+'</span></div>'+
+ '<div class="fl">Insulina (marque uma ou as duas)</div>'+
+ '<div class="ins"><span class="cb">'+ic('chk',13)+'</span><div class="nm"><b>Humalog</b><span>rápida</span></div><div class="un act"><span class="num">6<i class="caret"></i></span><span class="u">U</span></div></div>'+
+ '<div class="ins"><span class="cb">'+ic('chk',13)+'</span><div class="nm"><b>Lantus</b><span>basal</span></div><div class="un"><span class="num">18</span><span class="u">U</span></div></div>'+
+ '<div class="fl">Quando</div><div class="chips"><span class="chip on">'+ic('clock',14)+'Agora · 07:42</span><span class="chip">Outro horário</span></div>'+
+ '<div class="fl">Glicemia (opcional)</div><div class="inp"><span class="num">112</span><span class="u">mg/dL</span></div>'+
+ '<div class="fl">Refeição (opcional)</div><div class="chips"><span class="chip on">'+ic('chk',14)+'Café da manhã</span></div>'+
+ locrow('Humalog',hl)+locrow('Lantus',ll)+
+ '<div class="inp ph0" style="margin-top:6px">Nota (opcional)</div>'+
+ '<div class="save">Salvar</div></div>';}
+function mapSheet(view,sel,sug,sugText,summary,canSave){
+ var rows=view==='front'?
+  listrow('Abdômen, superior',RD,sel.indexOf('abdomen_ul')>=0&&sel.indexOf('abdomen_ur')>=0?'b':sel.indexOf('abdomen_ul')>=0?'l':sel.indexOf('abdomen_ur')>=0?'r':null)+
+  listrow('Abdômen, inferior',RD,null)+
+  listrow('Coxa, frontal',RD,null,sug==='thigh_f_r'?'r':null)
+  :listrow('Parte de trás do braço',LD,null)+listrow('Glúteo superior',LD,null);
+ return today()+'<div class="sheet" style="max-height:none"><div class="sh"><div style="display:flex;flex-direction:column;gap:2px"><span class="t">Local da injeção</span><span class="s">Humalog · 07:42</span></div><span class="x">'+ic('x',18)+'</span></div>'+
+ '<div class="mapscroll" style="margin-top:6px">'+
+ '<div class="figwrap"><div class="seg"><span class="'+(view==='front'?'on':'')+'">Frente</span><span class="'+(view==='back'?'on':'')+'">Costas</span></div>'+
+ '<span class="areanote"><i></i>Áreas usadas para insulina</span>'+
+ fig(view,sel,sug)+
+ '<div class="figcap"><span>'+(view==='front'?'Sua direita':'Sua esquerda')+'</span><span>'+(view==='front'?'Sua esquerda':'Sua direita')+'</span></div></div>'+
+ '<div class="list">'+rows+'<div class="lr"><span class="rt">Outro local</span><span class="sbtn">Digite</span></div></div>'+
+ (sugText?'<div class="sug"><i></i><span class="foot" style="flex:1">Mais tempo sem uso no seu registro: <b style="color:var(--ink);font-weight:600">'+sugText[0]+'</b> · '+sugText[1]+'</span></div>':'')+
+ '<div class="sum">'+summary+'</div></div>'+
+ '<div class="foot" style="margin-top:4px">Registro pessoal. Siga as orientações do seu profissional de saúde para a técnica de aplicação e a escolha do local.</div>'+
+ '<div class="btns"><div class="btn sec">Cancelar</div><div class="btn pri'+(canSave?'':' dim')+'">Salvar</div></div></div>';}
+function phone(th,h,inner){return '<div class="ph '+th+'" style="height:'+h+'px">'+inner+'</div>';}
+function sec(n,title,lead,h,fnLight,cap){var o='<section><h2><span class="n">'+n+'</span>'+title+'</h2><p class="lead">'+lead+'</p><div class="row">';
+ [['lt','Tema claro'],['dk','Tema escuro']].forEach(function(t){o+='<div class="col"><span class="tag">'+t[0].replace('lt','Tema claro').replace('dk','Tema escuro')+'</span>'+phone(t[0],h,fnLight())+'<div class="cap">'+cap+'</div></div>';});
+ return o+'</div></section>';}
+var out='';
+out+=sec(1,'Folha "Concluir dose" com a linha "Local da aplicação"','A folha aprovada (telas 7 e 7b do desenho do diário) ganha uma linha opcional por insulina marcada, contornadas em azul por serem a novidade: "Local · Humalog" e "Local · Lantus", porque cada insulina é aplicada no seu próprio local. Ficam depois da refeição e antes da nota. Vazia, cada uma diz "Escolher o local". Tocar abre o mapa.',1130,function(){return concluir(null,null);},'Sem escolher nada, "Salvar" grava a dose normalmente. O teclado numérico só aparece quando se digita a quantidade (omitido aqui para mostrar a linha).');
+out+=sec(2,'O mapa aberto a partir da linha: vista Frente','É o mesmo seletor de local que o app já usa depois de concluir uma injeção: figura, botões Frente/Costas, pontos que se tocam, lista por área com Direita / Esquerda / Ambos, "Outro local", linha de "Mais tempo sem uso no seu registro" (tracejado no corpo), aviso e Cancelar/Salvar. Para insulina, só aparecem abdômen e coxa na frente. Os pontos do abdômen ficam nas laterais, sem tocar a região do umbigo.',1250,function(){return mapSheet('front',['abdomen_ul'],'thigh_f_r',['Coxa, frontal direita','usado pela última vez há 6 dias'],'<b>1 selecionado:</b> Abdômen, superior esquerdo',true);},'Exemplo: Abdômen, superior esquerdo marcado (azul). O anel tracejado é o mesmo "mais tempo sem uso" do mapa atual, calculado só do registro da própria pessoa. Se nunca houve local registrado, a linha some, como hoje.');
+out+=sec('2b','O mapa: vista Costas','Na vista Costas, só a parte de trás do braço e o glúteo superior (parte externa). Lateral do abdômen e coxa posterior não são oferecidas para insulina.',1190,function(){return mapSheet('back',[],null,null,'<span style="color:var(--ink2)">Toque em um ponto do corpo</span>',false);},'Sem seleção, "Salvar" do mapa fica esmaecido, como no mapa atual. "Cancelar" volta à folha da dose sem alterar nada.');
+out+=sec(3,'De volta à folha, com o local escolhido','Depois de "Salvar" no mapa, a linha da Humalog mostra o local no nome que o app já usa nos registros. O "x" limpa a escolha. A linha da Lantus continua vazia e "Salvar" segue habilitado: nenhum local é exigido.',1130,function(){return concluir('Abdômen, superior esquerdo',null);},'Cada linha abre o mapa com o nome da sua insulina no cabeçalho. Vários pontos por insulina são aceitos, como no mapa atual.');
+document.getElementById('out').innerHTML=out;
+</script></body></html>
