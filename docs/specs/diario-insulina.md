@@ -3,8 +3,8 @@
 - source: founder decision 2026-12-11 (panel decisions de08e016 A and 7336d472 A, recorded in Second Brain 02-decisoes.md 2026-12-11); approved picture docs/design/diario-insulina.html (14 screens, light and dark). Final founder decisions applied: the whole diary counts as ONE protocol against the free-plan limit whatever that limit is; a catalog insulin always takes the insulin path; an unknown name in "Pronto para uso" asks "É uma insulina?"; the protocol page has an "É uma insulina" switch; units typed freely, never calculated or suggested; glucose has no colour, range, alert or average; publication only after the regulatory consultant (panel 6c23105f).
 - plan: docs/specs/diario-insulina-plano.md (data model: one protocol row per insulin flagged is_insulin, shown grouped; a new synced table diary_entries for glucose, meal and note).
 - code (expected): lib/insulinDiary.js, lib/insulinCatalog.js, lib/insulinSheet.js, lib/schema.js, lib/database.js, lib/syncCore.js, lib/syncMappers.js, lib/changeSeq.js, lib/unsentSummary.js, lib/exportFile.js, lib/bodyHub.js, lib/freePlan.js users (screens/ProtocolsScreen.js, lib/onboardingApp.js), screens/TodayScreen.js, screens/BodyScreen.js, new screens/components/Insulin*.js and GlucoseSheet.js, supabase/functions/delete-user/index.ts, a new migration (NOT applied without the founder's go), i18n x6.
-- status: draft, awaiting founder signature
-- checklist-signed: pending
+- status: approved, in construction
+- checklist-signed: founder 2026-12-11 23:45 EST ("2 A", panel 606fe915)
 - committed-to: not committed to a build (the next build whose scope is still open, after the founder signs and the regulatory consultant clears publication)
 
 ## Acceptance checklist
