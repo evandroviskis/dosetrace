@@ -115,7 +115,7 @@ Deno.serve(async (_req) => {
     const protocolColsWithoutInsulin = protocolCols;
     const activeOnly = (q: Row) => q.eq('active', true).is('deleted_at', null).is('purged_at', null); // SR-6: ended / deleted / purged get nothing
     let protocols: Row[];
-    try { protocols = await readIn(admin, 'protocols', protocolCols + ', is_insulin', ids, activeOnly); }
+    try { protocols = await readIn(admin, 'protocols', protocolCols + ', is_insulin, insulin_no_reminder', ids, activeOnly); }
     catch { protocols = await readIn(admin, 'protocols', protocolColsWithoutInsulin, ids, activeOnly); }
     const logs = await readIn(admin, 'dose_logs', 'user_id, protocol_id, logged_at, outcome', ids, (q) => q.gte('logged_at', new Date(nowMs - 3 * DAY).toISOString()));
     const open = new Map((await readIn(admin, 'reality_check_open', 'user_id, start_date', ids, (q) => q.is('stopped_at', null))).map((r) => [r.user_id, r.start_date]));

@@ -307,7 +307,7 @@ test('DI-32: an install from before gets the columns and the table, keeping ever
   };
   // The 1.3.2 tables, without the insulin columns.
   raw.exec('CREATE TABLE IF NOT EXISTS local_meta (key TEXT PRIMARY KEY, value TEXT);');
-  const strip = (ddl) => ddl.replace(/\n\s*is_insulin INTEGER,/, '').replace(/\n\s*insulin_kind TEXT,/, '').replace(/,\n\s*diary_entry_id TEXT/, '');
+  const strip = (ddl) => ddl.replace(/\n\s*is_insulin INTEGER,/, '').replace(/\n\s*insulin_kind TEXT,/, '').replace(/\n\s*insulin_no_reminder INTEGER,/, '').replace(/,\n\s*diary_entry_id TEXT/, '');
   for (const t of Object.keys(TABLE_DDL)) if (t !== 'diary_entries') raw.exec(strip(TABLE_DDL[t]));
   raw.exec(`INSERT INTO protocols (user_id, name, type) VALUES ('${U}', 'BPC-157', 'recon')`);
   raw.exec(`INSERT INTO dose_logs (user_id, protocol_id, outcome, logged_at) VALUES ('${U}', 1, 'Taken', '2026-12-10T08:00:00Z')`);
@@ -317,6 +317,7 @@ test('DI-32: an install from before gets the columns and the table, keeping ever
   upgradeInsulinColumns(db); // a second start
   assert.ok(raw.prepare('PRAGMA table_info(protocols)').all().some((c) => c.name === 'is_insulin'));
   assert.ok(raw.prepare('PRAGMA table_info(dose_logs)').all().some((c) => c.name === 'diary_entry_id'));
+  assert.ok(raw.prepare('PRAGMA table_info(protocols)').all().some((c) => c.name === 'insulin_no_reminder'));
   assert.ok(raw.prepare("SELECT name FROM sqlite_master WHERE name = 'diary_entries'").get());
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM protocols').get().n, 1, 'the old rows stay');
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM dose_logs').get().n, 1);
@@ -392,5 +393,15 @@ test('DI-30: the migration cannot be applied out of order (guard on protocols.co
 
 test('DI-30: an insulin restarted stays an insulin of the same kind (restart carryover list)', () => {
   const src = read('lib/protocolEnd.js');
-  assert.match(src, /'is_insulin', 'insulin_kind', \/\/ insulin diary/);
+  assert.match(src, /'is_insulin', 'insulin_kind', 'insulin_no_reminder', \/\/ insulin diary/);
+});
+
+test('picture 3b: insulin_no_reminder (a habitual time without a reminder) is a clearable column sent as 1 or NULL', () => {
+  assert.ok(CLEARABLE_COLUMNS.protocols.includes('insulin_no_reminder'));
+  assert.equal(toCloudPayload('protocols', { name: 'L', type: 'rtu', is_insulin: 1, insulin_kind: 'basal', insulin_no_reminder: 1 }).insulin_no_reminder, 1);
+  assert.equal(toCloudPayload('protocols', { name: 'L', type: 'rtu', is_insulin: 1, insulin_kind: 'basal', insulin_no_reminder: 0 }).insulin_no_reminder, null);
+  assert.equal(toCloudPayload('protocols', { name: 'L', type: 'rtu', is_insulin: 0, insulin_no_reminder: 1 }).insulin_no_reminder, null, 'only on an insulin');
+  const sql = read('supabase/migrations/20261211000000_insulin_diary.sql');
+  assert.match(sql, /add column if not exists insulin_no_reminder smallint/);
+  assert.match(sql, /new\.insulin_no_reminder := null;/);
 });

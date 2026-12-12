@@ -41,6 +41,8 @@
 --   alter table public.dose_logs drop column if exists diary_entry_id;
 --   alter table public.protocols drop constraint if exists protocols_insulin_kind_check;
 --   alter table public.protocols drop constraint if exists protocols_is_insulin_check;
+--   alter table public.protocols drop constraint if exists protocols_insulin_no_reminder_check;
+--   alter table public.protocols drop column if exists insulin_no_reminder;
 --   alter table public.protocols drop column if exists insulin_kind;
 --   alter table public.protocols drop column if exists is_insulin;
 
@@ -69,6 +71,11 @@ alter table public.protocols add column if not exists is_insulin smallint;
 alter table public.protocols drop constraint if exists protocols_is_insulin_check;
 alter table public.protocols add constraint protocols_is_insulin_check check (is_insulin is null or is_insulin = 1);
 alter table public.protocols add column if not exists insulin_kind text;
+-- insulin_no_reminder: 1 = a habitual time WITHOUT a reminder at it (picture 3b, "Lembrete neste horário" off);
+-- NULL = the time reminds as every protocol's time does.
+alter table public.protocols add column if not exists insulin_no_reminder smallint;
+alter table public.protocols drop constraint if exists protocols_insulin_no_reminder_check;
+alter table public.protocols add constraint protocols_insulin_no_reminder_check check (insulin_no_reminder is null or insulin_no_reminder = 1);
 alter table public.protocols drop constraint if exists protocols_insulin_kind_check;
 alter table public.protocols add constraint protocols_insulin_kind_check
   check (insulin_kind is null or insulin_kind in ('basal', 'rapid', 'premix', 'other'));
@@ -103,6 +110,7 @@ begin
     new.ghk_cu_mg := null;
     new.is_insulin := null;
     new.insulin_kind := null;
+    new.insulin_no_reminder := null;
     new.deleted_at := coalesce(new.deleted_at, new.purged_at);
   end if;
   return new;

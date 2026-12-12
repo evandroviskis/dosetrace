@@ -95,3 +95,10 @@ test('plan section 4: the iPhone 64-reminder budget counts an insulin only when 
   assert.ok(!/protocolCount: protocols\.length/.test(n) && !/protocolCount: active\.length/.test(n));
   assert.equal((n.match(/reminderProtocolCount\(/g) || []).length, 3);
 });
+
+test('picture 3b: a habitual time with "Lembrete neste horário" off has no reminder (local and server) and no budget share', () => {
+  const quiet = { ...lantus, insulin_no_reminder: 1 };
+  assert.deepEqual(P.doseSlots({ protocol: quiet, now: new Date(2026, 11, 11, 6, 0) }), []);
+  assert.equal(P.reminderProtocolCount([quiet, lantus]), 1);
+  assert.match(read('supabase/functions/send-reminders/index.ts'), /is_insulin, insulin_no_reminder/);
+});
