@@ -1,0 +1,309 @@
+// Insulin diary sheets on Today (docs/specs/diario-insulina.md DI-14..DI-20; approved picture
+// docs/design/diario-insulina.html screens 7, 7b and 8):
+//   InsulinDoseSheet — "Concluir dose": mark one or several insulins; the units of each are typed on the
+//     keypad (comma decimals per language), never suggested, pre-filled, calculated or limited; above 50 U one
+//     neutral line "Confira se digitou certo: N U" in the normal ink (never red, never a block); "Quando" is
+//     Agora or an earlier time; glucose (with its unit), meal and note are optional.
+//   GlucoseSheet — "+ Glicemia": a reading without insulin (value, unit, time, note).
+// Every number has the same colour and weight (DI-21). The writes go through onSave(plan) (lib/insulinDiary
+// planInsulinSave / planGlucoseSave). Theme tokens only; no emoji.
+import { useEffect, useMemo, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, Pressable, ScrollView, StyleSheet, Platform } from 'react-native';
+import Modal from '../../components/PresenceModal';
+import CheckMark from '../../components/CheckMark';
+import FeatureIcon from '../../components/FeatureIcon';
+import WholeWordText from '../../components/WholeWordText';
+import useSheetKeyboard from '../../components/useSheetKeyboard';
+import { useSheetGap } from '../../components/useSheetInset';
+import { useTheme } from '../../lib/theme';
+import { MONO } from '../../lib/fonts';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
+import { timeColumns, timeAfter } from '../../lib/wheelPick';
+import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf } from '../../lib/insulinDiary';
+import { insulinKindOf } from '../../lib/insulinFlag';
+import { decimalText } from '../../lib/localeFormat';
+import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
+
+const COMMA = new Set(['pt', 'es', 'fr', 'de', 'it']);
+const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
+const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// "Outro horário": a time of today; one later than now is the day before (a dose of 23:00 logged at 00:30).
+function whenFromTime(hhmm, nowMs) {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  const d = new Date(nowMs); d.setHours(h, m, 0, 0);
+  if (d.getTime() > nowMs) d.setDate(d.getDate() - 1);
+  return d.getTime();
+}
+
+// The keypad (picture screens 7 and 8): digits, the language's decimal mark, delete.
+function Keypad({ onKey, language, s, c }) {
+  const dec = COMMA.has(language) ? ',' : '.';
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', dec, '0', 'del'];
+  return (
+    <View style={s.kp}>
+      {keys.map((k) => (
+        <TouchableOpacity key={k} style={s.key} onPress={() => onKey(k)} accessibilityRole="button" accessibilityLabel={k === 'del' ? 'delete' : k}>
+          {k === 'del' ? <FeatureIcon name="close" size={16} color={c.ink} /> : <Text style={s.keyText}>{k}</Text>}
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+const typeKey = (text, k, language) => {
+  const dec = COMMA.has(language) ? ',' : '.';
+  const v = String(text || '');
+  if (k === 'del') return v.slice(0, -1);
+  if (k === dec) return v.includes(dec) ? v : (v ? v + dec : '0' + dec);
+  if (v.length >= 6) return v;
+  return v === '0' ? k : v + k;
+};
+
+function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, setOpen }) {
+  const isNow = whenMs == null;
+  return (
+    <View style={s.chips}>
+      <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
+        <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
+      </TouchableOpacity>
+      <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => setOpen(true)} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
+        <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{isNow ? t('ins_other_time') : formatTime(hhmmOf(whenMs), language, timeFormat)}</WholeWordText>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, timeFormat }) {
+  const start = hhmmOf(whenMs != null ? whenMs : nowMs);
+  const wheel12h = !/13/.test(formatTime('13:00', language, timeFormat));
+  const dayParts = [
+    formatTime('09:00', language, '12h').replace(/\d{1,2}[:.]\d{2}/, '').trim() || 'AM',
+    formatTime('21:00', language, '12h').replace(/\d{1,2}[:.]\d{2}/, '').trim() || 'PM',
+  ];
+  if (Platform.OS === 'ios') {
+    return (
+      <DTPickerSheet visible={!!open} title={t('ins_when')} doneLabel={t('done')} onDone={() => setOpen(false)} onCancel={() => setOpen(false)}>
+        <DTWheel columns={timeColumns(start, wheel12h, dayParts)} onChange={(col, i) => setWhenMs(whenFromTime(timeAfter(start, wheel12h, col, i), Date.now()))} />
+      </DTPickerSheet>
+    );
+  }
+  if (!open) return null;
+  const [h, m] = start.split(':').map(Number);
+  const v = new Date(); v.setHours(h, m, 0, 0);
+  return (
+    <SystemPicker {...pickerButtons(t)} value={v} mode="time" is24Hour={pickerIs24Hour(timeFormat, language)} display="default"
+      onChange={(event, date) => {
+        setOpen(false);
+        if (event.type === 'dismissed' || !date) return;
+        setWhenMs(whenFromTime(hhmmOf(date.getTime()), Date.now()));
+      }} />
+  );
+}
+
+function useSheet(visible) {
+  const { colors: c } = useTheme();
+  const s = useMemo(() => styles(c), [c]);
+  const gap = useSheetGap(0);
+  const kb = useSheetKeyboard(!!visible, { gap: 8 });
+  return { c, s, gap, kb };
+}
+
+// insulins: the active insulin protocols (Today's order); preselect: the protocol id the tapped row is;
+// nameOf(p): the shown name; glucoseUnit: Ajustes' unit (stamped on the entry); onSave(plan) → Promise<boolean>.
+export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, onSave, onClose }) {
+  const { t, language, timeFormat } = useLanguage();
+  const { c, s, gap, kb } = useSheet(visible);
+  const [on, setOn] = useState({});
+  const [units, setUnits] = useState({});
+  const [glucose, setGlucose] = useState('');
+  const [meal, setMeal] = useState(null);
+  const [note, setNote] = useState('');
+  const [active, setActive] = useState(null); // 'g' or a protocol id: what the keypad types into
+  const [whenMs, setWhenMs] = useState(null);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [nowMs, setNowMs] = useState(Date.now());
+
+  useEffect(() => {
+    if (!visible) return;
+    setFailed(false);
+    const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
+    setOn(first != null ? { [first]: true } : {});
+    setUnits({}); setGlucose(''); setMeal(null); setNote(''); setWhenMs(null); setSaving(false);
+    setActive(first != null ? first : null);
+    setNowMs(Date.now());
+  }, [visible, preselect]);
+
+  const unit = glucoseUnitOf(glucoseUnit);
+  const picks = insulins.map((p) => ({ protocol: p, unitsText: units[p.id] || '', on: !!on[p.id] }));
+  const plan = planInsulinSave({ picks, glucoseText: glucose, glucoseUnit: unit, meal: meal ? t(`meal_kind_${meal}`) : '', note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
+  const pickLabel = insulins.length === 1 ? t('ins_sheet_pick_one') : insulins.length === 2 ? t('ins_sheet_pick_two') : t('ins_sheet_pick_many');
+  const missing = picks.find((x) => x.on && parseUnits(x.unitsText, language) == null);
+
+  function key(k) {
+    if (active === 'g') setGlucose((v) => typeKey(v, k, language));
+    else if (active != null) setUnits((u) => ({ ...u, [active]: typeKey(u[active], k, language) }));
+  }
+  async function save() {
+    if (!plan.ok || saving) return;
+    setSaving(true);
+    let ok = false;
+    try { ok = await onSave(plan); } catch { ok = false; }
+    setSaving(false);
+    setFailed(!ok); // nothing typed is lost: the sheet stays open and says so
+    if (ok) onClose && onClose();
+  }
+
+  return (
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+          <View style={s.head}>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('ins_sheet_title')}</WholeWordText>
+            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+          </View>
+          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+            <WholeWordText style={s.label}>{pickLabel}</WholeWordText>
+            {insulins.map((p) => {
+              const picked = !!on[p.id];
+              const u = parseUnits(units[p.id], language);
+              const check = checkLineUnits(u);
+              return (
+                <View key={p.id}>
+                  <View style={s.ins}>
+                    <TouchableOpacity style={[s.cb, picked && s.cbOn]} onPress={() => { setOn((o) => ({ ...o, [p.id]: !picked })); if (!picked) setActive(p.id); }}
+                      accessibilityRole="checkbox" accessibilityState={{ checked: picked }} accessibilityLabel={nameOf(p)}>
+                      {picked ? <CheckMark size={12} color={c.onAct} /> : null}
+                    </TouchableOpacity>
+                    <View style={s.nm}>
+                      <WholeWordText style={s.nmName}>{nameOf(p)}</WholeWordText>
+                      <WholeWordText style={s.nmSub}>{t(`ins_kind_${insulinKindOf(p) || 'other'}`)}</WholeWordText>
+                    </View>
+                    <TouchableOpacity style={[s.un, active === p.id && s.act]} onPress={() => { setActive(p.id); if (!picked) setOn((o) => ({ ...o, [p.id]: true })); }}
+                      accessibilityRole="button" accessibilityLabel={`${nameOf(p)} ${t('ins_unit_u')}`}>
+                      <Text style={s.num}>{units[p.id] || ''}</Text><Text style={s.u}>{t('ins_unit_u')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  {picked && check != null ? (
+                    <WholeWordText style={s.check}>{t('ins_check_line').replace('{n}', decimalText(check, language))}</WholeWordText>
+                  ) : null}
+                </View>
+              );
+            })}
+            <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
+            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
+            <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
+            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
+              <Text style={s.num}>{glucose}</Text><Text style={s.u}>{unit}</Text>
+            </TouchableOpacity>
+            <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
+            <View style={s.chips}>
+              {MEALS.map((m) => (
+                <TouchableOpacity key={m} style={[s.chip, meal === m && s.chipOn]} onPress={() => setMeal(meal === m ? null : m)} accessibilityRole="radio" accessibilityState={{ selected: meal === m }}>
+                  <WholeWordText style={[s.chipText, meal === m && s.chipTextOn]}>{t(`meal_kind_${m}`)}</WholeWordText>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
+            <TextInput style={s.note} value={note} onChangeText={setNote} onFocus={() => setActive(null)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
+            {active != null && <Keypad onKey={key} language={language} s={s} c={c} />}
+            {missing ? <WholeWordText style={s.hint}>{t('ins_units_needed').replace('{name}', nameOf(missing.protocol))}</WholeWordText> : null}
+            {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
+          </ScrollView>
+          <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
+            <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
+          </TouchableOpacity>
+          <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
+  const { t, language, timeFormat } = useLanguage();
+  const { c, s, gap, kb } = useSheet(visible);
+  const [value, setValue] = useState('');
+  const [note, setNote] = useState('');
+  const [keys, setKeys] = useState(true);
+  const [whenMs, setWhenMs] = useState(null);
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => { if (visible) { setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
+  const unit = glucoseUnitOf(glucoseUnit);
+  const plan = planGlucoseSave({ glucoseText: value, glucoseUnit: unit, note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
+  async function save() {
+    if (!plan.ok || saving) return;
+    setSaving(true);
+    let ok = false;
+    try { ok = await onSave(plan); } catch { ok = false; }
+    setSaving(false);
+    if (ok) onClose && onClose();
+  }
+  return (
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+          <View style={s.head}>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('ins_glucose_title')}</WholeWordText>
+            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+          </View>
+          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+            <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
+            <TouchableOpacity style={[s.inp, s.big, keys && s.act]} onPress={() => setKeys(true)} accessibilityRole="button" accessibilityLabel={t('ins_value')}>
+              <Text style={[s.num, s.numBig]}>{value}</Text><Text style={s.u}>{unit}</Text>
+            </TouchableOpacity>
+            <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
+            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
+            <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
+            <TextInput style={s.note} value={note} onChangeText={setNote} onFocus={() => setKeys(false)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
+            {keys && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
+          </ScrollView>
+          <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
+            <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
+          </TouchableOpacity>
+          <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+const styles = (c) => StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: c.scrim, justifyContent: 'flex-end' },
+  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 8, maxHeight: '92%', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink },
+  x: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
+  body: { gap: 8, paddingBottom: 8 },
+  label: { fontSize: 13, color: c.ink2, marginTop: 4 },
+  ins: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: c.well, borderRadius: 14, paddingHorizontal: 12, minHeight: 56 },
+  cb: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: c.tick, alignItems: 'center', justifyContent: 'center' },
+  cbOn: { backgroundColor: c.act, borderColor: c.act },
+  nm: { flex: 1, gap: 1 },
+  nmName: { fontSize: 15, fontWeight: '600', color: c.ink },
+  nmSub: { fontSize: 12, color: c.ink2 },
+  un: { flexDirection: 'row', alignItems: 'baseline', gap: 4, minWidth: 78, minHeight: 40, justifyContent: 'flex-end', borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, borderRadius: 10, paddingHorizontal: 10, paddingTop: 8 },
+  act: { borderWidth: 1.5, borderColor: c.ink },
+  num: { fontFamily: MONO, fontSize: 18, color: c.ink, fontVariant: ['tabular-nums'] },
+  numBig: { fontSize: 30 },
+  u: { fontSize: 13, color: c.ink2 },
+  check: { fontSize: 13, color: c.ink, marginTop: 4, marginLeft: 4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { borderWidth: 1.5, borderColor: c.ink },
+  chipText: { fontSize: 14, color: c.ink2 },
+  chipTextOn: { color: c.ink, fontWeight: '600' },
+  inp: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingTop: 10 },
+  big: { minHeight: 64 },
+  note: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: c.ink },
+  kp: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
+  key: { width: '31.8%', minHeight: 44, borderRadius: 10, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
+  keyText: { fontFamily: MONO, fontSize: 20, color: c.ink },
+  hint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
+  save: { minHeight: 50, borderRadius: 25, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center' },
+  saveOff: { opacity: 0.45 },
+  saveText: { fontSize: 16, fontWeight: '700', color: c.onAct },
+});

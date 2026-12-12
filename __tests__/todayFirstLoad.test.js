@@ -142,7 +142,7 @@ test('A-120 (c) / A-135: Today waits for every first read; no spinner, no false 
   assert.ok(!/ActivityIndicator/.test(today), 'no spinner on Today (A-135)');
   const left = today.slice(today.indexOf('const headerEl = ('), today.indexOf('\n  );\n', today.indexOf('const leftPage = (')));
   // Each block shows only once its part is read (lib/todaySkeleton sectionsReady).
-  for (const part of ['{ready.alerts && alerts.length > 0 && (', '{ready.pending && pendingYest.length > 0 && (', '{ready.tracker && protocols.length > 0 && (', '{ready.doses && protocols.length === 0 && !loading && (', '{ready.doses && protocols.length > 0 && (']) {
+  for (const part of ['{ready.alerts && alerts.length > 0 && (', '{ready.pending && pendingYest.length > 0 && (', '{ready.tracker && protocols.length > 0 && (', '{ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && (' /* insulin diary: an account with only insulin is not empty */, '{ready.doses && protocols.length > 0 && (']) {
     assert.ok(left.includes(part), part);
   }
   // The food card is mounted (it reads its data) but hidden until its read is done.

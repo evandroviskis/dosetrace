@@ -193,7 +193,7 @@ test('SK-3/SK-7/SK-10: Today — no spinner; each block is its placeholder until
   const left = today.slice(today.indexOf('const headerEl = ('), today.indexOf('\n  );\n', today.indexOf('const leftPage = (')));
   assert.ok(!left.includes('hiddenUntilLoaded}>\n\n        {focusCard'), 'the content is no longer hidden in one block');
   // In order: alerts, pending, ring, food, the empty state, doses — each placeholder before its block.
-  const order = ["skel('alerts')", 'ready.alerts && alerts.length > 0', "skel('pending')", 'ready.pending && pendingYest.length > 0', "skel('tracker')", 'ready.tracker && protocols.length > 0', "skel('food')", '<FoodLogHero', "skel('empty')", 'ready.doses && protocols.length === 0 && !loading', "skel('doses')", 'ready.doses && protocols.length > 0'];
+  const order = ["skel('alerts')", 'ready.alerts && alerts.length > 0', "skel('pending')", 'ready.pending && pendingYest.length > 0', "skel('tracker')", 'ready.tracker && protocols.length > 0', "skel('food')", '<FoodLogHero', "skel('empty')", 'ready.doses && protocols.length === 0 && insulins.length === 0 && !loading', "skel('doses')", 'ready.doses && protocols.length > 0'];
   let at = -1;
   for (const piece of order) { const i = left.indexOf(piece); assert.ok(i > at, `${piece} in order`); at = i; }
   // The food card is mounted (it reads its data) but hidden until its read is done.

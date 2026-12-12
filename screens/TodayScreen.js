@@ -178,6 +178,11 @@ import { pluralKey } from '../lib/plural';
 import { protocolDisplayName } from '../lib/protocolName';
 import { localISO } from '../lib/localDate';
 import WholeWordText from '../components/WholeWordText';
+// Insulin diary (docs/specs/diario-insulina.md DI-13..DI-20): its own rows, sheets and writes.
+import { InsulinDoseSheet, GlucoseSheet } from './components/InsulinSheets';
+import { insulinRows as insulinTodayRows, skipSlotMs } from '../lib/insulinToday';
+import { recordInsulinDose, recordGlucoseReading, insertDoseLog as insertDoseRow } from '../lib/database';
+import { glucoseUnitOf } from '../lib/insulinDiary';
 
 const localDayKey = (ms) => { const d = new Date(ms); return localISO(d); };
 // The tables whose arrival during a sync pass reloads Today at once (pull_table, lib/sync): a renamed
@@ -210,6 +215,15 @@ export default function TodayScreen() {
   // A-44 (founder 2026-09-28): a dose reminder tap lands on that exact dose — shown highlighted
   // at the top, its Skip / Mark complete one tap away. Cleared when the user leaves Today.
   const [notifFocus, setNotifFocus] = useState(null);
+  // Insulin diary (DI-23a): an insulin reminder opens its dose sheet here.
+  const [insulinSheet, setInsulinSheet] = useState(null); // { preselect } while open
+  const [glucoseOpen, setGlucoseOpen] = useState(false);
+  useEffect(() => {
+    const f = route.params?.insulinSheet;
+    if (!f) return;
+    setInsulinSheet({ preselect: f.protocolId != null ? f.protocolId : null });
+    navigation.setParams({ insulinSheet: undefined });
+  }, [route.params?.insulinSheet]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const f = route.params?.focusDose;
     if (!f) return;
@@ -269,6 +283,9 @@ export default function TodayScreen() {
   const { width: winW } = useWindowSize();
   const panes = usePaneWidths(); // BK-9: the pages around the hinge
   const [protocols, setProtocols] = useState([]);
+  // Insulin diary: the active insulin rows, kept OUT of protocols (rings, cards, streaks, early dose, alerts).
+  const [insulins, setInsulins] = useState([]);
+  const [glucoseUnit, setGlucoseUnit] = useState('mg/dL');
   const [vials, setVials] = useState({}); // keyed by protocol_id
   const [takenCounts, setTakenCounts] = useState({}); // { protocol_id: count } — outcome 'Taken' only
   const [skippedCounts, setSkippedCounts] = useState({}); // { protocol_id: count } — outcome 'Skipped' only
@@ -957,7 +974,10 @@ export default function TodayScreen() {
     if (!user) { setLoading(false); return; }
 
     const data = getActiveProtocols(user.id);
-    setProtocols(data || []);
+    // DI-22: an insulin never enters Today's dose machinery; it has its own block (insulinEl).
+    setProtocols((data || []).filter((p) => !isInsulinProtocol(p)));
+    setInsulins((data || []).filter(isInsulinProtocol));
+    setGlucoseUnit(glucoseUnitOf(user.user_metadata && user.user_metadata.glucose_unit));
 
     // Fetch active vials and key them by protocol_id (newest first so latest vial wins)
     const vialData = getActiveVials(user.id);
@@ -2806,7 +2826,7 @@ export default function TodayScreen() {
   const emptyEl = (
     <>
         {skel('empty')}
-        {ready.doses && protocols.length === 0 && !loading && (
+        {ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && (
           <View style={s.empty} onLayout={onBlock('empty', s.empty)}>
             <FeatureIcon name="syringe" size={44} color={colors.ink2} />
             <WholeWordText style={s.emptyTitle}>{t('today_empty_title')}</WholeWordText>
@@ -2818,6 +2838,91 @@ export default function TodayScreen() {
         )}
     </>
   );
+  // ── Insulin diary on Today (DI-13, picture screen 6) ──
+  const insRows = insulinTodayRows(insulins, todayRows, Date.now());
+  const insName = (p) => protocolDisplayName(p, t);
+  async function saveInsulinDose(plan) {
+    const user = await getCachedUser();
+    if (!user?.id || !plan || !plan.ok) return false;
+    try { recordInsulinDose(user.id, plan); } catch { return false; } // the sheet stays open and says so
+    // Today's reminder of a timed insulin is answered (no "time for" banner later); no analytics event.
+    for (const d of plan.doses) cancelTodaysDoseReminders(d.protocol_id, 1).catch(() => {});
+    notifyDataChanged('dose_logs');
+    requestSync();
+    fetchTodayLogs();
+    return true;
+  }
+  async function saveGlucose(plan) {
+    const user = await getCachedUser();
+    if (!user?.id || !plan || !plan.ok) return false;
+    try { recordGlucoseReading(user.id, plan); } catch { return false; }
+    notifyDataChanged('dose_logs');
+    requestSync();
+    return true;
+  }
+  async function skipInsulin(row) {
+    const user = await getCachedUser();
+    const slot = skipSlotMs(row, Date.now());
+    if (!user?.id || slot == null) return;
+    try {
+      insertDoseRow({ user_id: user.id, protocol_id: row.protocol.id, protocol_remote_id: row.protocol.remote_id || null, outcome: 'Skipped', logged_at: new Date(slot).toISOString(), slot_at: new Date(slot).toISOString() });
+    } catch { return; }
+    cancelTodaysDoseReminders(row.protocol.id, 1).catch(() => {});
+    notifyDataChanged('dose_logs');
+    requestSync();
+    fetchTodayLogs();
+  }
+  const insulinEl = insRows.length > 0 ? (
+    <View style={s.block}>
+      <View style={s.lab}>
+        <WholeWordText style={s.sectionTitle}>{t('ins_group_title')}</WholeWordText>
+        <TouchableOpacity style={s.insGlucoseBtn} onPress={() => setGlucoseOpen(true)} accessibilityRole="button" accessibilityLabel={t('ins_today_glucose_btn')}>
+          <FeatureIcon name="droplet" size={14} color={colors.ink} />
+          <WholeWordText style={s.insGlucoseText}>{t('ins_today_glucose_btn')}</WholeWordText>
+        </TouchableOpacity>
+      </View>
+      <View style={s.insGroup}>
+        {insRows.map((r, i) => {
+          const last = r.taken.length ? r.taken[r.taken.length - 1] : null;
+          const sub = r.asNeeded ? t('ins_today_each')
+            : (last ? t('ins_today_done_at').replace('{time}', formatTimeAMPM(new Date(last.atMs).toTimeString().slice(0, 5))).replace('{n}', last.units == null ? '—' : decimalText(last.units, language))
+              : t('ins_today_habitual').replace('{time}', formatTimeAMPM(r.time)));
+          return (
+            <View key={r.protocol.id} style={[s.insRow, i > 0 && s.insRowSep]}>
+              <View style={s.insIco}><FeatureIcon name="droplet" size={16} color={colors.ink} /></View>
+              <View style={s.insText}>
+                <WholeWordText style={s.insName}>{`${insName(r.protocol)} · ${t('ins_kind_' + (r.kind || 'other'))}`}</WholeWordText>
+                <WholeWordText style={s.insSub}>{sub}</WholeWordText>
+              </View>
+              <View style={s.insActs}>
+                {(r.asNeeded || !r.answered) ? (
+                  <TouchableOpacity style={s.insTake} onPress={() => setInsulinSheet({ preselect: r.protocol.id })} accessibilityRole="button">
+                    <WholeWordText style={s.insTakeText}>{t('today_mark_taken')}</WholeWordText>
+                  </TouchableOpacity>
+                ) : null}
+                {r.canSkip ? (
+                  <TouchableOpacity onPress={() => skipInsulin(r)} accessibilityRole="button">
+                    <DecoratedText style={s.insSkip}>{t('today_skip')}</DecoratedText>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            </View>
+          );
+        })}
+      </View>
+      <WholeWordText style={s.insHint}>{t('ins_today_hint')}</WholeWordText>
+      <InsulinDoseSheet
+        visible={!!insulinSheet}
+        insulins={insRows.map((r) => r.protocol)}
+        preselect={insulinSheet ? insulinSheet.preselect : null}
+        nameOf={insName}
+        glucoseUnit={glucoseUnit}
+        onSave={saveInsulinDose}
+        onClose={() => setInsulinSheet(null)}
+      />
+      <GlucoseSheet visible={glucoseOpen} glucoseUnit={glucoseUnit} onSave={saveGlucose} onClose={() => setGlucoseOpen(false)} />
+    </View>
+  ) : null;
   const dosesEl = (
     <>
         {skel('doses')}
@@ -2960,7 +3065,7 @@ export default function TodayScreen() {
       <ScrollView ref={leftScrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
         {/* Today v2.1 order (founder 2026-09-29): header → Alerts (gone when none) → Pending
             from yesterday → tracker → AI food log → Doses → Taken → Tomorrow / Next 5 days. */}
-        {headerEl}{focusEl}{alertsEl}{pendingEl}{trackerEl}{foodEl}{emptyEl}{dosesEl}{upcomingEl}{disclaimerEl}
+        {headerEl}{focusEl}{alertsEl}{pendingEl}{trackerEl}{foodEl}{emptyEl}{insulinEl}{dosesEl}{upcomingEl}{disclaimerEl}
         <View style={{ height: 24 }} />
       </ScrollView>
   );
@@ -2982,7 +3087,7 @@ export default function TodayScreen() {
   const bookRight = (
     <>
       <ScrollView ref={rightScrollRef} style={searchOpen ? s.pageHidden : null} showsVerticalScrollIndicator={false} contentContainerStyle={[s.centered, s.rightPageTop]}>
-        {focusEl}{foodEl}{pendingEl}{emptyEl}{dosesEl}{upcomingEl}{disclaimerEl}
+        {focusEl}{foodEl}{pendingEl}{emptyEl}{insulinEl}{dosesEl}{upcomingEl}{disclaimerEl}
         <View style={{ height: 24 }} />
       </ScrollView>
       {searchOpen && <AppSearchScreen embedded tab="Today" />}
@@ -3321,6 +3426,21 @@ const todayV21Styles = (c) => ({
   earlyRowPicked: { borderWidth: 2, borderColor: c.ink, borderRadius: 14, paddingHorizontal: 10, marginHorizontal: -12 },
   laterMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionTitle: { fontSize: 22, fontWeight: '700', color: c.ink },
+  // Insulin diary on Today (picture screen 6): theme tokens only.
+  insGlucoseBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, borderRadius: 17, backgroundColor: c.raised, paddingHorizontal: 12, marginLeft: 'auto' },
+  insGlucoseText: { fontSize: 14, fontWeight: '600', color: c.ink },
+  insGroup: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 14 },
+  insRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  insRowSep: { borderTopWidth: 1, borderTopColor: c.line },
+  insIco: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
+  insText: { flex: 1, gap: 2 },
+  insName: { fontSize: 16, fontWeight: '600', color: c.ink },
+  insSub: { fontSize: 13, color: c.ink2 },
+  insActs: { alignItems: 'center', gap: 4 },
+  insTake: { minHeight: 34, borderRadius: 17, backgroundColor: c.act, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  insTakeText: { fontSize: 14, fontWeight: '700', color: c.onAct },
+  insSkip: { fontSize: 13, color: c.ink2, textDecorationLine: 'underline' },
+  insHint: { fontSize: 13, lineHeight: 18, color: c.ink2, marginTop: 8, marginHorizontal: 4 },
   alist: { backgroundColor: c.raised, borderRadius: 22, paddingLeft: 16, paddingRight: 8 },
   aitem: {},
   aitemSep: { borderTopWidth: 1, borderTopColor: c.line },
