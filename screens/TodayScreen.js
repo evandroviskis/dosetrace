@@ -32,7 +32,7 @@ import { getNickname } from '../lib/profileName';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Analytics } from '../lib/analytics';
 import { handledSlotIndexes, ymd } from '../lib/notificationPlan';
-import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, syncAllDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
+import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
 import { blockedSheetStep, blockedSheet, NOTIF_BLOCKED_KEY } from '../lib/notifBlocked';
 import { combinedFixCount } from '../lib/reminderConversation';
 import { reminderChecks, scheduleState, shouldWarnToday, shouldWarnLate, shouldWarnStop, staleRefreshDays, shouldWarnSilent, reminderWarnings, shouldWarnBattery, shouldWarnWindow, windowAlertTitle, isSamsung } from '../lib/reminderHealth';
@@ -2849,7 +2849,7 @@ export default function TodayScreen() {
     // Only a dose of today answers today's reminder; whatever the day, the plan is rebuilt from the real logs
     // (a 22:00 basal logged at 00:30 for last night leaves tonight's reminder alone).
     for (const d of dosesLoggedOn(plan.doses, Date.now())) cancelTodaysDoseReminders(d.protocol_id, 1).catch(() => {});
-    syncAllDoseReminders().catch(() => {});
+    syncAllNotifications().catch(() => {});
     notifyDataChanged('dose_logs');
     requestSync();
     fetchTodayLogs();

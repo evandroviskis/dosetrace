@@ -47,5 +47,5 @@ test('review fix 1: a dose logged on ANOTHER day never cancels today\'s reminder
   const src = fs.readFileSync(path.join(__dirname, '../screens/TodayScreen.js'), 'utf8');
   const fn = src.slice(src.indexOf('async function saveInsulinDose(plan)'), src.indexOf('async function saveGlucose(plan)'));
   assert.match(fn, /dosesLoggedOn\(plan\.doses, Date\.now\(\)\)/);
-  assert.match(fn, /syncAllDoseReminders\(\)/, 'the re-plan reads the real logs');
+  assert.match(fn, /syncAllNotifications\(\)/, 'the re-plan reads the real logs');
 });
