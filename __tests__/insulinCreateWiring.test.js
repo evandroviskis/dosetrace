@@ -45,3 +45,10 @@ test('DI-34: theme tokens only, no emoji, in the creation screens', () => {
   assert.doesNotMatch(FLOW, /#[0-9a-fA-F]{3,8}\b|'(white|black)'|rgba?\(/);
   assert.doesNotMatch(FLOW, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
 });
+
+test('review fix 4: several insulins are inserted in ONE transaction (all or none); reminders re-planned after the commit', () => {
+  const i = PS.indexOf('async function createInsulins(rows) {');
+  const body = PS.slice(i, PS.indexOf('\n  }\n', i) + 4);
+  assert.match(body, /withImmediateTransaction\(\(\) => rows\.map\(\(row\) => insertProtocol\(\{ \.\.\.row, user_id: user\.id \}\)\)\)/);
+  assert.ok(body.indexOf('withImmediateTransaction') < body.indexOf('afterProtocolChange'), 'planning only after the commit');
+});

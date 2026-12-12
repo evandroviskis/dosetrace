@@ -2574,8 +2574,9 @@ export default function ProtocolsScreen() {
       return false;
     }
     try {
-      for (const row of rows) {
-        const id = insertProtocol({ ...row, user_id: user.id });
+      // All insulins or none: a failed save leaves nothing behind, so the retry never duplicates one.
+      const ids = withImmediateTransaction(() => rows.map((row) => insertProtocol({ ...row, user_id: user.id })));
+      for (const id of ids) {
         const saved = id != null ? getProtocolById(id) : null;
         if (saved) afterProtocolChange({ saved }).catch(() => {});
       }
