@@ -26,6 +26,8 @@ import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
 import { freeLimitBlocks, hasActiveInsulin, needsInsulinQuestion } from '../lib/insulinDiary';
+import { isInsulinProtocol } from '../lib/insulinFlag';
+import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
@@ -856,7 +858,7 @@ export function noteDraftKey(id) {
 // protocol with no mixed vial) leaves out the syringe and the vial block (FR-3, lib/supplyNotice.js).
 // A-121 (option A, docs/design/a121-telas/4-*): onEndDate(p) — the "Termina em" row under Schedule & reminders on
 // every ACTIVE protocol (the planned end in the app language's format, or "Sem data"); null = no row.
-export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, onRefill, onRefillVial, onEditVial, onZoom, draft, onDraft, t, withoutVial = false, notice = null, onNoteFocus = null, onEndDate = null, onEndProtocol = null, onBlockY = null, onRestart = null, copperLogs = null, onCopperSave = null }) {
+export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, onRefill, onRefillVial, onEditVial, onZoom, draft, onDraft, t, withoutVial = false, notice = null, onNoteFocus = null, onEndDate = null, onEndProtocol = null, onBlockY = null, onRestart = null, copperLogs = null, onCopperSave = null, onInsulinSwitch = null }) {
   const { colors: c } = useTheme();
   const { language, timeFormat } = useLanguage();
   const s = useMemo(() => makeStyles(c), [c]);
@@ -949,7 +951,8 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
         <View style={s.ptitleRow}>
           <View style={[s.ptitleDot, { backgroundColor: displayColor(p.color) || c.data }]} />
           <WholeWordText style={s.ptitleMeta}>
-            {sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`}
+            {/* DI-12: an insulin has no fixed dose — its kind, never a dose line. */}
+            {isInsulinProtocol(p) ? t('ins_kind_' + (p.insulin_kind || 'other')) : <>{sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`}</>}
           </WholeWordText>
         </View>
         <WholeWordText style={s.ptitleName} accessibilityRole="header">{name}</WholeWordText>
@@ -979,6 +982,16 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
       {vialShown && <ProtocolVialBlock p={p} vial={vial} t={t} onRefillVial={onRefillVial} onEditVial={onEditVial} onLayout={onBlockY ? onBlockY('vial') : undefined} />}
       <ProtocolServingHero p={p} t={t} onRefill={ended ? null : onRefill} onLayout={onBlockY ? onBlockY('serving') : undefined} />
 
+      {/* DI-11 (picture screen 5): "É uma insulina" — changing it changes only the mode; every record stays. */}
+      {onInsulinSwitch && isInjectable && !ended ? (
+        <View style={[s.blkD, s.insSwitchRow]}>
+          <View style={s.insSwitchText}>
+            <WholeWordText style={s.insSwitchLabel}>{t('ins_switch_label')}</WholeWordText>
+            <WholeWordText style={s.insSwitchSub}>{t('ins_switch_sub')}</WholeWordText>
+          </View>
+          <GradSwitch value={isInsulinProtocol(p)} onValueChange={(v) => onInsulinSwitch(p, v)} accessibilityLabel={t('ins_switch_label')} />
+        </View>
+      ) : null}
       <RowsBlock s={s} title={t('protocols_step_schedule')} rows={scheduleRows} style={vialShown ? [s.blkD, s.blkNext] : s.blkD} />
       {!ended ? (
         <TouchableOpacity style={s.obtn2} onPress={() => openEdit(p, 4)} accessibilityRole="button">
@@ -988,7 +1001,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
 
       {/* Founder 2026-10-27 (collapse rule): the dose details arrive closed (the header and the syringe
           above already show the dose); the note arrives closed while none is saved. */}
-      {doseRows.filter(Boolean).length ? (
+      {!isInsulinProtocol(p) && doseRows.filter(Boolean).length ? (
         <CollapsibleSection style={s.blkNext} title={t('protocols_step_dose')}
           summary={`${decimalText(trimZeros(p.dose), language)} ${unitText(p.dose_unit, language)}`}>
           <RowsBlock s={s} rows={doseRows} />
@@ -2512,6 +2525,28 @@ export default function ProtocolsScreen() {
   // the insulin screens open once it is gone (two full-screen modals never stack).
   const [insulinFlow, setInsulinFlow] = useState(null); // { start } while open
   const [insulinNo, setInsulinNo] = useState(null); // the typed name answered "Não" (the question goes away)
+  // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
+  // the three kinds); off: the flag and kind are cleared (NULL, so the cloud and another phone get it).
+  // Nothing else changes: every dose, reminder and note stays; nothing is deleted.
+  function writeInsulinMode(p, fields) {
+    try { updateProtocol(p.id, fields); } catch (err) { setScreenSheet(errorSheet(t, 'save', friendlyError(err, t, 'error_save_failed'))); return; }
+    const saved = getProtocolById(p.id);
+    if (saved) afterProtocolChange({ saved }).catch(() => {});
+    notifyDataChanged('protocol');
+    requestSync();
+    fetchProtocols();
+  }
+  function switchInsulin(p, on) {
+    if (!on) { writeInsulinMode(p, { is_insulin: null, insulin_kind: null, insulin_no_reminder: null }); return; }
+    setScreenSheet({
+      title: t('ins_switch_kind_title'),
+      buttons: [
+        ...['basal', 'rapid', 'premix'].map((k) => ({ label: t('ins_chip_' + k), kind: 'secondary', onPress: () => writeInsulinMode(p, { is_insulin: 1, insulin_kind: k }) })),
+        { label: t('cancel'), kind: 'secondary' },
+      ],
+    });
+  }
+
   // Drawn inside the new-protocol window (never a second popup beside it); from the Insulinas page it opens
   // that window on the insulin path directly.
   function openInsulinFlow(start = null) {
@@ -2970,13 +3005,14 @@ export default function ProtocolsScreen() {
       onEndDate={inBook ? (q) => { claimBookProtocol(q.id); openEndDate(q); } : openEndDate}
       onEndProtocol={askEndProtocol}
       onRestart={(q) => askRestart(q, { openAfter: true })}
-      deleteProtocol={deleteProtocol}
+      deleteProtocol={isInsulinProtocol(p) ? null : deleteProtocol /* DI-26: an insulin leaves by End (history kept), never Delete */}
       onSaveNote={saveProtocolNote} onRefill={askRefillBottle} onRefillVial={askRefillVial} onEditVial={openEditVial}
       onZoom={(id) => { if (inBook) claimBookProtocol(id); setZoom({ id, open: true }); }}
       draft={getDraft(noteDraftKey(p.id))}
       onDraft={(id, text) => { if (inBook && text != null) claimBookProtocol(id); onNoteDraft(id, text); }}
       onNoteFocus={detailLift.liftField}
       copperLogs={getProtocolTakenLogs(p.id)} onCopperSave={saveCopper}
+      onInsulinSwitch={switchInsulin}
       t={t}
     />
   );
@@ -4559,6 +4595,10 @@ const protocolsGraduated = (c) => ({
   footAttn: { paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.attention },
   // DI-9 "É uma insulina?" (picture screen 4): its own block under the name field.
   insQ: { gap: 8, marginTop: 6, paddingHorizontal: 4 },
+  insSwitchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  insSwitchText: { flex: 1, gap: 2 },
+  insSwitchLabel: { fontSize: 16, fontWeight: '600', color: c.ink },
+  insSwitchSub: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   insQTitle: { fontSize: 15, fontWeight: '700', color: c.ink },
   insQRow: { flexDirection: 'row', gap: 8 },
   insQBtn: { minHeight: 40, minWidth: 84, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },

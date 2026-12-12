@@ -39,6 +39,7 @@ import FeatureIcon from '../components/FeatureIcon';
 import HelpMark from '../components/HelpMark';
 import RowChevron from '../components/RowChevron';
 import SegmentedBar from '../components/SegmentedBar';
+import GlucoseUnitRow from './components/GlucoseUnitRow';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import {
@@ -1590,6 +1591,8 @@ export default function SettingsScreen({ navigation }) {
             onChange={setTimeFormat}
           />
         </View>
+        {/* Insulin diary (DI-17): the glucose unit, for an account with the diary. */}
+        <GlucoseUnitRow s={s} colors={colors} t={t} onError={(e) => errorSheet(friendlyError(e, t, 'error_save_failed'), 'save')} />
         <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={openLanguagePicker}>
           <View style={s.rowLeft}>
             <FeatureIcon name="globe" size={28} color={colors.text} />
