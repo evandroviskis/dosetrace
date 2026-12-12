@@ -73,3 +73,13 @@ test('review fix 5b: at the limit, Premium opens ON TOP of the wizard (typed fie
   assert.match(p, /upgradeResumeRef\.current = \{ start: resume \}; setShowModal\(false\);/, 'hidden without reset: the form state stays');
   assert.match(PS, /upgradeResumeRef\.current = null;[\s\S]{0,300}await isOverFreeLimit\(\{ is_insulin: 1 \}\)[\s\S]{0,200}openInsulinFlow\(r\.start\)[\s\S]{0,80}setShowModal\(true\)/, 'on return: bought continues, otherwise the form comes back');
 });
+
+test('Android walk 1: createInsulins skips an active insulin; the picker marks it "Already in your diary" and does not toggle it', () => {
+  const i = PS.indexOf('async function createInsulins(rows) {');
+  const body = PS.slice(i, PS.indexOf('\n  }\n', i) + 4);
+  assert.match(body, /rows = skipActiveInsulins\(rows, list\)/);
+  assert.ok(body.indexOf('skipActiveInsulins') < body.indexOf('freeLimitBlocks'));
+  assert.match(PS, /activeIds=\{activeInsulinKeys\(protocols\)\.ids\}/);
+  assert.match(FLOW, /if \(!used\) toggle\(e\.id\)/);
+  assert.match(FLOW, /t\('ins_pick_in_diary'\)/);
+});

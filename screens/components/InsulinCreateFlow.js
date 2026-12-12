@@ -26,7 +26,7 @@ import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 const ORDER = INSULIN_PICKER.map((e) => e.id);
 const EMPTY_OTHER = { on: false, name: '', kind: null };
 
-export default function InsulinCreateFlow({ visible, start = null, addingToDiary = false, userId, onCreate, onClose }) {
+export default function InsulinCreateFlow({ visible, start = null, addingToDiary = false, activeIds = null, userId, onCreate, onClose }) {
   const { colors: c } = useTheme();
   const { t, language, timeFormat } = useLanguage();
   const s = useMemo(() => styles(c), [c]);
@@ -46,7 +46,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     if (!visible) return;
     let alive = true;
     setQuery(''); setLines({}); setMode({}); setSaving(false); setTimeFor(null);
-    setPicked(new Set((start && start.picked) || []));
+    setPicked(new Set(((start && start.picked) || []).filter((id) => !(activeIds && activeIds.has(id)))));
     setOther((start && start.other) || EMPTY_OTHER);
     setFromStart(!!(start && start.skipPicker));
     const after = start && start.skipPicker ? 'schedule' : 'pick';
@@ -55,6 +55,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     return () => { alive = false; };
   }, [visible, start]);
 
+  const inDiary = (id) => !!(activeIds && activeIds.has(id));
   const sections = useMemo(() => pickerSections(query, t), [query, t]);
   const state = pickerState({ picked, other });
   const insulins = markedInsulins({ picked, other, order: ORDER, labelOf: (id) => t(id) });
@@ -160,14 +161,15 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
                   <WholeWordText style={s.label}>{t(g.label)}</WholeWordText>
                   <View style={s.group}>
                     {g.items.map((e, i) => {
-                      const on = picked.has(e.id);
+                      const used = inDiary(e.id);
+                      const on = !used && picked.has(e.id);
                       return (
-                        <TouchableOpacity key={e.id} style={[s.row, i > 0 && s.rowSep]} onPress={() => toggle(e.id)}
-                          accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={`${t(e.id)}, ${t(e.generic)}`}>
-                          {check(on)}
-                          <View style={s.rowText}>
+                        <TouchableOpacity key={e.id} style={[s.row, i > 0 && s.rowSep]} onPress={() => { if (!used) toggle(e.id); }} disabled={used}
+                          accessibilityRole="checkbox" accessibilityState={{ checked: used || on, disabled: used }} accessibilityLabel={`${t(e.id)}, ${t(e.generic)}`}>
+                          {check(on || used)}
+                          <View style={[s.rowText, used && s.rowUsed]}>
                             <WholeWordText style={s.rowName}>{t(e.id)}</WholeWordText>
-                            <WholeWordText style={s.rowSub}>{t(e.generic)}</WholeWordText>
+                            <WholeWordText style={s.rowSub}>{used ? t('ins_pick_in_diary') : t(e.generic)}</WholeWordText>
                           </View>
                         </TouchableOpacity>
                       );
@@ -309,6 +311,7 @@ const styles = (c) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
   rowSep: { borderTopWidth: 1, borderTopColor: c.line },
   rowText: { flex: 1, gap: 2 },
+  rowUsed: { opacity: 0.55 },
   rowName: { fontSize: 16, fontWeight: '600', color: c.ink },
   rowSub: { fontSize: 13, color: c.ink2 },
   cb: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: c.tick, alignItems: 'center', justifyContent: 'center' },

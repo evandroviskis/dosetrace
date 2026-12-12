@@ -42,3 +42,19 @@ test('DI-9: "Sim" goes straight to the insulin schedule — an unknown name as "
   assert.deepEqual(C.startFromName({ name: 'Toujeo' }, { catalogInsulinForName }).picked, ['rtu_insulin_toujeo']);
   assert.deepEqual(C.startFromName({ compoundId: 'rtu_insulin_lispro' }, { catalogInsulinForName }).picked, ['rtu_insulin_lispro']);
 });
+
+// Android walk 1: an insulin already active in the diary is never created twice.
+test('active insulins: matched by catalog id or typed name; skipActiveInsulins drops them', () => {
+  const D = require('../lib/insulinDiary');
+  const protos = [
+    { id: 1, is_insulin: 1, compound_id: 'rtu_insulin_lantus', name: 'Lantus', active: 1 },
+    { id: 2, is_insulin: 1, compound_id: null, name: 'Minha Glargina', active: 1 },
+    { id: 3, is_insulin: 1, compound_id: 'rtu_insulin_toujeo', name: 'Toujeo', active: 0 },
+  ];
+  const a = D.activeInsulinKeys(protos);
+  assert.ok(a.ids.has('rtu_insulin_lantus'));
+  assert.ok(!a.ids.has('rtu_insulin_toujeo'), 'an ended insulin can be added again');
+  assert.ok(a.names.has('minha glargina'));
+  const rows = [{ compound_id: 'rtu_insulin_lantus', name: 'Lantus' }, { compound_id: null, name: ' minha glargina ' }, { compound_id: 'rtu_insulin_toujeo', name: 'Toujeo' }];
+  assert.deepEqual(D.skipActiveInsulins(rows, protos).map((r) => r.name), ['Toujeo']);
+});

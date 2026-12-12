@@ -25,7 +25,7 @@ import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
-import { freeLimitBlocks, switchOffBlocks, hasActiveInsulin, needsInsulinQuestion } from '../lib/insulinDiary';
+import { freeLimitBlocks, switchOffBlocks, hasActiveInsulin, activeInsulinKeys, skipActiveInsulins, needsInsulinQuestion } from '../lib/insulinDiary';
 import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
@@ -2603,6 +2603,9 @@ export default function ProtocolsScreen() {
     const user = await getCachedUser().catch(() => null);
     if (!user?.id || !rows || !rows.length) return false;
     const list = getActiveProtocols(user.id) || [];
+    // An insulin already active in the diary is never created twice (the picker marks them; this is the net).
+    rows = skipActiveInsulins(rows, list);
+    if (!rows.length) return true;
     if (freeLimitBlocks({ protocols: list, adding: { is_insulin: 1 }, limit: freeProtocolLimit(user) }) && !(await hasPremium())) {
       closeInsulinFlow();
       promptUpgrade();
@@ -3659,6 +3662,7 @@ export default function ProtocolsScreen() {
               visible={!!insulinFlow}
               start={insulinFlow.start}
               addingToDiary={hasActiveInsulin(protocols)}
+              activeIds={activeInsulinKeys(protocols).ids}
               userId={null}
               onCreate={createInsulins}
               onClose={closeInsulinFlow}
