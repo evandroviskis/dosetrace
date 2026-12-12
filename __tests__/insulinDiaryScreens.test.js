@@ -36,7 +36,7 @@ test('DI-26: a row tap opens Editar / Apagar; Apagar asks first with the listed 
   assert.match(SECTION, /t\('ins_row_edit'\)/);
   assert.match(SECTION, /t\('ins_row_delete'\)/);
   assert.match(SECTION, /t\('ins_del_title'\)/);
-  assert.match(SECTION, /deleteLines\(row, t, language\)/);
+  assert.match(SECTION, /deleteLines\(row, t, language, siteText\)/);
   assert.match(SECTION, /t\('ins_del_confirm'\)/);
   const ask = SECTION.slice(SECTION.indexOf('function askDelete'), SECTION.indexOf('function doDelete'));
   const cancel = ask.slice(ask.indexOf("t('cancel')"), ask.indexOf("t('ins_del_confirm')"));

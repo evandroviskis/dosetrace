@@ -343,8 +343,8 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
 
 // One diary row, edited (DI-26): what was stored, typed back. Units of each dose (never suggested or limited),
 // glucose, meal and note. onSave(edits) → Promise<boolean>; a failed save keeps the sheet open and says so.
-export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose }) {
-  const { t, language } = useLanguage();
+export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onSave, onClose }) {
+  const { t, language, timeFormat } = useLanguage();
   const { c, s, gap, kb } = useSheet(visible);
   const [draft, setDraft] = useState(null);
   const [active, setActive] = useState(null); // 'g' or a dose id: what the keypad types into
@@ -352,8 +352,10 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
   const [failed, setFailed] = useState(false);
   const [initial, setInitial] = useState(null); // the draft as opened: "anything changed" compares to it
   const [discardEdit, setDiscardEdit] = useState(null);
+  const [siteDose, setSiteDose] = useState(null); // the dose whose map is open
   useEffect(() => {
     if (!visible || !row) return;
+    setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);
     setDraft(d);
     setInitial(d);
@@ -416,6 +418,28 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
                 </TouchableOpacity>
               ))}
             </View>
+            {(row.doses || []).map((d) => {
+              const stored = draft.sites ? draft.sites[d.id] : null;
+              const named = stored ? describeStored(stored, t) : null;
+              return (
+                <View key={'site' + d.id} style={s.siteBlock}>
+                  <WholeWordText style={s.label}>{t('ins_site_row').replace('{name}', d.name)}</WholeWordText>
+                  <View style={s.siteRow}>
+                    <TouchableOpacity style={s.siteMain} onPress={() => { setActive(null); setSiteDose(d.id); }} accessibilityRole="button"
+                      accessibilityLabel={t('ins_site_row').replace('{name}', d.name) + ', ' + (named || t('ins_site_choose'))}>
+                      <FeatureIcon name="pin" size={18} color={c.ink2} />
+                      <WholeWordText style={[s.siteText, named && s.siteTextOn]}>{named || t('ins_site_choose')}</WholeWordText>
+                    </TouchableOpacity>
+                    {named ? (
+                      <TouchableOpacity style={s.siteClear} onPress={() => set({ sites: { ...draft.sites, [d.id]: null } })} accessibilityRole="button" accessibilityLabel={t('ins_site_clear')}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                        <FeatureIcon name="close" size={14} color={c.ink} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
             <NoteField s={s} c={c} t={t} value={draft.note} onChangeText={(v) => set({ note: v })} onFocus={() => setActive(null)} />
             {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
@@ -424,6 +448,17 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <DTSheet config={discardEdit} onClose={() => setDiscardEdit(null)} />
+          <BodyMapModal
+            insulin
+            visible={siteDose != null}
+            onClose={() => setSiteDose(null)}
+            onSave={({ stored }) => { const id = siteDose; setSiteDose(null); if (id != null) set({ sites: { ...draft.sites, [id]: stored || null } }); }}
+            initialStored={siteDose != null && draft.sites ? (draft.sites[siteDose] || null) : null}
+            protocolName={siteDose != null ? ((row.doses || []).find((d) => d.id === siteDose) || {}).name : null}
+            whenLabel={formatTime(hhmmOf(row.atMs), language, timeFormat)}
+            protocolId={siteDose != null ? ((row.doses || []).find((d) => d.id === siteDose) || {}).protocolId : null}
+            recentLogs={siteLogs}
+          />
         </Pressable>
       </Pressable>
     </Modal>

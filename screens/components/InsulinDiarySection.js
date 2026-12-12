@@ -20,6 +20,7 @@ import { errorSheet } from '../../lib/errorSheet';
 import { requestSync, notifyDataChanged } from '../../lib/sync';
 import { DTSheet, DTActionSheet } from './ProtocolParts';
 import { InsulinEditSheet } from './InsulinSheets';
+import { describeStored } from '../../lib/injectionSites';
 
 const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -34,6 +35,10 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const [editing, setEditing] = useState(null); // the row in the edit sheet
   const [toast, setToast] = useState(null);
   const nowMs = Date.now();
+  // The saved site's name, as the app names it everywhere (the body map's wording).
+  const siteText = (stored) => describeStored(stored, t);
+  // The person's own log for the map's "longest unused" line.
+  const siteLogs = useMemo(() => diary.rows.flatMap((r) => (r.doses || []).filter((d) => d.site).map((d) => ({ injection_site: d.site, logged_at: new Date(r.atMs).toISOString() }))), [diary.rows]);
   const days = useMemo(() => listDays(diary.rows, Date.now(), t, language), [diary.rows, t, language]);
 
   function afterWrite() {
@@ -42,7 +47,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
     diary.reload();
   }
   function askDelete(row) {
-    const lines = deleteLines(row, t, language);
+    const lines = deleteLines(row, t, language, siteText);
     setConfirm({
       title: t('ins_del_title'),
       body: t('ins_del_body'),
@@ -104,7 +109,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
           <View style={s.group}>
             {day.rows.map((r, i) => {
               const g = glucoseOf(r, language);
-              const sub = subLineOf(r);
+              const sub = subLineOf(r, siteText);
               const line = insulinLineOf(r, t, language);
               return (
                 <TouchableOpacity key={r.key} style={[s.row, i > 0 && s.rowSep]} onPress={() => openRow(r)} accessibilityRole="button"
@@ -130,7 +135,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
       {toast ? <WholeWordText style={s.toast} accessibilityLiveRegion="polite">{toast}</WholeWordText> : null}
       <DTActionSheet config={pick} onClose={() => setPick(null)} />
       <DTSheet config={confirm} onClose={() => setConfirm(null)} />
-      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.glucoseUnit} onSave={saveEdit} onClose={() => setEditing(null)} />
+      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.glucoseUnit} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
     </ScrollView>
   );
 }

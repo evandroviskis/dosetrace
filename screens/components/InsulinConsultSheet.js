@@ -16,6 +16,7 @@ import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { sheetRows, columns, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
 import { hasPremium } from '../../lib/entitlement';
+import { describeStored } from '../../lib/injectionSites';
 import { withTimeout } from '../../lib/withTimeout';
 import { hasNativeModule } from '../../lib/nativeModule';
 import { removeExportFiles, sharedFilePath, moveIntoSharedFile, INSULIN_CSV_NAME, INSULIN_PDF_NAME } from '../../lib/exportFile';
@@ -35,7 +36,8 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
   const [busy, setBusy] = useState(null); // 'csv' | 'pdf'
   const [problem, setProblem] = useState(null);
   const nowMs = useMemo(() => Date.now(), [visible, days, diary.rows]);
-  const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, timeFormat, defaultUnit: diary.glucoseUnit }), [diary.rows, days, nowMs, language, timeFormat, diary.glucoseUnit]);
+  const siteText = (stored) => describeStored(stored, t);
+  const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, timeFormat, siteOf: siteText, defaultUnit: diary.glucoseUnit }), [diary.rows, days, nowMs, language, timeFormat, t, diary.glucoseUnit]);
   const head = columns(sheet, t);
 
   function failed() { setProblem(errorSheet(t, 'file', t('ins_cs_share_failed'))); }
@@ -58,7 +60,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
     try {
       const Sharing = require('expo-sharing');
       await removeExportFiles(FileSystem); // older copies go first (cache, Documents, expo-print's folder)
-      const fresh = sheetRows({ rows: diary.rows, days, nowMs: Date.now(), language, timeFormat, defaultUnit: diary.glucoseUnit });
+      const fresh = sheetRows({ rows: diary.rows, days, nowMs: Date.now(), language, timeFormat, siteOf: siteText, defaultUnit: diary.glucoseUnit });
       let uri; let mime;
       if (kind === 'csv') {
         uri = sharedFilePath(FileSystem, INSULIN_CSV_NAME);
