@@ -80,6 +80,7 @@ import {
   imageKey,
   siteOn,
   toggleSite,
+  singleSite,
   areaSide,
   setAreaSide,
   figurePoints,
@@ -229,14 +230,14 @@ export default function BodyMapModal({
   // A side chosen in an area's bar (Right | Left | Both, or null = cleared). Intramuscular:
   // show the picked side, like a tap on the figure does.
   function pickSides(next, side) {
-    setSelected(next);
+    setSelected(insulin ? singleSite(selected, next) : next);
     setOther(null);
     if (type === 'im' && (side === 'right' || side === 'left')) setView(side);
   }
 
   function tapSite(id) {
     const adding = !siteOn(selected, id);
-    setSelected(toggleSite(selected, id));
+    setSelected(insulin ? singleSite(selected, toggleSite(selected, id)) : toggleSite(selected, id));
     setOther(null);
     // Intramuscular: show the side of a newly picked site.
     const site = getSiteById(id);
@@ -396,7 +397,7 @@ export default function BodyMapModal({
               {rows.map((row, i) => {
                 const ids = row.sites.map((site) => site.id);
                 const items = row.sites.map((site) => ({ key: site.side, label: sideLabel(site), hint: isSug(site.id), accessibilityLabel: t(site.labelKey) }));
-                items.push({ key: 'both', label: t('bodymap_side_both'), accessibilityLabel: areaLabel(row.area) + ', ' + t('bodymap_side_both') });
+                if (!insulin) items.push({ key: 'both', label: t('bodymap_side_both'), accessibilityLabel: areaLabel(row.area) + ', ' + t('bodymap_side_both') });
                 return (
                   <View key={row.area} style={[s.row, i > 0 && s.rowLine]}>
                     <WholeWordText style={s.rowText}>{areaLabel(row.area)}</WholeWordText>
