@@ -20,10 +20,10 @@ import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
-import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf } from '../../lib/insulinDiary';
+import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
-import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
+import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
 
 const COMMA = new Set(['pt', 'es', 'fr', 'de', 'it']);
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -100,6 +100,18 @@ function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, time
   );
 }
 
+// The app's confirm sheet (DTSheet): Cancel keeps the sheet and what was typed; Discard closes it.
+function discardConfig(t, onClose) {
+  return {
+    title: t('ins_discard_title'),
+    body: t('ins_discard_body'),
+    buttons: [
+      { label: t('cancel'), kind: 'secondary' },
+      { label: t('protocols_discard'), kind: 'danger', onPress: () => onClose && onClose() },
+    ],
+  };
+}
+
 function useSheet(visible) {
   const { colors: c } = useTheme();
   const s = useMemo(() => styles(c), [c]);
@@ -124,9 +136,13 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
+  const [discardDose, setDiscardDose] = useState(null);
+  // Anything typed is asked about before it is thrown away (scrim, X, back); nothing typed closes at once.
+  const tryCloseDose = () => (hasTypedInput({ units, glucose, note, meal }) ? setDiscardDose(discardConfig(t, onClose)) : onClose && onClose());
 
   useEffect(() => {
     if (!visible) return;
+    setDiscardDose(null);
     setFailed(false);
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
     setOn(first != null ? { [first]: true } : {});
@@ -156,12 +172,12 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   }
 
   return (
-    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseDose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseDose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseDose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_sheet_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} onPress={tryCloseDose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             <WholeWordText style={s.label}>{pickLabel}</WholeWordText>
@@ -214,6 +230,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
+          <DTSheet config={discardDose} onClose={() => setDiscardDose(null)} />
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
         </Pressable>
       </Pressable>
@@ -231,7 +248,9 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
   const [timeOpen, setTimeOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
-  useEffect(() => { if (visible) { setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
+  const [discardGlucose, setDiscardGlucose] = useState(null);
+  const tryCloseGlucose = () => (hasTypedInput({ glucose: value, note }) ? setDiscardGlucose(discardConfig(t, onClose)) : onClose && onClose());
+  useEffect(() => { if (visible) { setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
   const unit = glucoseUnitOf(glucoseUnit);
   const plan = planGlucoseSave({ glucoseText: value, glucoseUnit: unit, note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
   async function save() {
@@ -243,12 +262,12 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
     if (ok) onClose && onClose();
   }
   return (
-    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseGlucose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseGlucose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseGlucose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_glucose_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} onPress={tryCloseGlucose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
@@ -264,6 +283,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
+          <DTSheet config={discardGlucose} onClose={() => setDiscardGlucose(null)} />
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
         </Pressable>
       </Pressable>

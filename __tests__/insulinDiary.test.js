@@ -184,3 +184,19 @@ test('DI-21: no module of the diary names a glucose band, range, average, colour
     }
   }
 });
+
+test('review fix 3: closing a sheet with anything typed asks before discarding (the DTSheet of the app, no system alert)', () => {
+  const D = require('../lib/insulinDiary');
+  assert.equal(D.hasTypedInput({ units: {}, glucose: '', note: '', meal: null }), false);
+  assert.equal(D.hasTypedInput({ units: { 8: '' }, glucose: '  ', note: ' ', meal: null }), false);
+  assert.equal(D.hasTypedInput({ units: { 8: '12' } }), true);
+  assert.equal(D.hasTypedInput({ glucose: '110' }), true);
+  assert.equal(D.hasTypedInput({ note: 'x' }), true);
+  assert.equal(D.hasTypedInput({ meal: 'lunch' }), true);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../screens/components/InsulinSheets.js'), 'utf8');
+  assert.ok(!/Alert\.alert/.test(src), 'no system alert');
+  assert.equal((src.match(/<DTSheet config=\{discard(Dose|Glucose)\}/g) || []).length, 2, 'both sheets ask');
+  assert.equal((src.match(/onPress=\{tryClose(Dose|Glucose)\}/g) || []).length, 4, 'scrim and X of both sheets');
+  assert.equal((src.match(/onRequestClose=\{tryClose(Dose|Glucose)\}/g) || []).length, 2);
+  assert.equal((src.match(/onAccessibilityEscape=\{tryClose(Dose|Glucose)\}/g) || []).length, 2);
+});
