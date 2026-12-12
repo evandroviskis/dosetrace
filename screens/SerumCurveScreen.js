@@ -31,7 +31,7 @@ import { getHistoryProtocols, getBiomarkers, getLogsSince } from '../lib/databas
 import { getHalfLifeEntry, curveUnit, doseInCurveUnit, amountFraction } from '../lib/halfLives';
 import { parseDecimal } from '../lib/doseMath';
 import {
-  STEP_HOURS, matchName, seriesName, compoundName, curveLabels, splitCurveProtocols, curveHistoryProtocols, estimatedBeforeMs, curveGridStart, curvePlan, levelAt,
+  STEP_HOURS, matchName, curveEntryOf, seriesName, compoundName, curveLabels, splitCurveProtocols, curveHistoryProtocols, estimatedBeforeMs, curveGridStart, curvePlan, levelAt,
   curveWindowDays, curveTicks, axisLabel, displayScale, curveDrawMax, upcomingDoseDays, doseTicks, readoutMoment, CURVE_LOG_LOOKBACK_DAYS, curveOldestReadoutISO, dosesInLevel,
   hasLoggedDose, nowLabelLines, nowLabelPlacement, curveAxisKind, bodyOnDate, bodyLineSamples, bodyCombinedLine,
 } from '../lib/serumModel';
@@ -427,7 +427,7 @@ export default function SerumCurveScreen({ embedded = false }) {
     userIdRef.current = user.id;
     const savedView = await loadCurveView(user.id);
     const d = readCurveData(user.id);
-    const entryOf = (p) => getHalfLifeEntry(matchName(p));
+    const entryOf = (p) => curveEntryOf(p);
     setNotCharted(d.notCharted);
     setProtocols(d.protocols);
     // Opens exactly as the user left it (lib/curveView, founder 2026-10-02): the remembered
@@ -481,7 +481,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   // The axis a protocol charts on ('mg', 'IU', or 'mg:depot' for a depot-only ester, DB-3).
   function unitOf(id) {
     const p = protocols.find(x => x.id === id);
-    return p ? curveAxisKind(getHalfLifeEntry(matchName(p))) : 'mg';
+    return p ? curveAxisKind(curveEntryOf(p)) : 'mg';
   }
 
   // Only a change the user makes is remembered (per user), never the opening itself.
@@ -523,7 +523,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   const PLOT_BOTTOM = chartHeight - 10; // room for the scheduled-dose ticks under the axis
   const plotLeft = AXIS_W;
   const plotRight = chartWidth;
-  const selectedEntries = useMemo(() => protocols.filter(p => selectedIds.includes(p.id)).map(p => getHalfLifeEntry(matchName(p))), [protocols, selectedIds]);
+  const selectedEntries = useMemo(() => protocols.filter(p => selectedIds.includes(p.id)).map(p => curveEntryOf(p)), [protocols, selectedIds]);
   const hourMode = useHoursWindow({ entries: selectedEntries });
   const hourWin = hourMode ? hoursSplit(hoursChoice) : null;
   // Founder 2026-10-27: "Estimar em uma data" is days only — a date picked before never steers the hours curve.
@@ -563,7 +563,7 @@ export default function SerumCurveScreen({ embedded = false }) {
     // Restart's declared part must not overlap (R12).
     const curveData = { logs: doseLogs, siblings: protocols };
     const base = selected.map(p => {
-      const entry = getHalfLifeEntry(matchName(p));
+      const entry = curveEntryOf(p);
       const plan = curvePlan(p, entry, start, end, now, curveData);
       return { p, entry, doses: plan.doses, planned: plan.planned };
     });
@@ -1542,7 +1542,7 @@ export default function SerumCurveScreen({ embedded = false }) {
             <ScrollView style={s.sheetList} contentContainerStyle={s.actlist}>
               {protocols.map((p, i) => {
                 const on = selectedIds.includes(p.id);
-                const entry = getHalfLifeEntry(matchName(p));
+                const entry = curveEntryOf(p);
                 return (
                   <TouchableOpacity
                     key={p.id}

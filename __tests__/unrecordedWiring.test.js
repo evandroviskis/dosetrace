@@ -78,7 +78,7 @@ test('UP-22 / UP-23: the lab trigger — past dates only, Premium only, charted 
 
 test('UP-22: what the curve draws, and for how many days (an oral protocol or a compound without data: nothing)', () => {
   const chart = sliceBlock(ACTIONS, 'export function unrecordedChartDays(');
-  const fn = new Function('splitCurveProtocols', 'curveHistoryDays', 'getHalfLifeEntry', 'matchName', `${chart.replace(/^export /, '')}\nreturn unrecordedChartDays;`)(M.splitCurveProtocols, M.curveHistoryDays, require('../lib/halfLives').getHalfLifeEntry, M.matchName);
+  const fn = new Function('splitCurveProtocols', 'curveHistoryDays', 'curveEntryOf', `${chart.replace(/^export /, '')}\nreturn unrecordedChartDays;`)(M.splitCurveProtocols, M.curveHistoryDays, M.curveEntryOf);
   assert.ok(fn(testo) >= 14);
   assert.equal(fn({ ...testo, type: 'oral' }), null);
   assert.equal(fn({ ...testo, name: 'Something unknown' }), null);
