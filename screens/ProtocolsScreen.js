@@ -25,7 +25,7 @@ import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
-import { freeLimitBlocks, freeLimitCount, switchOffBlocks, hasActiveInsulin, activeInsulinKeys, skipActiveInsulins, needsInsulinQuestion } from '../lib/insulinDiary';
+import { freeLimitBlocks, freeLimitCount, switchOffBlocks, hasActiveInsulin, activeInsulinKeys, skipActiveInsulins, needsInsulinQuestion, insulinQuestionName } from '../lib/insulinDiary';
 import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
@@ -2549,8 +2549,11 @@ export default function ProtocolsScreen() {
   // Android walk 4: the suggestion row and the "É uma insulina?" question sit under the name field; when either
   // appears (the keyboard is up) the window scrolls so the name field and what follows it stay above the keyboard.
   const nameBlockY = useRef(0);
-  const insQShown = !editingId && (type === 'rtu' || type === 'recon') && !!name && insulinNo !== name
-    && needsInsulinQuestion({ compoundId, name }, { isKnownName: isKnownCompoundName });
+  // The question reads the typed text too (the name field is select-first: `name` stays empty while typing).
+  const insQName = (!editingId && (type === 'rtu' || type === 'recon'))
+    ? insulinQuestionName({ compoundId, name, typed: searchQuery, suggestionCount: name ? 0 : getFilteredSuggestions().length }) : '';
+  const insQShown = !!insQName && insulinNo !== insQName
+    && needsInsulinQuestion({ compoundId, name: insQName }, { isKnownName: isKnownCompoundName });
   const suggShown = showSuggestions && searchQuery.trim().length >= 2;
   useEffect(() => {
     if (!showModal || !(insQShown || suggShown)) return;
@@ -3846,15 +3849,14 @@ export default function ProtocolsScreen() {
                 ) : null}
                 {/* DI-9 (picture screen 4): an unknown typed name asks "É uma insulina?" on its own line
                     under the field, never beside it. Sim → the insulin path; Não → as today. */}
-                {!editingId && (type === 'rtu' || type === 'recon') && name && insulinNo !== name
-                  && needsInsulinQuestion({ compoundId, name }, { isKnownName: isKnownCompoundName }) ? (
+                {insQShown ? (
                   <View style={s.insQ}>
                     <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
                     <View style={s.insQRow}>
-                      <TouchableOpacity style={s.insQBtn} onPress={() => openInsulinFlow(startFromName({ name }, { catalogInsulinForName }))} accessibilityRole="button">
+                      <TouchableOpacity style={s.insQBtn} onPress={() => openInsulinFlow(startFromName({ name: insQName }, { catalogInsulinForName }))} accessibilityRole="button">
                         <WholeWordText style={s.insQBtnText}>{t('ins_q_yes')}</WholeWordText>
                       </TouchableOpacity>
-                      <TouchableOpacity style={s.insQBtn} onPress={() => setInsulinNo(name)} accessibilityRole="button">
+                      <TouchableOpacity style={s.insQBtn} onPress={() => setInsulinNo(insQName)} accessibilityRole="button">
                         <WholeWordText style={s.insQBtnText}>{t('ins_q_no')}</WholeWordText>
                       </TouchableOpacity>
                     </View>

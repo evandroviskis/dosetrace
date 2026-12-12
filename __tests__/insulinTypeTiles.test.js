@@ -16,5 +16,5 @@ test('Android walk 4: the suggestion row and the insulin question scroll above t
   assert.match(PS, /const nameBlockY = useRef\(0\)/);
   assert.match(PS, /<View onLayout=\{\(e\) => \{ nameBlockY\.current = e\.nativeEvent\.layout\.y; \}\}>\s*<Fld s=\{s\} label=\{t\('protocols_compound_name'\)\}>/);
   assert.match(PS, /if \(!showModal \|\| !\(insQShown \|\| suggShown\)\) return;[\s\S]*modalScrollRef\.current\.scrollTo\(\{ y: Math\.max\(0, nameBlockY\.current - 8\)/);
-  assert.match(PS, /\{!editingId && \(type === 'rtu' \|\| type === 'recon'\) && name && insulinNo !== name/);
+  assert.match(PS, /\{insQShown \? \(\s*<View style=\{s\.insQ\}>/);
 });
