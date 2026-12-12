@@ -2549,7 +2549,10 @@ export default function ProtocolsScreen() {
 
   // Drawn inside the new-protocol window (never a second popup beside it); from the Insulinas page it opens
   // that window on the insulin path directly.
-  function openInsulinFlow(start = null) {
+  // A free account at its limit (and without the diary yet) sees Premium here, before the form is filled;
+  // the save check in createInsulins stays as the safety net.
+  async function openInsulinFlow(start = null) {
+    if (await isOverFreeLimit({ is_insulin: 1 })) { closeWizard(); promptUpgrade(); return; }
     setInsulinFlow({ start });
     if (!showModal) { resetForm(); setShowModal(true); }
   }

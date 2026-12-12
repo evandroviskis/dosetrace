@@ -52,3 +52,13 @@ test('review fix 4: several insulins are inserted in ONE transaction (all or non
   assert.match(body, /withImmediateTransaction\(\(\) => rows\.map\(\(row\) => insertProtocol\(\{ \.\.\.row, user_id: user\.id \}\)\)\)/);
   assert.ok(body.indexOf('withImmediateTransaction') < body.indexOf('afterProtocolChange'), 'planning only after the commit');
 });
+
+test('review fix 5: a free account at its limit sees Premium to START the diary (card / Sim), before the form; the save check stays as the net', () => {
+  const i = PS.indexOf('async function openInsulinFlow(');
+  assert.ok(i > 0, 'openInsulinFlow is async');
+  const body = PS.slice(i, PS.indexOf('\n  }\n', i) + 4);
+  assert.match(body, /await isOverFreeLimit\(\{ is_insulin: 1 \}\)/);
+  assert.match(body, /promptUpgrade\(\)/);
+  assert.ok(body.indexOf('promptUpgrade') < body.indexOf('setInsulinFlow'), 'before the form opens');
+  assert.match(PS, /freeLimitBlocks\(\{ protocols: list, adding: \{ is_insulin: 1 \}, limit: freeProtocolLimit\(user\) \}\) && !\(await hasPremium\(\)\)/, 'the save check stays');
+});
