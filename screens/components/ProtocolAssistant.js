@@ -25,6 +25,7 @@ import { assistantErrorNotice } from '../../lib/assistantErrors';
 import { startAssistant, understandAnswer } from '../../lib/assistantClient';
 import { createSession } from '../../lib/assistantSession';
 import WholeWordText from '../../components/WholeWordText';
+import { insulinPathFor } from '../../lib/insulinDiary';
 
 // door: build | finish | dose | fit. form: the wizard form now. ctx: { touched, visitedStep,
 // mixedOn, editing }. catalog: { recon, rtu, oral: [{ key, label }] }.
@@ -33,7 +34,7 @@ import WholeWordText from '../../components/WholeWordText';
 // askConsent() → Promise<boolean>: the AI consent, checked before EVERY send to the AI (council
 // regulatory review 1.3.1: it can be withdrawn while the window is open); false → nothing is sent.
 // purposeFor({ type, compoundId, name, times }) → the goal keys in tile order (the form's own, PQ-13).
-export default function ProtocolAssistant({ door, form, ctx, catalog, t, language, onFinish, scanLabel, registerClose, askConsent, purposeFor }) {
+export default function ProtocolAssistant({ door, form, ctx, catalog, t, language, onFinish, scanLabel, registerClose, askConsent, purposeFor, insulinNoName = null }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   // A-134: the app's lines write IU as the language does (UI / IE); display only, never the draft.
@@ -48,6 +49,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
   const [picker, setPicker] = useState(null);     // { iso } while the date wheel is open
   const [photoChoice, setPhotoChoice] = useState(null);
   const scrollRef = useRef(null);
+  const [insNo, setInsNo] = useState(insulinNoName); // the name answered "Não" to "É uma insulina?" (here or in the form)
   const finished = useRef(false);
   const asking = useRef(false); // the consent sheet is up: a second tap sends nothing
   // PQ-13: the goals picked here (starting from the form's) go back with the protocol.
@@ -156,6 +158,18 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
     setConv((cur) => A.notice(cur, r.quota ? 'ap_label_quota' : 'ap_label_none'));
   }
 
+  // DI-9 / DI-10: a catalog insulin goes to the insulin diary at once (no vial, syringe or dose step); an unknown
+  // name asks "É uma insulina?" under the conversation. The catalog's own names are known names.
+  const knownNames = useMemo(() => new Set([...(catalog.recon || []), ...(catalog.rtu || []), ...(catalog.oral || [])].map((e) => String(e.label || '').trim().toLowerCase())), [catalog]);
+  const insPath = conv && !conv.ended && phase === 'ready' && conv.draft && conv.draft.name && conv.step !== 'pick_compound'
+    ? insulinPathFor({ compoundId: conv.draft.compoundId || null, name: conv.draft.name }, { isKnownName: (n) => knownNames.has(String(n).trim().toLowerCase()) })
+    : null;
+  function goInsulin() {
+    if (finished.current || !conv) return;
+    finished.current = true;
+    onFinish('insulin', { name: conv.draft.name, compoundId: conv.draft.compoundId || null });
+  }
+  useEffect(() => { if (insPath === 'insulin') goInsulin(); }, [insPath]); // eslint-disable-line react-hooks/exhaustive-deps
   const opts = conv && !conv.ended && phase !== 'blocked' ? A.options(conv) : [];
   const input = conv && !conv.ended ? A.inputFor(conv) : { text: false, photo: false };
   // PQ-13: before the summary / review card, once there is a product — the form's tiles, same order.
@@ -244,6 +258,20 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
               )}
             </View>
           ))}
+          {insPath === 'ask' && insNo !== conv.draft.name && (
+            <View style={s.insQ}>
+              <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
+              <View style={s.insQRow}>
+                <TouchableOpacity style={s.insQBtn} onPress={goInsulin} accessibilityRole="button">
+                  <WholeWordText style={s.insQBtnText}>{t('ins_q_yes')}</WholeWordText>
+                </TouchableOpacity>
+                <TouchableOpacity style={s.insQBtn} onPress={() => setInsNo(conv.draft.name)} accessibilityRole="button">
+                  <WholeWordText style={s.insQBtnText}>{t('ins_q_no')}</WholeWordText>
+                </TouchableOpacity>
+              </View>
+              <WholeWordText style={s.insQHint}>{t('ins_q_hint')}</WholeWordText>
+            </View>
+          )}
           {conv && opts.length > 0 && !lastApp && <View style={s.chips}>{opts.map((o) => <Chip key={o.id} o={o} />)}</View>}
           {phase === 'blocked' && blocked && (
             <>
@@ -339,6 +367,12 @@ const makeStyles = (c) => StyleSheet.create({
   deflect: { alignSelf: 'stretch', borderWidth: 1, borderColor: c.line, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginVertical: 5 },
   deflectText: { fontSize: 15, lineHeight: 20, color: c.ink2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2, marginBottom: 6 },
+  insQ: { gap: 8, marginTop: 8, paddingHorizontal: 4 },
+  insQTitle: { fontSize: 15, fontWeight: '700', color: c.ink },
+  insQRow: { flexDirection: 'row', gap: 8 },
+  insQBtn: { minHeight: 40, minWidth: 84, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  insQBtnText: { fontSize: 15, fontWeight: '600', color: c.ink },
+  insQHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   pill: { minHeight: 40, maxWidth: '100%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, justifyContent: 'center' },
   pillPrimary: { backgroundColor: c.act, borderColor: c.act },
   pillText: { fontSize: 15, fontWeight: '600', color: c.ink },

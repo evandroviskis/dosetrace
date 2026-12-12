@@ -27,7 +27,7 @@ import { pluralKey } from '../../lib/plural';
 import { localISO } from '../../lib/localDate';
 import {
   compoundChoices, compoundChosen, pickCompound, typedCompound, vialFields, vialPicture, FREQUENCIES, CUSTOM_INTERVALS,
-  pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor, readyDrawText,
+  pastCount, pastAnswers, answerFor, summaryRows, draftToForm, startDateFor, compoundIdFor, readyDrawText, insulinQuestionFor, markInsulin,
 } from '../../lib/onboardingDraft';
 import { purposeFromProfile } from '../../lib/protocolPurpose';
 import WholeWordText, { useCapGroup } from '../../components/WholeWordText';
@@ -167,6 +167,28 @@ function CompoundStep({ s, c, p, setP, tracking, t, kb }) {
           </View>
         </>
       )}
+      {chosen && !changing ? <InsulinQuestion s={s} p={p} setP={setP} all={compoundChoices({ query: '', t })} t={t} /> : null}
+    </View>
+  );
+}
+
+// DI-9: "É uma insulina?" under the chosen name, for a typed name the catalog does not know. Sim: the insulin
+// diary (no form, vial, frequency or start step follow); Não: as today. Same words as the form and the assistant.
+function InsulinQuestion({ s, p, setP, all, t }) {
+  const isKnownName = (n) => { const q = String(n || '').trim().toLowerCase(); return !!q && all.some((e) => [e.label, e.name].some((l) => l && l.toLowerCase() === q)); };
+  if (!insulinQuestionFor(p, { isKnownName })) return null;
+  return (
+    <View style={s.insQ}>
+      <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
+      <View style={s.insQRow}>
+        <TouchableOpacity style={s.insQBtn} onPress={() => setP((cur) => markInsulin(cur, true))} accessibilityRole="button">
+          <WholeWordText style={s.insQBtnText}>{t('ins_q_yes')}</WholeWordText>
+        </TouchableOpacity>
+        <TouchableOpacity style={s.insQBtn} onPress={() => setP((cur) => markInsulin(cur, false))} accessibilityRole="button">
+          <WholeWordText style={s.insQBtnText}>{t('ins_q_no')}</WholeWordText>
+        </TouchableOpacity>
+      </View>
+      <WholeWordText style={s.insQHint}>{t('ins_q_hint')}</WholeWordText>
     </View>
   );
 }
@@ -465,6 +487,12 @@ function makeStyles(c) {
     listRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
     listText: { flex: 1, fontSize: 17, color: c.ink },
     listTextOn: { fontWeight: '600' },
+    insQ: { gap: 8, paddingHorizontal: 4 },
+    insQTitle: { fontSize: 15, fontWeight: '700', color: c.ink },
+    insQRow: { flexDirection: 'row', gap: 8 },
+    insQBtn: { minHeight: 40, minWidth: 84, borderRadius: 20, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+    insQBtnText: { fontSize: 15, fontWeight: '600', color: c.ink },
+    insQHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
     chosen: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, borderWidth: 2, borderColor: c.data, backgroundColor: c.dataBand, paddingHorizontal: 16, paddingVertical: 14 },
     chosenDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: c.data, alignItems: 'center', justifyContent: 'center' },
     chosenLabel: { fontSize: 13, lineHeight: 16, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', color: c.data },

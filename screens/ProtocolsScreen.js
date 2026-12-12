@@ -2204,6 +2204,12 @@ export default function ProtocolsScreen() {
   // The assistant ended. save: the same Save as the form (AP-17, AP-26 Done); fill: the form
   // filled in, on its last step to check and save (AP-9); handback: back to the form with every
   // answer kept, on the step of the first thing still missing (AP-0, AP-16).
+  // DI-9 / DI-10: an insulin (a catalog name, or Sim to "É uma insulina?") leaves for the insulin diary: no form
+  // fill, no vial, syringe or dose step.
+  function finishAssistantInsulin(result) {
+    setAssistant(null);
+    openInsulinFlow(startFromName({ compoundId: (result && result.compoundId) || null, name: (result && result.name) || '' }, { catalogInsulinForName }));
+  }
   function finishAssistant(kind, result) {
     setAssistant(null);
     if (!result) return;
@@ -3574,7 +3580,8 @@ export default function ProtocolsScreen() {
               scanLabel={extractVialLabel}
               askConsent={assistantConsent}
               purposeFor={purposeFor}
-              onFinish={finishAssistant}
+              insulinNoName={insulinNo}
+              onFinish={(kind, result) => (kind === 'insulin' ? finishAssistantInsulin(result) : finishAssistant(kind, result))}
             />
           ) : (
           <View style={EDITOR_FLEX}>
