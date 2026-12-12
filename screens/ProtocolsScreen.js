@@ -30,7 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
-import { splitInsulins, groupLines } from '../lib/insulinGroup';
+import { splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
@@ -1183,6 +1183,8 @@ export default function ProtocolsScreen() {
   // Redesign (founder approved 2026-09-29, item 7): the tab opens on two heroes —
   // Protocols (count, names, low supply → the list) and Dose log (counts → the log).
   const [showList, setShowList] = useState(false);
+  // Insulin diary (picture screen 5): the page "Insulinas", opened from the grouped card on the list.
+  const [insPage, setInsPage] = useState(false);
   // DoseTrace sheets replace the system alerts (My Protocols part 3, approved
   // 2026-09-29). screenSheet = delete / limit / log past doses (shown on the screen,
   // only once the add/edit sheet is fully gone); wizSheet + scanChoice live inside it.
@@ -1436,7 +1438,7 @@ export default function ProtocolsScreen() {
     if (needsProtocol && !p) return; // gone meanwhile (ended or deleted): nothing opens
     landY.current = {};
     switch (sp.target) {
-      case 'list': setOpenId(null); setShowList(true); break;
+      case 'list': setOpenId(null); setInsPage(false); setShowList(true); break;
       case 'new': openAdd(); break;
       case 'protocol': openProtocolById(p.id); break;
       case 'calc':
@@ -1499,6 +1501,14 @@ export default function ProtocolsScreen() {
     }
   }, [book]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The Insulinas page closes itself when the last insulin is gone (ended or switched off), and when another
+  // protocol than an insulin is opened (the book's list, a notification, Today).
+  useEffect(() => { if (insPage && !protocols.some(isInsulinProtocol)) setInsPage(false); }, [insPage, protocols]);
+  useEffect(() => {
+    if (!insPage || openId == null) return;
+    const p = protocols.find((x) => x.id === openId);
+    if (p && !isInsulinProtocol(p)) setInsPage(false);
+  }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   useFocusEffect(useCallback(() => { fetchProtocols(); return () => setTrashSel(null); }, []));
   // Back from Premium opened over the wizard: bought -> the insulin path (the typed name prefilled as "Outra
   // insulina"); not bought -> the form exactly as it was.
@@ -2652,6 +2662,18 @@ export default function ProtocolsScreen() {
     notifyDataChanged('protocol');
     requestSync();
   }
+  // The Insulinas page: End of one insulin. The history stays (an insulin is never deleted); it leaves the list.
+  function askEndInsulin(p) {
+    const nm = protocolDisplayName(p, t);
+    setScreenSheet({
+      title: t('ins_end_one').replace('{name}', nm),
+      body: t('ins_end_one_body').replace('{name}', nm),
+      buttons: [
+        { label: t('cancel'), kind: 'secondary' },
+        { label: t('today_course_end_end'), kind: 'primary', onPress: () => { endProtocolFully(p.id); fetchProtocols(); notifyDataChanged('protocol'); requestSync(); } },
+      ],
+    });
+  }
   // The same last-dose window as Today's (after Edit vial counts every dose as used): its End too.
   function endFromNewVialWindow() {
     const p = newVialFor;
@@ -3028,10 +3050,11 @@ export default function ProtocolsScreen() {
     return (
       <View key="insulin-group" style={s.blk}>
         <View style={s.insGroup}>
-          <View style={s.insGroupHead}>
+          <TouchableOpacity style={s.insGroupHead} onPress={() => setInsPage(true)} accessibilityRole="button" accessibilityLabel={t('ins_group_title')}>
             <FeatureIcon name="droplet" size={18} color={colors.ink} />
-            <WholeWordText style={s.insGroupTitle}>{t('ins_group_title')}</WholeWordText>
-          </View>
+            <WholeWordText style={[s.insGroupTitle, s.insGroupTitleFlex]}>{t('ins_group_title')}</WholeWordText>
+            <View style={s.pchev}><RowChevron color={colors.tick} /></View>
+          </TouchableOpacity>
           {lines.map((ln, i) => {
             const p = ln.protocol;
             const nm = p.compound_id ? t(p.compound_id) : p.name;
@@ -3062,11 +3085,72 @@ export default function ProtocolsScreen() {
   };
   const insulinsInList = splitInsulins(protocols).insulins;
 
+  // The page "Insulinas" (picture screen 5): Compostos (each insulin, its own page), "É uma insulina" per insulin,
+  // Lembretes, End per insulin (history kept, never Delete) and Adicionar insulina (the same group).
+  // One column: the insulin's page opens over this one (back returns here). Book: it shows on the right page.
+  const openInsulinFromPage = (id) => { if (book) setInsPage(false); openProtocolById(id); };
+  const renderInsulinPage = () => {
+    const lines = groupLines(insulinsInList);
+    const rem = reminderLines(insulinsInList);
+    const nameOf = (p) => protocolDisplayName(p, t);
+    const kindOf = (ln) => t('ins_kind_' + (ln.kind || 'other'));
+    return (
+      <View key="insulin-page" style={s.insPg}>
+        <WholeWordText style={s.insPgTitle} accessibilityRole="header">{t('ins_group_title')}</WholeWordText>
+        <WholeWordText style={s.insPgLabel}>{t('ins_compounds_label')}</WholeWordText>
+        <View style={s.insGroup}>
+          {lines.map((ln, i) => (
+            <TouchableOpacity key={ln.protocol.id} style={[s.insGroupRow, i > 0 && s.insGroupSep]} onPress={() => openInsulinFromPage(ln.protocol.id)} accessibilityRole="button">
+              <View style={s.insGroupText}>
+                <WholeWordText style={s.pname}>{nameOf(ln.protocol)}{' · '}{kindOf(ln)}</WholeWordText>
+                <WholeWordText style={s.pmeta}>{ln.time ? t('ins_today_habitual').replace('{time}', formatTime(ln.time, language, timeFormat)) : t('ins_sched_no_time')}</WholeWordText>
+              </View>
+              <View style={s.pchev}><RowChevron color={colors.tick} /></View>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <View style={s.insGroup}>
+          {lines.map((ln, i) => (
+            <View key={ln.protocol.id} style={[s.insGroupRow, i > 0 && s.insGroupSep]}>
+              <View style={s.insGroupText}>
+                <WholeWordText style={s.insSwitchLabel}>{t('ins_switch_label')}</WholeWordText>
+                <WholeWordText style={s.insSwitchSub}>{switchSub(t('ins_switch_sub'), nameOf(ln.protocol), lines.length)}</WholeWordText>
+              </View>
+              <GradSwitch value onValueChange={(v) => switchInsulin(ln.protocol, v)} accessibilityLabel={t('ins_switch_label') + ', ' + nameOf(ln.protocol)} />
+            </View>
+          ))}
+        </View>
+        <WholeWordText style={s.insPgLabel}>{t('ins_reminders_label')}</WholeWordText>
+        <View style={s.insGroup}>
+          {rem.map((r, i) => (
+            <TouchableOpacity key={r.protocol.id} style={[s.insGroupRow, i > 0 && s.insGroupSep]} onPress={() => { openInsulinFromPage(r.protocol.id); openEdit(r.protocol, 4); }} accessibilityRole="button">
+              <View style={s.insGroupText}>
+                <WholeWordText style={s.pname}>{nameOf(r.protocol)}</WholeWordText>
+                <WholeWordText style={s.pmeta}>{r.time ? formatTime(r.time, language, timeFormat) : t('ins_no_reminder')}</WholeWordText>
+              </View>
+              <View style={s.pchev}><RowChevron color={colors.tick} /></View>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <View style={s.insGroup}>
+          {lines.map((ln, i) => (
+            <TouchableOpacity key={ln.protocol.id} style={[s.insGroupRow, i > 0 && s.insGroupSep]} onPress={() => askEndInsulin(ln.protocol)} accessibilityRole="button">
+              <WholeWordText style={s.insPgEnd}>{t('ins_end_one').replace('{name}', nameOf(ln.protocol))}</WholeWordText>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity style={[s.insGroupRow, s.insGroupSep]} onPress={() => openInsulinFlow(null)} accessibilityRole="button">
+            <WholeWordText style={s.insGroupAdd}>{t('ins_add_insulin')}</WholeWordText>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
   // Which view the tab shows: the two heroes, the list, or one protocol's screen.
   // An Ended protocol opens its read-only page too (founder 2026-11-08); a deleted one never does.
   const shownProtocol = (id) => protocols.find(p => p.id === id) || endedProtocols.find(p => p.id === id) || null;
   const openProtocol = showList && openId != null ? shownProtocol(openId) : null;
-  const view = openProtocol ? 'detail' : showList ? 'list' : 'heroes';
+  const view = openProtocol ? 'detail' : showList && insPage ? 'insulins' : showList ? 'list' : 'heroes';
   // Book: the protocol on the right page (BK-4).
   const bookProtocol = book && bookOpenId != null ? shownProtocol(bookOpenId) : null;
   const zoomProtocol = zoom.id != null ? (protocols.find(p => p.id === zoom.id) || null) : null;
@@ -3367,7 +3451,12 @@ export default function ProtocolsScreen() {
               </ScrollView>
             </>
           }
-          right={searchPageOn ? <AppSearchScreen embedded tab="Protocols" /> : bookProtocol ? (
+          right={searchPageOn ? <AppSearchScreen embedded tab="Protocols" /> : insPage ? (
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered}>
+              {renderInsulinPage()}
+              <View style={s.bottomPad} />
+            </ScrollView>
+          ) : bookProtocol ? (
             <>
               <View style={[s.header, s.headerEnd]}>
                 {!isEnded(bookProtocol) ? (
@@ -3399,6 +3488,11 @@ export default function ProtocolsScreen() {
               </TouchableOpacity>
             ) : null}
           </>
+        ) : view === 'insulins' ? (
+          <TouchableOpacity style={s.backBtn} onPress={() => setInsPage(false)} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <View style={s.backChev}><RowChevron color={colors.ink} /></View>
+            <WholeWordText style={s.backText}>{t('today_protocols')}</WholeWordText>
+          </TouchableOpacity>
         ) : view === 'list' ? (
           <TouchableOpacity style={s.backBtn} onPress={() => setShowList(false)} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <View style={s.backChev}><RowChevron color={colors.ink} /></View>
@@ -3493,6 +3587,8 @@ export default function ProtocolsScreen() {
         {(view === 'list' || (view === 'heroes' && protocols.length === 0)) && archiveZone}
 
         {view === 'detail' && renderDetail(openProtocol, false)}
+
+        {view === 'insulins' && renderInsulinPage()}
 
         <View style={s.bottomPad} />
         {detailLift.spacer}
@@ -4681,6 +4777,11 @@ const protocolsGraduated = (c) => ({
   insGroupRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 52 },
   insGroupSep: { borderTopWidth: 1, borderTopColor: c.line },
   insGroupText: { flex: 1, gap: 2 },
+  insGroupTitleFlex: { flex: 1 },
+  insPg: { gap: 12 },
+  insPgTitle: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink },
+  insPgLabel: { fontSize: 13, fontWeight: '600', color: c.ink2, paddingHorizontal: 4 },
+  insPgEnd: { flex: 1, fontSize: 16, fontWeight: '600', color: c.risk },
   insGroupAdd: { fontSize: 15, fontWeight: '600', color: c.ink },
   insQ: { gap: 8, marginTop: 6, paddingHorizontal: 4 },
   insSwitchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
