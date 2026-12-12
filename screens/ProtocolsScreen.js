@@ -1499,6 +1499,10 @@ export default function ProtocolsScreen() {
   }, [book]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFocusEffect(useCallback(() => { fetchProtocols(); return () => setTrashSel(null); }, []));
+  // Back from Premium opened over the wizard: bought -> the insulin path (the typed name prefilled as "Outra
+  // insulina"); not bought -> the form exactly as it was.
+  const resumeAfterPremium = useRef(null); // the latest render's handler (a focus callback must not hold a stale one)
+  useFocusEffect(useCallback(() => { if (resumeAfterPremium.current) resumeAfterPremium.current(); return undefined; }, []));
   // A protocol that left Recently deleted leaves the selection; an empty section ends it.
   useEffect(() => {
     setTrashSel((cur) => (cur == null ? cur : (deletedProtocols.length ? T.prune(cur, deletedProtocols.map((p) => p.id)) : null)));
@@ -2552,7 +2556,12 @@ export default function ProtocolsScreen() {
   // A free account at its limit (and without the diary yet) sees Premium here, before the form is filled;
   // the save check in createInsulins stays as the safety net.
   async function openInsulinFlow(start = null) {
-    if (await isOverFreeLimit({ is_insulin: 1 })) { closeWizard(); promptUpgrade(); return; }
+    if (await isOverFreeLimit({ is_insulin: 1 })) {
+      // The wizard stays under Premium with everything typed; the person comes back to it (or continues the insulin path if she bought).
+      if (showModal) { promptUpgrade({ inWizard: true, resume: start }); return; }
+      promptUpgrade();
+      return;
+    }
     setInsulinFlow({ start });
     if (!showModal) { resetForm(); setShowModal(true); }
   }
@@ -2740,7 +2749,14 @@ export default function ProtocolsScreen() {
 
   // DV-126 (AD-49, DL-82): the trial is claimed only when the store offers it to this person (the paywall's rule);
   // the answer is waited for at most 2.5 s, then the sheet opens without the trial.
-  async function promptUpgrade() {
+  const upgradeResumeRef = useRef(null);
+  resumeAfterPremium.current = async () => {
+    const r = upgradeResumeRef.current;
+    if (!r) return;
+    upgradeResumeRef.current = null;
+    if (!(await isOverFreeLimit({ is_insulin: 1 }))) openInsulinFlow(r.start); else setShowModal(true);
+  };
+  async function promptUpgrade({ inWizard = false, resume = undefined } = {}) {
     const offerAsk = introOfferOpen(); // asked alongside the trial answer, not after it
     let trial = false;
     try {
@@ -2757,12 +2773,12 @@ export default function ProtocolsScreen() {
     const offer = await offerAsk;
     if (offer) trial = false; // the offer has no trial (the trial left the stores with it)
     const limit = freeProtocolLimit(await getCachedUser().catch(() => null));
-    setScreenSheet({
+    (inWizard ? setWizSheet : setScreenSheet)({
       title: t('protocols_limit_title'),
       body: fillFreeProtocols(t(trial ? 'protocols_limit_msg' : 'protocols_limit_msg_notrial'), t, limit, language),
       buttons: [
         { label: t('cancel'), kind: 'secondary' },
-        { label: t(trial ? 'protocols_limit_upgrade' : 'protocols_limit_upgrade_notrial'), kind: 'primary', onPress: () => (offer ? navigation.navigate('EntryOffer', { freeProtocols: limit }) : navigation.navigate('Paywall', { source: 'protocol_limit' })) },
+        { label: t(trial ? 'protocols_limit_upgrade' : 'protocols_limit_upgrade_notrial'), kind: 'primary', onPress: () => { if (inWizard) { upgradeResumeRef.current = { start: resume }; setShowModal(false); } return (offer ? navigation.navigate('EntryOffer', { freeProtocols: limit }) : navigation.navigate('Paywall', { source: 'protocol_limit' })); } },
       ],
     });
   }

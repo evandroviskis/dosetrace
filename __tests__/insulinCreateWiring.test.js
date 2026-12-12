@@ -62,3 +62,14 @@ test('review fix 5: a free account at its limit sees Premium to START the diary 
   assert.ok(body.indexOf('promptUpgrade') < body.indexOf('setInsulinFlow'), 'before the form opens');
   assert.match(PS, /freeLimitBlocks\(\{ protocols: list, adding: \{ is_insulin: 1 \}, limit: freeProtocolLimit\(user\) \}\) && !\(await hasPremium\(\)\)/, 'the save check stays');
 });
+
+test('review fix 5b: at the limit, Premium opens ON TOP of the wizard (typed fields kept); closing it returns to the form, buying continues the insulin path with the name', () => {
+  const i = PS.indexOf('async function openInsulinFlow(');
+  const body = PS.slice(i, PS.indexOf('\n  }\n', i) + 4);
+  assert.match(body, /if \(showModal\) \{ promptUpgrade\(\{ inWizard: true, resume: start \}\); return; \}/);
+  assert.match(PS, /async function promptUpgrade\(\{ inWizard = false, resume = undefined \} = \{\}\)/);
+  const p = PS.slice(PS.indexOf('async function promptUpgrade('), PS.indexOf('// DI-8 (docs/specs/diario-insulina.md): adding'));
+  assert.match(p, /\(inWizard \? setWizSheet : setScreenSheet\)\(/);
+  assert.match(p, /upgradeResumeRef\.current = \{ start: resume \}; setShowModal\(false\);/, 'hidden without reset: the form state stays');
+  assert.match(PS, /upgradeResumeRef\.current = null;[\s\S]{0,300}await isOverFreeLimit\(\{ is_insulin: 1 \}\)[\s\S]{0,200}openInsulinFlow\(r\.start\)[\s\S]{0,80}setShowModal\(true\)/, 'on return: bought continues, otherwise the form comes back');
+});

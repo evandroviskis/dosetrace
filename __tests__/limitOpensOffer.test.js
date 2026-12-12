@@ -22,7 +22,7 @@ test('offerAvailable: true only when a plan the offer can sell has an intro pric
 test('wired: the limit sheet and the onboarding limit open EntryOffer when the intro is open, else Paywall; the offer without a protocol says paywall_title', () => {
   const PS = read('screens', 'ProtocolsScreen.js');
   assert.match(PS, /const offerAsk = introOfferOpen\(\);[\s\S]{0,900}const offer = await offerAsk;/);
-  assert.match(PS, /onPress: \(\) => \(offer \? navigation\.navigate\('EntryOffer', \{ freeProtocols: limit \}\) : navigation\.navigate\('Paywall', \{ source: 'protocol_limit' \}\)\)/);
+  assert.match(PS, /onPress: \(\) => \{ if \(inWizard\) \{[\s\S]{0,120}\} return \(offer \? navigation\.navigate\('EntryOffer', \{ freeProtocols: limit \}\) : navigation\.navigate\('Paywall', \{ source: 'protocol_limit' \}\)\); \}/);
   const APP = read('App.js');
   assert.match(APP, /const onObPremium = async \(\) => \{[\s\S]{0,300}introOfferOpen\(\)[\s\S]{0,300}screen: 'EntryOffer'[\s\S]{0,200}screen: 'Paywall', params: \{ source: 'onboarding_limit' \}/);
   const EO = read('screens', 'EntryOfferScreen.js');
