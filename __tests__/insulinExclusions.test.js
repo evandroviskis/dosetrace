@@ -115,3 +115,12 @@ test('DI-12: a catalog insulin id never charts, also with the switch off (is_ins
     assert.equal(curveEntryOf({ compound_id: e.id, name: '', type: 'rtu', is_insulin: 0 }), null, e.id);
   }
 });
+
+test('DI-22: the app search never reads the diary (no glucose value, meal or note can be listed)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  for (const f of ['appSearch', 'appSearchCatalog', 'appSearchNav', 'appSearchRecords', 'appSearchStore', 'appSearchText']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'lib', f + '.js'), 'utf8');
+    assert.ok(!/diary_entries|glucose|readInsulinDiary/.test(src), f);
+  }
+});
