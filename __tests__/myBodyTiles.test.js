@@ -199,9 +199,9 @@ test('MB2-1: Evolução\'s tile is one shared component; Journey renders the sam
   assert.match(JOURNEY, /\.\.\.dashTileStyles\(c\)/, 'Journey\'s tile content uses the shared styles');
 });
 
-test('MB2-1: My Body is two tiles side by side (labs left, vaccines right), Dose accumulation full width, then the footnote — phone and Fold', () => {
+test('MB2-1: My Body is two tiles side by side (labs left, vaccines right), the insulin diary card (DI-24, only with an insulin or a row), Dose accumulation full width, then the footnote — phone and Fold', () => {
   const items = fnCode(BODY, 'renderHubItems');
-  assert.match(items, /<View key=\{fontScale >= 1\.3 \? 'duo-stack' : 'duo-row'\} style=\{\[s\.duo, fontScale >= 1\.3 && s\.duoStack\]\}>\s*\{renderLabTile\(\)\}\s*\{renderVaxTile\(\)\}\s*<\/View>\s*\{renderDoseCard\(inBook && rightPage\?\.type === 'curve'\)\}\s*<(?:Text|WholeWordText) style=\{s\.hubFootnote\}>\{t\('body_hub_footnote'\)\}<\/(?:Text|WholeWordText)>/);
+  assert.match(items, /<View key=\{fontScale >= 1\.3 \? 'duo-stack' : 'duo-row'\} style=\{\[s\.duo, fontScale >= 1\.3 && s\.duoStack\]\}>\s*\{renderLabTile\(\)\}\s*\{renderVaxTile\(\)\}\s*<\/View>\s*\{insulinCardShown\([^\n]*?\) \? renderInsulinCard\(inBook && rightPage\?\.type === 'insulin'\) : null\}\s*\{renderDoseCard\(inBook && rightPage\?\.type === 'curve'\)\}\s*<(?:Text|WholeWordText) style=\{s\.hubFootnote\}>\{t\('body_hub_footnote'\)\}<\/(?:Text|WholeWordText)>/);
   const lab = elements(fnCode(BODY, 'renderLabTile'), 'DashTile');
   const vax = elements(fnCode(BODY, 'renderVaxTile'), 'DashTile');
   assert.equal(lab.length, 1);

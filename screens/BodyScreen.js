@@ -52,6 +52,9 @@ import MarkerChart from './components/MarkerChart';
 import { hasTimeChart } from '../lib/markerChart';
 import VaccinesSection from './components/VaccinesSection';
 import VaccinePage from './components/VaccinePage';
+import InsulinDiarySection from './components/InsulinDiarySection';
+import InsulinConsultSheet from './components/InsulinConsultSheet';
+import useInsulinDiary from './components/useInsulinDiary';
 import { DTSheet, DTActionSheet, DTPickerSheet, DTWheel } from './components/ProtocolParts';
 import { BottomSheet, SheetBar, CloseBar } from './components/BodySheets';
 import CheckMark, { CrossMark } from '../components/CheckMark';
@@ -70,7 +73,8 @@ import DashTile, { dashTileStyles } from './components/DashTile';
 import { reportCards, buildReport, orderCards, labTileSummary, markerCount } from '../lib/labReports';
 import SerumCurveScreen from './SerumCurveScreen';
 import { pluralKey } from '../lib/plural';
-import { latestVaccine, exportVisible, deleteValueCopy } from '../lib/bodyHub';
+import { latestVaccine, exportVisible, deleteValueCopy, insulinCardShown, insulinCardLine } from '../lib/bodyHub';
+import { formatTime } from '../lib/timeFormat';
 import { validateExtraction, scanErrorKind, scanErrorSheet } from '../lib/bodyScan';
 import { errorSheet, errorTitle } from '../lib/errorSheet';
 import { invokeAI, AI_DOC_WAIT_MS } from '../lib/aiWait';
@@ -154,6 +158,7 @@ function bodyRightPage({ sel, reportKeys, markerKeys, vaxKeys, premium }) {
   const vaccines = { type: 'vaccines', id: 'vaccines', group: 'vaccines' };
   if (sel === 'curve') return premium ? { type: 'curve', id: 'curve', group: 'curve' } : labs;
   if (sel === 'vaccines') return vaccines;
+  if (sel === 'insulin') return { type: 'insulin', id: 'insulin', group: 'insulin' }; // DI-24: the insulin and glucose diary
   if (typeof sel === 'string' && sel.indexOf('vax:') === 0) {
     const key = sel.slice('vax:'.length);
     return has(vaxKeys, key) ? { type: 'vaccine', key, id: sel, group: 'vaccines' } : vaccines;
@@ -177,6 +182,7 @@ function bodyFoldPlan({ sel, explicit, vaxSheetOpen }) {
   if (!explicit || !sel || sel === 'search') return null; // the app search ('search', SearchCorner SEARCH_PAGE) moves to its own screen
   if (sel === 'curve') return { section: null, detail: null, push: 'SerumCurve' };
   if (sel === 'labs') return { section: 'labs', detail: null };
+  if (sel === 'insulin') return { section: 'insulin', detail: null };
   if (sel === 'vaccines' || sel.indexOf('vax:') === 0) return { section: 'vaccines', detail: null };
   if (sel.indexOf('marker:') === 0) return { section: 'labs', detail: { type: 'marker', key: sel.slice('marker:'.length) } };
   return { section: 'labs', detail: { type: 'report', key: sel } };
@@ -186,6 +192,7 @@ function bodyFoldPlan({ sel, explicit, vaxSheetOpen }) {
 // right page; from the hub the right page keeps its default (the lab journal).
 function bodyUnfoldSel({ section, detail }) {
   if (section === 'vaccines') return 'vaccines';
+  if (section === 'insulin') return 'insulin';
   if (section !== 'labs') return null;
   if (detail && detail.type === 'report') return detail.key;
   if (detail && detail.type === 'marker') return 'marker:' + detail.key;
@@ -207,7 +214,7 @@ function labExplainers(userId) {
 }
 
 export default function BodyScreen({ navigation, route }) {
-  const { t, language } = useLanguage();
+  const { t, language, timeFormat } = useLanguage();
   const { colors } = useTheme();
   const { width: windowWidth, fontScale } = useWindowSize();
   // Chart width: the page (the safe area: the closed Duo's status column is not page) minus the scroll
@@ -246,7 +253,10 @@ export default function BodyScreen({ navigation, route }) {
   const [favOnly, setFavOnly] = useState(false);
   const [reportTags, setReportTags] = useState({});     // { 'YYYY-MM-DD': [label, ...] } (lib/labPrefs, DV-006)
   const [tagDraft, setTagDraft] = useState('');
-  const [section, setSection] = useState(null);         // null (hub) | 'labs' | 'vaccines' | 'calc'
+  const [section, setSection] = useState(null);         // null (hub) | 'labs' | 'vaccines' | 'insulin' | 'calc'
+  // DI-24..DI-28: the insulin and glucose diary (its card, its list, the sheet for the consultation). Health privacy: no analytics.
+  const insulin = useInsulinDiary();
+  const [consultOpen, setConsultOpen] = useState(false);
 
   const [exporting, setExporting] = useState(false);
   const [vaccineList, setVaccineList] = useState([]);
@@ -1127,6 +1137,7 @@ export default function BodyScreen({ navigation, route }) {
           {renderLabTile()}
           {renderVaxTile()}
         </View>
+        {insulinCardShown({ protocols: insulin.protocols, rows: insulin.rows }) ? renderInsulinCard(inBook && rightPage?.type === 'insulin') : null}
         {renderDoseCard(inBook && rightPage?.type === 'curve')}
         <WholeWordText style={s.hubFootnote}>{t('body_hub_footnote')}</WholeWordText>
       </>
@@ -1193,6 +1204,28 @@ export default function BodyScreen({ navigation, route }) {
         <WholeWordText style={[s.desc, s.descInk]}>{t('body_stat_none')}</WholeWordText>
         <WholeWordText style={s.desc}>{t(descKey)}</WholeWordText>
       </>
+    );
+  }
+
+  // DI-24 (picture docs/design/diario-insulina-meu-corpo.html option A): full width, under the two tiles and above
+  // Dose accumulation, with that card's look (icon, title, chevron, one summary line). The line is the last entry
+  // time and the week's count of entries: never a number the person measured.
+  function renderInsulinCard(selected) {
+    return (
+      <TouchableOpacity
+        style={[s.card, selected && s.selCard]}
+        activeOpacity={0.7}
+        onPress={() => { if (book) { select('insulin'); return; } setSection('insulin'); }}
+        accessibilityRole="button"
+        accessibilityState={book ? { selected: !!selected } : undefined}
+      >
+        <View style={s.doseTop}>
+          <FeatureIcon name="droplet" size={22} color={colors.data} />
+          <WholeWordText style={[s.title, s.grow]}>{t('ins_hub_title')}</WholeWordText>
+          <Chevron color={colors.tick} />
+        </View>
+        <WholeWordText style={s.sec}>{insulinCardLine({ rows: insulin.rows, nowMs: Date.now(), t, language, timeText: (hhmm) => formatTime(hhmm, language, timeFormat) })}</WholeWordText>
+      </TouchableOpacity>
     );
   }
 
@@ -1647,6 +1680,7 @@ export default function BodyScreen({ navigation, route }) {
 
   function renderBookRight() {
     if (rightPage.type === 'curve') return <SerumCurveScreen embedded />;
+    if (rightPage.group === 'insulin') return <InsulinDiarySection diary={insulin} onOpenSheet={() => setConsultOpen(true)} sheetButton />;
     if (rightPage.group === 'vaccines') {
       // The vaccine journal stays mounted under its read page, so the read page's Edit opens
       // the journal's own add/edit sheet (BK-18); hidden from the screen reader while covered.
@@ -1734,6 +1768,12 @@ export default function BodyScreen({ navigation, route }) {
         </TouchableOpacity>
         <View style={s.headerActions}>
           {!detail && ((section === 'labs' && canExportLabs) || (section === 'vaccines' && canExportVax)) && renderExportButton()}
+          {section === 'insulin' && (
+            <TouchableOpacity style={s.txtBtn} onPress={() => setConsultOpen(true)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityRole="button">
+              <FeatureIcon name="arrow_up" size={16} color={colors.ink} />
+              <WholeWordText style={s.txtBtnText}>{t('ins_sheet_btn')}</WholeWordText>
+            </TouchableOpacity>
+          )}
           {!detail && section === 'labs' && (
             <TouchableOpacity style={s.addBtn} onPress={handleUploadPress} accessibilityRole="button">
               <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
@@ -1755,6 +1795,8 @@ export default function BodyScreen({ navigation, route }) {
 
       {section === 'vaccines' ? (
         <VaccinesSection draftRef={vaxDraft} onSheetChange={setVaxSheetOpen} onListChange={onVaxList} />
+      ) : section === 'insulin' ? (
+        <InsulinDiarySection diary={insulin} onOpenSheet={() => setConsultOpen(true)} />
       ) : detail?.type === 'report' && reportDetail ? (
         renderReportDetail(reportDetail)
       ) : detail?.type === 'marker' && markerDetail ? (
@@ -1775,6 +1817,9 @@ export default function BodyScreen({ navigation, route }) {
 
       {/* Sheets render whatever section is showing (the Dose accumulation preview opens
           from the hub) and outside the book/phone branch, so a fold never drops one. */}
+
+      {/* DI-27, DI-28: the sheet for the consultation; its PDF is Premium (the preview, then the paywall, as My Body's PDF). */}
+      <InsulinConsultSheet visible={consultOpen} diary={insulin} onClose={() => setConsultOpen(false)} onPremium={() => setPreviewKey('pdf')} />
 
       {/* SEE YOUR COMPOUND BUILD UP (prototype spreviewHTML, part 2): the shared preview sheet
           — the Example curve before the paywall. Illustrative data only. */}

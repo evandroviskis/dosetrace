@@ -5,6 +5,7 @@
 //     neutral line "Confira se digitou certo: N U" in the normal ink (never red, never a block); "Quando" is
 //     Agora or an earlier time; glucose (with its unit), meal and note are optional.
 //   GlucoseSheet — "+ Glicemia": a reading without insulin (value, unit, time, note).
+//   InsulinEditSheet — "Editar registro" (DI-26): the units of each dose, glucose, meal and note of one diary row.
 // Every number has the same colour and weight (DI-21). The writes go through onSave(plan) (lib/insulinDiary
 // planInsulinSave / planGlucoseSave). Theme tokens only; no emoji.
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +22,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
+import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
@@ -285,6 +287,89 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
           </TouchableOpacity>
           <DTSheet config={discardGlucose} onClose={() => setDiscardGlucose(null)} />
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+// One diary row, edited (DI-26): what was stored, typed back. Units of each dose (never suggested or limited),
+// glucose, meal and note. onSave(edits) → Promise<boolean>; a failed save keeps the sheet open and says so.
+export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose }) {
+  const { t, language } = useLanguage();
+  const { c, s, gap, kb } = useSheet(visible);
+  const [draft, setDraft] = useState(null);
+  const [active, setActive] = useState(null); // 'g' or a dose id: what the keypad types into
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!visible || !row) return;
+    const d = editDraft(row, language, glucoseUnit);
+    setDraft(d);
+    setActive(row.doses && row.doses[0] ? row.doses[0].id : (row.glucose != null ? 'g' : null));
+    setSaving(false); setFailed(false);
+  }, [visible, row]);
+  if (!row || !draft) return null;
+  const plan = planEdit(row, draft, language);
+  const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
+  function key(k) {
+    if (active === 'g') set({ glucose: typeKey(draft.glucose, k, language) });
+    else if (active != null) set({ units: { ...draft.units, [active]: typeKey(draft.units[active], k, language) } });
+  }
+  async function save() {
+    if (!plan.ok || saving) return;
+    setSaving(true);
+    let ok = false;
+    try { ok = await onSave(plan.edits); } catch { ok = false; }
+    setSaving(false);
+    setFailed(!ok);
+    if (ok) onClose && onClose();
+  }
+  const mealNames = MEALS.map((m) => t(`meal_kind_${m}`));
+  const mealChips = draft.meal && !mealNames.includes(draft.meal) ? [draft.meal, ...mealNames] : mealNames; // a meal typed elsewhere stays a chip
+  return (
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+          <View style={s.head}>
+            <WholeWordText style={s.title} accessibilityRole="header">{t('ins_edit_title')}</WholeWordText>
+            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+          </View>
+          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+            {(row.doses || []).map((d) => {
+              const check = checkLineUnits(parseUnits(draft.units[d.id], language));
+              return (
+                <View key={d.id}>
+                  <View style={s.ins}>
+                    <View style={s.nm}><WholeWordText style={s.nmName}>{d.name}</WholeWordText></View>
+                    <TouchableOpacity style={[s.un, active === d.id && s.act]} onPress={() => setActive(d.id)} accessibilityRole="button" accessibilityLabel={`${d.name}\u00A0${d.unit && d.unit !== 'U' ? d.unit : t('ins_unit_u')}`}>
+                      <Text style={s.num}>{draft.units[d.id] || ''}</Text><Text style={s.u}>{d.unit && d.unit !== 'U' ? d.unit : t('ins_unit_u')}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  {check != null ? <WholeWordText style={s.check}>{t('ins_check_line').replace('{n}', decimalText(check, language))}</WholeWordText> : null}
+                </View>
+              );
+            })}
+            <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
+            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
+              <Text style={s.num}>{draft.glucose}</Text><Text style={s.u}>{glucoseUnitOf(draft.unit)}</Text>
+            </TouchableOpacity>
+            <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
+            <View style={s.chips}>
+              {mealChips.map((m) => (
+                <TouchableOpacity key={m} style={[s.chip, draft.meal === m && s.chipOn]} onPress={() => set({ meal: draft.meal === m ? '' : m })} accessibilityRole="radio" accessibilityState={{ selected: draft.meal === m }}>
+                  <WholeWordText style={[s.chipText, draft.meal === m && s.chipTextOn]}>{m}</WholeWordText>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
+            <TextInput style={s.note} value={draft.note} onChangeText={(v) => set({ note: v })} onFocus={() => setActive(null)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
+            {active != null && <Keypad onKey={key} language={language} s={s} c={c} />}
+            {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
+          </ScrollView>
+          <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
+            <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
+          </TouchableOpacity>
         </Pressable>
       </Pressable>
     </Modal>

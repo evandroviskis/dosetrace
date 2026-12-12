@@ -104,6 +104,8 @@ const ALLOW = {
   // AR-19 (2026-11-24): DTSheet can hold one field, but it is always its own Modal (with its own
   // KeyboardAvoidingView), never a field inside the Modal around it; this Modal passes no field config.
   'screens/components/MealTimesSheet.js#!!visible': 'holds a DTSheet (its own Modal); no field of its own',
+  // DI-27: the sheet for the consultation holds only the DTSheet that tells a file could not be made.
+  'screens/components/InsulinConsultSheet.js#!!visible': 'holds a DTSheet (its own Modal); no field of its own',
 };
 
 test('modal keyboard guard: DTPickerSheet callers pass wheels, never a text field', () => {

@@ -1,0 +1,153 @@
+// The insulin and glucose diary list (docs/specs/diario-insulina.md DI-25, DI-26; approved picture screen 10 of
+// docs/design/diario-insulina.html): days newest first; each row is the time (mono), the insulins and units (or
+// "Sem insulina"), meal and note under it, and the glucose with its unit on the right. Every number has the same ink
+// and weight: no colour, no mark, no summary. The fixed notice is always at the foot. A tap on a row opens
+// "Editar / Apagar"; Apagar first asks in a DoseTrace sheet that lists what goes. Theme tokens only; no emoji, and
+// no analytics event anywhere in this diary (health privacy).
+import { useMemo, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import FeatureIcon from '../../components/FeatureIcon';
+import WholeWordText from '../../components/WholeWordText';
+import { useTheme } from '../../lib/theme';
+import { MONO } from '../../lib/fonts';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { formatTime } from '../../lib/timeFormat';
+import { listDays, insulinLineOf, subLineOf, glucoseOf, deleteLines } from '../../lib/insulinDiaryView';
+import { rowDeletePlan } from '../../lib/insulinDiary';
+import { deleteInsulinDiaryRow, editInsulinDiaryRow } from '../../lib/database';
+import { getCachedUser } from '../../lib/supabase';
+import { requestSync, notifyDataChanged } from '../../lib/sync';
+import { DTSheet, DTActionSheet } from './ProtocolParts';
+import { InsulinEditSheet } from './InsulinSheets';
+
+const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+// diary: { rows, glucoseUnit, reload } from useInsulinDiary. onOpenSheet: opens the sheet for the consultation (the
+// top button, drawn by the screen on the phone and here on the book's right page: sheetButton). title: drawn here.
+export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = false, title = true }) {
+  const { t, language, timeFormat } = useLanguage();
+  const { colors: c } = useTheme();
+  const s = useMemo(() => makeStyles(c), [c]);
+  const [pick, setPick] = useState(null);     // the row whose Editar / Apagar choice is open
+  const [confirm, setConfirm] = useState(null); // DTSheet config of the delete question
+  const [editing, setEditing] = useState(null); // the row in the edit sheet
+  const [toast, setToast] = useState(null);
+  const nowMs = Date.now();
+  const days = useMemo(() => listDays(diary.rows, Date.now(), t, language), [diary.rows, t, language]);
+
+  function afterWrite() {
+    notifyDataChanged('dose_logs');
+    requestSync();
+    diary.reload();
+  }
+  function askDelete(row) {
+    const lines = deleteLines(row, t, language);
+    setConfirm({
+      title: t('ins_del_title'),
+      body: t('ins_del_body'),
+      body2: lines.join('\n'),
+      buttons: [
+        { label: t('cancel'), kind: 'secondary' }, // cancel deletes nothing
+        { label: t('ins_del_confirm'), kind: 'danger', onPress: () => doDelete(row) },
+      ],
+    });
+  }
+  function doDelete(row) {
+    try { deleteInsulinDiaryRow(rowDeletePlan(row)); } catch { return; }
+    afterWrite();
+    setToast(t('ins_deleted'));
+    setTimeout(() => setToast(null), 2500);
+  }
+  async function saveEdit(edits) {
+    const row = editing;
+    const user = await getCachedUser();
+    if (!user || !user.id || !row) return false;
+    try { editInsulinDiaryRow(user.id, row, edits); } catch { return false; }
+    afterWrite();
+    return true;
+  }
+  function openRow(row) {
+    setPick({
+      title: [hhmmOf(row.atMs), insulinLineOf(row, t, language)].join(' · '),
+      options: [
+        { label: t('ins_row_edit'), onPress: () => setEditing(row) },
+        { label: t('ins_row_delete'), onPress: () => askDelete(row) },
+      ],
+      cancelLabel: t('cancel'),
+    });
+  }
+
+  return (
+    <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+      {title ? (
+        <View style={s.titleRow}>
+          <WholeWordText style={s.title} accessibilityRole="header">{t('ins_hub_title')}</WholeWordText>
+          {sheetButton ? (
+            <TouchableOpacity style={s.sheetBtn} onPress={onOpenSheet} accessibilityRole="button">
+              <FeatureIcon name="arrow_up" size={16} color={c.ink} />
+              <WholeWordText style={s.sheetBtnText}>{t('ins_sheet_btn')}</WholeWordText>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      ) : null}
+      {diary.rows.length === 0 ? (
+        <View style={s.group}><WholeWordText style={s.empty}>{t('ins_diary_empty')}</WholeWordText></View>
+      ) : days.map((day) => (
+        <View key={day.dayKey}>
+          <WholeWordText style={s.dayHead} accessibilityRole="header">{day.header}</WholeWordText>
+          <View style={s.group}>
+            {day.rows.map((r, i) => {
+              const g = glucoseOf(r, language);
+              const sub = subLineOf(r);
+              const line = insulinLineOf(r, t, language);
+              return (
+                <TouchableOpacity key={r.key} style={[s.row, i > 0 && s.rowSep]} onPress={() => openRow(r)} accessibilityRole="button"
+                  accessibilityLabel={[formatTime(hhmmOf(r.atMs), language, timeFormat), line, sub, g ? `${g.value}\u00A0${g.unit}` : ''].filter(Boolean).join(', ')}>
+                  <Text style={s.time}>{formatTime(hhmmOf(r.atMs), language, timeFormat)}</Text>
+                  <View style={s.main}>
+                    <WholeWordText style={s.line}>{line}</WholeWordText>
+                    {sub ? <WholeWordText style={s.sub}>{sub}</WholeWordText> : null}
+                  </View>
+                  {g ? (
+                    <View style={s.glu}>
+                      <Text style={s.gluNum}>{g.value}</Text>
+                      <Text style={s.gluUnit}>{g.unit}</Text>
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+      <WholeWordText style={s.notice}>{t('ins_notice_body')}</WholeWordText>
+      {toast ? <WholeWordText style={s.toast} accessibilityLiveRegion="polite">{toast}</WholeWordText> : null}
+      <DTActionSheet config={pick} onClose={() => setPick(null)} />
+      <DTSheet config={confirm} onClose={() => setConfirm(null)} />
+      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.glucoseUnit} onSave={saveEdit} onClose={() => setEditing(null)} />
+    </ScrollView>
+  );
+}
+
+const makeStyles = (c) => StyleSheet.create({
+  scroll: { flex: 1 },
+  body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 40, gap: 6, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  titleRow: { gap: 10, marginBottom: 6 },
+  title: { fontSize: 28, fontWeight: '700', color: c.ink, lineHeight: 34, letterSpacing: -0.3 },
+  sheetBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36 },
+  sheetBtnText: { fontSize: 15, color: c.ink, fontWeight: '600' },
+  dayHead: { fontSize: 13, fontWeight: '600', color: c.ink2, marginTop: 14, marginBottom: 6, marginLeft: 4 },
+  group: { backgroundColor: c.raised, borderRadius: 20, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 13, minHeight: 56 },
+  rowSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
+  time: { fontFamily: MONO, fontSize: 14, color: c.ink2, fontVariant: ['tabular-nums'], minWidth: 48, paddingTop: 2 },
+  main: { flex: 1, minWidth: 0, gap: 2 },
+  line: { fontSize: 16, fontWeight: '600', color: c.ink },
+  sub: { fontSize: 13, color: c.ink2, lineHeight: 18 },
+  glu: { alignItems: 'flex-end', minWidth: 52 },
+  gluNum: { fontFamily: MONO, fontSize: 16, fontWeight: '600', color: c.ink, fontVariant: ['tabular-nums'] },
+  gluUnit: { fontSize: 11, color: c.ink2 },
+  empty: { fontSize: 15, color: c.ink2, lineHeight: 21, padding: 18 },
+  notice: { fontSize: 13, color: c.ink2, lineHeight: 19, marginTop: 18, paddingHorizontal: 4 },
+  toast: { fontSize: 14, color: c.ink, textAlign: 'center', marginTop: 10 },
+});
