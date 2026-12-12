@@ -29,6 +29,10 @@
  *                   (the Android back "stay or leave?") is presented FROM the picker, never
  *                   beside it (one popup at a time, M1/M4)
  *   onSheetClose:   () => void — clears `sheet`
+ *   insulin:        boolean — DI-36 (docs/design/diario-insulina-local.html): the same picker reduced to the
+ *                   areas insulin is usually given in (abdomen, front of the thigh, back of the upper arm,
+ *                   upper buttock); subcutaneous only (no route bar); "Somewhere else" as ever; the caption
+ *                   "Areas used for insulin". The stored site is the same ids.
  *   draftKey:       string (optional) — lib/draftStore key of this dose's unsaved choice
  *                   (A-77 / BK-14): the picked spots and typed site come back when the picker
  *                   opens again for that dose after a fold, unfold or leaving the screen; the
@@ -83,6 +87,10 @@ import {
   siteLongest,
   openingRoute,
   storedType,
+  insulinViews,
+  insulinSiteIds,
+  insulinFigurePoints,
+  insulinListRows,
 } from '../../lib/bodySites';
 import CheckMark, { CrossMark } from '../../components/CheckMark';
 import SegmentedBar from '../../components/SegmentedBar';
@@ -128,6 +136,7 @@ export default function BodyMapModal({
   sheet = null,
   onSheetClose = null,
   draftKey = null,
+  insulin = false,
 }) {
   const { t, language } = useLanguage();
   const { colors } = useTheme();
@@ -159,7 +168,7 @@ export default function BodyMapModal({
   useEffect(() => {
     if (!visible) return;
     const parsed = parseStored(initialStored);
-    const route = openingRoute({ initialStored, protocolId, logs: recentLogs || [] });
+    const route = insulin ? 'subq' : openingRoute({ initialStored, protocolId, logs: recentLogs || [] });
     opened.current = { type: route, selected: parsed.sites || [], other: null };
     const kept = draftKey ? getDraft(draftKey) : null;
     if (kept) {
@@ -200,11 +209,11 @@ export default function BodyMapModal({
   const figW = Math.min(300, Math.max(220, Math.min(winW, CONTENT_MAX_WIDTH) - 64));
   const figH = figW * (IMG_H / IMG_W);
   const k = figW / IMG_W;
-  const points = useMemo(() => figurePoints(sex, view, type, figW), [sex, view, type, figW]);
-  const rows = useMemo(() => listRows(type, view), [type, view]);
+  const points = useMemo(() => (insulin ? insulinFigurePoints(sex, view, figW) : figurePoints(sex, view, type, figW)), [sex, view, type, figW, insulin]);
+  const rows = useMemo(() => (insulin ? insulinListRows(view) : listRows(type, view)), [type, view, insulin]);
   const longest = useMemo(
-    () => (visible ? siteLongest({ view, type, logs: recentLogs || [] }) : null),
-    [visible, view, type, recentLogs]
+    () => (visible ? siteLongest({ view, type, logs: recentLogs || [], only: insulin ? insulinSiteIds() : undefined }) : null),
+    [visible, view, type, recentLogs, insulin]
   );
   const isSug = (id) => !!longest && siteOn([longest.site.id], id) && !siteOn(selected, id);
 
@@ -260,7 +269,7 @@ export default function BodyMapModal({
   // typed-in site kept on the row can be saved as it is.
   const canSave = selected.length > 0 || (other != null && other.trim().length > 0) || !!freeText;
 
-  const views = viewsFor(type);
+  const views = insulin ? insulinViews() : viewsFor(type);
   const viewLabel = (v) => ({ front: t('bodymap_front'), back: t('bodymap_back'), right: t('bodymap_right_side'), left: t('bodymap_left_side') }[v]);
   const capLeft = { front: t('bodymap_your_right'), back: t('bodymap_your_left'), right: t('bodymap_back'), left: t('bodymap_front') }[view];
   const capRight = { front: t('bodymap_your_left'), back: t('bodymap_your_right'), right: t('bodymap_front'), left: t('bodymap_back') }[view];
@@ -308,12 +317,14 @@ export default function BodyMapModal({
           </View>
 
           {/* Route */}
-          <SegmentedBar
-            style={s.routeBar}
-            items={[{ key: 'subq', label: t('bodymap_subq') }, { key: 'im', label: t('bodymap_im') }]}
-            value={type}
-            onChange={pickRoute}
-          />
+          {insulin ? null : (
+            <SegmentedBar
+              style={s.routeBar}
+              items={[{ key: 'subq', label: t('bodymap_subq') }, { key: 'im', label: t('bodymap_im') }]}
+              value={type}
+              onChange={pickRoute}
+            />
+          )}
 
           <ScrollView
             {...kb.scrollProps}
@@ -329,6 +340,13 @@ export default function BodyMapModal({
                 value={view}
                 onChange={setView}
               />
+
+              {insulin ? (
+                <View style={s.areaNote}>
+                  <View style={[s.areaNoteDot, { backgroundColor: FIG.sel }]} />
+                  <WholeWordText style={s.foot}>{t('ins_site_caption')}</WholeWordText>
+                </View>
+              ) : null}
 
               {/* The body image with its marks */}
               <View style={{ width: figW, height: figH }}>
@@ -539,6 +557,8 @@ const makeStyles = (c) => StyleSheet.create({
     borderColor: c.line,
   },
   freeBox: { gap: 4, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: c.well },
+  areaNote: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  areaNoteDot: { width: 10, height: 10, borderRadius: 5 },
   sugLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   sugKey: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.2, borderStyle: 'dashed', borderColor: c.ink2, marginTop: 3 },
   summary: { fontSize: 17, lineHeight: 22, color: c.ink, minHeight: 22 },

@@ -4,6 +4,8 @@
 //     keypad (comma decimals per language), never suggested, pre-filled, calculated or limited; above 50 U one
 //     neutral line "Confira se digitou certo: N U" in the normal ink (never red, never a block); "Quando" is
 //     Agora or an earlier time; glucose (with its unit), meal and note are optional.
+//     DI-36: one optional "Local · <insulin>" row per marked insulin (after the meal, before the note) opens the
+//     body map in its insulin mode; the site is stored on that insulin's dose row; Salvar never depends on it.
 //   GlucoseSheet — "+ Glicemia": a reading without insulin (value, unit, time, note).
 //   InsulinEditSheet — "Editar registro" (DI-26): the units of each dose, glucose, meal and note of one diary row.
 // Every number has the same colour and weight (DI-21). The writes go through onSave(plan) (lib/insulinDiary
@@ -26,6 +28,8 @@ import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
+import BodyMapModal from './BodyMapModal';
+import { describeStored } from '../../lib/injectionSites';
 
 const COMMA = new Set(['pt', 'es', 'fr', 'de', 'it']);
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -124,7 +128,7 @@ function useSheet(visible) {
 
 // insulins: the active insulin protocols (Today's order); preselect: the protocol id the tapped row is;
 // nameOf(p): the shown name; glucoseUnit: Ajustes' unit (stamped on the entry); onSave(plan) → Promise<boolean>.
-export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, onSave, onClose }) {
+export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, gap, kb } = useSheet(visible);
   const [on, setOn] = useState({});
@@ -139,8 +143,10 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   const [failed, setFailed] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
   const [discardDose, setDiscardDose] = useState(null);
+  const [sites, setSites] = useState({}); // DI-36: protocol id -> the stored site text of the body map (optional)
+  const [siteFor, setSiteFor] = useState(null); // the insulin whose map is open
   // Anything typed is asked about before it is thrown away (scrim, X, back); nothing typed closes at once.
-  const tryCloseDose = () => (hasTypedInput({ units, glucose, note, meal }) ? setDiscardDose(discardConfig(t, onClose)) : onClose && onClose());
+  const tryCloseDose = () => (hasTypedInput({ units, glucose, note, meal, sites: Object.fromEntries(insulins.filter((p) => on[p.id]).map((p) => [p.id, sites[p.id]])) }) ? setDiscardDose(discardConfig(t, onClose)) : onClose && onClose());
 
   useEffect(() => {
     if (!visible) return;
@@ -148,13 +154,13 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     setFailed(false);
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
     setOn(first != null ? { [first]: true } : {});
-    setUnits({}); setGlucose(''); setMeal(null); setNote(''); setWhenMs(null); setSaving(false);
+    setUnits({}); setGlucose(''); setMeal(null); setNote(''); setWhenMs(null); setSaving(false); setSites({}); setSiteFor(null);
     setActive(first != null ? first : null);
     setNowMs(Date.now());
   }, [visible, preselect]);
 
   const unit = glucoseUnitOf(glucoseUnit);
-  const picks = insulins.map((p) => ({ protocol: p, unitsText: units[p.id] || '', on: !!on[p.id] }));
+  const picks = insulins.map((p) => ({ protocol: p, unitsText: units[p.id] || '', on: !!on[p.id], site: sites[p.id] }));
   const plan = planInsulinSave({ picks, glucoseText: glucose, glucoseUnit: unit, meal: meal ? t(`meal_kind_${meal}`) : '', note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
   const pickLabel = insulins.length === 1 ? t('ins_sheet_pick_one') : insulins.length === 2 ? t('ins_sheet_pick_two') : t('ins_sheet_pick_many');
   const missing = picks.find((x) => x.on && parseUnits(x.unitsText, language) == null);
@@ -223,6 +229,28 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
                 </TouchableOpacity>
               ))}
             </View>
+            {picks.filter((x) => x.on).map((x) => {
+              const p = x.protocol;
+              const named = sites[p.id] ? describeStored(sites[p.id], t) : null;
+              return (
+                <View key={'site' + p.id}>
+                  <WholeWordText style={s.label}>{t('ins_site_row').replace('{name}', nameOf(p))}</WholeWordText>
+                  <View style={s.siteRow}>
+                    <TouchableOpacity style={s.siteMain} onPress={() => { setActive(null); setSiteFor(p.id); }} accessibilityRole="button"
+                      accessibilityLabel={t('ins_site_row').replace('{name}', nameOf(p)) + ', ' + (named || t('ins_site_choose'))}>
+                      <FeatureIcon name="pin" size={18} color={c.ink2} />
+                      <WholeWordText style={[s.siteText, named && s.siteTextOn]}>{named || t('ins_site_choose')}</WholeWordText>
+                    </TouchableOpacity>
+                    {named ? (
+                      <TouchableOpacity style={s.siteClear} onPress={() => setSites((o) => ({ ...o, [p.id]: null }))} accessibilityRole="button" accessibilityLabel={t('ins_site_clear')}
+                        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+                        <FeatureIcon name="close" size={14} color={c.ink} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
             <TextInput style={s.note} value={note} onChangeText={setNote} onFocus={() => setActive(null)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
             {active != null && <Keypad onKey={key} language={language} s={s} c={c} />}
@@ -233,6 +261,17 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <DTSheet config={discardDose} onClose={() => setDiscardDose(null)} />
+          <BodyMapModal
+            insulin
+            visible={siteFor != null}
+            onClose={() => setSiteFor(null)}
+            onSave={({ stored }) => { const id = siteFor; setSiteFor(null); if (id != null) setSites((o) => ({ ...o, [id]: stored || null })); }}
+            initialStored={siteFor != null ? (sites[siteFor] || null) : null}
+            protocolName={siteFor != null ? nameOf(insulins.find((p) => p.id === siteFor) || {}) : null}
+            whenLabel={formatTime(hhmmOf(whenMs != null ? whenMs : nowMs), language, timeFormat)}
+            protocolId={siteFor}
+            recentLogs={siteLogs}
+          />
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
         </Pressable>
       </Pressable>
@@ -413,6 +452,11 @@ const styles = (c) => StyleSheet.create({
   key: { width: '31.8%', minHeight: 44, borderRadius: 10, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: MONO, fontSize: 20, color: c.ink },
   hint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
+  siteRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  siteMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12 },
+  siteText: { flex: 1, fontSize: 15, color: c.ink2 },
+  siteTextOn: { color: c.ink },
+  siteClear: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   save: { minHeight: 50, borderRadius: 25, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center' },
   saveOff: { opacity: 0.45 },
   saveText: { fontSize: 16, fontWeight: '700', color: c.onAct },

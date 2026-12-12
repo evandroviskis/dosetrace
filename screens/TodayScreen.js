@@ -217,6 +217,22 @@ export default function TodayScreen() {
   const [notifFocus, setNotifFocus] = useState(null);
   // Insulin diary (DI-23a): an insulin reminder opens its dose sheet here.
   const [insulinSheet, setInsulinSheet] = useState(null); // { preselect } while open
+  // DI-36: the person's own log for the map's "longest unused" line, read when the dose sheet opens.
+  const [insulinSiteLogs, setInsulinSiteLogs] = useState([]);
+  useEffect(() => {
+    if (!insulinSheet) return undefined;
+    let live = true;
+    (async () => {
+      try {
+        const user = await getCachedUser();
+        if (!user?.id) return;
+        const since = new Date(Date.now() - SITE_HISTORY_DAYS * 86400000); // the same one-year window as the site reads
+        const logs = getLogsSince(user.id, since.toISOString()) || [];
+        if (live) setInsulinSiteLogs(logs);
+      } catch { /* the line is a convenience: without it the map still works */ }
+    })();
+    return () => { live = false; };
+  }, [insulinSheet]);
   const [glucoseOpen, setGlucoseOpen] = useState(false);
   useEffect(() => {
     const f = route.params?.insulinSheet;
@@ -2920,6 +2936,7 @@ export default function TodayScreen() {
         preselect={insulinSheet ? insulinSheet.preselect : null}
         nameOf={insName}
         glucoseUnit={glucoseUnit}
+        siteLogs={insulinSiteLogs}
         onSave={saveInsulinDose}
         onClose={() => setInsulinSheet(null)}
       />
