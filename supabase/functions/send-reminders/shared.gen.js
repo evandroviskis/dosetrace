@@ -1758,10 +1758,17 @@ function bySlotPriority(nowMs) { return (a, b) => slotTier(a, nowMs) - slotTier(
 // SR-4 (docs/specs/server-reminders.md): wholeSlots (iPhone) orders by slot — each slot's reminder then
 // its +5/+10 repeats — so a share (a prefix of this list) always holds whole slots and the moment up to
 // which this phone planned is exact (the server takes over from the first slot left out).
+// THE reminder times of a protocol (doseSlots, reminderProtocolCount and the Reminder check all read it): an
+// insulin whose "Lembrete neste horário" is off (insulin_no_reminder = 1) has none, like an as-needed rapid
+// with no habitual time.
+function protocolReminderTimes(protocol) {
+  if (!protocol) return [];
+  return isInsulinProtocol(protocol) && Number(protocol.insulin_no_reminder) === 1 ? [] : reminderTimes(protocol.reminder_time);
+}
 function doseSlots({ protocol, now = new Date(), windowDays = 10, handledToday = new Set(), persistent = false, followupDelays = [5, 10], snoozedSlots = new Set(), wholeSlots = false }) {
   const todayKey = ymd(now);
   // Insulin diary (picture 3b): a habitual time with "Lembrete neste horário" off has no reminder.
-  const times = isInsulinProtocol(protocol) && Number(protocol.insulin_no_reminder) === 1 ? [] : reminderTimes(protocol.reminder_time);
+  const times = protocolReminderTimes(protocol);
   const out = [];
   for (const dayKey of dueDateKeys(protocol, todayKey, windowDays)) {
     for (let ti = 0; ti < times.length; ti++) {
@@ -2021,10 +2028,10 @@ function insulinReminder({ protocol, t, showNames }) {
 // The protocols the reminder budget is shared by (doseBudget protocolCount): every active protocol, except
 // an insulin without a dose time (a rapid "Sem horário fixo" has no reminder, so it takes no share of the 64).
 function reminderProtocolCount(protocols) {
-  return (protocols || []).filter((p) => p && !(isInsulinProtocol(p) && (reminderTimes(p.reminder_time).length === 0 || Number(p.insulin_no_reminder) === 1))).length;
+  return (protocols || []).filter((p) => p && !(isInsulinProtocol(p) && protocolReminderTimes(p).length === 0)).length;
 }
 
-module.exports = { insulinReminder, reminderProtocolCount, notifData, handOverSlots, windowEndSlot, windowEndMove, IOS_EXPIRY_CAP, capExpiryAlerts, IOS_PENDING_CAP, IOS_OTHER_RESERVED, iosOtherPending, doseSlots, allocateSoonest, fireAtOf, withFireMs, nextScheduled, trimToCap, snoozeKindOff, syncEventNeedsResync, handledSlotIndexes, androidChannelRequest, doseBudget, orphanDoseIds, vialExpiryPlan, EXPIRY_LEAD_DAYS, notifTapTarget, vialLowToSend, reminderTimes, ymd, parseYmd, addDays, dayDiff, dueDateKeys, morningSummaryPlan, foodNudgeDays, remindersForAccess, foodReminderDay, foodTapParams, foodChatIntent, responseKey, snoozeFireAt, snoozeId, parseDoseId, slotReminderIds, pruneSnoozes, MAX_SNOOZES };
+module.exports = { protocolReminderTimes, insulinReminder, reminderProtocolCount, notifData, handOverSlots, windowEndSlot, windowEndMove, IOS_EXPIRY_CAP, capExpiryAlerts, IOS_PENDING_CAP, IOS_OTHER_RESERVED, iosOtherPending, doseSlots, allocateSoonest, fireAtOf, withFireMs, nextScheduled, trimToCap, snoozeKindOff, syncEventNeedsResync, handledSlotIndexes, androidChannelRequest, doseBudget, orphanDoseIds, vialExpiryPlan, EXPIRY_LEAD_DAYS, notifTapTarget, vialLowToSend, reminderTimes, ymd, parseYmd, addDays, dayDiff, dueDateKeys, morningSummaryPlan, foodNudgeDays, remindersForAccess, foodReminderDay, foodTapParams, foodChatIntent, responseKey, snoozeFireAt, snoozeId, parseDoseId, slotReminderIds, pruneSnoozes, MAX_SNOOZES };
 
   },
   "notificationText": function (module, exports, require) {

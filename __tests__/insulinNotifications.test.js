@@ -102,3 +102,19 @@ test('picture 3b: a habitual time with "Lembrete neste horário" off has no remi
   assert.equal(P.reminderProtocolCount([quiet, lantus]), 1);
   assert.match(read('supabase/functions/send-reminders/index.ts'), /is_insulin, insulin_no_reminder/);
 });
+
+test('review fix 2: ONE helper of reminder times - an insulin with its reminder off or no time owes nothing (Reminder check never blocks on it)', () => {
+  const NP = require('../lib/notificationPlan');
+  const RH = require('../lib/reminderHealth');
+  const off = { id: 3, is_insulin: 1, insulin_kind: 'basal', reminder_time: '07:30', insulin_no_reminder: 1, active: 1, start_date: '2026-12-01', interval_days: 1 };
+  const asNeeded = { id: 4, is_insulin: 1, insulin_kind: 'rapid', reminder_time: '', active: 1, start_date: '2026-12-01', interval_days: 1 };
+  const timed = { id: 5, is_insulin: 1, insulin_kind: 'basal', reminder_time: '07:30', active: 1, start_date: '2026-12-01', interval_days: 1 };
+  const now = new Date(2026, 11, 12, 6, 0);
+  assert.deepEqual(NP.protocolReminderTimes(off), []);
+  assert.equal(NP.protocolReminderTimes(timed).length, 1);
+  assert.equal(NP.doseSlots({ protocol: off, now }).length, 0);
+  assert.equal(RH.dueInWindow([off, asNeeded], now), 0, 'nothing owed, so no false block');
+  assert.deepEqual(Object.keys(RH.duePerProtocol([off, asNeeded, timed], now)), ['5']);
+  assert.ok(RH.dueInWindow([timed], now) > 0);
+  assert.equal(NP.reminderProtocolCount([off, asNeeded, timed]), 1);
+});
