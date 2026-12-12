@@ -28,7 +28,7 @@ test('the row\'s second line names each dose\'s site after meal and note; the de
   const r = row({ doses: [dose({ site: 'abdomen_ll' }), dose({ id: 2, name: 'Humalog', units: 5 })] });
   assert.equal(V.subLineOf(r, describe), 'Dinner · Lantus: Abdomen, lower left');
   assert.equal(V.subLineOf(row()), 'Dinner', 'no site: unchanged');
-  assert.ok(V.deleteLines(r, t, 'en', describe).includes('Site · Lantus: Abdomen, lower left'));
+  assert.deepEqual(V.deleteLines(r, t, 'en', describe).slice(0, 2), ['Lantus 12 U · Abdomen, lower left', 'Humalog 5 U'], 'the delete list puts each dose\'s site on its own line');
 });
 
 test('the edit draft starts from the stored site and planEdit hands it back (null clears it)', () => {
