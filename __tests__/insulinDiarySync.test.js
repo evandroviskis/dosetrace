@@ -311,6 +311,18 @@ test('DI-30: the migration file — owner-only RLS, updated_at trigger, device g
   assert.match(read('supabase/functions/delete-user/index.ts'), /'diary_entries'/);
 });
 
+test('DI-30: the migration cannot be applied out of order (guard on protocols.copper_form and public.account_profile, before any change)', () => {
+  const sql = read('supabase/migrations/20261211000000_insulin_diary.sql');
+  const guard = sql.indexOf('copper_form') > -1 ? sql.indexOf("column_name = 'copper_form'") : -1;
+  assert.ok(guard > -1, 'checks protocols.copper_form');
+  assert.match(sql, /to_regclass\('public\.account_profile'\) is null/);
+  assert.match(sql, /raise exception 'insulin_diary: apply 20261124000200_protocol_copper\.sql first/);
+  assert.match(sql, /raise exception 'insulin_diary: apply 20261124000100_account_profile\.sql first/);
+  const firstChange = sql.indexOf('alter table public.protocols add column if not exists is_insulin');
+  assert.ok(guard < firstChange, 'the guard runs before the first change');
+  assert.ok(sql.indexOf('begin;') < guard, 'inside the transaction');
+});
+
 test('DI-30: an insulin restarted stays an insulin of the same kind (restart carryover list)', () => {
   const src = read('lib/protocolEnd.js');
   assert.match(src, /'is_insulin', 'insulin_kind', \/\/ insulin diary/);

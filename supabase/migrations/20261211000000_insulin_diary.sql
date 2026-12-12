@@ -46,6 +46,22 @@
 
 begin;
 
+-- 0. Order guard: sections 3 and 4 copy bodies that exist only after 20261124000100_account_profile.sql
+--    (public.account_profile) and 20261124000200_protocol_copper.sql (protocols.copper_form, ghk_cu_mg).
+--    Applied before them, this file would break the purge trigger (new.copper_form) and the device guard.
+--    Stops the whole transaction with a clear message, so nothing is changed.
+do $
+begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'protocols' and column_name = 'copper_form') then
+    raise exception 'insulin_diary: apply 20261124000200_protocol_copper.sql first (protocols.copper_form is missing)';
+  end if;
+  if to_regclass('public.account_profile') is null then
+    raise exception 'insulin_diary: apply 20261124000100_account_profile.sql first (public.account_profile is missing)';
+  end if;
+end
+$;
+
 -- 1. protocols.is_insulin (1 = an insulin of the diary; NULL = not an insulin) and protocols.insulin_kind
 --    (basal · rapid · premix · other; NULL when not an insulin). Covered by the existing protocols policies
 --    ((select auth.uid()) = user_id, 20261103120000). A smallint, not a boolean: the phone stores 1 / NULL.
