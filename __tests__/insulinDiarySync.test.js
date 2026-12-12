@@ -251,6 +251,47 @@ test('DI-26: editing a row keeps the typed units, adds an entry when glucose is 
   assert.equal(cloud.rows('dose_logs', U)[0].diary_entry_id, cloud.rows('diary_entries', U)[0].id);
 });
 
+test('DI-26: an old dose of a protocol switched to insulin shows its own unit; an edit changes only the doses whose amount changed', () => {
+  const db = H.makeDb();
+  const hum = insulinProtocol(db);
+  const t0 = Date.parse('2026-12-11T10:42:00Z');
+  const at = new Date(t0).toISOString();
+  // A mg dose logged before the protocol became an insulin, and an untouched IU dose.
+  db.runSync(`INSERT INTO dose_logs (user_id, protocol_id, outcome, logged_at, updated_at, sync_status, dose_amount, dose_unit, dose_edited) VALUES (?, ?, 'Taken', ?, ?, 'synced', 2.5, 'mg', 0)`, [U, hum, '2026-12-01T08:00:00.000Z', 'L']);
+  const first = D.diaryRows({ ...STORE.readDiary(db, U), nameOf: () => 'Humalog' });
+  assert.equal(first[0].doses[0].units, 2.5);
+  assert.equal(first[0].doses[0].unit, 'mg', 'shown with its own unit, never relabelled U');
+  STORE.recordInsulinDose(db, { userId: U, plan: D.planInsulinSave({ picks: [{ protocol: { id: hum }, unitsText: '6', on: true }], nowMs: t0 }), newId, now: t0 });
+  const rows = D.diaryRows({ ...STORE.readDiary(db, U), nameOf: () => 'Humalog' });
+  const old = rows.find((r) => r.doses[0].unit === 'mg');
+  assert.ok(old);
+  // Edit only the time of the old row: its amount and unit stay, it is not marked edited.
+  STORE.editDiaryRow(db, { userId: U, row: old, edits: { atMs: Date.parse('2026-12-01T09:00:00Z'), doses: [{ id: old.doses[0].id, dose_amount: 2.5 }], entry: null }, newId, now: t0 + 1000 });
+  const d = db.getFirstSync('SELECT dose_amount, dose_unit, dose_edited FROM dose_logs WHERE id = ?', [old.doses[0].id]);
+  assert.deepEqual({ ...d }, { dose_amount: 2.5, dose_unit: 'mg', dose_edited: 0 });
+  // Changing the amount turns it into a typed U amount.
+  STORE.editDiaryRow(db, { userId: U, row: old, edits: { doses: [{ id: old.doses[0].id, dose_amount: 3 }], entry: null }, newId, now: t0 + 2000 });
+  const d2 = db.getFirstSync('SELECT dose_amount, dose_unit, dose_edited FROM dose_logs WHERE id = ?', [old.doses[0].id]);
+  assert.deepEqual({ ...d2 }, { dose_amount: 3, dose_unit: 'U', dose_edited: 1 });
+});
+
+test('DI-26: in a row of two insulins, editing one amount leaves the other dose untouched (not pending, not edited)', () => {
+  const db = H.makeDb();
+  const a = insulinProtocol(db, { name: 'Humalog' });
+  const b = insulinProtocol(db, { name: 'Lantus', compound_id: 'rtu_insulin_glargine' });
+  const t0 = Date.parse('2026-12-11T10:42:00Z');
+  STORE.recordInsulinDose(db, { userId: U, plan: D.planInsulinSave({ picks: [{ protocol: { id: a }, unitsText: '6', on: true }, { protocol: { id: b }, unitsText: '20', on: true }], nowMs: t0 }), newId, now: t0 });
+  db.runSync(`UPDATE dose_logs SET sync_status = 'synced'`);
+  const [row] = D.diaryRows({ ...STORE.readDiary(db, U), nameOf: (id) => (id === a ? 'Humalog' : 'Lantus') });
+  const humDose = row.doses.find((x) => x.protocolId === a);
+  const lanDose = row.doses.find((x) => x.protocolId === b);
+  STORE.editDiaryRow(db, { userId: U, row, edits: { doses: [{ id: humDose.id, dose_amount: 7 }, { id: lanDose.id, dose_amount: 20 }], entry: null }, newId, now: t0 + 1000 });
+  const lan = db.getFirstSync('SELECT dose_edited, sync_status FROM dose_logs WHERE id = ?', [lanDose.id]);
+  assert.equal(lan.sync_status, 'synced');
+  assert.ok(!lan.dose_edited);
+  assert.equal(db.getFirstSync('SELECT dose_edited FROM dose_logs WHERE id = ?', [humDose.id]).dose_edited, 1);
+});
+
 test('DI-30: a protocol tombstone (Delete forever) carries no insulin content', () => {
   const src = read('lib/syncCore.js');
   assert.match(src, /delete payload\.is_insulin; delete payload\.insulin_kind;/);
@@ -309,6 +350,32 @@ test('DI-30: the migration file — owner-only RLS, updated_at trigger, device g
   assert.match(sql, /new\.copper_form := null;/, 'keeps the copper blanks of the newest purge body');
   for (const re of [/add column if not exists is_insulin/, /add column if not exists insulin_kind/, /add column if not exists diary_entry_id/, /drop policy if exists/, /drop trigger if exists/]) assert.match(sql, re);
   assert.match(read('supabase/functions/delete-user/index.ts'), /'diary_entries'/);
+});
+
+test('DI-19: an entry whose cloud id was replaced by the reinsert fallback keeps its doses linked (they follow the new id and go up)', async () => {
+  const { db, cloud } = await readyPhone();
+  const hum = insulinProtocol(db);
+  const t0 = Date.parse('2026-12-11T10:42:00Z');
+  const saved = STORE.recordInsulinDose(db, { userId: U, plan: D.planInsulinSave({ picks: [{ protocol: { id: hum }, unitsText: '6', on: true }], nowMs: t0, glucoseText: '112', glucoseUnit: 'mg/dL' }), newId, now: t0 });
+  await core.pushPending(db, cloud, U);
+  const oldCid = saved.entryClientId;
+  assert.ok(oldCid);
+  // The cloud entry vanishes and refuses its old id for good: the push falls back to a new id.
+  const remote = db.getFirstSync('SELECT remote_id FROM diary_entries').remote_id;
+  cloud._store.diary_entries.delete(remote);
+  const refusing = Object.create(cloud);
+  refusing.insert = async (table, p) => (table === 'diary_entries' && p.id === oldCid ? { data: null, error: { code: '23505', message: 'duplicate key' } } : cloud.insert(table, p));
+  db.runSync(`UPDATE diary_entries SET sync_status = 'pending', updated_at = 'L9'`);
+  for (let i = 0; i < 4; i++) await core.pushPending(db, refusing, U);
+  const ent = db.getFirstSync('SELECT * FROM diary_entries');
+  assert.ok(ent.remote_id && ent.remote_id !== oldCid, 'the entry got a new cloud id');
+  assert.equal(ent.client_id, ent.remote_id);
+  const dose = db.getFirstSync('SELECT diary_entry_id, sync_status FROM dose_logs');
+  assert.equal(dose.diary_entry_id, ent.client_id, 'the dose points at the entry again');
+  const [row] = D.diaryRows({ ...STORE.readDiary(db, U), nameOf: () => 'Humalog' });
+  assert.equal(row.doses.length, 1, 'the diary still shows the dose inside its entry');
+  await core.pushPending(db, cloud, U);
+  assert.equal(cloud.rows('dose_logs', U)[0].diary_entry_id, ent.remote_id, 'the new link reached the cloud');
 });
 
 test('DI-30: the migration cannot be applied out of order (guard on protocols.copper_form and public.account_profile, before any change)', () => {
