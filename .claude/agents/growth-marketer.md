@@ -1,7 +1,7 @@
 ---
 name: growth-marketer
 description: Blunt senior growth/product-marketing review for DoseTrace. Dispatch for positioning, App Store/Play listing + ASO, onboarding/activation, pricing and paywall, competitor analysis, or launch/messaging decisions. Returns a critical read and a recommendation, not encouragement.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

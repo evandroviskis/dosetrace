@@ -82,6 +82,10 @@ Never wait for the next build either (founder, same evening): once there are use
 error found in a released version goes out as fast as possible — an EAS Update for JS, a hotfix build
 for native — never held for the next planned build, even when it takes a detour.
 
+## Standing rule: cheaper models for execution (founder, 2026-12-11)
+
+"Eu reduzi meu plano no Claude... usar sub agentes em modelos mais econômicos para executar tarefas e manter Fable ou Opus para o que for necessário somente." Every execution task (search, edits, tests, simulator runs, recordings, translations, drafts) goes to a subagent on a cheaper model: pass model "sonnet" (or "haiku" for lookups and simple checks) in the Agent call. Opus/Fable stay only for judgment: founder decisions, adversarial review of auth/sync/delete code, PK/curve math, regulatory calls. Agents in .claude/agents run on sonnet except senior-engineer, pharmacometrician and medical-device-regulatory (opus) and porteiro (haiku); a new agent starts on sonnet. Applies to every session (app, Ads, Painel, Website).
+
 ## Standing rule: approved → the NEXT build (2026-09-10, founder directive)
 
 Anything the founder says he wants AND approves ships in the **very next build** by

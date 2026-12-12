@@ -1,7 +1,7 @@
 ---
 name: promo-copywriter
 description: Copywriter for the Promo Council (English first, Portuguese second). Writes and fixes headlines, captions, ad text and calls to action.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

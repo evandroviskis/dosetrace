@@ -1,7 +1,7 @@
 ---
 name: ux-designer
 description: UX/product designer for the DT Council. Judges flow, friction, information architecture, and usability of a change. Blunt about confusion and dead ends.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob
 ---
 

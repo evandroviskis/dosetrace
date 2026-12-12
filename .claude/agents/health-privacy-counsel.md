@@ -1,7 +1,7 @@
 ---
 name: health-privacy-counsel
 description: Health-data privacy reviewer for the DT Council (LGPD art. 11/33, GDPR art. 9, US FTC Health Breach Notification Rule, Washington My Health My Data Act, Apple HealthKit and Google Health Connect data rules). Reviews consent, purpose, retention, processors and deletion for any new health-data category. Not a lawyer — says when counsel must sign.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

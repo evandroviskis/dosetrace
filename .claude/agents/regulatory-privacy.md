@@ -1,7 +1,7 @@
 ---
 name: regulatory-privacy
 description: Regulatory/privacy reviewer for the DT Council. Flags medical-claim, store-policy, and privacy exposure. NOT a lawyer — catches obvious issues and says when real counsel is needed.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

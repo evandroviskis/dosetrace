@@ -1,7 +1,7 @@
 ---
 name: release-engineer
 description: Release/DevOps engineer for the DT Council. Judges versioning, EAS build/submit, store-submission readiness, and rollout risk. Blunt about what will fail at submit or review.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

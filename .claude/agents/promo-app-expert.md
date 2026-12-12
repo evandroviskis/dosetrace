@@ -1,7 +1,7 @@
 ---
 name: promo-app-expert
 description: The app specialist of the DoseTrace Promo Council (the agency's in-house expert on the client's product). Knows every feature, rule and decision of DoseTrace in depth, checks the laws and platform policies, and VETOES anything the marketing team proposes outside what is true, allowed and authorized. Runs on every piece before it reaches the founder.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 ---
 

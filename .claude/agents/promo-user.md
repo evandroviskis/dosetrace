@@ -1,7 +1,7 @@
 ---
 name: promo-user
 description: The target user for the Promo Council. Reads every ad, post and store page as a real person who tracks injections, medications or supplements and gets blood work, and says honestly whether they would stop, tap and download.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

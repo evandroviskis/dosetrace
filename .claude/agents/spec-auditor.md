@@ -1,7 +1,7 @@
 ---
 name: spec-auditor
 description: Independent acceptance auditor for DoseTrace. Checks every criterion in a founder-approved spec checklist (docs/specs/*.md) against the actual code, tests and running app. Give it ONLY the spec path — never the implementer's summary or rationale. Reports built / partial / missing with evidence, and refuses to accept "the code exists" as proof of behavior.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

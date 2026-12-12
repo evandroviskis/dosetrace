@@ -1,7 +1,7 @@
 ---
 name: promo-paid
 description: Paid acquisition specialist for the Promo Council. Judges Apple Search Ads, Meta, Google App campaigns and TikTok ads for a restricted health category.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

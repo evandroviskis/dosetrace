@@ -1,7 +1,7 @@
 ---
 name: biosignal-scientist
 description: Biosignal data scientist for the DT Council. Says what consumer wearables (heart rate, HRV, skin temperature, SpO2, respiration, sleep, steps) can and cannot measure or infer, with published evidence, so no feature or claim promises more than the science supports.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

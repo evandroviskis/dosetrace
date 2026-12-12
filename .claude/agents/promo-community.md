@@ -1,7 +1,7 @@
 ---
 name: promo-community
 description: Community and organic-reach specialist for the Promo Council. Judges Reddit, forums, Discord, Facebook groups and creator partnerships.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

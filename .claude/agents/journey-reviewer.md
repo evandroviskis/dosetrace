@@ -1,7 +1,7 @@
 ---
 name: journey-reviewer
 description: Real-world user-journey reviewer for DoseTrace. Independently constructs the ordinary user scenarios a spec/diff review misses — especially "what already happened before the user opened this feature?" — and verifies the flow against the actual code/app. Separate-context reviewer; give it product intent + the flow, NOT the implementer's rationale.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

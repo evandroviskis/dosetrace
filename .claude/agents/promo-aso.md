@@ -1,7 +1,7 @@
 ---
 name: promo-aso
 description: App Store / Play listing (ASO) specialist for the Promo Council. Judges keywords, title, subtitle, screenshots and description for discovery and conversion.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

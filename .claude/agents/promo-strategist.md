@@ -1,7 +1,7 @@
 ---
 name: promo-strategist
 description: Growth strategist for the Promo Council. Owns audience, positioning, channel mix, the 30-day plan and the metric. Blunt about what will not move downloads.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

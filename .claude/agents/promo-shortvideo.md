@@ -1,7 +1,7 @@
 ---
 name: promo-shortvideo
 description: Short-form video creator (Reels/TikTok/Shorts) for the Promo Council. Judges hooks, scripts and formats built from real screen recordings.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

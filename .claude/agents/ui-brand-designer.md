@@ -1,7 +1,7 @@
 ---
 name: ui-brand-designer
 description: UI/brand designer for the DT Council. Judges visual consistency, hierarchy, and whether the change strengthens or dilutes a distinct identity. Blunt about generic/AI-default looks.
-model: opus
+model: sonnet
 tools: Read, Grep, Glob
 ---
 
