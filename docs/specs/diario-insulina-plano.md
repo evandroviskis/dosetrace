@@ -116,3 +116,12 @@ Prefix `ins_`, natural writing, pt formal ("Não foi possível…"), no regional
 
 ## 10. Open questions for the founder
 See the "Open questions" block at the end of docs/specs/diario-insulina.md: hub card place, a free account at its limit, site of injection for insulin (recommend off in v1), and whether the "É uma insulina" switch may bypass the free-plan count (the rule is one pure function, so either answer is one line).
+
+## Perguntas da nuvem (sessão na nuvem, 2026-12-12)
+Itens que dependem do senhor. Cada um com opções e a minha recomendação; o resto foi construído.
+1. **Refeição na folha "Concluir dose" (DI-18).** O registro de comida não guarda nome de refeição (só o texto digitado). Construí botões com os tipos de refeição (Café da manhã, Almoço, Jantar, Lanche), opcionais. A) manter os botões (recomendo); B) mostrar o texto da última entrada do registro de comida; C) só nota livre.
+2. **Unidade da glicemia antes de escolher em Ajustes (DI-17).** Hoje começa em mg/dL e muda em Ajustes (só aparece para quem tem insulina). A) manter mg/dL como início (recomendo: Brasil e EUA); B) perguntar a unidade na primeira glicemia.
+3. **"19 nesta semana" no cartão de Meu corpo (DI-24).** Contei os últimos 7 dias, hoje incluído. A) manter (recomendo: o número não zera na segunda-feira); B) semana do calendário.
+4. **Página agrupada "Insulinas" na lista de Protocolos (desenho tela 5).** Nesta sessão cada insulina aparece como um protocolo próprio, com o interruptor "É uma insulina" na sua página; o cartão agrupado não foi feito. A) fazer o cartão agrupado na próxima sessão (recomendo); B) aceitar assim por escrito como desvio.
+5. **"É uma insulina?" no assistente de protocolo e no onboarding (DI-9).** Hoje aparece no formulário (Pronto para uso e Pó para diluir). A) só no formulário na v1 (recomendo: o assistente já monta dose e frasco); B) levar também ao assistente e ao onboarding.
+6. **DI-36 (local da aplicação).** O desenho foi aprovado depois do handoff (painel 82349ef9 A). A) construir na próxima sessão (recomendo); B) deixar para depois da consulta regulatória.
