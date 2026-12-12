@@ -76,3 +76,20 @@ test('theme tokens only, no emoji on the page', () => {
   assert.doesNotMatch(p, /#[0-9a-fA-F]{3,8}\b|'(white|black)'|rgba?\(/);
   assert.doesNotMatch(p, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
 });
+
+test('iOS walk 6: the End title of one insulin is the question every End title is', () => {
+  const ps = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'screens/ProtocolsScreen.js'), 'utf8');
+  const fn = ps.slice(ps.indexOf('function askEndInsulin(p) {'), ps.indexOf('function endFromNewVialWindow'));
+  assert.match(fn, /title: t\('end_protocol_confirm_title'\)\.replace\('\{name\}', nm\)/);
+  assert.match(ps, /<WholeWordText style=\{s\.insPgEnd\}>\{t\('ins_end_one'\)/, 'the page button keeps its plain label');
+});
+
+test('iOS walk 8: the Insulins page title and the diary title share the inset of the section labels (the design gives both 3 px)', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const ps = fs.readFileSync(path.join(__dirname, '..', 'screens/ProtocolsScreen.js'), 'utf8');
+  const lab = ps.match(/insPgLabel: \{[^}]*paddingHorizontal: (\d+)/)[1];
+  assert.match(ps, new RegExp(`insPgTitle: \\{[^}]*paddingHorizontal: ${lab}`));
+  const sec = fs.readFileSync(path.join(__dirname, '..', 'screens/components/InsulinDiarySection.js'), 'utf8');
+  const day = sec.match(/dayHead: \{[^}]*marginLeft: (\d+)/)[1];
+  assert.match(sec, new RegExp(`  title: \\{[^}]*marginLeft: ${day}`));
+});

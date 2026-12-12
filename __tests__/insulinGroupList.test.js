@@ -51,3 +51,11 @@ test('theme tokens only, no emoji in the group card', () => {
   assert.doesNotMatch(g, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
   assert.match(g, /FeatureIcon name="droplet"/);
 });
+
+test('iOS walk 7: the Protocols hub counts the insulin group as one item (the same count the free plan uses)', () => {
+  const ps = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'screens/ProtocolsScreen.js'), 'utf8');
+  assert.match(ps, /<WholeWordText style=\{s\.heroNum\}>\{freeLimitCount\(protocols\)\}<\/WholeWordText>/);
+  assert.match(ps, /import \{[^}]*freeLimitCount[^}]*\} from '\.\.\/lib\/insulinDiary'/);
+  const { freeLimitCount } = require('../lib/insulinDiary');
+  assert.equal(freeLimitCount([{ is_insulin: 1, active: 1 }, { is_insulin: 1, active: 1 }, { active: 1 }]), 2);
+});

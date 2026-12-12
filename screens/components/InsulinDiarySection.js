@@ -144,7 +144,7 @@ const makeStyles = (c) => StyleSheet.create({
   scroll: { flex: 1 },
   body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 40, gap: 6, width: '100%', maxWidth: 560, alignSelf: 'center' },
   titleRow: { gap: 10, marginBottom: 6 },
-  title: { fontSize: 28, fontWeight: '700', color: c.ink, lineHeight: 34, letterSpacing: -0.3 },
+  title: { fontSize: 28, fontWeight: '700', color: c.ink, lineHeight: 34, letterSpacing: -0.3, marginLeft: 4 },
   sheetBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36 },
   sheetBtnText: { fontSize: 15, color: c.ink, fontWeight: '600' },
   dayHead: { fontSize: 13, fontWeight: '600', color: c.ink2, marginTop: 14, marginBottom: 6, marginLeft: 4 },

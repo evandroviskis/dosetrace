@@ -25,7 +25,7 @@ import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
-import { freeLimitBlocks, switchOffBlocks, hasActiveInsulin, activeInsulinKeys, skipActiveInsulins, needsInsulinQuestion } from '../lib/insulinDiary';
+import { freeLimitBlocks, freeLimitCount, switchOffBlocks, hasActiveInsulin, activeInsulinKeys, skipActiveInsulins, needsInsulinQuestion } from '../lib/insulinDiary';
 import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
@@ -2680,7 +2680,7 @@ export default function ProtocolsScreen() {
   function askEndInsulin(p) {
     const nm = protocolDisplayName(p, t);
     setScreenSheet({
-      title: t('ins_end_one').replace('{name}', nm),
+      title: t('end_protocol_confirm_title').replace('{name}', nm),
       body: t('ins_end_one_body').replace('{name}', nm),
       buttons: [
         { label: t('cancel'), kind: 'secondary' },
@@ -3540,7 +3540,7 @@ export default function ProtocolsScreen() {
                   <RowChevron color={colors.tick} />
                 </View>
                 <View style={s.heroBig}>
-                  <WholeWordText style={s.heroNum}>{protocols.length}</WholeWordText>
+                  <WholeWordText style={s.heroNum}>{freeLimitCount(protocols)}</WholeWordText>
                   <WholeWordText style={s.heroUnit}>{t('protocols_active')}</WholeWordText>
                 </View>
                 <View style={s.heroNames}>
@@ -4796,7 +4796,7 @@ const protocolsGraduated = (c) => ({
   insGroupText: { flex: 1, gap: 2 },
   insGroupTitleFlex: { flex: 1 },
   insPg: { gap: 12 },
-  insPgTitle: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink },
+  insPgTitle: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink, paddingHorizontal: 4 },
   insPgLabel: { fontSize: 13, fontWeight: '600', color: c.ink2, paddingHorizontal: 4 },
   insPgEnd: { flex: 1, fontSize: 16, fontWeight: '600', color: c.risk },
   insGroupAdd: { fontSize: 15, fontWeight: '600', color: c.ink },
