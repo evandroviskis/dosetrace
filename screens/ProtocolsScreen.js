@@ -2546,6 +2546,17 @@ export default function ProtocolsScreen() {
   // the insulin screens open once it is gone (two full-screen modals never stack).
   const [insulinFlow, setInsulinFlow] = useState(null); // { start } while open
   const [insulinNo, setInsulinNo] = useState(null); // the typed name answered "Não" (the question goes away)
+  // Android walk 4: the suggestion row and the "É uma insulina?" question sit under the name field; when either
+  // appears (the keyboard is up) the window scrolls so the name field and what follows it stay above the keyboard.
+  const nameBlockY = useRef(0);
+  const insQShown = !editingId && (type === 'rtu' || type === 'recon') && !!name && insulinNo !== name
+    && needsInsulinQuestion({ compoundId, name }, { isKnownName: isKnownCompoundName });
+  const suggShown = showSuggestions && searchQuery.trim().length >= 2;
+  useEffect(() => {
+    if (!showModal || !(insQShown || suggShown)) return;
+    const id = setTimeout(() => { if (modalScrollRef.current && modalScrollRef.current.scrollTo) modalScrollRef.current.scrollTo({ y: Math.max(0, nameBlockY.current - 8), animated: true }); }, 60);
+    return () => clearTimeout(id);
+  }, [insQShown, suggShown, showModal]);
   // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
   // the three kinds); off: the flag and kind are cleared (NULL, so the cloud and another phone get it).
   // Nothing else changes: every dose, reminder and note stays; nothing is deleted.
@@ -3733,7 +3744,7 @@ export default function ProtocolsScreen() {
                       return (
                         <TouchableOpacity
                           key={typeOpt.val}
-                          style={[s.tile, on && s.tileOn]}
+                          style={[s.tile, !editingId && s.tileWide, on && s.tileOn]}
                           onPress={() => {
                             if (typeOpt.val === 'insulin') { openInsulinFlow(null); return; }
                             // DI-8: at the free limit with the diary open, only the Insulina card goes on.
@@ -3758,6 +3769,7 @@ export default function ProtocolsScreen() {
                   </View>
                 </Fld>
 
+                <View onLayout={(e) => { nameBlockY.current = e.nativeEvent.layout.y; }}>
                 <Fld s={s} label={t('protocols_compound_name')}>
                   {compoundId && BLEND_IDS.includes(compoundId) && (
                     <WholeWordText style={s.footC2}>{t('blend_curve_note')}</WholeWordText>
@@ -3827,6 +3839,7 @@ export default function ProtocolsScreen() {
                     );
                   })()}
                 </Fld>
+                </View>
 
                 {name && !compoundId ? (
                   <WholeWordText style={[s.footAttn, s.flush]}>{t('protocols_custom_hint')}</WholeWordText>
@@ -4799,7 +4812,9 @@ const protocolsGraduated = (c) => ({
   insQHint: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   bodyC2: { fontSize: 17, color: c.ink2 },
   bodyInk: { fontSize: 17, color: c.ink },
-  tiles: { flexDirection: 'row', gap: 8 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Four cards (new protocol: the insulin card is the 4th) go 2 x 2 so no word ever breaks, in any language.
+  tileWide: { flexBasis: '47%' },
   tile: { flex: 1, backgroundColor: c.raised, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 14, alignItems: 'center', gap: 4, borderWidth: 1, borderColor: c.line },
   tileOn: { borderWidth: 2, borderColor: c.ink, paddingHorizontal: 9, paddingVertical: 13 },
   tileLabel: { fontSize: 15, fontWeight: '600', color: c.ink2, textAlign: 'center' },
