@@ -34,7 +34,7 @@ test('UP-20: Today asks after "Ainda está usando?" (no protocol question left),
   const busy = sliceBlock(TODAY, 'function todayPopupBusy(');
   assert.match(busy, /teamSheetOpenRef\.current/, 'the team message sheet');
   assert.match(busy, /unrecOpenRef\.current/, 'other popups wait for the queue');
-  assert.match(sliceBlock(TODAY, 'async function openNextQuestion('), /unrecOpenRef\.current\) return;/);
+  assert.match(sliceBlock(TODAY, 'async function openNextQuestion('), /unrecOpenRef\.current( \|\| insulinPopupRef\.current)?\) return;/);
   const ask = sliceBlock(TODAY, 'async function askUnrecordedToday(');
   assert.match(ask, /todayMayAsk\(st, \{ dayKey, newestMs \}\)/, 'once a day, three "Agora não"');
   assert.match(ask, /afterShown\(st, \{ dayKey, newestMs \}\)/);

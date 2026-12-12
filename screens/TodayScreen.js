@@ -234,6 +234,15 @@ export default function TodayScreen() {
     return () => { live = false; };
   }, [insulinSheet]);
   const [glucoseOpen, setGlucoseOpen] = useState(false);
+  // The insulin sheets are Today popups: no other Today question opens over one (a second Modal over a presenting
+  // or closing one is never shown by iOS yet stays "open", and Today stops answering); they resume when it closes.
+  const insulinPopupRef = useRef(false);
+  useEffect(() => {
+    const was = insulinPopupRef.current;
+    insulinPopupRef.current = !!insulinSheet || glucoseOpen;
+    const open = insulinPopupRef.current;
+    if (was && !open) setTimeout(() => openNextQuestion(), 450);
+  }, [insulinSheet, glucoseOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const f = route.params?.insulinSheet;
     if (!f) return;
@@ -783,7 +792,7 @@ export default function TodayScreen() {
       // One modal at a time: a site question goes first; this prompt comes after it (openNextQuestion).
       // BK-20: nor over the embedded Dose log's site editor; DV-202: nor over any other Today popup.
       if (bodyMapOpenRef.current || siteQueueRef.current.length || logPopupOpenRef.current
-        || vialPromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current) return;
+        || vialPromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
       if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (asked on a later open)
       if (inactivePromptOpenRef.current) return;
       inactivePromptOpenRef.current = true;
@@ -1350,7 +1359,7 @@ export default function TodayScreen() {
 
   // A popup of Today's own is open (or the vial prompt is about to open).
   function todayPopupBusy() {
-    return teamSheetOpenRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current;
+    return teamSheetOpenRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current;
   }
 
   // A-163 TM-13/TM-15: what the team message sheet waits for — any of Today's popups, a site
@@ -1378,7 +1387,7 @@ export default function TodayScreen() {
     // BK-20: one popup at a time across both pages — also not over the embedded Dose log's
     // site editor; the question waits and opens when that editor closes.
     if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (it closes, then the question opens)
-    if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current) return;
+    if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
     const q = siteQueueRef.current.shift();
     // No site question waits: the embedded Log's editor, else the next protocol question (A-121
     // SG-22 / SG-29: one at a time, after any other popup has closed; the check guards itself).
