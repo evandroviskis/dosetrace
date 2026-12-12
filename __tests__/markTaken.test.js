@@ -77,7 +77,7 @@ test('FX-7: the notification action marks taken through recordDoseTaken (behavio
   const deps = {
     parseDoseId: () => ({ protocolId: 2, dayKey: null, ti: 0 }),
     getProtocolById: () => ({ id: 2, type: 'oral', name: 'Zinc' }),
-    needsSiteQuestion: () => false,
+    needsSiteQuestion: () => false, insulinReminder: () => null, isInsulinProtocol: () => false, reminderProtocolCount: (l) => (l || []).length, /* insulin diary (DI-23) */
     notificationTakeTarget: MT.notificationTakeTarget,
     recordDoseTaken: (id, o) => { calls.push(['record', id, o]); return { logId: 9, dayKey: 'x', protocol: { name: 'Zinc', type: 'oral' } }; },
     notifyNothingLogged: async () => calls.push(['nothing']),

@@ -50,7 +50,8 @@ test('A-134 (4): the Reminder check names the next reminder\'s protocol with the
 test('A-134 (4): the reminders themselves use the display name (dose title, vial low, morning summary)', () => {
   const lib = read('lib/notifications.js');
   assert.match(lib, /import \{ protocolDisplayName \} from '\.\/protocolName';/);
-  assert.match(lib, /const title = showNames \? protocolDisplayName\(protocol, t\) : t\('notif_dose_title_private'\);/);
+  // Insulin diary DI-23: an insulin's own reminder text (lib/notificationPlan insulinReminder) comes first.
+  assert.match(lib, /const title = ins \? ins\.title : \(showNames \? protocolDisplayName\(protocol, t\) : t\('notif_dose_title_private'\)\);/);
   assert.doesNotMatch(lib, /showNames \? protocol\.name/);
   assert.match(lib, /protocolNames\[p\.id\] = protocolDisplayName\(p, t\);/);
   assert.match(lib, /morningSummaryPlan\(protocols\.map\(\(p\) => \(\{ \.\.\.p, name: protocolDisplayName\(p, t\) \}\)\), todayKey/);

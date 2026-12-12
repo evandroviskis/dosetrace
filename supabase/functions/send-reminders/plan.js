@@ -184,10 +184,12 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
       const handled = {};
       for (const day of [yesterdayKey, todayKey]) handled[day] = P.handledSlotIndexes({ reminderTime: p.reminder_time, logs: wallLogs, protocolId: p.id, dayKey: day });
       owned.push({ p, until, handled });
-      const inj = SQ.needsSiteQuestion(p.type);
-      const category = ((p.interval_days || 1) > 1 ? 'dose-reminder-long' : 'dose-reminder') + (inj ? '-inj' : '');
+      // DI-23 / DI-23a (insulin diary): an insulin reminder has no dose or units and only opens its dose sheet.
+      const ins = P.insulinReminder({ protocol: p, t, showNames });
+      const inj = !ins && SQ.needsSiteQuestion(p.type, p);
+      const category = ins ? ins.category : ((p.interval_days || 1) > 1 ? 'dose-reminder-long' : 'dose-reminder') + (inj ? '-inj' : '');
       const doseVars = { dose: p.dose ? LF.decimalText(Number(p.dose), lang) : '', unit: p.dose_unit ? LF.unitText(p.dose_unit, lang) : '' };
-      const title = showNames ? PN.protocolDisplayName(p, t) : t('notif_dose_title_private');
+      const title = ins ? ins.title : (showNames ? PN.protocolDisplayName(p, t) : t('notif_dose_title_private'));
       for (const s of slots) {
         if (handled[s.dayKey].has(s.ti)) continue; // Taken / Skipped (A-141 (6))
         const slotAt = instantOf(s.slotMs, tz);
@@ -196,13 +198,13 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
         const momentMs = main ? slotAt : slotAt + TX.FOLLOWUP_DELAYS[s.fi] * MIN;
         const suffix = main ? '' : `-f${s.fi}`;
         const data = local != null
-          ? { type: main ? 'dose_reminder' : 'dose_followup', protocolId: local, dayKey: s.dayKey, ti: s.ti, slotMs: slotAt, inj, origId: `dose-${local}-${s.dayKey}-t${s.ti}${suffix}`, server: 1 }
-          : { type: main ? 'dose_reminder' : 'dose_followup', dayKey: s.dayKey, ti: s.ti, slotMs: slotAt, server: 1 }; // no local id: a plain tap opens Today
+          ? { type: main ? 'dose_reminder' : 'dose_followup', protocolId: local, dayKey: s.dayKey, ti: s.ti, slotMs: slotAt, inj, ...(ins && { insulin: 1 }), origId: `dose-${local}-${s.dayKey}-t${s.ti}${suffix}`, server: 1 }
+          : { type: main ? 'dose_reminder' : 'dose_followup', dayKey: s.dayKey, ti: s.ti, slotMs: slotAt, ...(ins && { insulin: 1 }), server: 1 }; // no local id: a plain tap opens Today
         out.push({
           key: `${h}:dose:${p.id}:${s.dayKey}:t${s.ti}:${main ? 'm' : `f${s.fi}`}`,
           group: `${p.id}:${s.dayKey}:t${s.ti}`,
           kind: main ? 'dose' : 'followup', protocolId: p.id, momentMs, expiresMs: slotAt + DOSE_EXPIRY_MS,
-          title, body: TX.fill(t(main ? 'notif_dose_body' : 'notif_followup_body'), doseVars), data,
+          title, body: ins ? ins.body : TX.fill(t(main ? 'notif_dose_body' : 'notif_followup_body'), doseVars), data,
           categoryId: local != null ? category : null,
         });
       }

@@ -108,8 +108,15 @@ Deno.serve(async (_req) => {
     const { data: prefRows, error: prefErr } = await admin.rpc('reminder_prefs', { p_users: ids });
     if (prefErr) throw prefErr;
     const prefs = new Map<string, Row>((prefRows || []).map((r: Row) => [r.user_id, r]));
-    const protocols = await readIn(admin, 'protocols', 'id, user_id, name, compound_id, type, dose, dose_unit, reminder_time, interval_days, schedule_total, start_date, created_at, active, deleted_at, ended_at',
-      ids, (q) => q.eq('active', true).is('deleted_at', null).is('purged_at', null)); // SR-6: ended / deleted / purged get nothing
+    // Insulin diary (DI-23): is_insulin, when the cloud has it. Before migration 20261211000000 the column is
+    // unknown (42703 / PGRST204): the read is retried without it, so every other reminder still goes out (a
+    // catalog insulin is still known by its compound id, lib/notificationPlan insulinReminder).
+    const protocolCols = 'id, user_id, name, compound_id, type, dose, dose_unit, reminder_time, interval_days, schedule_total, start_date, created_at, active, deleted_at, ended_at';
+    const protocolColsWithoutInsulin = protocolCols;
+    const activeOnly = (q: Row) => q.eq('active', true).is('deleted_at', null).is('purged_at', null); // SR-6: ended / deleted / purged get nothing
+    let protocols: Row[];
+    try { protocols = await readIn(admin, 'protocols', protocolCols + ', is_insulin', ids, activeOnly); }
+    catch { protocols = await readIn(admin, 'protocols', protocolColsWithoutInsulin, ids, activeOnly); }
     const logs = await readIn(admin, 'dose_logs', 'user_id, protocol_id, logged_at, outcome', ids, (q) => q.gte('logged_at', new Date(nowMs - 3 * DAY).toISOString()));
     const open = new Map((await readIn(admin, 'reality_check_open', 'user_id, start_date', ids, (q) => q.is('stopped_at', null))).map((r) => [r.user_id, r.start_date]));
     const foodIds = ids.filter((u) => open.has(u) && prefs.get(u)?.food_reminders !== false);

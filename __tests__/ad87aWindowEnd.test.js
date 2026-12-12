@@ -83,7 +83,7 @@ function scheduler({ silent = false, showNames = true, lang = 'en', os = 'ios' }
     Date: FakeDate, Platform: { OS: os }, getActiveProtocols: () => [{ id: 1 }], doseBudget: plan.doseBudget, getNotifications: () => N,
     getT: async () => tOf(lang), isPersistentEnabled: async () => true, fill,
     decimalText: (v, l) => (l === 'en' ? String(v) : String(v).replace('.', ',')), unitText: String, ymd: plan.ymd, handledSlotIndexes: plan.handledSlotIndexes, getTodayLogs: () => [],
-    showNamesInNotifications: async () => showNames, protocolDisplayName: () => 'Tirzepatide', needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
+    showNamesInNotifications: async () => showNames, protocolDisplayName: () => 'Tirzepatide', needsSiteQuestion: () => false, insulinReminder: () => null, isInsulinProtocol: () => false, reminderProtocolCount: (l) => (l || []).length, /* insulin diary (DI-23) */ FOLLOWUP_DELAYS: [5, 10],
     doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), scheduleReq,
   });
   return { added, fn };
@@ -138,7 +138,7 @@ function resync(os, { covered = false } = {}) {
     planBound: () => {}, windowBoundMs: () => 0, serverCoversNow: async () => covered, // SR-17
     getNotifications: () => ({ async getAllScheduledNotificationsAsync() { return []; }, async cancelScheduledNotificationAsync() {} }),
     orphanDoseIds: plan.orphanDoseIds, cancelAllDoseReminders: async () => {}, capExpiryAlerts: plan.capExpiryAlerts, vialExpiryPlan: plan.vialExpiryPlan, getActiveVials: () => [],
-    Platform: { OS: os }, iosOtherPendingNow: async () => 10, doseBudget: plan.doseBudget,
+    Platform: { OS: os }, iosOtherPendingNow: async () => 10, doseBudget: plan.doseBudget, reminderProtocolCount: plan.reminderProtocolCount, // insulin diary
     iosDoseShares: async () => ({ counts: { 1: 10, 2: 10 }, untilMs: null, windowEnd: { id: 'dose-2-2026-10-29-t0', protocolId: '2', fireMs: 1 } }),
     scheduleDoseReminder: async (p, n, w, opts) => { calls.push({ id: p.id, opts: opts || {} }); },
   });

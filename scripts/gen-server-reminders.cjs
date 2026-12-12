@@ -16,7 +16,7 @@ const OUT = path.join(ROOT, 'supabase', 'functions', 'send-reminders', 'shared.g
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // Whole pure modules (CommonJS) copied as they are.
-const CJS = ['notificationPlan', 'nutrition', 'mealReminders', 'vialExpiry', 'doseMath', 'localeFormat', 'timeFormat', 'foodThread', 'realityCheckRules', 'protocolName', 'insulinFlag', 'siteQuestion'];
+const CJS = ['notificationPlan', 'nutrition', 'mealReminders', 'vialExpiry', 'doseMath', 'localeFormat', 'timeFormat', 'foodThread', 'realityCheckRules', 'protocolName', 'insulinFlag', 'insulinCatalog', 'siteQuestion'];
 // Pure ES modules turned into CommonJS (export function / export const → module.exports).
 const ESM = ['localDate', 'plural'];
 
@@ -86,7 +86,9 @@ function strings() {
   const tr = require(path.join(ROOT, 'i18n', 'translations.js'));
   const T = tr.translations || tr.default || tr;
   const { LYOPHILIZED_KEYS, RTU_KEYS, ORAL_KEYS, BLEND_IDS } = require(path.join(ROOT, 'lib', 'compounds.js'));
-  const compounds = new Set([...LYOPHILIZED_KEYS, ...RTU_KEYS, ...ORAL_KEYS, ...BLEND_IDS]);
+  // Insulin diary: the catalog brands an insulin reminder names (lib/insulinCatalog).
+  const { INSULIN_PICKER } = require(path.join(ROOT, 'lib', 'insulinCatalog.js'));
+  const compounds = new Set([...LYOPHILIZED_KEYS, ...RTU_KEYS, ...ORAL_KEYS, ...BLEND_IDS, ...INSULIN_PICKER.map((e) => e.id)]);
   const out = {};
   for (const lang of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
     const src = T[lang] || {};

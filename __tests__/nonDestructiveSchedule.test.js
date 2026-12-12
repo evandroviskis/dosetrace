@@ -40,7 +40,7 @@ function load(N, { persistent = false, scheduleReq } = {}) {
     unitText: require('../lib/localeFormat').unitText, // A-134
     ymd: plan.ymd, parseYmd: plan.parseYmd, dueDateKeys: plan.dueDateKeys,
     getTodayLogs: () => [],
-    needsSiteQuestion,
+    needsSiteQuestion, insulinReminder: () => null, isInsulinProtocol: () => false, reminderProtocolCount: (l) => (l || []).length, /* insulin diary (DI-23) */
     FOLLOWUP_DELAYS: [5, 10],
     doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
     scheduleReq: scheduleReq || (async (n, req) => { n.scheduled.set(req.identifier, req); return req.identifier; }),

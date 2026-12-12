@@ -44,7 +44,7 @@ function loadModule(over = {}, shared = {}) {
     recordDoseTaken: (id) => { log.push(['write', id, background]); return { logId: 7, protocol: { name: 'Testosterone', type: 'oral' }, dayKey: `${TODAY}` }; },
     notificationTakeTarget, parseDoseId, foodReminderDay, notifData,
     localISO: require('../lib/localDate').localISO,
-    needsSiteQuestion: () => false,
+    needsSiteQuestion: () => false, insulinReminder: () => null, isInsulinProtocol: () => false, reminderProtocolCount: (l) => (l || []).length, /* insulin diary (DI-23) */
     newQuestion: (q) => q,
     saveQuestion: async () => {},
     snoozeNotification: async () => log.push(['snooze', background]),

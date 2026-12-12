@@ -3741,12 +3741,8 @@ export const translations = {
     ins_cs_share_failed: "It was not possible to create the file. Please try again.",
     ins_set_glucose_unit: "Glucose unit",
     ins_set_glucose_sub: "Written next to each reading. Changing it does not change readings already saved.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insulin",
-    ins_notif_body: "Tap to log the units",
-    ins_notif_action: "Log",
-    ins_notif_title_generic: "Reminder",
-    ins_notif_body_generic: "Tap to open DoseTrace",
+    notif_ins_body: "Tap to log the units",
+    notif_ins_action: "Log",
     // ── end insulin and glucose diary ──
   },
 
@@ -7480,12 +7476,8 @@ export const translations = {
     ins_cs_share_failed: "No se pudo crear el archivo. Inténtalo de nuevo.",
     ins_set_glucose_unit: "Unidad de glucosa",
     ins_set_glucose_sub: "Se escribe junto a cada medición. Cambiarla no modifica las mediciones ya guardadas.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insulina",
-    ins_notif_body: "Toca para registrar las unidades",
-    ins_notif_action: "Registrar",
-    ins_notif_title_generic: "Recordatorio",
-    ins_notif_body_generic: "Toca para abrir DoseTrace",
+    notif_ins_body: "Toca para registrar las unidades",
+    notif_ins_action: "Registrar",
     // ── end insulin and glucose diary ──
   },
 
@@ -11219,12 +11211,8 @@ export const translations = {
     ins_cs_share_failed: "Não foi possível criar o arquivo. Tente de novo.",
     ins_set_glucose_unit: "Unidade da glicemia",
     ins_set_glucose_sub: "Escrita ao lado de cada medição. Mudar não altera as medições já salvas.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insulina",
-    ins_notif_body: "Toque para registrar as unidades",
-    ins_notif_action: "Registrar",
-    ins_notif_title_generic: "Lembrete",
-    ins_notif_body_generic: "Toque para abrir o DoseTrace",
+    notif_ins_body: "Toque para registrar as unidades",
+    notif_ins_action: "Registrar",
     // ── end insulin and glucose diary ──
   },
   'fr': {
@@ -14957,12 +14945,8 @@ export const translations = {
     ins_cs_share_failed: "La création du fichier n’a pas abouti. Réessayez.",
     ins_set_glucose_unit: "Unité de glycémie",
     ins_set_glucose_sub: "Écrite à côté de chaque mesure. La changer ne modifie pas les mesures déjà enregistrées.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insuline",
-    ins_notif_body: "Touchez pour saisir les unités",
-    ins_notif_action: "Saisir",
-    ins_notif_title_generic: "Rappel",
-    ins_notif_body_generic: "Touchez pour ouvrir DoseTrace",
+    notif_ins_body: "Touchez pour saisir les unités",
+    notif_ins_action: "Saisir",
     // ── end insulin and glucose diary ──
   },
   'de': {
@@ -18695,12 +18679,8 @@ export const translations = {
     ins_cs_share_failed: "Die Datei konnte nicht erstellt werden. Bitte versuche es erneut.",
     ins_set_glucose_unit: "Glukoseeinheit",
     ins_set_glucose_sub: "Steht neben jeder Messung. Eine Änderung ändert bereits gespeicherte Messungen nicht.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insulin",
-    ins_notif_body: "Tippen, um die Einheiten einzutragen",
-    ins_notif_action: "Eintragen",
-    ins_notif_title_generic: "Erinnerung",
-    ins_notif_body_generic: "Tippen, um DoseTrace zu öffnen",
+    notif_ins_body: "Tippe, um die Einheiten einzutragen",
+    notif_ins_action: "Eintragen",
     // ── end insulin and glucose diary ──
   },
 
@@ -22434,12 +22414,8 @@ export const translations = {
     ins_cs_share_failed: "Non è stato possibile creare il file. Riprova.",
     ins_set_glucose_unit: "Unità della glicemia",
     ins_set_glucose_sub: "Scritta accanto a ogni misurazione. Cambiarla non modifica le misurazioni già salvate.",
-    ins_notif_title_named: "{name}",
-    ins_notif_title: "Insulina",
-    ins_notif_body: "Tocca per registrare le unità",
-    ins_notif_action: "Registra",
-    ins_notif_title_generic: "Promemoria",
-    ins_notif_body_generic: "Tocca per aprire DoseTrace",
+    notif_ins_body: "Tocca per registrare le unità",
+    notif_ins_action: "Registra",
     // ── end insulin and glucose diary ──
   },
 };

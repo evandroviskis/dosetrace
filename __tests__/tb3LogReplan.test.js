@@ -31,7 +31,7 @@ function world(rows) {
     isPersistentEnabled: async () => false, fill: (s) => s, decimalText: String, unitText: String,
     ymd: plan.ymd, parseYmd: plan.parseYmd, dueDateKeys: plan.dueDateKeys, handledSlotIndexes: plan.handledSlotIndexes,
     getTodayLogs: () => logs, showNamesInNotifications: async () => true, protocolDisplayName: () => 'Vitmin C',
-    needsSiteQuestion: () => false, FOLLOWUP_DELAYS: [5, 10],
+    needsSiteQuestion: () => false, insulinReminder: () => null, isInsulinProtocol: () => false, reminderProtocolCount: (l) => (l || []).length, /* insulin diary (DI-23) */ FOLLOWUP_DELAYS: [5, 10],
     doseSlots: plan.doseSlots, handOverSlots: plan.handOverSlots, snoozedDoseSlots: async () => new Set(), // 1.3.2: the slots in fire order (DV-053 / DV-224)
     scheduleReq: (n, req) => n.scheduleNotificationAsync(req),
   });
