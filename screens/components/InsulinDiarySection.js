@@ -16,6 +16,7 @@ import { listDays, insulinLineOf, subLineOf, glucoseOf, deleteLines } from '../.
 import { rowDeletePlan } from '../../lib/insulinDiary';
 import { deleteInsulinDiaryRow, editInsulinDiaryRow } from '../../lib/database';
 import { getCachedUser } from '../../lib/supabase';
+import { errorSheet } from '../../lib/errorSheet';
 import { requestSync, notifyDataChanged } from '../../lib/sync';
 import { DTSheet, DTActionSheet } from './ProtocolParts';
 import { InsulinEditSheet } from './InsulinSheets';
@@ -53,7 +54,12 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
     });
   }
   function doDelete(row) {
-    try { deleteInsulinDiaryRow(rowDeletePlan(row)); } catch { return; }
+    try { deleteInsulinDiaryRow(rowDeletePlan(row)); } catch (err) {
+      // Nothing was deleted (one transaction): say so, keep the row, reload to stay consistent with the database.
+      setConfirm(errorSheet(t, 'save', t('ins_save_failed')));
+      diary.reload();
+      return;
+    }
     afterWrite();
     setToast(t('ins_deleted'));
     setTimeout(() => setToast(null), 2500);

@@ -302,15 +302,19 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
   const [active, setActive] = useState(null); // 'g' or a dose id: what the keypad types into
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [initial, setInitial] = useState(null); // the draft as opened: "anything changed" compares to it
+  const [discardEdit, setDiscardEdit] = useState(null);
   useEffect(() => {
     if (!visible || !row) return;
     const d = editDraft(row, language, glucoseUnit);
     setDraft(d);
+    setInitial(d);
     setActive(row.doses && row.doses[0] ? row.doses[0].id : (row.glucose != null ? 'g' : null));
     setSaving(false); setFailed(false);
   }, [visible, row]);
   if (!row || !draft) return null;
   const plan = planEdit(row, draft, language);
+  const tryCloseEdit = () => (JSON.stringify(draft) !== JSON.stringify(initial) ? setDiscardEdit(discardConfig(t, onClose)) : onClose && onClose());
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   function key(k) {
     if (active === 'g') set({ glucose: typeKey(draft.glucose, k, language) });
@@ -328,12 +332,12 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
   const mealNames = MEALS.map((m) => t(`meal_kind_${m}`));
   const mealChips = draft.meal && !mealNames.includes(draft.meal) ? [draft.meal, ...mealNames] : mealNames; // a meal typed elsewhere stays a chip
   return (
-    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={onClose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseEdit}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseEdit} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseEdit}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_edit_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} onPress={tryCloseEdit} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             {(row.doses || []).map((d) => {
@@ -370,6 +374,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
+          <DTSheet config={discardEdit} onClose={() => setDiscardEdit(null)} />
         </Pressable>
       </Pressable>
     </Modal>

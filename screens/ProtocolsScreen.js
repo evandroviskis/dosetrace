@@ -25,7 +25,7 @@ import { anyTrial } from '../lib/paywallPlans';
 import { introOfferOpen } from '../lib/offerEligibility';
 // OB-28: the free plan's protocol count (1 for an account made after the rule, 3 for every account before).
 import { freeProtocolLimit, fillFreeProtocols } from '../lib/freePlan';
-import { freeLimitBlocks, hasActiveInsulin, needsInsulinQuestion } from '../lib/insulinDiary';
+import { freeLimitBlocks, switchOffBlocks, hasActiveInsulin, needsInsulinQuestion } from '../lib/insulinDiary';
 import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
@@ -2541,8 +2541,14 @@ export default function ProtocolsScreen() {
     requestSync();
     fetchProtocols();
   }
-  function switchInsulin(p, on) {
-    if (!on) { writeInsulinMode(p, { is_insulin: null, insulin_kind: null, insulin_no_reminder: null }); return; }
+  async function switchInsulin(p, on) {
+    if (!on) {
+      // Off frees the row as a normal protocol: the free-plan gate of a new protocol applies. Declined, the
+      // switch stays on and nothing is written.
+      const user = await getCachedUser().catch(() => null);
+      const list = user ? (getActiveProtocols(user.id) || []) : protocols;
+      if (switchOffBlocks({ protocols: list, protocol: p, limit: freeProtocolLimit(user) }) && !(await hasPremium())) { promptUpgrade(); return; }
+      writeInsulinMode(p, { is_insulin: null, insulin_kind: null, insulin_no_reminder: null }); return; }
     setScreenSheet({
       title: t('ins_switch_kind_title'),
       buttons: [

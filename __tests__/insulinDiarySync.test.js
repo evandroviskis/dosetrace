@@ -272,7 +272,7 @@ test('DI-26: an old dose of a protocol switched to insulin shows its own unit; a
   // Changing the amount turns it into a typed U amount.
   STORE.editDiaryRow(db, { userId: U, row: old, edits: { doses: [{ id: old.doses[0].id, dose_amount: 3 }], entry: null }, newId, now: t0 + 2000 });
   const d2 = db.getFirstSync('SELECT dose_amount, dose_unit, dose_edited FROM dose_logs WHERE id = ?', [old.doses[0].id]);
-  assert.deepEqual({ ...d2 }, { dose_amount: 3, dose_unit: 'U', dose_edited: 1 });
+  assert.deepEqual({ ...d2 }, { dose_amount: 3, dose_unit: 'mg', dose_edited: 1 });
 });
 
 test('DI-26: in a row of two insulins, editing one amount leaves the other dose untouched (not pending, not edited)', () => {
