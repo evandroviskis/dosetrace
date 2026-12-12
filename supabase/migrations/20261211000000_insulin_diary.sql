@@ -52,7 +52,7 @@ begin;
 --    (public.account_profile) and 20261124000200_protocol_copper.sql (protocols.copper_form, ghk_cu_mg).
 --    Applied before them, this file would break the purge trigger (new.copper_form) and the device guard.
 --    Stops the whole transaction with a clear message, so nothing is changed.
-do $
+do $$
 begin
   if not exists (select 1 from information_schema.columns
                   where table_schema = 'public' and table_name = 'protocols' and column_name = 'copper_form') then
@@ -62,7 +62,7 @@ begin
     raise exception 'insulin_diary: apply 20261124000100_account_profile.sql first (public.account_profile is missing)';
   end if;
 end
-$;
+$$;
 
 -- 1. protocols.is_insulin (1 = an insulin of the diary; NULL = not an insulin) and protocols.insulin_kind
 --    (basal · rapid · premix · other; NULL when not an insulin). Covered by the existing protocols policies
