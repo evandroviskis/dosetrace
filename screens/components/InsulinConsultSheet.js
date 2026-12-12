@@ -16,6 +16,7 @@ import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { sheetRows, columns, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
 import { hasPremium } from '../../lib/entitlement';
+import { withTimeout } from '../../lib/withTimeout';
 import { hasNativeModule } from '../../lib/nativeModule';
 import { removeExportFiles, sharedFilePath, moveIntoSharedFile, INSULIN_CSV_NAME, INSULIN_PDF_NAME } from '../../lib/exportFile';
 import { errorSheet, errorTitle } from '../../lib/errorSheet';
@@ -41,10 +42,17 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
 
   async function share(kind) {
     if (busy) return;
-    if (kind === 'pdf' && !(await hasPremium())) { // fresh check at the action: the file is never made for a free account
-      onClose();
-      setTimeout(() => onPremium && onPremium(), 300);
-      return;
+    if (kind === 'pdf') { // fresh check at the action: the file is never made for a free account
+      setBusy('pdf');
+      // The store can be unreachable and never answer: after 6 s the buttons recover with a neutral error.
+      const premium = await withTimeout(hasPremium(), 6000, null);
+      if (premium === null) { setBusy(null); failed(); return; }
+      if (!premium) {
+        setBusy(null);
+        onClose();
+        setTimeout(() => onPremium && onPremium(), 300);
+        return;
+      }
     }
     setBusy(kind);
     try {

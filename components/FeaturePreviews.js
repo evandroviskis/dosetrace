@@ -352,11 +352,13 @@ function ProtosFx({ c, t: tr, width, label, freeProtocols, language }) {
   );
 }
 
+const InsulinPdfFx = (p) => <PdfFx {...p} insulin />;
+
 /* ---- PDF export for your doctor: choose, then the pages print themselves ---- */
-function PdfFx({ c, t: tr, width, label, language }) {
+function PdfFx({ c, t: tr, width, label, language, insulin = false }) {
   const H = 230, DUR = 5800;
   const t = useFxClock(DUR);
-  const items = [tr('export_labs'), tr('body_section_vaccines')];
+  const items = insulin ? [tr('ins_col_insulin'), tr('ins_col_glucose').replace(/\s*\(\{unit\}\)/, '')] : [tr('export_labs'), tr('body_section_vaccines')];
   const pxp = 150, pyp = 6, pwp = 168, php = 216;
   const page = (tv) => {
     'worklet';
@@ -379,7 +381,7 @@ function PdfFx({ c, t: tr, width, label, language }) {
       ))}
       <Anim t={t} fx={page} style={{ left: pxp, top: pyp, width: pwp, height: php }}>
         <Rect x={0} y={0} w={pwp} h={php} r={6} fill={c.raised} stroke={c.line} />
-        <T x={12} y={22} size={12} weight="700" color={c.ink} width={pwp - 24}>{tr('export_title')}</T>
+        <T x={12} y={22} size={12} weight="700" color={c.ink} width={pwp - 24}>{insulin ? tr('ins_hub_title') : tr('export_title')}</T>
         <T x={12} y={36} size={8.5} color={c.ink3} width={pwp - 24}>{exported}</T>
         {rows.map((r, i) => {
           const y = 50 + i * 17;
@@ -404,7 +406,7 @@ function PdfFx({ c, t: tr, width, label, language }) {
       </Box>
       <OkMark t={t} at={4700} cx={20} cy={112} c={c} />
       <Box t={t} at={4700} dur={450}>
-        <T x={38} y={117} size={12} weight="600" color={c.ink} width={106} lines={3}>{tr('pw_prem_pdf')}</T>
+        <T x={38} y={117} size={12} weight="600" color={c.ink} width={106} lines={3}>{insulin ? tr('ins_cs_pdf') : tr('pw_prem_pdf')}</T>
       </Box>
     </FxCanvas>
   );
@@ -422,6 +424,8 @@ export const PREVIEW_FEATURES = [
   { key: 'vaccine', icon: 'shield', titleKey: 'pw_prev_vax_title', bodyKey: 'pw_prev_vax_body', Fx: VaxFx },
   { key: 'protos', icon: 'stack', titleKey: 'pw_prev_protos_title', bodyKey: 'pw_prev_protos_body', Fx: ProtosFx },
   { key: 'pdf', icon: 'download', titleKey: 'pw_prev_pdf_title', bodyKey: 'pw_prev_pdf_body', Fx: PdfFx },
+  // The insulin diary's own PDF gate (Sheet for the appointment): the same animation in the diary's words.
+  { key: 'insulinpdf', icon: 'download', titleKey: 'ins_pdf_prev_title', bodyKey: 'ins_pdf_prev_body', Fx: InsulinPdfFx },
 ];
 
 // One preview, "Example"-tagged, at a given width (also usable outside the sheet,

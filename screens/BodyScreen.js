@@ -1819,7 +1819,7 @@ export default function BodyScreen({ navigation, route }) {
           from the hub) and outside the book/phone branch, so a fold never drops one. */}
 
       {/* DI-27, DI-28: the sheet for the consultation; its PDF is Premium (the preview, then the paywall, as My Body's PDF). */}
-      <InsulinConsultSheet visible={consultOpen} diary={insulin} onClose={() => setConsultOpen(false)} onPremium={() => setPreviewKey('pdf')} />
+      <InsulinConsultSheet visible={consultOpen} diary={insulin} onClose={() => setConsultOpen(false)} onPremium={() => setPreviewKey('insulinpdf')} />
 
       {/* SEE YOUR COMPOUND BUILD UP (prototype spreviewHTML, part 2): the shared preview sheet
           — the Example curve before the paywall. Illustrative data only. */}

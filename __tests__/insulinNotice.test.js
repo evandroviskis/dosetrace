@@ -37,3 +37,13 @@ test('DI-3: the notice text names the four points in every language', () => {
     assert.ok(tr[l].ins_notice_ok, l);
   }
 });
+
+test('iOS walk 5: the English notice says hypoglycemia, never "a low"; every language names it', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'i18n', 'translations.js'), 'utf8');
+  const bodies = src.split('\n').filter((l) => /^\s+ins_notice_body: /.test(l));
+  assert.equal(bodies.length, 6);
+  assert.match(bodies[0], /If you have hypoglycemia or any doubt about your insulin/);
+  assert.doesNotMatch(bodies[0], /a low or/);
+  const words = [/hipoglucemia/, /hipoglicemia/, /hypoglycémie/, /Unterzuckerung/, /ipoglicemia/];
+  bodies.slice(1).forEach((b, i) => assert.match(b, words[i]));
+});

@@ -79,7 +79,7 @@ test('DI-27: the consultation sheet: two chips (14, 30), the white paper, the ta
 
 test('DI-28: CSV is free and PDF checks Premium fresh; the files use the fixed names and go through the share sheet', () => {
   const sh = CONSULT.slice(CONSULT.indexOf('async function share'), CONSULT.indexOf('return (\n    <Modal'));
-  assert.match(sh, /kind === 'pdf' && !\(await hasPremium\(\)\)/);
+  assert.match(sh, /kind === 'pdf'[\s\S]*withTimeout\(hasPremium\(\), 6000, null\)/);
   assert.ok(sh.indexOf('hasPremium') < sh.indexOf('writeAsStringAsync'), 'the Premium check comes before any file');
   assert.ok(!/hasPremium/.test(sh.slice(sh.indexOf("kind === 'csv'"), sh.indexOf('} else {'))), 'the CSV has no gate');
   assert.match(sh, /removeExportFiles\(FileSystem\)/);
@@ -96,7 +96,7 @@ test('DI-28: CSV is free and PDF checks Premium fresh; the files use the fixed n
 });
 
 test('DI-28: a free account asking for the PDF gets the existing PDF preview, then the paywall', () => {
-  assert.match(BODY, /onPremium=\{\(\) => setPreviewKey\('pdf'\)\}/);
+  assert.match(BODY, /onPremium=\{\(\) => setPreviewKey\('insulinpdf'\)\}/);
   assert.match(BODY, /<InsulinConsultSheet visible=\{consultOpen\}/);
 });
 
