@@ -29,7 +29,7 @@ test('DI-36: the Concluir dose sheet has one optional Local row per MARKED insul
   assert.match(dose, /t\('ins_site_row'\)\.replace\('\{name\}'/);
   assert.match(dose, /t\('ins_site_choose'\)/);
   assert.match(dose, /t\('ins_site_clear'\)/);
-  const iMeal = dose.indexOf("t('ins_meal_opt')"); const iRow = dose.indexOf("t('ins_site_row')"); const iNote = dose.indexOf("TextInput style={s.note}");
+  const iMeal = dose.indexOf("t('ins_meal_opt')"); const iRow = dose.indexOf("t('ins_site_row')"); const iNote = dose.indexOf("<NoteField");
   assert.ok(iMeal < iRow && iRow < iNote, 'after the meal, before the note');
   assert.match(dose, /site: sites\[p\.id\]/, 'the plan gets each insulin\'s site');
   assert.doesNotMatch(dose, /plan\.ok[^;]*sites/, 'Salvar never depends on a site');

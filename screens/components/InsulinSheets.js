@@ -56,6 +56,14 @@ function Keypad({ onKey, language, s, c }) {
     </View>
   );
 }
+// The note: the border sits on a View around a borderless TextInput (a bordered multiline TextInput clips its right edge on Android).
+function NoteField({ s, c, value, onChangeText, onFocus, t }) {
+  return (
+    <View style={s.note}>
+      <TextInput style={s.noteIn} value={value} onChangeText={onChangeText} onFocus={onFocus} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
+    </View>
+  );
+}
 const typeKey = (text, k, language) => {
   const dec = COMMA.has(language) ? ',' : '.';
   const v = String(text || '');
@@ -215,12 +223,15 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
                 </View>
               );
             })}
+            {missing ? <WholeWordText style={s.hint}>{t('ins_units_needed').replace('{name}', nameOf(missing.protocol))}</WholeWordText> : null}
+            {active != null && active !== 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
             <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
             <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
             <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
               <Text style={s.num}>{glucose}</Text><Text style={s.u}>{unit}</Text>
             </TouchableOpacity>
+            {active === 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {MEALS.map((m) => (
@@ -233,7 +244,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
               const p = x.protocol;
               const named = sites[p.id] ? describeStored(sites[p.id], t) : null;
               return (
-                <View key={'site' + p.id}>
+                <View key={'site' + p.id} style={s.siteBlock}>
                   <WholeWordText style={s.label}>{t('ins_site_row').replace('{name}', nameOf(p))}</WholeWordText>
                   <View style={s.siteRow}>
                     <TouchableOpacity style={s.siteMain} onPress={() => { setActive(null); setSiteFor(p.id); }} accessibilityRole="button"
@@ -252,9 +263,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
               );
             })}
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
-            <TextInput style={s.note} value={note} onChangeText={setNote} onFocus={() => setActive(null)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
-            {active != null && <Keypad onKey={key} language={language} s={s} c={c} />}
-            {missing ? <WholeWordText style={s.hint}>{t('ins_units_needed').replace('{name}', nameOf(missing.protocol))}</WholeWordText> : null}
+            <NoteField s={s} c={c} t={t} value={note} onChangeText={setNote} onFocus={() => setActive(null)} />
             {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
           </ScrollView>
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
@@ -315,11 +324,11 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
             <TouchableOpacity style={[s.inp, s.big, keys && s.act]} onPress={() => setKeys(true)} accessibilityRole="button" accessibilityLabel={t('ins_value')}>
               <Text style={[s.num, s.numBig]}>{value}</Text><Text style={s.u}>{unit}</Text>
             </TouchableOpacity>
+            {keys && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
             <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
-            <TextInput style={s.note} value={note} onChangeText={setNote} onFocus={() => setKeys(false)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
-            {keys && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
+            <NoteField s={s} c={c} t={t} value={note} onChangeText={setNote} onFocus={() => setKeys(false)} />
           </ScrollView>
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
@@ -393,10 +402,12 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
                 </View>
               );
             })}
+            {active != null && active !== 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
             <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
               <Text style={s.num}>{draft.glucose}</Text><Text style={s.u}>{glucoseUnitOf(draft.unit)}</Text>
             </TouchableOpacity>
+            {active === 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {mealChips.map((m) => (
@@ -406,8 +417,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onSave, onClose })
               ))}
             </View>
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
-            <TextInput style={s.note} value={draft.note} onChangeText={(v) => set({ note: v })} onFocus={() => setActive(null)} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
-            {active != null && <Keypad onKey={key} language={language} s={s} c={c} />}
+            <NoteField s={s} c={c} t={t} value={draft.note} onChangeText={(v) => set({ note: v })} onFocus={() => setActive(null)} />
             {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
           </ScrollView>
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
@@ -439,7 +449,8 @@ const styles = (c) => StyleSheet.create({
   num: { fontFamily: MONO, fontSize: 18, color: c.ink, fontVariant: ['tabular-nums'] },
   numBig: { fontSize: 30 },
   u: { fontSize: 13, color: c.ink2 },
-  check: { fontSize: 13, color: c.ink, marginTop: 4, marginLeft: 4 },
+  check: { fontSize: 13, color: c.ink, marginTop: 6, marginLeft: 12 },
+  siteBlock: { gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   chipOn: { borderWidth: 1.5, borderColor: c.ink },
@@ -447,7 +458,8 @@ const styles = (c) => StyleSheet.create({
   chipTextOn: { color: c.ink, fontWeight: '600' },
   inp: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingTop: 10 },
   big: { minHeight: 64 },
-  note: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: c.ink },
+  note: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingVertical: 4, justifyContent: 'center' },
+  noteIn: { minHeight: 36, padding: 0, paddingVertical: 4, fontSize: 15, color: c.ink, textAlignVertical: 'top' },
   kp: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   key: { width: '31.8%', minHeight: 44, borderRadius: 10, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: MONO, fontSize: 20, color: c.ink },
