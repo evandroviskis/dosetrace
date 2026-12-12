@@ -19,7 +19,7 @@
 | DI-6 | Each marked insulin has its own schedule line: basal with an optional habitual time and reminder; rápida with "Sem horário fixo", an optional time and an optional reminder; everything optional. | missing | | |
 | DI-7 | The schedule step and its footer say "Conta como 1 protocolo no plano grátis, com todas as insulinas." and this is true for a free limit of 1 (new accounts) and of 3 (older accounts), read from lib/freePlan.js. | missing | | |
 | DI-8 | Free-plan count: all active insulin protocols together count as 1 against freeProtocolLimit(user) in every gate (new protocol, save safety net, Restart, Restore, onboarding save); adding a second insulin or restoring one when the diary already exists is never refused; creating the first insulin at the limit asks for Premium like any other protocol; no other protocol is locked or hidden. | missing | | |
-| DI-9 | In "Pronto para uso", an unknown typed name asks "É uma insulina?" Sim/Não on its own line under the field; Sim goes to the insulin path, Não continues as today. | missing | | |
+| DI-9 | In "Pronto para uso" (and any other creation path), an unknown typed name asks "É uma insulina?" Sim/Não on its own line under the field; Sim jumps straight to the insulin path (notice once, then the insulin schedule), skipping every vial, concentration, syringe and dose step; Não continues as today. | missing | | |
 | DI-10 | A catalog insulin (the four existing rtu_insulin_* and the added ones, by name or alias) always goes to the insulin path and never asks the question. | missing | | |
 | DI-11 | The protocol page has an "É uma insulina" switch; changing it changes only the mode, keeps all history and records, deletes nothing and asks nothing destructive. | missing | | |
 | DI-12 | An insulin protocol never draws a dose curve, never asks for a vial, supply, syringe or concentration, and has no fixed dose. | missing | | |
@@ -36,7 +36,7 @@
 | DI-22 | The auto-Missed scan, the early-dose question, streaks and rings, supply alerts, unrecorded-period questions and the analytics dose event do not apply to an insulin protocol; app search never lists a glucose value. | missing | | |
 | DI-23a | The notification of an insulin protocol never records a dose without units: its action only opens the dose sheet; the reminder text carries no dose or units; the analytics dose event (Taken, Skipped, notification Taken) never fires for insulin. | missing | | |
 | DI-23 | Notifications for insulin (local and the iPhone server sender) never carry units or glucose; the "Show names in notifications" switch is respected; lib/notificationPlan.js changes, if any, are regenerated into supabase/functions/send-reminders/shared.gen.js and serverReminders.test.js stays green. | missing | | |
-| DI-24 | Meu corpo has a card "Diário de insulina e glicemia" that shows only the last entry time and the count of the week (no glucose number); with nothing logged it says so; its place in the current two-tile hub is the one the founder approves in a new picture. | missing | | |
+| DI-24 | Meu corpo has a card "Diário de insulina e glicemia" that shows only the last entry time and the count of the week (no glucose number); with nothing logged it says so; it sits full width directly under the two tiles (exams, vaccines) and above Dose no corpo, as in docs/design/diario-insulina-meu-corpo.html option A. | missing | | |
 | DI-25 | The diary lists days newest to oldest; each row shows time, insulin and units, glucose with its unit, meal and note; "Sem insulina" for a glucose-only row; the fixed notice is always at the foot. | missing | | |
 | DI-26 | The person can edit or delete one diary row; delete asks first in a DoseTrace sheet listing what goes (its dose rows and its entry) and writes synced tombstones; cancel deletes nothing. Removing one insulin from the group ends it (history kept), never deletes it. | missing | | |
 | DI-27 | "Folha para a consulta" shows the last 14 days (30 as an option) as a table oldest to newest (date, time, insulin U, glucose with unit, meal, note), with the header "Registro feito pelo usuário", the period, the glucose unit and the notice. | missing | | |
@@ -49,9 +49,10 @@
 | DI-33 | Every new string exists in EN / ES / PT / FR / DE / IT, written naturally (pt formal, no regionalisms), placeholders kept; the parity test is green. | missing | | |
 | DI-34 | Theme tokens only, no emoji (a new FeatureIcon for the card); every new screen and sheet is seen in light and dark on the four virtual devices, including the open and closed Fold. | missing | | |
 | DI-35 | The diary never calculates or suggests a dose and never interprets glucose; marketing and store text say "diário" and "registro" only (AI / SaMD hard line). Publication only after the regulatory consultant. | missing | | |
+| DI-36 | When concluding an insulin, an optional injection-site step uses the existing body-site map with the usual insulin areas marked (abdomen, thighs, back of the upper arms, buttocks); it never blocks saving and never tells the person where to inject next beyond what the existing map already shows. BUILD ONLY AFTER the founder approves the design docs/design/diario-insulina-local.html. | missing | | |
 
-## Open questions (founder, taste and scope only)
-1. Meu corpo card place. Today's hub is two tiles side by side plus "Acúmulo de doses"; the picture shows a column. Recommend a full-width card directly under the two tiles, shown to you as a new picture before building.
-3. Site of injection: the question stays off for insulin in v1. Recommend off (it asks a body-site map for an app that only records units).
-4. May the "É uma insulina" switch bypass the free-plan count (turning it on for an existing protocol to make it count inside the diary)? Recommend no: the switch moves it into the diary group, so it counts as the one diary protocol like any insulin; one pure function, answer is one line.
-2. A free account already at its limit that wants to start the diary: Premium is asked, like any other protocol (the diary itself counts as 1). Recommend yes, no exception.
+## Founder answers (2026-12-11, in the app session chat)
+1. Meu corpo card: option A, full width under the two tiles, above Dose no corpo (panel bc4374c9 A).
+2. "É uma insulina" and the free limit: accepted as is (panel c3715822 A). Marking Sim sends the person straight to the insulin diary flow; there are no vials to set up for insulin.
+3. Injection site: build a site step like the existing body map, with the usual insulin areas marked (panel f9ea9bb1). Design first (DI-36).
+4. A free account already at its limit that wants to start the diary sees Premium, like any other protocol (logic from 7336d472).
