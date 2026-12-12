@@ -32,7 +32,7 @@ import { getNickname } from '../lib/profileName';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Analytics } from '../lib/analytics';
 import { handledSlotIndexes, ymd } from '../lib/notificationPlan';
-import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
+import { syncAllNotifications, afterProtocolChange, cancelTodaysDoseReminders, syncAllDoseReminders, dismissDeliveredSlotReminders, cancelDoseReminder, REALITY_CHECK_DAYS, readReminderHealth, addNotificationsSyncedListener, openReminderFix } from '../lib/notifications';
 import { blockedSheetStep, blockedSheet, NOTIF_BLOCKED_KEY } from '../lib/notifBlocked';
 import { combinedFixCount } from '../lib/reminderConversation';
 import { reminderChecks, scheduleState, shouldWarnToday, shouldWarnLate, shouldWarnStop, staleRefreshDays, shouldWarnSilent, reminderWarnings, shouldWarnBattery, shouldWarnWindow, windowAlertTitle, isSamsung } from '../lib/reminderHealth';
@@ -182,7 +182,7 @@ import WholeWordText from '../components/WholeWordText';
 import { InsulinDoseSheet, GlucoseSheet } from './components/InsulinSheets';
 import { insulinRows as insulinTodayRows, skipSlotMs } from '../lib/insulinToday';
 import { recordInsulinDose, recordGlucoseReading, insertDoseLog as insertDoseRow } from '../lib/database';
-import { glucoseUnitOf } from '../lib/insulinDiary';
+import { glucoseUnitOf, dosesLoggedOn } from '../lib/insulinDiary';
 
 const localDayKey = (ms) => { const d = new Date(ms); return localISO(d); };
 // The tables whose arrival during a sync pass reloads Today at once (pull_table, lib/sync): a renamed
@@ -2846,7 +2846,10 @@ export default function TodayScreen() {
     if (!user?.id || !plan || !plan.ok) return false;
     try { recordInsulinDose(user.id, plan); } catch { return false; } // the sheet stays open and says so
     // Today's reminder of a timed insulin is answered (no "time for" banner later); no analytics event.
-    for (const d of plan.doses) cancelTodaysDoseReminders(d.protocol_id, 1).catch(() => {});
+    // Only a dose of today answers today's reminder; whatever the day, the plan is rebuilt from the real logs
+    // (a 22:00 basal logged at 00:30 for last night leaves tonight's reminder alone).
+    for (const d of dosesLoggedOn(plan.doses, Date.now())) cancelTodaysDoseReminders(d.protocol_id, 1).catch(() => {});
+    syncAllDoseReminders().catch(() => {});
     notifyDataChanged('dose_logs');
     requestSync();
     fetchTodayLogs();

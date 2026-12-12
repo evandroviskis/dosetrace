@@ -37,3 +37,15 @@ test('DI-13 / DI-22: Today keeps insulin out of every existing path and draws it
   assert.ok(!/Analytics\./.test(body), 'no analytics for an insulin');
   assert.match(body, /recordInsulinDose\(user\.id, plan\)/);
 });
+
+test('review fix 1: a dose logged on ANOTHER day never cancels today\'s reminder; every save re-plans from the real logs', () => {
+  const D = require('../lib/insulinDiary');
+  const now = new Date(2026, 11, 12, 0, 30).getTime();
+  const lastNight = new Date(2026, 11, 11, 22, 0).toISOString();
+  const today = new Date(2026, 11, 12, 0, 10).toISOString();
+  assert.deepEqual(D.dosesLoggedOn([{ protocol_id: 8, logged_at: lastNight }, { protocol_id: 9, logged_at: today }], now).map((d) => d.protocol_id), [9]);
+  const src = fs.readFileSync(path.join(__dirname, '../screens/TodayScreen.js'), 'utf8');
+  const fn = src.slice(src.indexOf('async function saveInsulinDose(plan)'), src.indexOf('async function saveGlucose(plan)'));
+  assert.match(fn, /dosesLoggedOn\(plan\.doses, Date\.now\(\)\)/);
+  assert.match(fn, /syncAllDoseReminders\(\)/, 'the re-plan reads the real logs');
+});
