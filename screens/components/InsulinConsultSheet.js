@@ -28,14 +28,14 @@ const WIDTHS = [0.12, 0.12, 0.27, 0.15, 0.17, 0.17]; // date, time, insulin, glu
 
 // diary: { rows, glucoseUnit } from useInsulinDiary. onPremium(): the screen shows the PDF preview, then the paywall.
 export default function InsulinConsultSheet({ visible, diary, onClose, onPremium }) {
-  const { t, language } = useLanguage();
+  const { t, language, timeFormat } = useLanguage();
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   const [days, setDays] = useState(14);
   const [busy, setBusy] = useState(null); // 'csv' | 'pdf'
   const [problem, setProblem] = useState(null);
   const nowMs = useMemo(() => Date.now(), [visible, days, diary.rows]);
-  const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, defaultUnit: diary.glucoseUnit }), [diary.rows, days, nowMs, language, diary.glucoseUnit]);
+  const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, timeFormat, defaultUnit: diary.glucoseUnit }), [diary.rows, days, nowMs, language, timeFormat, diary.glucoseUnit]);
   const head = columns(sheet, t);
 
   function failed() { setProblem(errorSheet(t, 'file', t('ins_cs_share_failed'))); }
@@ -58,7 +58,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
     try {
       const Sharing = require('expo-sharing');
       await removeExportFiles(FileSystem); // older copies go first (cache, Documents, expo-print's folder)
-      const fresh = sheetRows({ rows: diary.rows, days, nowMs: Date.now(), language, defaultUnit: diary.glucoseUnit });
+      const fresh = sheetRows({ rows: diary.rows, days, nowMs: Date.now(), language, timeFormat, defaultUnit: diary.glucoseUnit });
       let uri; let mime;
       if (kind === 'csv') {
         uri = sharedFilePath(FileSystem, INSULIN_CSV_NAME);

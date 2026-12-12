@@ -74,7 +74,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   }
   function openRow(row) {
     setPick({
-      title: [hhmmOf(row.atMs), insulinLineOf(row, t, language)].join(' · '),
+      title: [formatTime(hhmmOf(row.atMs), language, timeFormat), insulinLineOf(row, t, language)].join(' · '),
       options: [
         { label: t('ins_row_edit'), onPress: () => setEditing(row) },
         { label: t('ins_row_delete'), onPress: () => askDelete(row) },

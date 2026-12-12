@@ -140,3 +140,10 @@ test('theme tokens only in the list, the hook and the edit sheet (the consultati
 test('no emoji in the diary files', () => {
   for (const src of [SECTION, CONSULT, HOOK]) assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(src));
 });
+
+test('iOS walk 1: every time on the diary screens goes through formatTime (the row action sheet, the consultation table)', () => {
+  const sec = fs.readFileSync(path.join(__dirname, '..', 'screens/components/InsulinDiarySection.js'), 'utf8');
+  assert.match(sec, /title: \[formatTime\(hhmmOf\(row\.atMs\), language, timeFormat\), insulinLineOf\(row, t, language\)\]/);
+  const cs = fs.readFileSync(path.join(__dirname, '..', 'screens/components/InsulinConsultSheet.js'), 'utf8');
+  assert.equal((cs.match(/sheetRows\(\{[^}]*timeFormat[^}]*\}\)/g) || []).length, 2, 'the screen table and the shared file');
+});

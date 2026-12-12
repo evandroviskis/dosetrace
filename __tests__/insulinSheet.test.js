@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const S = require('../lib/insulinSheet');
+const F = (hhmm) => require('../lib/timeFormat').formatTime(hhmm, 'pt', '24h'); // the app's own formatter (the list uses it)
 
 const NOW = new Date(2026, 11, 11, 13, 0).getTime(); // 11 Dec 2026, 13:00 local
 const at = (m, d, h, mi) => new Date(2026, m - 1, d, h, mi).getTime();
@@ -38,9 +39,9 @@ const PT = {
 const t = (k) => (k in PT ? PT[k] : k);
 
 test('DI-27: the last 14 local days, today included, OLDEST to newest', () => {
-  const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
+  const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt', timeFormat: '24h' });
   assert.deepEqual(sh.period, { fromKey: '2026-11-28', toKey: '2026-12-11', n: 14 });
-  assert.deepEqual(sh.rows.map((r) => r.date + ' ' + r.time), ['28/11 07:30', '10/12 23:10', '11/12 07:42', '11/12 12:48']);
+  assert.deepEqual(sh.rows.map((r) => r.date + ' ' + r.time), ['28/11 ' + F('07:30'), '10/12 ' + F('23:10'), '11/12 ' + F('07:42'), '11/12 ' + F('12:48')]);
 });
 
 test('DI-27: 30 days reaches back to the 30th day and not past it', () => {
@@ -75,7 +76,7 @@ test('DI-27: dates and times follow the language, the time is HH:MM', () => {
   const rows = [row(at(12, 3, 7, 5), { glucose: 100, unit: 'mg/dL' })];
   assert.equal(S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'de' }).rows[0].date, '03.12.');
   assert.equal(S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'en' }).rows[0].date, 'Dec 3');
-  assert.equal(S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' }).rows[0].time, '07:05');
+  assert.equal(S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt', timeFormat: '24h' }).rows[0].time, F('07:05'));
 });
 
 test('DI-27: glucose is the typed number as text, the same for every row; the header carries the unit', () => {
@@ -120,8 +121,8 @@ test('DI-28: CSV has a translated header row, CRLF lines, and quotes values that
 
 test('DI-28: CSV dates carry the year (a 30 day period can cross a year)', () => {
   const rows = [row(at(12, 11, 9, 0), { glucose: 112, unit: 'mg/dL' })];
-  const csv = S.csvText({ sheet: S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' }), t });
-  assert.ok(csv.split('\r\n')[1].startsWith('11/12/2026,09:00,'));
+  const csv = S.csvText({ sheet: S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt', timeFormat: '24h' }), t });
+  assert.ok(csv.split('\r\n')[1].startsWith('11/12/2026,' + F('09:00') + ','));
 });
 
 test('DI-28: CSV with a decimal comma quotes the number, the same content as the screen', () => {
@@ -194,4 +195,14 @@ test('every string the sheet uses exists in the six languages', async () => {
     for (const k of Object.keys(PT)) assert.ok(translations[lang][k], lang + ' lacks ' + k);
     assert.ok(translations[lang].ins_col_glucose.includes('{unit}'), lang + ' glucose column has the unit slot');
   }
+});
+
+test('iOS walk 1: the sheet shows the time the way the list does (12 h in English, 24 h in Portuguese, the setting wins)', () => {
+  const at = new Date(2026, 11, 12, 2, 6).getTime();
+  const rows = [{ atMs: at, doses: [{ name: 'Lantus', units: 5, unit: 'U' }], glucose: null, unit: null, meal: '', note: '' }];
+  const now = new Date(2026, 11, 12, 12, 0).getTime();
+  assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'en' }).rows[0].time, '2:06 AM');
+  assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'pt' }).rows[0].time, require('../lib/timeFormat').formatTime('02:06', 'pt'), 'the same formatter as the list');
+  assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'en', timeFormat: '24h' }).rows[0].time, '02:06');
+  assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'pt', timeFormat: '12h' }).rows[0].time.replace(/\s/g, ' '), '2:06 AM');
 });
