@@ -30,10 +30,14 @@ test('A-172: the wipe list covers every shared health file, in the cache and the
     'file:///cache/Print/',
     'file:///cache/dosetrace_adherence_report.pdf', // AR-15: the adherence report's PDF (2026-11-24)
     'file:///cache/dosetrace_export.json',
+    'file:///cache/dosetrace_insulin_diary.csv', // DI-29: the insulin diary sheet (2026-12-12)
+    'file:///cache/dosetrace_insulin_diary.pdf',
     'file:///cache/dosetrace_records.csv',
     'file:///cache/dosetrace_records.pdf',
     'file:///docs/dosetrace_adherence_report.pdf',
     'file:///docs/dosetrace_export.json',
+    'file:///docs/dosetrace_insulin_diary.csv',
+    'file:///docs/dosetrace_insulin_diary.pdf',
     'file:///docs/dosetrace_records.csv',
     'file:///docs/dosetrace_records.pdf',
   ]);
