@@ -24,12 +24,11 @@ test('DI-12 / DI-26: an insulin page shows its kind, no dose block, and no Delet
   assert.match(PS, /deleteProtocol=\{isInsulinProtocol\(p\) \? null : deleteProtocol/);
 });
 
-test('DI-17: Ajustes holds the glucose unit (mg/dL or mmol/L), one key, reverted on a failed save', () => {
-  const fn = ST.slice(ST.indexOf('async function save(next) {'), ST.indexOf('if (!shown) return null;'));
-  assert.match(fn, /supabase\.auth\.updateUser\(\{ data: \{ glucose_unit: next \} \}\)/);
-  assert.match(fn, /setUnit\(before\)/);
+test('DI-17 / DI-37: Ajustes holds the glucose unit (mg/dL or mmol/L), durable per account, never converted', () => {
+  assert.match(ST, /chooseGlucoseUnit\(next\)/);
+  assert.match(ST, /onError\(new Error\('save'\)\)/, 'a failed save says so and keeps the old unit shown');
   assert.match(read('screens/SettingsScreen.js'), /<GlucoseUnitRow s=\{s\} colors=\{colors\} t=\{t\}/);
-  assert.match(ST, /items=\{\[\{ key: 'mg\/dL', label: 'mg\/dL' \}, \{ key: 'mmol\/L', label: 'mmol\/L' \}\]\}/);
+  assert.match(read('lib/glucoseUnit.js'), /META_UNIT = 'glucose_unit'/, 'the same account key as before');
   const today = read('screens/TodayScreen.js');
-  assert.match(today, /setGlucoseUnit\(glucoseUnitOf\(user\.user_metadata && user\.user_metadata\.glucose_unit\)\)/, 'Today stamps the chosen unit on new readings');
+  assert.match(today, /readGlucoseUnit\(\)\.then\(\(g\) => setGlucoseUnit\(g\.unit\)\)/, 'Today stamps the chosen unit on new readings (null while nothing is chosen)');
 });

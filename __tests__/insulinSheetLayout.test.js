@@ -14,7 +14,7 @@ test('Concluir dose: the units keypad comes right after the insulin rows (with t
   const iKpUnits = dose.indexOf("active !== 'g' && <Keypad");
   const iWhen = dose.indexOf("t('ins_when')");
   const iGlucose = dose.indexOf("t('ins_glucose_opt')");
-  const iKpG = dose.indexOf("active === 'g' && <Keypad");
+  const iKpG = dose.indexOf("active === 'g' && unit && <Keypad");
   assert.ok(iRows < iHint && iHint < iKpUnits && iKpUnits < iWhen, 'rows, hint, keypad, then When');
   assert.ok(iGlucose < iKpG && iKpG < dose.indexOf('picks.filter((x) => x.on).map'), 'glucose keypad right under the glucose field');
   assert.equal((dose.match(/<Keypad/g) || []).length, 2);

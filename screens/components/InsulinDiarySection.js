@@ -21,6 +21,8 @@ import { requestSync, notifyDataChanged } from '../../lib/sync';
 import { DTSheet, DTActionSheet } from './ProtocolParts';
 import { InsulinEditSheet } from './InsulinSheets';
 import { describeStored } from '../../lib/injectionSites';
+import { askAtDiary } from '../../lib/glucoseUnit';
+import { GlucoseUnitQuestion } from './GlucoseUnitSheets';
 
 const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -34,6 +36,11 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const [confirm, setConfirm] = useState(null); // DTSheet config of the delete question
   const [editing, setEditing] = useState(null); // the row in the edit sheet
   const [toast, setToast] = useState(null);
+  // DI-37: the first time the diary opens, ask the glucose unit (nothing preselected); "Ainda não vou registrar
+  // glicemia" stores that and the question then waits for the first glucose entry. Leaving it with the back
+  // arrow asks again next time.
+  const [unitClosed, setUnitClosed] = useState(false);
+  const askUnit = !!diary.unitReady && !unitClosed && askAtDiary({ unit: diary.unit, skipped: diary.skipped });
   const nowMs = Date.now();
   // The saved site's name, as the app names it everywhere (the body map's wording).
   const siteText = (stored) => describeStored(stored, t);
@@ -135,7 +142,8 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
       {toast ? <WholeWordText style={s.toast} accessibilityLiveRegion="polite">{toast}</WholeWordText> : null}
       <DTActionSheet config={pick} onClose={() => setPick(null)} />
       <DTSheet config={confirm} onClose={() => setConfirm(null)} />
-      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.glucoseUnit} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
+      <GlucoseUnitQuestion visible={askUnit} onChosen={() => { setUnitClosed(true); diary.reload(); }} onSkip={() => { setUnitClosed(true); diary.reload(); }} onClose={() => setUnitClosed(true)} />
+      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
     </ScrollView>
   );
 }

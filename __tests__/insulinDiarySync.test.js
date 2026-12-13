@@ -336,7 +336,7 @@ test('DI-32: the intended sign-out wipe clears the diary, the owner check sees i
 
 test('DI-30: the migration file — owner-only RLS, updated_at trigger, device guard with the newest list plus diary_entries, purge blanks, re-runnable, not applied', () => {
   const sql = read('supabase/migrations/20261211000000_insulin_diary.sql');
-  assert.match(sql, /STATUS: NOT APPLIED/);
+  assert.match(sql, /STATUS: APPLIED to production 2026-12-12/); // applied after the founder go (panel ef553940)
   assert.match(sql, /create table if not exists public\.diary_entries/);
   assert.match(sql, /references auth\.users\(id\) on delete cascade/);
   assert.match(sql, /alter table public\.diary_entries enable row level security/);

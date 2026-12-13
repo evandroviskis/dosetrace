@@ -30,6 +30,7 @@ import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
 import BodyMapModal from './BodyMapModal';
 import { describeStored } from '../../lib/injectionSites';
+import { useGlucoseUnitAsk } from './GlucoseUnitSheets';
 
 const COMMA = new Set(['pt', 'es', 'fr', 'de', 'it']);
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -136,7 +137,7 @@ function useSheet(visible) {
 
 // insulins: the active insulin protocols (Today's order); preselect: the protocol id the tapped row is;
 // nameOf(p): the shown name; glucoseUnit: Ajustes' unit (stamped on the entry); onSave(plan) → Promise<boolean>.
-export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, siteLogs = [], onSave, onClose }) {
+export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, gap, kb } = useSheet(visible);
   const [on, setOn] = useState({});
@@ -167,14 +168,16 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     setNowMs(Date.now());
   }, [visible, preselect]);
 
-  const unit = glucoseUnitOf(glucoseUnit);
+  // DI-37: the unit is the person's own choice; with none, the glucose field asks first (the question inside this sheet).
+  const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
+  const unit = gu.unit;
   const picks = insulins.map((p) => ({ protocol: p, unitsText: units[p.id] || '', on: !!on[p.id], site: sites[p.id] }));
   const plan = planInsulinSave({ picks, glucoseText: glucose, glucoseUnit: unit, meal: meal ? t(`meal_kind_${meal}`) : '', note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
   const pickLabel = insulins.length === 1 ? t('ins_sheet_pick_one') : insulins.length === 2 ? t('ins_sheet_pick_two') : t('ins_sheet_pick_many');
   const missing = picks.find((x) => x.on && parseUnits(x.unitsText, language) == null);
 
   function key(k) {
-    if (active === 'g') setGlucose((v) => typeKey(v, k, language));
+    if (active === 'g' && unit) setGlucose((v) => typeKey(v, k, language));
     else if (active != null) setUnits((u) => ({ ...u, [active]: typeKey(u[active], k, language) }));
   }
   async function save() {
@@ -228,10 +231,11 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
             <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
             <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
-            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
-              <Text style={s.num}>{glucose}</Text><Text style={s.u}>{unit}</Text>
+            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => (gu.needsUnit ? gu.ask() : setActive('g'))} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
+              <Text style={s.num}>{glucose}</Text>{unit ? <Text style={s.u}>{unit}</Text> : null}
             </TouchableOpacity>
-            {active === 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
+            {active === 'g' && unit && <Keypad onKey={key} language={language} s={s} c={c} />}
+            <WholeWordText style={s.hint}>{t('ins_gu_field_hint')}</WholeWordText>
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {MEALS.map((m) => (
@@ -270,6 +274,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <DTSheet config={discardDose} onClose={() => setDiscardDose(null)} />
+          {gu.question}
           <BodyMapModal
             insulin
             visible={siteFor != null}
@@ -288,7 +293,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   );
 }
 
-export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
+export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, gap, kb } = useSheet(visible);
   const [value, setValue] = useState('');
@@ -300,8 +305,9 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
   const [nowMs, setNowMs] = useState(Date.now());
   const [discardGlucose, setDiscardGlucose] = useState(null);
   const tryCloseGlucose = () => (hasTypedInput({ glucose: value, note }) ? setDiscardGlucose(discardConfig(t, onClose)) : onClose && onClose());
-  useEffect(() => { if (visible) { setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
-  const unit = glucoseUnitOf(glucoseUnit);
+  useEffect(() => { if (visible) { if (gu.needsUnit) gu.ask(); setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
+  const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
+  const unit = gu.unit;
   const plan = planGlucoseSave({ glucoseText: value, glucoseUnit: unit, note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
   async function save() {
     if (!plan.ok || saving) return;
@@ -321,10 +327,11 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
-            <TouchableOpacity style={[s.inp, s.big, keys && s.act]} onPress={() => setKeys(true)} accessibilityRole="button" accessibilityLabel={t('ins_value')}>
-              <Text style={[s.num, s.numBig]}>{value}</Text><Text style={s.u}>{unit}</Text>
+            <TouchableOpacity style={[s.inp, s.big, keys && s.act]} onPress={() => (gu.needsUnit ? gu.ask() : setKeys(true))} accessibilityRole="button" accessibilityLabel={t('ins_value')}>
+              <Text style={[s.num, s.numBig]}>{value}</Text>{unit ? <Text style={s.u}>{unit}</Text> : null}
             </TouchableOpacity>
-            {keys && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
+            {keys && unit && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
+            <WholeWordText style={s.hint}>{t('ins_gu_field_hint')}</WholeWordText>
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
             <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
@@ -334,6 +341,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <DTSheet config={discardGlucose} onClose={() => setDiscardGlucose(null)} />
+          {gu.question}
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
         </Pressable>
       </Pressable>
@@ -343,7 +351,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onSave, onClose }) {
 
 // One diary row, edited (DI-26): what was stored, typed back. Units of each dose (never suggested or limited),
 // glucose, meal and note. onSave(edits) → Promise<boolean>; a failed save keeps the sheet open and says so.
-export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onSave, onClose }) {
+export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, gap, kb } = useSheet(visible);
   const [draft, setDraft] = useState(null);
@@ -353,6 +361,8 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onS
   const [initial, setInitial] = useState(null); // the draft as opened: "anything changed" compares to it
   const [discardEdit, setDiscardEdit] = useState(null);
   const [siteDose, setSiteDose] = useState(null); // the dose whose map is open
+  // DI-37: a row that already has a glucose keeps its own unit; a new glucose needs the chosen unit (asked when none).
+  const gu = useGlucoseUnitAsk(glucoseUnit, (u) => { const withUnit = (d) => (d && d.glucose === '' ? { ...d, unit: u } : d); setDraft(withUnit); setInitial(withUnit); if (onUnitChosen) onUnitChosen(u); });
   useEffect(() => {
     if (!visible || !row) return;
     setSiteDose(null);
@@ -367,7 +377,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onS
   const tryCloseEdit = () => (JSON.stringify(draft) !== JSON.stringify(initial) ? setDiscardEdit(discardConfig(t, onClose)) : onClose && onClose());
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   function key(k) {
-    if (active === 'g') set({ glucose: typeKey(draft.glucose, k, language) });
+    if (active === 'g' && draft.unit) set({ glucose: typeKey(draft.glucose, k, language) });
     else if (active != null) set({ units: { ...draft.units, [active]: typeKey(draft.units[active], k, language) } });
   }
   async function save() {
@@ -406,10 +416,11 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onS
             })}
             {active != null && active !== 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
-            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => setActive('g')} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
-              <Text style={s.num}>{draft.glucose}</Text><Text style={s.u}>{glucoseUnitOf(draft.unit)}</Text>
+            <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => (!draft.unit ? gu.ask() : setActive('g'))} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
+              <Text style={s.num}>{draft.glucose}</Text>{draft.unit ? <Text style={s.u}>{glucoseUnitOf(draft.unit)}</Text> : null}
             </TouchableOpacity>
-            {active === 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
+            {active === 'g' && draft.unit && <Keypad onKey={key} language={language} s={s} c={c} />}
+            <WholeWordText style={s.hint}>{t('ins_gu_field_hint')}</WholeWordText>
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {mealChips.map((m) => (
@@ -448,6 +459,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, siteLogs = [], onS
             <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
           </TouchableOpacity>
           <DTSheet config={discardEdit} onClose={() => setDiscardEdit(null)} />
+          {gu.question}
           <BodyMapModal
             insulin
             visible={siteDose != null}

@@ -182,7 +182,8 @@ import WholeWordText from '../components/WholeWordText';
 import { InsulinDoseSheet, GlucoseSheet } from './components/InsulinSheets';
 import { insulinRows as insulinTodayRows, skipSlotMs } from '../lib/insulinToday';
 import { recordInsulinDose, recordGlucoseReading, insertDoseLog as insertDoseRow } from '../lib/database';
-import { glucoseUnitOf, dosesLoggedOn } from '../lib/insulinDiary';
+import { dosesLoggedOn } from '../lib/insulinDiary';
+import { readGlucoseUnit } from '../lib/glucoseUnitRuntime';
 
 const localDayKey = (ms) => { const d = new Date(ms); return localISO(d); };
 // The tables whose arrival during a sync pass reloads Today at once (pull_table, lib/sync): a renamed
@@ -310,7 +311,7 @@ export default function TodayScreen() {
   const [protocols, setProtocols] = useState([]);
   // Insulin diary: the active insulin rows, kept OUT of protocols (rings, cards, streaks, early dose, alerts).
   const [insulins, setInsulins] = useState([]);
-  const [glucoseUnit, setGlucoseUnit] = useState('mg/dL');
+  const [glucoseUnit, setGlucoseUnit] = useState(null); // DI-37: null until the person chooses it
   const [vials, setVials] = useState({}); // keyed by protocol_id
   const [takenCounts, setTakenCounts] = useState({}); // { protocol_id: count } — outcome 'Taken' only
   const [skippedCounts, setSkippedCounts] = useState({}); // { protocol_id: count } — outcome 'Skipped' only
@@ -1002,7 +1003,7 @@ export default function TodayScreen() {
     // DI-22: an insulin never enters Today's dose machinery; it has its own block (insulinEl).
     setProtocols((data || []).filter((p) => !isInsulinProtocol(p)));
     setInsulins((data || []).filter(isInsulinProtocol));
-    setGlucoseUnit(glucoseUnitOf(user.user_metadata && user.user_metadata.glucose_unit));
+    readGlucoseUnit().then((g) => setGlucoseUnit(g.unit)).catch(() => {});
 
     // Fetch active vials and key them by protocol_id (newest first so latest vial wins)
     const vialData = getActiveVials(user.id);
@@ -2940,6 +2941,7 @@ export default function TodayScreen() {
       </View>
       <WholeWordText style={s.insHint}>{t('ins_today_hint')}</WholeWordText>
       <InsulinDoseSheet
+        onUnitChosen={setGlucoseUnit}
         visible={!!insulinSheet}
         insulins={insRows.map((r) => r.protocol)}
         preselect={insulinSheet ? insulinSheet.preselect : null}
@@ -2949,7 +2951,7 @@ export default function TodayScreen() {
         onSave={saveInsulinDose}
         onClose={() => setInsulinSheet(null)}
       />
-      <GlucoseSheet visible={glucoseOpen} glucoseUnit={glucoseUnit} onSave={saveGlucose} onClose={() => setGlucoseOpen(false)} />
+      <GlucoseSheet visible={glucoseOpen} glucoseUnit={glucoseUnit} onUnitChosen={setGlucoseUnit} onSave={saveGlucose} onClose={() => setGlucoseOpen(false)} />
     </View>
   ) : null;
   const dosesEl = (
