@@ -58,7 +58,7 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import FoodChatScreen from './screens/FoodChatScreen';
 import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
-import { launchedInBackground, watchForeground } from './lib/foregroundGate';
+import { launchedInBackground, watchForeground, holdUrls, urlsToHandle } from './lib/foregroundGate';
 import { initNotifications, flushPushForget, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
 import { getRealityStart, runRealityMigration, clearRealityDeviceFlags } from './lib/realityCheck';
 import { notifTapTarget, responseKey } from './lib/notificationPlan';
@@ -1079,7 +1079,9 @@ function AppMain() {
     };
     // A reset left half-way (the app was killed on Reset password) comes back first.
     loadPendingRecovery().then((p) => { if (p && !cancelled) routeRecovery(p); }).catch(() => {});
-    Linking.getInitialURL().then(handleUrl).catch(() => {});
+    // The launch URL plus any link tapped while the gate was closed (lib/foregroundGate holds those).
+    // A link both kept and delivered live is handled once (handleUrl dedupes by link key).
+    urlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach((u) => handleUrl(u)); }).catch(() => {});
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
     return () => { cancelled = true; sub.remove(); };
   }, []);
@@ -1579,7 +1581,10 @@ function useForegroundOpen() {
   const [open, setOpen] = useState(() => !launchedInBackground(Platform.OS, AppState.currentState));
   useEffect(() => {
     if (open) return undefined;
-    return watchForeground({ getState: () => AppState.currentState, subscribe: (cb) => AppState.addEventListener('change', cb), onActive: () => setOpen(true) });
+    // While closed nobody else listens to Linking: keep the links tapped meanwhile for AppMain.
+    const stopUrls = holdUrls(Linking);
+    const stopForeground = watchForeground({ getState: () => AppState.currentState, subscribe: (cb) => AppState.addEventListener('change', cb), onActive: () => setOpen(true) });
+    return () => { stopForeground(); stopUrls(); };
   }, [open]);
   return open;
 }
