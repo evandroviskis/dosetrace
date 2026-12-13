@@ -293,3 +293,28 @@ test('config: the REAL iOS config (expo config introspect, plugins applied) decl
   assert.ok(!JSON.stringify(cfg.ios.infoPlist).includes('"fetch"'), 'task-manager\'s fetch mode is stripped');
   assert.equal(JSON.parse(read('app.json')).expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-notifications')[1].enableBackgroundRemoteNotifications, true);
 });
+
+test('scheduleReq: refuses every schedule (snooze, restored snooze, info notice, test) while a replaced verdict is stored; schedules again once it is gone', async () => {
+  const { loadFn } = require('./helpers/extractFn');
+  const store = new Map();
+  const added = [];
+  const N = { scheduleNotificationAsync: async (r) => { added.push(r); return r.identifier; } };
+  const scheduleReq = loadFn('lib/notifications.js', 'async function scheduleReq(', 'scheduleReq', {
+    silentNow: async () => false, androidChannelRequest: (r) => r, withFireMs: (r) => r, Platform: { OS: 'ios' },
+    AsyncStorage: { getItem: async (k) => (store.has(k) ? store.get(k) : null) }, DEVICE_VERDICT_KEY: 'verdict',
+  });
+  const snooze = { identifier: 'snooze-1', content: { data: { type: 'dose_reminder' } }, trigger: null };
+  assert.equal(await scheduleReq(N, snooze), 'snooze-1');
+  store.set('verdict', '{"kind":"replaced","userId":"U","at":"T"}');
+  assert.equal(await scheduleReq(N, { ...snooze, identifier: 'snooze-2' }), null);
+  assert.equal(await scheduleReq(N, { identifier: 'test', content: { data: { type: 'reminder_test' } }, trigger: null }), null);
+  assert.deepEqual(added.map((r) => r.identifier), ['snooze-1']);
+  store.delete('verdict');
+  assert.equal(await scheduleReq(N, { ...snooze, identifier: 'snooze-3' }), 'snooze-3');
+  // an unreadable store never blocks (as before)
+  const broken = loadFn('lib/notifications.js', 'async function scheduleReq(', 'scheduleReq', {
+    silentNow: async () => false, androidChannelRequest: (r) => r, withFireMs: (r) => r, Platform: { OS: 'ios' },
+    AsyncStorage: { getItem: async () => { throw new Error('x'); } }, DEVICE_VERDICT_KEY: 'verdict',
+  });
+  assert.equal(await broken(N, snooze), 'snooze-1');
+});
