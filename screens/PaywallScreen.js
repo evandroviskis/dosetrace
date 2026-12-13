@@ -47,6 +47,7 @@ import { referralReadyToBuy } from '../lib/referralCard';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { syncReferralAttributes, flushPendingAttribution } from '../lib/referralSync';
 import WholeWordText from '../components/WholeWordText';
+import { FOOTER_GAP } from '../lib/footerGap';
 
 // The free / Premium columns are narrow: a header or value whose longest word cannot fit even at the default
 // size is drawn a little smaller instead of splitting ("Kostenlo / s", iPhone, German, 2026-12-03).
@@ -532,7 +533,7 @@ const makeStyles = (c) => StyleSheet.create({
   unavailableText: { fontSize: 15, lineHeight: 20, color: c.ink2, textAlign: 'center' },
 
   buy: { gap: 12 },
-  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, gap: 8, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
+  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: FOOTER_GAP, gap: 8, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
   plans: { flexDirection: 'row', gap: 10 },
   // Unselected = 1.5 line outline; selected = 2.5 ink outline (padding keeps the size).
   plan: { flex: 1, backgroundColor: c.raised, borderRadius: 20, padding: 15, gap: 4, borderWidth: 1.5, borderColor: c.line },

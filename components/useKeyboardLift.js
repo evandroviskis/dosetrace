@@ -19,7 +19,7 @@
 // field would move the page behind it.
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
-import { liftScrollY, windowShift } from '../lib/keyboardLift';
+import { liftScrollY, windowShift, footerLift } from '../lib/keyboardLift';
 import { keyboardFrame } from '../lib/keyboardFrame';
 import { useWindowSize } from '../lib/windowSize';
 
@@ -129,6 +129,8 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
       onContentSizeChange: () => { if (enabled && kbTop.current != null) lift(); },
     },
     kbHeight: enabled ? kbHeight : 0, // a fixed footer lifts itself above the keyboard (AuthScreen)
+    // How far a pinned footer rises to sit on the keyboard (lib/keyboardLift footerLift): from the keyboard's top, never height - inset.
+    footerLift: (bottomInset = 0) => (enabled ? footerLift({ kbTop: kbTop.current, kbHeight, windowHeight: winHeight.current, bottomInset, android: Platform.OS === 'android' }) : 0),
     spacer: enabled && kbHeight > 0 ? <View style={{ height: kbHeight }} /> : null,
     liftField,
     fieldProps,

@@ -113,7 +113,7 @@ test('MF-7: Save with any slot empty stops on the existing sheet and goes back t
     for (const times of [[''], ['08:00', ''], ['', '', '']]) {
       const calls = { steps: [], sheets: [], saving: [], inserted: 0 };
       const fn = loadFn('screens/ProtocolsScreen.js', 'async function saveProtocol(', 'saveProtocol', {
-        name: 'X', doseStepBlocked: false, editingId: null, type, skipVial: true, step, reminderTimes: times, t: (k) => k, isClockTime,
+        name: 'X', doseStepBlocked: false, doseMissingNow: false, editingId: null, type, skipVial: true, step, reminderTimes: times, t: (k) => k, isClockTime,
         setStep: (n) => calls.steps.push(n), setWizSheet: (x) => calls.sheets.push(x), setSaving: (v) => calls.saving.push(v),
         showMissingName() {}, showCheckValues() {}, insertProtocol: () => { calls.inserted++; return 1; },
       });

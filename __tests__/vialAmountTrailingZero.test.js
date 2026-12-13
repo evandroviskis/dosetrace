@@ -26,5 +26,5 @@ test('VTZ-2: the vial amount (card, page title line, Compound amount row) and th
   assert.match(SRC, /return `\$\{decimalText\(trimZeros\(p\.amount\), language\)\}\\u00A0\$\{unitText\(p\.unit \|\| 'mg', language\)\} \$\{t\('protocols_vial_noun'\)\}`;/);
   assert.match(SRC, /label: t\('protocols_compound_amount'\), value: `\$\{decimalText\(trimZeros\(p\.amount\), language\)\}/);
   assert.match(SRC, /label: t\('protocols_desired_dose'\), value: `\$\{decimalText\(trimZeros\(p\.dose\), language\)\}/);
-  assert.equal((SRC.match(/t\('protocols_dose_line'\)\.replace\('\{amount\}', `\$\{decimalText\(trimZeros\(p\.dose\), language\)\}/g) || []).length, 2);
+  assert.equal((SRC.match(/const amount = `\$\{decimalText\(trimZeros\(p\.dose\), language\)\}/g) || []).length, 1, 'doseTextOf is the one place the dose is drawn on a card');
 });

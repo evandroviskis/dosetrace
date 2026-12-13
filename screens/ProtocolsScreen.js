@@ -30,7 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
-import { nameBlockScrollWanted, nameBlockScrollY } from '../lib/editorScroll';
+import { nameBlockScrollWanted, nameBlockScrollY, nameBlockScrollOnKeyboard } from '../lib/editorScroll';
 import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
@@ -48,6 +48,8 @@ import { protocolDisplayName } from '../lib/protocolName';
 import { readPieces, readScale, READ } from '../lib/readPieces';
 import useKeyboardLift from '../components/useKeyboardLift';
 import useSheetKeyboard from '../components/useSheetKeyboard';
+import { FOOTER_GAP } from '../lib/footerGap';
+import { doseMissing, hasDose, joinMeta } from '../lib/protocolDose';
 import useChosenInView from '../components/useChosenInView';
 import { doseUnitCheck } from '../lib/doseUnitCheck';
 import { friendlyError } from '../lib/friendlyError';
@@ -745,6 +747,13 @@ function ProtocolVialBlock({ p, vial, t, onRefillVial, onEditVial, onLayout }) {
   );
 }
 
+// The dose phrase of a card ("Dose de 100 mg" injectable, "100 mg" otherwise); '' when the row has no dose.
+function doseTextOf(p, isInjectable, t, language) {
+  if (!hasDose(p)) return '';
+  const amount = `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`;
+  return isInjectable ? t('protocols_dose_line').replace('{amount}', amount) : amount;
+}
+
 // One protocol in the list (prototype pcard): name, size · dose · frequency, the supply
 // line with vial cells, and outline tags. The whole card opens the protocol screen.
 // Book layout (S-26 BK-8): `book` reserves a 2 pt outline on every card so selecting one
@@ -793,8 +802,7 @@ function ProtocolListCard({ p, vial, onOpen, t, book = false, selected = false, 
         <View style={s.pcardInfo}>
           <WholeWordText style={s.pname}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
           <WholeWordText style={s.pmeta}>
-            {sz ? `${sz} · ` : ''}
-            {isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`} · {frequencyLabelFor(p.interval_days, t)}
+            {joinMeta([sz, doseTextOf(p, isInjectable, t, language), frequencyLabelFor(p.interval_days, t)])}
           </WholeWordText>
         </View>
         <View style={s.pchev}><RowChevron color={c.tick} /></View>
@@ -955,7 +963,7 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
           <View style={[s.ptitleDot, { backgroundColor: displayColor(p.color) || c.data }]} />
           <WholeWordText style={s.ptitleMeta}>
             {/* DI-12: an insulin has no fixed dose — its kind, never a dose line. */}
-            {isInsulinProtocol(p) ? t('ins_kind_' + (p.insulin_kind || 'other')) : <>{sz ? `${sz} · ` : ''}{isInjectable ? t('protocols_dose_line').replace('{amount}', `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`) : `${decimalText(trimZeros(p.dose), language)}\u00A0${unitText(p.dose_unit, language)}`}</>}
+            {isInsulinProtocol(p) ? t('ins_kind_' + (p.insulin_kind || 'other')) : joinMeta([sz, doseTextOf(p, isInjectable, t, language)])}
           </WholeWordText>
         </View>
         <WholeWordText style={s.ptitleName} accessibilityRole="header">{name}</WholeWordText>
@@ -2284,6 +2292,10 @@ export default function ProtocolsScreen() {
     ? (diluentChoice === 'other' ? (diluentOther.trim() || null) : (diluentChoice || null))
     : null;
 
+  const doseMissingNow = doseMissing(dose, language);
+  function showMissingDose() {
+    setWizSheet({ title: t('protocols_missing_dose'), body: t('protocols_missing_dose_msg'), buttons: [{ label: t('ok'), kind: 'primary' }] });
+  }
   function showMissingName() {
     setWizSheet({ title: t('protocols_missing_name'), body: t('protocols_missing_name_msg'), buttons: [{ label: t('ok'), kind: 'primary' }] });
   }
@@ -2324,6 +2336,12 @@ export default function ProtocolsScreen() {
     const doseChoice = arg && typeof arg === 'object' && ['now', 'start', 'from'].includes(arg.mode) ? arg : null;
     if (!name) {
       showMissingName();
+      return;
+    }
+    // No dose, no protocol: the curve, the reminders and the draw all need it.
+    if (doseMissingNow) {
+      setStep(3);
+      showMissingDose();
       return;
     }
     // Guard: never persist a protocol whose dose can't be drawn correctly.
@@ -2530,6 +2548,10 @@ export default function ProtocolsScreen() {
       if (r.action === 'select') selectCompound({ key: r.key, label: r.label });
       if (r.action === 'custom') { setSearchQuery(r.name); addCustomCompound(r.name); }
     }
+    if (step === 3 && doseMissingNow) {
+      showMissingDose();
+      return;
+    }
     if (step === 3 && doseStepBlocked) {
       showCheckValues();
       return;
@@ -2584,6 +2606,13 @@ export default function ProtocolsScreen() {
     const id = setTimeout(scrollNameBlock, 60);
     return () => clearTimeout(id);
   }, [insQShown, suggShown, showModal, editingId]);
+  // The keyboard opens with the question already shown: scroll again, once the sheet has laid out under it.
+  const kbOpen = !!editorKb.lift;
+  useEffect(() => {
+    if (!nameBlockScrollOnKeyboard({ showModal, insQShown, suggShown, editingId, step, kbOpen })) return;
+    const id = setTimeout(scrollNameBlock, 260);
+    return () => clearTimeout(id);
+  }, [kbOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
   // the three kinds); off: the flag and kind are cleared (NULL, so the cloud and another phone get it).
   // Nothing else changes: every dose, reminder and note stays; nothing is deleted.
@@ -4926,8 +4955,8 @@ const protocolsGraduated = (c) => ({
   suggText: { fontSize: 17, color: c.ink },
   suggSub: { fontSize: 13, color: c.ink2 },
   suggAdd: { fontSize: 17, fontWeight: '600', color: c.ink },
-  wfoot: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
-  wfootSave: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
+  wfoot: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: FOOTER_GAP, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
+  wfootSave: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: FOOTER_GAP, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
   wfootSaveOff: { opacity: 0.5 },
   wfootUnder: { borderTopWidth: 0 },
   wfootSide: { flex: 1 },

@@ -38,6 +38,7 @@ import Modal from '../components/PresenceModal';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { DTSheet } from './components/ProtocolParts';
 import WholeWordText from '../components/WholeWordText';
+import { FOOTER_GAP } from '../lib/footerGap';
 
 // The free / Premium columns are narrow: a header or value whose longest word cannot fit even at the default
 // size is drawn a little smaller instead of splitting ("Kostenlo / s", iPhone, German, 2026-12-03).
@@ -625,7 +626,7 @@ const makeStyles = (c) => StyleSheet.create({
   allPlansText: { fontSize: 15, fontWeight: '600', color: c.ink, textAlign: 'center' },
 
 
-  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4, gap: 4, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
+  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: FOOTER_GAP, gap: 4, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
   renewal: { fontSize: 13, lineHeight: 18, color: c.ink2, textAlign: 'center', paddingHorizontal: 8, marginTop: 4 },
   cta: { minHeight: 56, borderRadius: 28, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   ctaText: { fontSize: 17, fontWeight: '700', color: c.onAct, textAlign: 'center', fontVariant: ['tabular-nums'] },

@@ -260,7 +260,7 @@ test('AP-41: Save with a dose still without its time stops on the time step; not
   for (const times of [[''], ['09:00', ''], ['30:00'], ['08:60']]) {
     const calls = { steps: [], sheets: [], saving: [], inserted: 0 };
     const fn = loadFn('screens/ProtocolsScreen.js', 'async function saveProtocol(', 'saveProtocol', {
-      name: 'NAD+', doseStepBlocked: false, editingId: null, type: 'oral', skipVial: true, reminderTimes: times, t: (k) => k, isClockTime: require('../lib/assistantTime').isClockTime,
+      name: 'NAD+', doseStepBlocked: false, doseMissingNow: false, editingId: null, type: 'oral', skipVial: true, reminderTimes: times, t: (k) => k, isClockTime: require('../lib/assistantTime').isClockTime,
       setStep: (n) => calls.steps.push(n), setWizSheet: (x) => calls.sheets.push(x), setSaving: (v) => calls.saving.push(v),
       showMissingName() {}, showCheckValues() {}, insertProtocol: () => { calls.inserted++; return 1; },
     });

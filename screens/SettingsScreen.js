@@ -42,6 +42,7 @@ import SegmentedBar from '../components/SegmentedBar';
 import GlucoseUnitRow from './components/GlucoseUnitRow';
 import { hasActiveInsulin } from '../lib/insulinDiary';
 import useKeyboardLift from '../components/useKeyboardLift';
+import { FOOTER_GAP } from '../lib/footerGap';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import {
   getHistoryProtocols, getActiveProtocols,
@@ -369,6 +370,7 @@ export default function SettingsScreen({ navigation }) {
   // needs the keyboard's height to sit above it (ergonomia-polegar block 5).
   const profileKbIos = useKeyboardLift(null, Platform.OS !== 'android' && showEditProfile);
   const profileKbHeight = Platform.OS === 'android' ? profileLift.kbHeight : profileKbIos.kbHeight;
+  const profileFooterLift = Platform.OS === 'android' ? profileLift.footerLift : profileKbIos.footerLift;
   const insets = useSafeAreaInsets();
   const countryLift = useKeyboardLift(null, Platform.OS === 'android' && showCountryPicker);
   const profileNameRef = useRef(null);
@@ -2149,7 +2151,7 @@ export default function SettingsScreen({ navigation }) {
 
           {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 5): Save is a full-width button at
               the bottom of the sheet (Cancel stays on top); it lifts above the keyboard. */}
-          <View style={[s.modalFoot, { marginBottom: profileKbHeight > 0 ? Math.max(0, profileKbHeight - insets.bottom) : 0 }]} testID="profile-save-footer">
+          <View style={[s.modalFoot, { marginBottom: profileKbHeight > 0 ? profileFooterLift(insets.bottom) : 0 }]} testID="profile-save-footer">
             <TouchableOpacity style={s.modalSaveBtn} onPress={saveProfile} accessibilityRole="button">
               <WholeWordText style={s.modalSaveText}>{t('save')}</WholeWordText>
             </TouchableOpacity>
@@ -2317,7 +2319,7 @@ const settingsGraduated = (c) => ({
   modalNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 20, minHeight: 56, paddingVertical: 6 },
   modalTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: c.ink },
   modalClose: { fontSize: 17, fontWeight: '600', color: c.ink },
-  modalFoot: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.raised },
+  modalFoot: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: FOOTER_GAP, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.raised },
   modalSaveBtn: { minHeight: 52, borderRadius: 26, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   modalSaveText: { fontSize: 17, fontWeight: '700', color: c.onAct },
   modalCancel: { fontSize: 17, fontWeight: '400', color: c.ink },

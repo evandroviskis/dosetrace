@@ -27,6 +27,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import FeatureIcon from '../components/FeatureIcon';
 import useKeyboardLift from '../components/useKeyboardLift';
+import { FOOTER_GAP } from '../lib/footerGap';
 import { authCompact } from '../lib/authLayout';
 import CheckMark from '../components/CheckMark';
 import AuthField from '../components/AuthField';
@@ -498,7 +499,7 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
           Same size; the Apple and Google buttons keep their exact look (Apple HIG / Google branding), only
           their place changed. With the keyboard open the block lifts above it and keeps only the main button
           (the stores' buttons return when the keyboard closes). */}
-      <View style={[s.footer, { marginBottom: kb.kbHeight > 0 ? Math.max(0, kb.kbHeight - insets.bottom) : 0 }]} testID="auth-footer">
+      <View style={[s.footer, { marginBottom: kb.kbHeight > 0 ? kb.footerLift(insets.bottom) : 0 }]} testID="auth-footer">
         <TouchableOpacity style={[s.primaryBtn, loading && s.busy]} onPress={handleAuth} disabled={loading} accessibilityRole="button">
           <WholeWordText style={s.primaryBtnText}>
             {loading ? t('loading') : (isSignIn ? t('onboarding_signin_title') : t('onboarding_create_account'))}
@@ -550,7 +551,7 @@ const makeStyles = (c) => StyleSheet.create({
   subStrong: { color: c.ink, fontWeight: '700' },
   hint: { fontSize: 13, lineHeight: 18, color: c.ink3 },
   socials: { gap: 10 },
-  footer: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, gap: 10, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', backgroundColor: c.ground },
+  footer: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: FOOTER_GAP, gap: 10, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', backgroundColor: c.ground },
   appleBtn: { height: 52 },
   // Android's Apple button (Apple's rules: black / white only, same size as on iOS).
   appleWebBtn: { height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },

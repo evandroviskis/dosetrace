@@ -153,7 +153,7 @@ function formSave(now, form = {}) {
   const f = { type: 'recon', skipVial: false, vialMonth: 9, vialDay: '26', editingId: null, ...form };
   const fn = loadFn('screens/ProtocolsScreen.js', 'async function saveProtocol(', 'saveProtocol', {
     Date: now, editMixDate, mixDateError, t,
-    name: 'Tirzepatide', doseStepBlocked: false, startDate: '2026-10-01', todayISO: () => '2026-10-26',
+    name: 'Tirzepatide', doseStepBlocked: false, doseMissingNow: false, startDate: '2026-10-01', todayISO: () => '2026-10-26',
     type: f.type, skipVial: f.skipVial, vialMonth: f.vialMonth, vialDay: f.vialDay, editingId: f.editingId,
     amount: '10', unit: 'mg', dose: '2.5', doseUnit: 'mg', water: '1', language: 'en', intervalDays: 7, goals: [],
     isClockTime: require('../lib/assistantTime').isClockTime, reminderTimes: f.reminderTimes || ['09:00'], // the person's time (founder 2026-11-04: an empty one stops the save)

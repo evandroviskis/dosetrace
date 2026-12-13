@@ -12,5 +12,5 @@ test('the dose line is a whole phrase per language, never a suffix noun', () => 
   for (const [lang, s] of Object.entries(want)) assert.equal(translations[lang].protocols_dose_line.replace('{amount}', '100 mg'), s, lang);
   const ps = fs.readFileSync(path.join(__dirname, '..', 'screens/ProtocolsScreen.js'), 'utf8');
   assert.doesNotMatch(ps, /protocols_dose_noun/);
-  assert.equal(ps.split("t('protocols_dose_line').replace('{amount}'").length - 1, 2);
+  assert.equal(ps.split("t('protocols_dose_line').replace('{amount}'").length - 1, 1, 'one place builds the phrase (doseTextOf); both cards use it');
 });
