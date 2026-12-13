@@ -160,7 +160,7 @@ test('modal keyboard: Today\'s vial prompt sits above the Android keyboard; iPho
   assert.match(src, /import useSheetKeyboard from '\.\.\/\.\.\/components\/useSheetKeyboard';/);
   assert.match(src, /const vialKb = useSheetKeyboard\(Platform\.OS === 'android' && !!visible, \{ gap: 16 \}\);/);
   const body = src.slice(src.indexOf('<Modal visible={!!visible}'), src.indexOf('</Modal>', src.indexOf('<Modal visible={!!visible}')));
-  assert.match(body, /<View style=\{vialKb\.lift \? \[s\.promptOverlay, \{ paddingBottom: vialKb\.lift\.bottom \}\] : s\.promptOverlay\} onLayout=\{vialKb\.onLayout\}>/);
+  assert.match(body, /<View style=\{vialKb\.lift \? \[s\.promptOverlay, \{ paddingBottom: vialKb\.lift\.bottom \}\] : \[s\.promptOverlay, \{ paddingBottom: sheetGap \}\]\} onLayout=\{vialKb\.onLayout\}>/);
   assert.match(body, /<View style=\{\[s\.promptCard, vialKb\.sheetStyle\]\}>/, 'the cap');
   // (AD-80: the day field is MixDateField's TextInput; the actions are the shared Actions row.)
   assert.match(body, /<PromptBody style=\{s\.promptBody\} scrollProps=\{vialKb\.scrollProps\}>[\s\S]*<MixDateField[\s\S]*<\/PromptBody>\s*<Actions/, 'the day field scrolls in the body, the actions stay under it');

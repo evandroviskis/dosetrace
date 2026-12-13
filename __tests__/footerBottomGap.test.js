@@ -22,6 +22,7 @@ test('every pinned footer style takes its bottom padding from FOOTER_GAP (inset 
     ['screens/EntryOfferScreen.js', /  footer: \{[^\n]*paddingBottom: FOOTER_GAP/],
     ['screens/PaywallScreen.js', /  footer: \{[^\n]*paddingBottom: FOOTER_GAP/],
     ['screens/SettingsScreen.js', /  modalFoot: \{[^\n]*paddingBottom: FOOTER_GAP/],
+    ['screens/OnboardingFlowScreen.js', /    footer: \{[^\n]*paddingBottom: FOOTER_GAP/],
     ['screens/ProtocolsScreen.js', /  wfoot: \{[^\n]*paddingBottom: FOOTER_GAP/],
   ];
   for (const [f, re] of cases) {

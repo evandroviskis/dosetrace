@@ -21,6 +21,8 @@ import DecoratedText from '../components/DecoratedText';
 import { startsHeaderSwipe, closesOnRelease } from '../lib/headerSwipe';
 import Modal from '../components/PresenceModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSheetGap } from '../components/useSheetInset';
+import { useWindowSize } from '../lib/windowSize';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, withDelay, useReducedMotion } from 'react-native-reanimated';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
@@ -98,6 +100,8 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
   const route = useRoute();
   const routeParams = embedded ? (paramsProp || null) : ((route && route.params) || null);
   const s = makeStyles(colors);
+  const demoGap = useSheetGap(16); // the demo sheet clears the system bottom bar
+  const { height: winH } = useWindowSize();
 
   const [userId, setUserId] = useState(null);
   const userIdRef = useRef(null);
@@ -1011,9 +1015,11 @@ export default function FoodChatScreen({ embedded = false, params: paramsProp = 
 
       {/* See how it works (prototype FC-demo): the animated example on a sheet. */}
       <Modal visible={showDemo} transparent animationType="fade" onRequestClose={() => { setShowDemo(false); touch(); }}>
-        <View style={s.demoScrim}>
-          <View style={s.demoSheet}>
-            <FoodDemo ctaLabel={t('nutri_how_cta')} onCta={() => { setShowDemo(false); touch(); }} />
+        <View style={[s.demoScrim, { paddingBottom: demoGap }]}>
+          <View style={[s.demoSheet, { maxHeight: Math.round(winH * 0.86) }]}>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <FoodDemo ctaLabel={t('nutri_how_cta')} onCta={() => { setShowDemo(false); touch(); }} />
+            </ScrollView>
           </View>
         </View>
       </Modal>

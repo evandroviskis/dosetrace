@@ -19,6 +19,7 @@ import { SkeletonBlock, TODAY_HEADER } from './components/TodaySkeleton';
 import { firstSyncGate } from '../lib/firstSyncGate';
 import { checkAlert, todayShowsCheckAlert } from '../lib/realityCheckRules';
 import { useWindowSize } from '../lib/windowSize';
+import { useSheetGap } from '../components/useSheetInset';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import { useFocusEffect, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
@@ -307,7 +308,8 @@ export default function TodayScreen() {
   const book = useBook();
   const { sel: bookSel, params: bookParams, select: bookSelect } = useBookSelection('Today', 'log');
   useFoldPush('Today'); // BK-10: an opened Dose log becomes the pushed Log screen on fold
-  const { width: winW } = useWindowSize();
+  const { width: winW, height: winH } = useWindowSize();
+  const promptGap = useSheetGap(16); // the prompt clears the system bottom bar
   const panes = usePaneWidths(); // BK-9: the pages around the hinge
   const [protocols, setProtocols] = useState([]);
   // Insulin diary: the active insulin rows, kept OUT of protocols (rings, cards, streaks, early dose, alerts).
@@ -3216,7 +3218,12 @@ export default function TodayScreen() {
         animationType="fade"
         onRequestClose={() => { if (inactiveStep === 'date') setInactiveStep('ask'); }}
       >
-        <View style={s.promptOverlay}>
+        <View style={[s.promptOverlay, { paddingBottom: promptGap }]}>
+          <ScrollView
+            style={{ flexGrow: 0, width: '100%', maxHeight: Math.round(winH * 0.86) }}
+            contentContainerStyle={{ alignItems: 'center' }}
+            showsVerticalScrollIndicator={false}
+          >
           {inactiveProtocol && inactiveKind === 'course_end' ? (
             <View style={s.promptCard}>
               <WholeWordText style={s.promptTitle} accessibilityRole="header">
@@ -3272,6 +3279,7 @@ export default function TodayScreen() {
               </View>
             </View>
           )}
+          </ScrollView>
         </View>
       </Modal>
 

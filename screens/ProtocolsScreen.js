@@ -15,6 +15,7 @@ import {
 import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
+import { useSheetGap } from '../components/useSheetInset';
 import { MONO } from '../lib/fonts';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
@@ -528,7 +529,8 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
   const { colors: c } = useTheme();
   const { language } = useLanguage();
   const s = useMemo(() => makeStyles(c), [c]);
-  const { width: windowWidth } = useWindowSize();
+  const { width: windowWidth, height: windowHeight } = useWindowSize();
+  const zoomGap = useSheetGap(16); // the zoom sheet clears the system bottom bar
   const draw = p ? computeDraw({
     type: p.type,
     amount: p.amount, water: p.water,
@@ -548,8 +550,9 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
   return (
     <Modal visible={visible && ok} transparent animationType="fade" onRequestClose={onClose}>
       {ok ? (
-        <Pressable style={s.zoomScrim} onPress={onClose} accessible={false}>
-          <Pressable style={s.zoomSheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+        <Pressable style={[s.zoomScrim, { paddingBottom: zoomGap }]} onPress={onClose} accessible={false}>
+          <Pressable style={[s.zoomSheet, { maxHeight: Math.round(windowHeight * 0.86) }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+            <ScrollView keyboardShouldPersistTaps="handled" bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={s.zoomBody}>
             <WholeWordText style={s.zoomTitle}>{name}</WholeWordText>
             <WholeWordText style={s.zoomReadout}>
               {t('protocols_syringe_draw_to')} {isMlSyringe(syringeMax)
@@ -569,6 +572,7 @@ function SyringeZoomSheet({ p, visible, onClose, t }) {
             <TouchableOpacity style={s.btnPrimary} onPress={onClose} accessibilityRole="button">
               <WholeWordText style={s.btnPrimaryText}>{t('done')}</WholeWordText>
             </TouchableOpacity>
+            </ScrollView>
           </Pressable>
         </Pressable>
       ) : null}
@@ -4816,6 +4820,7 @@ const protocolsGraduated = (c) => ({
 
   // Tap to enlarge
   zoomScrim: { flex: 1, backgroundColor: c.scrim, justifyContent: 'center', padding: 16 },
+  zoomBody: { gap: 14 },
   zoomSheet: { backgroundColor: c.raised, borderRadius: 26, padding: 20, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   zoomTitle: { fontSize: 22, fontWeight: '700', color: c.ink, letterSpacing: -0.22 },
   zoomReadout: { fontSize: 17, color: c.ink, fontVariant: ['tabular-nums'] },

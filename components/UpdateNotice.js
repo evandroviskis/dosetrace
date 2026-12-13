@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useSheetGap } from './useSheetInset';
+import { footerBottomPad } from '../lib/footerGap';
 import { tabBarSpace } from '../lib/tabBarStyle';
 import FeatureIcon from './FeatureIcon';
 import GradSwitch from './GradSwitch';
@@ -98,7 +99,7 @@ export function UpdateRequiredScreen({ reason, onUpdate, onExport, exporting }) 
     return () => sub.remove();
   }, []);
   return (
-    <View style={[s.root, { paddingTop: insets.top + 42, paddingBottom: Math.max(insets.bottom, 16) + 32 }]}>
+    <View style={[s.root, { paddingTop: insets.top + 42, paddingBottom: footerBottomPad(insets.bottom) + 8 }]}>
       <ScrollView contentContainerStyle={s.top} bounces={false}>
         <View style={s.icon}><FeatureIcon name="download" size={34} color={c.ink} /></View>
         <WholeWordText style={s.title} accessibilityRole="header">{t('upd_req_title')}</WholeWordText>

@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Platform } from 'react-native';
 import DecoratedText from './DecoratedText';
 import Animated, { SlideInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSheetGap } from './useSheetInset';
 import Modal from './PresenceModal';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -43,7 +43,7 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
   const { colors } = useTheme();
   const { t } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
-  const insets = useSafeAreaInsets();
+  const sheetMargin = useSheetGap(16); // shared bottom gap (lib/sheetInset)
   const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold
   const [i, setI] = useState(0);
   useEffect(() => { if (visible) setI(0); }, [visible]);
@@ -56,7 +56,7 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
       <View style={s.wrap}>
         <Pressable style={s.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('curve_cards_skip')} />
         {visible ? (
-          <Animated.View entering={SHEET_ENTERING} style={[s.sheet, { width: Math.min(winW - 16, 560), marginBottom: Math.max(insets.bottom, 8) + 8 }]}>
+          <Animated.View entering={SHEET_ENTERING} style={[s.sheet, { width: Math.min(winW - 16, 560), marginBottom: sheetMargin }]}>
             <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} bounces={false}>
               <View style={s.grab} />
               <WholeWordText style={s.step}>{t('body_card_dosing_title')} · {stepText(t, i)}</WholeWordText>

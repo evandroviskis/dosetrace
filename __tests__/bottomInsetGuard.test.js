@@ -1,0 +1,190 @@
+'use strict';
+// Founder 2026-12-13: no screen, tab, modal or sheet may have its bottom eaten by the device's bottom area
+// (Android 3-button / gesture bar, Fold taskbar, iOS home indicator); every one adjusts like the others, with the
+// shared helpers (components/useSheetInset useSheetGap / useSheetEdgePad, lib/footerGap footerBottomPad,
+// lib/tabBarStyle). This guard fails on a Modal that clears no bottom inset, on a screen-level absolute
+// bottom, on a raw window-size read, and on a Modal that is not the shared PresenceModal.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { parse } = require('@babel/parser');
+
+const ROOT = path.join(__dirname, '..');
+function jsFiles(dir, deep = true) {
+  const out = [];
+  for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const rel = path.join(dir, e.name);
+    if (e.isDirectory()) { if (deep) out.push(...jsFiles(rel)); } else if (e.name.endsWith('.js')) out.push(rel);
+  }
+  return out;
+}
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const APP_FILES = [...jsFiles('screens'), ...jsFiles('components'), 'App.js'];
+
+// A Modal that is allowed to clear no bottom inset itself, with the reason. Should stay empty.
+const ALLOW = {};
+
+const CLEARS = /useSheetGap\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
+
+// Every <Modal ...>...</Modal> in a file, with the source of its enclosing function.
+function modalsOf(src) {
+  const ast = parse(src, { sourceType: 'module', plugins: ['jsx'] });
+  const found = [];
+  (function walk(node, fns) {
+    if (!node || typeof node.type !== 'string') return;
+    let next = fns;
+    if (/Function/.test(node.type) && node.type !== 'ObjectMethod') next = fns.concat(node);
+    if (node.type === 'JSXElement') {
+      const n = node.openingElement.name;
+      if (n.type === 'JSXIdentifier' && n.name === 'Modal') {
+        const fn = fns[fns.length - 1];
+        found.push({ slice: src.slice(node.start, node.end), fn: fn ? src.slice(fn.start, fn.end) : '', src, line: node.loc.start.line });
+      }
+    }
+    for (const k of Object.keys(node)) {
+      if (k === 'loc' || k === 'start' || k === 'end') continue;
+      const v = node[k];
+      if (Array.isArray(v)) v.forEach((c) => c && typeof c.type === 'string' && walk(c, next));
+      else if (v && typeof v.type === 'string') walk(v, next);
+    }
+  })(ast.program, []);
+  return found;
+}
+
+// A SafeAreaView in the slice whose edges include the bottom (no edges prop = all four).
+function safeBottom(slice) {
+  const re = /<SafeAreaView\b([^>]*)>/g;
+  let m;
+  while ((m = re.exec(slice))) {
+    const attrs = m[1];
+    if (!/edges=/.test(attrs)) return true;
+    if (/edges=\{[^}]*'bottom'/.test(attrs)) return true;
+  }
+  return false;
+}
+
+// Does this Modal clear the bottom inset? The slice uses a helper / insets.bottom / a SafeAreaView with a
+// bottom edge, or the enclosing function takes a value from useSheetGap / useSheetEdgePad / footerBottomPad.
+function clearsBottom({ slice, fn, src = '' }) {
+  if (CLEARS.test(slice) || safeBottom(slice)) return true;
+  if (/insets\.bottom/.test(fn)) return true; // the enclosing component reads the inset for its sheet
+  // a file-local hook (InsulinSheets useSheet) that itself calls useSheetGap, used by the enclosing function
+  const local = /function (use\w+)\(/g;
+  let h;
+  while ((h = local.exec(src))) {
+    const body = src.slice(h.index, src.indexOf('\n}\n', h.index));
+    if (/useSheetGap\(|useSheetEdgePad\(/.test(body) && new RegExp(`=\\s*${h[1]}\\(`).test(fn)) return true;
+  }
+  const names = [];
+  const re = /const\s+(\w+)\s*=\s*(?:useSheetGap|useSheetEdgePad|footerBottomPad)\(/g;
+  let m;
+  while ((m = re.exec(fn))) names.push(m[1]);
+  return names.some((n) => (fn.match(new RegExp(`\\b${n}\\b`, 'g')) || []).length > 1); // declared and used in the function
+}
+
+test('the detector: a bare Modal fails, a Modal with useSheetGap / insets.bottom / SafeAreaView passes', () => {
+  const bare = 'export default function A() { return (<Modal visible><View style={s.scrim}><Text>x</Text></View></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(bare)[0]), false);
+  const gap = 'export default function A() { const g = useSheetGap(16); return (<Modal visible><View style={[s.scrim, { paddingBottom: g }]} /></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(gap)[0]), true);
+  const ins = 'export default function A() { const insets = useSafeAreaInsets(); return (<Modal visible><View style={{ paddingBottom: insets.bottom + 8 }} /></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(ins)[0]), true);
+  const saf = 'export default function A() { return (<Modal visible><SafeAreaView style={s.r}><Text>x</Text></SafeAreaView></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(saf)[0]), true);
+  const top = "export default function A() { return (<Modal visible><SafeAreaView edges={['top']}><Text>x</Text></SafeAreaView></Modal>); }";
+  assert.equal(clearsBottom(modalsOf(top)[0]), false);
+  const local = 'function useSheet(v) { const gap = useSheetGap(0); return { gap }; }\nexport default function A() { const { gap } = useSheet(true); return (<Modal visible><View /></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(local)[0]), true);
+  const unused = 'export default function A() { const g = useSheetGap(16); return (<Modal visible><View /></Modal>); }';
+  assert.equal(clearsBottom(modalsOf(unused)[0]), false);
+});
+
+test('every Modal in a screen or component clears the bottom inset (or is in ALLOW with a reason)', () => {
+  const bad = [];
+  for (const f of APP_FILES) {
+    if (f === path.join('components', 'PresenceModal.js')) continue;
+    for (const m of modalsOf(read(f))) {
+      if (clearsBottom(m)) continue;
+      if (ALLOW[f]) continue;
+      bad.push(`${f}:${m.line}`);
+    }
+  }
+  assert.deepEqual(bad, [], 'a Modal with no bottom inset: use useSheetGap / useSheetEdgePad / insets.bottom / footerBottomPad');
+  for (const [f, why] of Object.entries(ALLOW)) assert.ok(why && fs.existsSync(path.join(ROOT, f)), `ALLOW ${f} needs a reason`);
+});
+
+// Toasts that sit over a tab screen, which takes no bottom edge: the glass bar's room (lib/tabBarStyle) is already
+// under the screen, so the toast's fixed bottom is measured from above it.
+const ABSOLUTE_BOTTOM_ALLOW = {
+  'screens/TodayScreen.js': 'undoBar / takeNoticeBar: toasts over a tab screen, above the glass bar that takes its own room',
+};
+
+test('no screen pins a view with position absolute + a fixed bottom (it would sit under the system bar)', () => {
+  const bad = [];
+  for (const f of jsFiles('screens', false)) {
+    if (ABSOLUTE_BOTTOM_ALLOW[f]) continue;
+    read(f).split('\n').forEach((ln, i) => {
+      if (/position: 'absolute'/.test(ln) && /\bbottom: -?\d+/.test(ln) && !/\btop: \d+/.test(ln)) bad.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, []);
+  // The one allowed screen keeps only its two toasts absolute with a fixed bottom.
+  const hits = read('screens/TodayScreen.js').split('\n').filter((ln) => /position: 'absolute'/.test(ln) && /\bbottom: \d+/.test(ln) && !/\btop: \d+/.test(ln));
+  assert.equal(hits.length, 2);
+  assert.ok(hits.every((ln) => /undoBar|takeNoticeBar/.test(ln)));
+});
+
+test('the window size comes from lib/windowSize, never Dimensions.get / useWindowDimensions', () => {
+  const bad = [];
+  for (const f of APP_FILES) {
+    if (/Dimensions\.get\(|useWindowDimensions/.test(read(f))) bad.push(f);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('PresenceModal sets both translucent flags once, and every Modal import comes from it', () => {
+  const pm = read('components/PresenceModal.js');
+  assert.match(pm, /<RNModal \{\.\.\.props\}[^>]*statusBarTranslucent/);
+  assert.match(pm, /<RNModal \{\.\.\.props\}[^>]*navigationBarTranslucent/);
+  const bad = [];
+  for (const f of APP_FILES) {
+    if (f === path.join('components', 'PresenceModal.js')) continue;
+    const src = read(f);
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'react-native'/g)) {
+      if (/\bModal\b/.test(m[1].replace(/\bModal as \w+/g, 'Modal'))) bad.push(f);
+    }
+    for (const m of src.matchAll(/import\s+Modal\s+from\s+'([^']+)'/g)) {
+      if (!/PresenceModal$/.test(m[1])) bad.push(`${f}: ${m[1]}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('DTSheet keeps the system inset with the keyboard closed (the keyboard branch only adds padding)', () => {
+  const src = read('screens/components/ProtocolParts.js');
+  const i = src.indexOf('<Pressable style={[s.scrim, { paddingBottom: centerGap }]}');
+  assert.ok(i > 0, 'the scrim carries centerGap');
+  const dt = src.slice(src.lastIndexOf('export function DTSheet', i), i);
+  assert.match(dt, /const centerGap = useSheetGap\(16\)/);
+  // the keyboard branch wraps the SAME scrim in a padding KeyboardAvoidingView: no second scrim without the inset
+  assert.match(src, /<KeyboardAvoidingView style=\{s\.kbFill\} behavior="padding">\{scrim\}<\/KeyboardAvoidingView>/);
+});
+
+test('the notice and explainer sheets use the shared helpers, not their own Math.max(insets.bottom, ...) formula', () => {
+  for (const f of ['components/UpdateNotice.js', 'components/FeatureExplainers.js', 'components/CurveCards.js', 'components/FeaturePreviews.js']) {
+    assert.doesNotMatch(read(f), /Math\.max\(insets\.bottom/, f);
+    assert.match(read(f), /useSheetGap\(|footerBottomPad\(/, f);
+  }
+});
+
+test('the demo, prompt and zoom sheets scroll inside a capped height and clear the bottom bar', () => {
+  for (const [f, gapName] of [['screens/FoodChatScreen.js', 'demoGap'], ['screens/TodayScreen.js', 'promptGap'], ['screens/ProtocolsScreen.js', 'zoomGap']]) {
+    const src = read(f);
+    assert.match(src, new RegExp(`const ${gapName} = useSheetGap\\(16\\)`), f);
+    assert.match(src, new RegExp(`paddingBottom: ${gapName}`), f);
+    assert.match(src, /maxHeight: Math\.round\(win\w*\.?\w* \* 0\.86\)|maxHeight: Math\.round\(winH \* 0\.86\)|maxHeight: Math\.round\(windowHeight \* 0\.86\)/, f);
+  }
+  const vial = read('screens/components/NewVialPrompt.js');
+  assert.equal((vial.match(/: \[s\.promptOverlay, \{ paddingBottom: sheetGap \}\]/g) || []).length, 2);
+});

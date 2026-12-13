@@ -6,6 +6,10 @@
 // view that closes the keyboard on a tap away from the field being typed (components/tapAwayKeyboard).
 // A-155: opening it ends the typing behind it (on Android the page field kept its focus and its
 // keyboard came back once the sheet closed): useReleaseFieldBehind.
+// Founder 2026-12-13: every Modal covers the same window on Android, status bar and navigation bar
+// included (statusBarTranslucent + navigationBarTranslucent, set here once and never per sheet), so a
+// sheet clears the system's bottom bar itself with the shared helpers (components/useSheetInset,
+// lib/footerGap); the drift guard is __tests__/bottomInsetGuard.test.js.
 import { Modal as RNModal, View, StyleSheet } from 'react-native';
 import { useSheetPresence } from '../lib/sheetPresence';
 import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
@@ -15,7 +19,7 @@ export default function Modal({ children, ...props }) {
   useSheetPresence(shown);
   useReleaseFieldBehind(shown);
   return (
-    <RNModal {...props}>
+    <RNModal {...props} statusBarTranslucent navigationBarTranslucent>
       <View style={s.fill} {...tapAwayProps}>{children}</View>
     </RNModal>
   );

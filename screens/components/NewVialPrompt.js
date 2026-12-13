@@ -19,6 +19,7 @@ import Modal from '../../components/PresenceModal';
 import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
+import { useSheetGap } from '../../components/useSheetInset';
 import useChosenInView from '../../components/useChosenInView';
 import { pluralKey } from '../../lib/plural';
 import { dosesPerVial } from '../../lib/doseMath';
@@ -204,6 +205,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
+  const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const vialKb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   const [newVialMonth, setNewVialMonth] = useState(new Date().getMonth());
   const [newVialDay, setNewVialDay] = useState(String(new Date().getDate()));
@@ -253,7 +255,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   return (
     <Modal visible={!!visible} transparent animationType="fade" onRequestClose={onBack}>
       <KeyboardFrame>
-  <View style={vialKb.lift ? [s.promptOverlay, { paddingBottom: vialKb.lift.bottom }] : s.promptOverlay} onLayout={vialKb.onLayout}>
+  <View style={vialKb.lift ? [s.promptOverlay, { paddingBottom: vialKb.lift.bottom }] : [s.promptOverlay, { paddingBottom: sheetGap }]} onLayout={vialKb.onLayout}>
           {confirmEnd ? (
           <View style={s.promptCard}>
             <WholeWordText style={s.promptTitle} accessibilityRole="header">{t('end_protocol_confirm_title').replace('{name}', protocolName || '')}</WholeWordText>
@@ -312,6 +314,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   const { colors } = useTheme();
   const { t } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
+  const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   const [month, setMonth] = useState(null);
   const [day, setDay] = useState('');
@@ -336,7 +339,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   return (
     <Modal visible={!!visible} transparent animationType="fade">
       <KeyboardFrame>
-  <View style={kb.lift ? [s.promptOverlay, { paddingBottom: kb.lift.bottom }] : s.promptOverlay} onLayout={kb.onLayout}>
+  <View style={kb.lift ? [s.promptOverlay, { paddingBottom: kb.lift.bottom }] : [s.promptOverlay, { paddingBottom: sheetGap }]} onLayout={kb.onLayout}>
           <View style={[s.promptCard, kb.sheetStyle]}>
             <PromptBody style={s.promptBody} scrollProps={kb.scrollProps}>
               <WholeWordText style={s.promptTitle} accessibilityRole="header">{t('vial_edit_title')}</WholeWordText>

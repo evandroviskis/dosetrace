@@ -14,6 +14,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { fillStoreText } from '../lib/storeText';
 import { useTheme } from '../lib/theme';
 import { useSheetGap } from '../components/useSheetInset';
+import { FOOTER_GAP } from '../lib/footerGap';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import { welcomeHeadTop } from '../lib/welcomeLayout';
 import { useWindowSize } from '../lib/windowSize';
@@ -953,7 +954,7 @@ function makeStyles(colors) {
     centerStep: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: 8 },
 
     // Footer (obfoot): one ink capsule, then an underlined text button
-    footer: { gap: 6, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8, backgroundColor: c.ground, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+    footer: { gap: 6, paddingHorizontal: 16, paddingTop: 16, paddingBottom: FOOTER_GAP, backgroundColor: c.ground, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
     footerNone: { paddingTop: 0, paddingBottom: 0 }, // RS-8: the conversation's chips are the step's buttons
     primaryBtn: { minHeight: 52, borderRadius: 26, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
     primaryBtnDim: { opacity: 0.35 },
