@@ -25,7 +25,7 @@ const APP_FILES = [...jsFiles('screens'), ...jsFiles('components'), 'App.js'];
 // A Modal that is allowed to clear no bottom inset itself, with the reason. Should stay empty.
 const ALLOW = {};
 
-const CLEARS = /useSheetGap\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
+const CLEARS = /useSheetGap\(|useSheetGapAbove\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
 
 // Every <Modal ...>...</Modal> in a file, with the source of its enclosing function.
 function modalsOf(src) {
@@ -74,10 +74,10 @@ function clearsBottom({ slice, fn, src = '' }) {
   let h;
   while ((h = local.exec(src))) {
     const body = src.slice(h.index, src.indexOf('\n}\n', h.index));
-    if (/useSheetGap\(|useSheetEdgePad\(/.test(body) && new RegExp(`=\\s*${h[1]}\\(`).test(fn)) return true;
+    if (/useSheetGap\(|useSheetGapAbove\(|useSheetEdgePad\(/.test(body) && new RegExp(`=\\s*${h[1]}\\(`).test(fn)) return true;
   }
   const names = [];
-  const re = /const\s+(\w+)\s*=\s*(?:useSheetGap|useSheetEdgePad|footerBottomPad)\(/g;
+  const re = /const\s+(\w+)\s*=\s*(?:useSheetGapAbove|useSheetGap|useSheetEdgePad|footerBottomPad)\(/g;
   let m;
   while ((m = re.exec(fn))) names.push(m[1]);
   return names.some((n) => (fn.match(new RegExp(`\\b${n}\\b`, 'g')) || []).length > 1); // declared and used in the function
@@ -174,7 +174,7 @@ test('DTSheet keeps the system inset with the keyboard closed (the keyboard bran
 test('the notice and explainer sheets use the shared helpers, not their own Math.max(insets.bottom, ...) formula', () => {
   for (const f of ['components/UpdateNotice.js', 'components/FeatureExplainers.js', 'components/CurveCards.js', 'components/FeaturePreviews.js']) {
     assert.doesNotMatch(read(f), /Math\.max\(insets\.bottom/, f);
-    assert.match(read(f), /useSheetGap\(|footerBottomPad\(/, f);
+    assert.match(read(f), /useSheetGapAbove\(|footerBottomPad\(/, f);
   }
 });
 
@@ -187,4 +187,18 @@ test('the demo, prompt and zoom sheets scroll inside a capped height and clear t
   }
   const vial = read('screens/components/NewVialPrompt.js');
   assert.equal((vial.match(/: \[s\.promptOverlay, \{ paddingBottom: sheetGap \}\]/g) || []).length, 2);
+});
+
+test('the curve, preview and explainer sheets sit no lower than before on any platform (iOS home indicator 34, Android 0 / 24 / 48)', async () => {
+  const { sheetGapAbove } = await import('../lib/sheetInset.js');
+  const before = (inset, extra) => Math.max(inset, 8) + extra; // the formulas removed 2026-12-13
+  for (const [name, extra] of [['CurveCards', 8], ['FeaturePreviews', 8], ['FeatureExplainers', 22]]) {
+    for (const inset of [0, 24, 34, 48]) assert.ok(sheetGapAbove(extra, inset) >= before(inset, extra), `${name} inset ${inset}`);
+  }
+  assert.equal(sheetGapAbove(8, 34), 42);
+  assert.equal(sheetGapAbove(22, 34), 56);
+  assert.equal(sheetGapAbove(8, 0), 16);
+  assert.match(read('components/CurveCards.js'), /useSheetGapAbove\(8\)/);
+  assert.match(read('components/FeaturePreviews.js'), /useSheetGapAbove\(8\)/);
+  assert.match(read('components/FeatureExplainers.js'), /useSheetGapAbove\(22\)/);
 });

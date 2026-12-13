@@ -9,7 +9,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable } from 'react-native';
 import Modal from './PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
-import { useSheetGap } from './useSheetInset';
+import { useSheetGapAbove } from './useSheetInset';
 import Animated, { SlideInDown, useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Line, Circle, Path } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
@@ -454,7 +454,7 @@ export function FeaturePreviewSheet({ featureKey, onClose, onUnlock }) {
   const { t, language } = useLanguage();
   const freeProtocols = useFreeProtocolLimit();
   const s = useMemo(() => makeStyles(colors), [colors]);
-  const sheetMargin = useSheetGap(16); // shared bottom gap (lib/sheetInset)
+  const sheetMargin = useSheetGapAbove(8); // shared bottom gap (lib/sheetInset)
   const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold (A-129)
   const [shown, setShown] = useState(featureKey); // keeps the content during the fade-out
   useEffect(() => { if (featureKey) setShown(featureKey); }, [featureKey]);

@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable, Platform } from 'react-native';
 import DecoratedText from './DecoratedText';
 import Animated, { SlideInDown } from 'react-native-reanimated';
-import { useSheetGap } from './useSheetInset';
+import { useSheetGapAbove } from './useSheetInset';
 import Modal from './PresenceModal';
 import { useTheme } from '../lib/theme';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -43,7 +43,7 @@ export function CurveCardsSheet({ visible, onClose, onLearnMore }) {
   const { colors } = useTheme();
   const { t } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
-  const sheetMargin = useSheetGap(16); // shared bottom gap (lib/sheetInset)
+  const sheetMargin = useSheetGapAbove(8); // shared bottom gap (lib/sheetInset)
   const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold
   const [i, setI] = useState(0);
   useEffect(() => { if (visible) setI(0); }, [visible]);

@@ -1,7 +1,7 @@
 // The bottom gap of a sheet, from the system's bottom inset (A-136 (2)). Rules: lib/sheetInset.
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { sheetGap, sheetEdgePad } from '../lib/sheetInset';
+import { sheetGap, sheetEdgePad, sheetGapAbove } from '../lib/sheetInset';
 
 // A floating sheet: the scrim's paddingBottom.
 export function useSheetGap(base) {
@@ -13,4 +13,10 @@ export function useSheetGap(base) {
 export function useSheetEdgePad(base) {
   const insets = useSafeAreaInsets();
   return sheetEdgePad(base, insets.bottom, Platform.OS);
+}
+
+// A floating sheet's margin that includes the inset on every platform (lib/sheetInset sheetGapAbove).
+export function useSheetGapAbove(extra) {
+  const insets = useSafeAreaInsets();
+  return sheetGapAbove(extra, insets.bottom);
 }

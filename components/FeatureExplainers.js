@@ -10,7 +10,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Pressable } from 'react-native';
 import Modal from './PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
-import { useSheetGap } from './useSheetInset';
+import { useSheetGapAbove } from './useSheetInset';
 import Animated, { SlideInDown, useAnimatedProps, useDerivedValue } from 'react-native-reanimated';
 import Svg, { Line, Circle, Path, Ellipse } from 'react-native-svg';
 import { LIGHT, useTheme } from '../lib/theme';
@@ -469,7 +469,7 @@ export function FeatureExplainerSheet({ featureKey, onClose, onTry }) {
   const { colors } = useTheme();
   const { t, language, timeFormat } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
-  const sheetMargin = useSheetGap(30); // shared bottom gap (lib/sheetInset)
+  const sheetMargin = useSheetGapAbove(22); // shared bottom gap (lib/sheetInset)
   const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold (A-129)
   const [shown, setShown] = useState(featureKey); // keeps the content during the fade-out
   useEffect(() => { if (featureKey) setShown(featureKey); }, [featureKey]);
