@@ -374,23 +374,6 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           {/* The referral code: the one shared card (components/ReferralCodeCard), always open here. */}
           <ReferralCodeCard ref={referralCard} kb={kb} busy={busy} />
 
-          {model.renewal ? <WholeWordText style={s.renewal}>{model.renewal}</WholeWordText> : null}
-          {model.cta ? (
-            <TouchableOpacity
-              style={[s.cta, busy && s.busy]}
-              onPress={doPurchase}
-              disabled={busy || loading}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-            >
-              {purchasing ? <ActivityIndicator color={colors.onAct} /> : <WholeWordText style={s.ctaText}>{model.cta}</WholeWordText>}
-            </TouchableOpacity>
-          ) : null}
-
-          <TouchableOpacity style={s.freeBtn} onPress={() => finish('free')} disabled={busy} accessibilityRole="button">
-            <WholeWordText style={s.freeText}>{t('eo_continue_free')}</WholeWordText>
-          </TouchableOpacity>
-
           <View style={s.links}>
             <TouchableOpacity style={s.linkBtn} onPress={openCompare} accessibilityRole="button">
               <DecoratedText style={s.link}>{t('eo_free_link')}</DecoratedText>
@@ -411,6 +394,30 @@ export default function EntryOfferScreen({ navigation, route, onFinish }) {
           </View>
         {kb.spacer}
       </ScrollView>
+
+      {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 2): the price/renewal line, the buy
+          button and "Continuar no plano grátis" sit in a fixed footer in the thumb's reach; the plans and
+          the Terms / Privacy links (Apple 3.1.2) scroll above. Hidden while the keyboard is up (the code card). */}
+      {kb.kbHeight > 0 ? null : (
+        <View style={s.footer} testID="offer-footer">
+        {model.renewal ? <WholeWordText style={s.renewal}>{model.renewal}</WholeWordText> : null}
+        {model.cta ? (
+          <TouchableOpacity
+            style={[s.cta, busy && s.busy]}
+            onPress={doPurchase}
+            disabled={busy || loading}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+          >
+            {purchasing ? <ActivityIndicator color={colors.onAct} /> : <WholeWordText style={s.ctaText}>{model.cta}</WholeWordText>}
+          </TouchableOpacity>
+        ) : null}
+
+        <TouchableOpacity style={s.freeBtn} onPress={() => finish('free')} disabled={busy} accessibilityRole="button">
+          <WholeWordText style={s.freeText}>{t('eo_continue_free')}</WholeWordText>
+        </TouchableOpacity>
+        </View>
+      )}
 
       <FreePremiumSheet
         visible={showFree}
@@ -618,6 +625,7 @@ const makeStyles = (c) => StyleSheet.create({
   allPlansText: { fontSize: 15, fontWeight: '600', color: c.ink, textAlign: 'center' },
 
 
+  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 4, gap: 4, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
   renewal: { fontSize: 13, lineHeight: 18, color: c.ink2, textAlign: 'center', paddingHorizontal: 8, marginTop: 4 },
   cta: { minHeight: 56, borderRadius: 28, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   ctaText: { fontSize: 17, fontWeight: '700', color: c.onAct, textAlign: 'center', fontVariant: ['tabular-nums'] },

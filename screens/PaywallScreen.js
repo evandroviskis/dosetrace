@@ -374,30 +374,6 @@ export default function PaywallScreen({ navigation, route }) {
                 </View>
               )}
 
-              {cta && (
-                <TouchableOpacity
-                  style={[s.cta, purchasing && s.busy]}
-                  onPress={() => doPurchase(cta.pkg, selected)}
-                  disabled={purchasing || restoring}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                >
-                  {purchasing ? (
-                    <ActivityIndicator color={colors.onAct} />
-                  ) : (
-                    <>
-                      <WholeWordText style={s.ctaText}>{cta.title}</WholeWordText>
-                      <WholeWordText style={s.ctaSub}>{cta.sub}</WholeWordText>
-                    </>
-                  )}
-                </TouchableOpacity>
-              )}
-
-              {cta && (
-                <WholeWordText style={s.legalNote}>
-                  {t(cta.legalKey).replace(/\{store\}/g, storeName(Platform.OS, t))}
-                </WholeWordText>
-              )}
             </View>
           ) : null}
         </View>
@@ -479,6 +455,38 @@ export default function PaywallScreen({ navigation, route }) {
         {kb.spacer}
       </ScrollView>
 
+      {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 2): the buy button and its Apple 3.1.2
+          disclosure (price, length, renewal) sit in a fixed footer; the plans, the Terms / Privacy links
+          and the rest scroll above. Hidden while the keyboard is up (the code card). */}
+      {view === 'plans' && cta && kb.kbHeight === 0 ? (
+        <View style={s.footer} testID="paywall-footer">
+        {cta && (
+          <TouchableOpacity
+            style={[s.cta, purchasing && s.busy]}
+            onPress={() => doPurchase(cta.pkg, selected)}
+            disabled={purchasing || restoring}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+          >
+            {purchasing ? (
+              <ActivityIndicator color={colors.onAct} />
+            ) : (
+              <>
+                <WholeWordText style={s.ctaText}>{cta.title}</WholeWordText>
+                <WholeWordText style={s.ctaSub}>{cta.sub}</WholeWordText>
+              </>
+            )}
+          </TouchableOpacity>
+        )}
+
+        {cta && (
+          <WholeWordText style={s.legalNote}>
+            {t(cta.legalKey).replace(/\{store\}/g, storeName(Platform.OS, t))}
+          </WholeWordText>
+        )}
+        </View>
+      ) : null}
+
       <FeaturePreviewSheet featureKey={previewKey} onClose={() => setPreviewKey(null)} onUnlock={unlockFromPreview} />
       <DTSheet config={sheet} onClose={() => setSheet(null)} />
       {terms.kind === 'inApp' && (
@@ -524,6 +532,7 @@ const makeStyles = (c) => StyleSheet.create({
   unavailableText: { fontSize: 15, lineHeight: 20, color: c.ink2, textAlign: 'center' },
 
   buy: { gap: 12 },
+  footer: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, gap: 8, backgroundColor: c.ground, borderTopWidth: 1, borderTopColor: c.line },
   plans: { flexDirection: 'row', gap: 10 },
   // Unselected = 1.5 line outline; selected = 2.5 ink outline (padding keeps the size).
   plan: { flex: 1, backgroundColor: c.raised, borderRadius: 20, padding: 15, gap: 4, borderWidth: 1.5, borderColor: c.line },
