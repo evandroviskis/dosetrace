@@ -180,18 +180,59 @@ test('handler: the background run is entered and always left, around the device 
   assert.deepEqual(log, [], 'an ignored push enters nothing');
 });
 
+test('handler: a run that did not enter background mode (app in the foreground) never leaves it either; leave gets exactly the token enter gave', async () => {
+  const log = [];
+  const none = deps({ enterBackground: () => null, leaveBackground: (t) => log.push('leave:' + t), deviceCheck: async () => 'kept' });
+  assert.equal(await W.runReplacedWake(IOS_TASK_PAYLOAD, none.d), 'kept');
+  assert.deepEqual(log, [], 'no token → no leave (BG.leave(undefined) would decrement another run\'s count)');
+  const undef = deps({ enterBackground: () => undefined, leaveBackground: (t) => log.push('leave:' + t), deviceCheck: async () => 'kept' });
+  await W.runReplacedWake(IOS_TASK_PAYLOAD, undef.d);
+  assert.deepEqual(log, []);
+  const zero = deps({ enterBackground: () => 0, leaveBackground: (t) => log.push('leave:' + t), deviceCheck: async () => 'kept' });
+  await W.runReplacedWake(IOS_TASK_PAYLOAD, zero.d);
+  assert.deepEqual(log, ['leave:0'], 'generation 0 is a real token');
+});
+
+test('wake task: background mode is entered only when the app is not in the foreground', () => {
+  const calls = [];
+  const enter = () => { calls.push('enter'); return 3; };
+  const fg = W.backgroundEnterer({ currentState: 'active' }, enter);
+  assert.equal(fg(), null);
+  assert.deepEqual(calls, []);
+  for (const st of ['background', 'inactive']) assert.equal(W.backgroundEnterer({ currentState: st }, enter)(), 3, st);
+  assert.deepEqual(calls, ['enter', 'enter']);
+  // the state is read when the task runs, not when the task was defined
+  const app = { currentState: 'background' };
+  const late = W.backgroundEnterer(app, enter);
+  app.currentState = 'active';
+  assert.equal(late(), null);
+});
+
 test('handler: replaced → waits for a resync in flight, then cancels again when the verdict is stored, so nothing a racing resync scheduled survives (F1)', async () => {
   const log = [];
   const { d } = deps({
     cancelAll: async () => { log.push('cancel'); },
     settle: async () => { log.push('settle'); },
-    verdictStored: async () => { log.push('stored'); return true; },
+    verdictAt: async () => { log.push('at'); return '2026-12-12T10:00:00Z'; },
   });
   assert.equal(await W.runReplacedWake(IOS_TASK_PAYLOAD, d), 'replaced');
-  assert.deepEqual(log, ['cancel', 'settle', 'stored', 'cancel']);
+  assert.deepEqual(log, ['at', 'cancel', 'settle', 'at', 'cancel']);
   const { d: d2, log: l2 } = deps({ settle: async () => { throw new Error('x'); } });
   assert.equal(await W.runReplacedWake(IOS_TASK_PAYLOAD, d2), 'replaced', 'a failing settle never throws');
   assert.deepEqual(l2, ['check', 'cancel']);
+});
+
+test('handler: the second cancel only when the stored verdict is the one THIS run stored — a takeback and a resync in between must never cancel reminders on the now-active phone', async () => {
+  const run = async (reads) => {
+    const log = []; let i = 0;
+    const { d } = deps({ cancelAll: async () => { log.push('cancel'); }, settle: async () => {}, verdictAt: async () => reads[Math.min(i++, reads.length - 1)] });
+    assert.equal(await W.runReplacedWake(IOS_TASK_PAYLOAD, d), 'replaced');
+    return log;
+  };
+  assert.deepEqual(await run(['T1', 'T1']), ['cancel', 'cancel'], 'same verdict: cancelled again');
+  assert.deepEqual(await run(['T1', null]), ['cancel'], 'taken back (verdict cleared) and resynced: the reminders are the active phone\'s');
+  assert.deepEqual(await run(['T1', 'T2']), ['cancel'], 'a different, newer verdict is not this run\'s to act on');
+  assert.deepEqual(await run([null, null]), ['cancel'], 'this run stored nothing: nothing to re-check');
 });
 
 test('sync: a resync that scheduled after a replaced verdict was stored cancels what it scheduled (F1)', async () => {
@@ -232,10 +273,10 @@ test('wiring: iOS task at module scope, shared verdict path in a background-safe
   assert.match(t, /registerTaskAsync\(/);
   assert.match(t, /backgroundDeviceCheck\(\)/, 'the same device path as the Android background refresh');
   assert.match(t, /cancelAllScheduledNotificationsAsync/);
-  assert.match(t, /enterBackground: \(\) => require\('\.\/notifications'\)\.enterBackgroundRun\(\)/);
   assert.match(t, /leaveBackground: \(token\) => require\('\.\/notifications'\)\.leaveBackgroundRun\(token\)/);
   assert.match(t, /settle: \(\) => require\('\.\/notifications'\)\.waitForNotificationSync\(\)/);
-  assert.match(t, /verdictStored/);
+  assert.match(t, /verdictAt/);
+  assert.match(t, /backgroundEnterer\(AppState/);
   for (const bad of [/signOut/, /supabase\./, /requestSync|pullAll|syncNow/, /onAuthStateChange/]) assert.doesNotMatch(t, bad);
   const idx = read('index.js');
   assert.match(idx, /defineReplacedWakeTask\(\)/);
