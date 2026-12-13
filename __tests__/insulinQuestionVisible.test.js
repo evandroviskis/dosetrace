@@ -22,9 +22,12 @@ test('F: no question measured yet, or no view height: the old rule (name block t
   assert.equal(nameBlockScrollY({ nameTop: 3, questionBottom: 0, viewHeight: 0 }), 0);
 });
 
-test('F: ProtocolsScreen measures the question and the scroll view and uses the rule', () => {
+test('F: ProtocolsScreen measures the name block and the question against the scroll content and uses the rule', () => {
   const PS = read('screens/ProtocolsScreen.js');
-  assert.match(PS, /nameBlockScrollY\(\{ nameTop: nameBlockY\.current, questionBottom: insQShown \? insQBottom\.current : 0, viewHeight: editorViewH\.current \}\)/);
-  assert.match(PS, /insQBottom\.current = e\.nativeEvent\.layout\.y \+ e\.nativeEvent\.layout\.height/);
+  assert.match(PS, /nb\.measureLayout\(inner,/);
+  assert.match(PS, /q\.measureLayout\(inner, \(qx, qy, qw, qh\) => go\(qy \+ qh\)/);
+  assert.match(PS, /nameBlockScrollY\(\{ nameTop: ny, questionBottom: qb, viewHeight: editorViewH\.current \}\)/);
+  assert.match(PS, /ref=\{insQRef\} onLayout=\{\(\) => \{ setTimeout\(scrollNameBlock, 200\); \}\}/); // measured after it draws: scrolls again
+  assert.match(PS, /ref=\{nameBlockRef\}/);
   assert.match(PS, /editorViewH\.current = e\.nativeEvent\.layout\.height/);
 });

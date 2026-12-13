@@ -14,7 +14,7 @@ test('the type tiles wrap into a 2 x 2 grid when the insulin card is there, one 
 
 test('Android walk 4: the suggestion row and the insulin question scroll above the keyboard', () => {
   assert.match(PS, /const nameBlockY = useRef\(0\)/);
-  assert.match(PS, /<View onLayout=\{\(e\) => \{ nameBlockY\.current = e\.nativeEvent\.layout\.y; \}\}>\s*<Fld s=\{s\} label=\{t\('protocols_compound_name'\)\}>/);
-  assert.match(PS, /if \(!nameBlockScrollWanted\(\{ showModal, insQShown, suggShown, editingId \}\)\) return;[\s\S]*modalScrollRef\.current\.scrollTo\(\{ y: nameBlockScrollY\(/);
-  assert.match(PS, /\{insQShown \? \(\s*<View style=\{s\.insQ\} onLayout=/);
+  assert.match(PS, /<View ref=\{nameBlockRef\} onLayout=\{\(e\) => { nameBlockY\.current = e\.nativeEvent\.layout\.y; \}\}>\s*<Fld s=\{s\} label=\{t\('protocols_compound_name'\)\}>/);
+  assert.match(PS, /if \(!nameBlockScrollWanted\(\{ showModal, insQShown, suggShown, editingId \}\)\) return;[\s\S]*setTimeout\(scrollNameBlock, 60\)/);
+  assert.match(PS, /\{insQShown \? \(\s*<View style=\{s\.insQ\} ref=\{insQRef\} onLayout=/);
 });

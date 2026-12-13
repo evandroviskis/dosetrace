@@ -2551,7 +2551,6 @@ export default function ProtocolsScreen() {
   // Android walk 4: the suggestion row and the "É uma insulina?" question sit under the name field; when either
   // appears (the keyboard is up) the window scrolls so the name field and what follows it stay above the keyboard.
   const nameBlockY = useRef(0);
-  const insQBottom = useRef(0); // the question's bottom in the content (measured), so Sim / Nao never sit behind the footer
   const editorViewH = useRef(0); // the sheet scroll view's visible height
   // The question reads the typed text too (the name field is select-first: `name` stays empty while typing).
   const insQName = (!editingId && (type === 'rtu' || type === 'recon'))
@@ -2559,9 +2558,30 @@ export default function ProtocolsScreen() {
   const insQShown = !!insQName && insulinNo !== insQName
     && needsInsulinQuestion({ compoundId, name: insQName }, { isKnownName: isKnownCompoundName });
   const suggShown = showSuggestions && searchQuery.trim().length >= 2;
+  // The question is measured after it first draws, so its own layout scrolls again with the real bottom.
+  // Both are measured against the scroll view's own content (measureLayout), never from a sibling's y: the page
+  // is nested, so a layout.y alone is not a scroll offset (Duo 2026-12-13).
+  const nameBlockRef = useRef(null);
+  const insQRef = useRef(null);
+  const scrollNameBlock = () => {
+    const sv = modalScrollRef.current;
+    if (!sv || !sv.scrollTo) return;
+    const scrollTo = (y) => sv.scrollTo({ y, animated: true });
+    const plain = () => scrollTo(nameBlockScrollY({ nameTop: nameBlockY.current, questionBottom: 0, viewHeight: 0 }));
+    try {
+      const inner = sv.getInnerViewRef ? sv.getInnerViewRef() : (sv.getInnerViewNode ? sv.getInnerViewNode() : null);
+      const nb = nameBlockRef.current;
+      if (!inner || !nb || !nb.measureLayout) { plain(); return; }
+      nb.measureLayout(inner, (nx, ny) => {
+        const go = (qb) => scrollTo(nameBlockScrollY({ nameTop: ny, questionBottom: qb, viewHeight: editorViewH.current }));
+        const q = insQRef.current;
+        if (insQShown && q && q.measureLayout) q.measureLayout(inner, (qx, qy, qw, qh) => go(qy + qh), () => go(0)); else go(0);
+      }, plain);
+    } catch (e) { plain(); }
+  };
   useEffect(() => {
     if (!nameBlockScrollWanted({ showModal, insQShown, suggShown, editingId })) return;
-    const id = setTimeout(() => { if (modalScrollRef.current && modalScrollRef.current.scrollTo) modalScrollRef.current.scrollTo({ y: nameBlockScrollY({ nameTop: nameBlockY.current, questionBottom: insQShown ? insQBottom.current : 0, viewHeight: editorViewH.current }), animated: true }); }, 60);
+    const id = setTimeout(scrollNameBlock, 60);
     return () => clearTimeout(id);
   }, [insQShown, suggShown, showModal, editingId]);
   // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
@@ -3788,7 +3808,7 @@ export default function ProtocolsScreen() {
                   </View>
                 </Fld>
 
-                <View onLayout={(e) => { nameBlockY.current = e.nativeEvent.layout.y; }}>
+                <View ref={nameBlockRef} onLayout={(e) => { nameBlockY.current = e.nativeEvent.layout.y; }}>
                 <Fld s={s} label={t('protocols_compound_name')}>
                   {compoundId && BLEND_IDS.includes(compoundId) && (
                     <WholeWordText style={s.footC2}>{t('blend_curve_note')}</WholeWordText>
@@ -3866,7 +3886,7 @@ export default function ProtocolsScreen() {
                 {/* DI-9 (picture screen 4): an unknown typed name asks "É uma insulina?" on its own line
                     under the field, never beside it. Sim → the insulin path; Não → as today. */}
                 {insQShown ? (
-                  <View style={s.insQ} onLayout={(e) => { insQBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
+                  <View style={s.insQ} ref={insQRef} onLayout={() => { setTimeout(scrollNameBlock, 200); }}>
                     <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
                     <View style={s.insQRow}>
                       <TouchableOpacity style={s.insQBtn} onPress={() => openInsulinFlow(startFromName({ name: insQName }, { catalogInsulinForName }))} accessibilityRole="button">
