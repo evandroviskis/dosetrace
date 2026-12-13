@@ -30,7 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
-import { splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
+import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
@@ -3560,10 +3560,10 @@ export default function ProtocolsScreen() {
                   <WholeWordText style={s.heroUnit}>{t('protocols_active')}</WholeWordText>
                 </View>
                 <View style={s.heroNames}>
-                  {protocols.map(p => (
-                    <View key={p.id} style={s.heroNameRow}>
+                  {hubEntries(protocols, protocolName, t('ins_group_title')).map(p => (
+                    <View key={p.key} style={s.heroNameRow}>
                       <View style={[s.heroDot, { backgroundColor: displayColor(p.color) || colors.data }]} />
-                      <WholeWordText style={s.heroName}>{p.compound_id ? t(p.compound_id) : p.name}</WholeWordText>
+                      <WholeWordText style={s.heroName}>{p.name}</WholeWordText>
                     </View>
                   ))}
                 </View>
