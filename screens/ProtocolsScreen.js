@@ -30,7 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
-import { nameBlockScrollWanted } from '../lib/editorScroll';
+import { nameBlockScrollWanted, nameBlockScrollY } from '../lib/editorScroll';
 import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
@@ -2551,6 +2551,8 @@ export default function ProtocolsScreen() {
   // Android walk 4: the suggestion row and the "É uma insulina?" question sit under the name field; when either
   // appears (the keyboard is up) the window scrolls so the name field and what follows it stay above the keyboard.
   const nameBlockY = useRef(0);
+  const insQBottom = useRef(0); // the question's bottom in the content (measured), so Sim / Nao never sit behind the footer
+  const editorViewH = useRef(0); // the sheet scroll view's visible height
   // The question reads the typed text too (the name field is select-first: `name` stays empty while typing).
   const insQName = (!editingId && (type === 'rtu' || type === 'recon'))
     ? insulinQuestionName({ compoundId, name, typed: searchQuery, suggestionCount: name ? 0 : getFilteredSuggestions().length }) : '';
@@ -2559,7 +2561,7 @@ export default function ProtocolsScreen() {
   const suggShown = showSuggestions && searchQuery.trim().length >= 2;
   useEffect(() => {
     if (!nameBlockScrollWanted({ showModal, insQShown, suggShown, editingId })) return;
-    const id = setTimeout(() => { if (modalScrollRef.current && modalScrollRef.current.scrollTo) modalScrollRef.current.scrollTo({ y: Math.max(0, nameBlockY.current - 8), animated: true }); }, 60);
+    const id = setTimeout(() => { if (modalScrollRef.current && modalScrollRef.current.scrollTo) modalScrollRef.current.scrollTo({ y: nameBlockScrollY({ nameTop: nameBlockY.current, questionBottom: insQShown ? insQBottom.current : 0, viewHeight: editorViewH.current }), animated: true }); }, 60);
     return () => clearTimeout(id);
   }, [insQShown, suggShown, showModal, editingId]);
   // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
@@ -3733,7 +3735,7 @@ export default function ProtocolsScreen() {
             ))}
           </View>
 
-          <ScrollView {...editorKb.scrollProps} ref={editorScrollRef} style={s.modalBody} contentContainerStyle={s.wiz} showsVerticalScrollIndicator={false}>
+          <ScrollView {...editorKb.scrollProps} ref={editorScrollRef} onLayout={(e) => { editorViewH.current = e.nativeEvent.layout.height; if (editorKb.scrollProps.onLayout) editorKb.scrollProps.onLayout(e); }} style={s.modalBody} contentContainerStyle={s.wiz} showsVerticalScrollIndicator={false}>
 
             {step === 1 && (
               <>
@@ -3864,7 +3866,7 @@ export default function ProtocolsScreen() {
                 {/* DI-9 (picture screen 4): an unknown typed name asks "É uma insulina?" on its own line
                     under the field, never beside it. Sim → the insulin path; Não → as today. */}
                 {insQShown ? (
-                  <View style={s.insQ}>
+                  <View style={s.insQ} onLayout={(e) => { insQBottom.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height; }}>
                     <WholeWordText style={s.insQTitle}>{t('ins_q_title')}</WholeWordText>
                     <View style={s.insQRow}>
                       <TouchableOpacity style={s.insQBtn} onPress={() => openInsulinFlow(startFromName({ name: insQName }, { catalogInsulinForName }))} accessibilityRole="button">
