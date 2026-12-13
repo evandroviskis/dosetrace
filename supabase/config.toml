@@ -11,6 +11,9 @@ verify_jwt = false
 [functions.wake-refresh]
 verify_jwt = false
 
+[functions.device-replaced-push]
+verify_jwt = false
+
 [functions.health-probe]
 verify_jwt = false
 

@@ -113,7 +113,8 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#185FA5"
+          "color": "#185FA5",
+          "enableBackgroundRemoteNotifications": true
         }
       ],
       "expo-sqlite",

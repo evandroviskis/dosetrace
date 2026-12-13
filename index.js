@@ -13,6 +13,9 @@ import { defineReminderRefreshTask, registerHeadlessReminderRefresh } from './li
 defineReminderRefreshTask();
 // A-197 fix 2: the same refresh as a headless JS task (our WorkManager worker starts it).
 registerHeadlessReminderRefresh();
+// OD-16 iPhone part: the silent "device_replaced" push wakes this task (iOS only), before the app mounts.
+import { defineReplacedWakeTask } from './lib/replacedWakeTask';
+defineReplacedWakeTask();
 
 import App from './App';
 
