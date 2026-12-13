@@ -4439,8 +4439,18 @@ export default function ProtocolsScreen() {
             )}
           </ScrollView>
 
+          {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 3): while editing, Save is also a
+              full-width button at the bottom (same action and disabled state as the one top-right, which
+              stays). On the last step the footer's own Save is already there. */}
+          {editingId && step < totalSteps ? (
+            <View style={s.wfootSave} testID="protocol-edit-save-footer">
+              <TouchableOpacity style={[s.btn, s.btnPri, saving && s.wfootSaveOff]} onPress={saveProtocol} disabled={saving} accessibilityRole="button" accessibilityState={{ disabled: saving, busy: saving }}>
+                <WholeWordText style={s.btnPriText}>{t('save')}</WholeWordText>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           {/* Footer (prototype .wfoot): Back as the secondary, Next / Save in ink. */}
-          <View style={s.wfoot}>
+          <View style={[s.wfoot, editingId && step < totalSteps && s.wfootUnder]}>
             {step > 1 ? (
               <TouchableOpacity style={[s.btn, s.btnSec, s.wfootSide]} onPress={() => setStep(step - 1)} accessibilityRole="button">
                 <WholeWordText style={s.btnSecText}>{t('back')}</WholeWordText>
@@ -4894,6 +4904,9 @@ const protocolsGraduated = (c) => ({
   suggSub: { fontSize: 13, color: c.ink2 },
   suggAdd: { fontSize: 17, fontWeight: '600', color: c.ink },
   wfoot: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
+  wfootSave: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.ground },
+  wfootSaveOff: { opacity: 0.5 },
+  wfootUnder: { borderTopWidth: 0 },
   wfootSide: { flex: 1 },
   wfootMain: { flex: 2 },
 });
