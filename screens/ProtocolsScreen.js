@@ -3755,7 +3755,7 @@ export default function ProtocolsScreen() {
             ))}
           </View>
 
-          <ScrollView {...editorKb.scrollProps} ref={editorScrollRef} onLayout={(e) => { editorViewH.current = e.nativeEvent.layout.height; if (editorKb.scrollProps.onLayout) editorKb.scrollProps.onLayout(e); }} style={s.modalBody} contentContainerStyle={s.wiz} showsVerticalScrollIndicator={false}>
+          <ScrollView {...editorKb.scrollProps} ref={editorScrollRef} style={s.modalBody} onLayout={(e) => { editorViewH.current = e.nativeEvent.layout.height; if (editorKb.scrollProps.onLayout) editorKb.scrollProps.onLayout(e); }} contentContainerStyle={s.wiz} showsVerticalScrollIndicator={false}>
 
             {step === 1 && (
               <>
