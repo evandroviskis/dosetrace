@@ -21,7 +21,7 @@ import Modal from '../components/PresenceModal';
 import Svg, { Path } from 'react-native-svg';
 import Animated from 'react-native-reanimated';
 import GradSwitch from '../components/GradSwitch';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { supabase, getCachedUser, peekCachedUser } from '../lib/supabase';
@@ -365,6 +365,11 @@ export default function SettingsScreen({ navigation }) {
   // Android (edge to edge, the page sheet is never resized; build 54): Edit profile scrolls the
   // focused field just above the keyboard, and the country list's end can scroll above it.
   const profileLift = useKeyboardLift(null, Platform.OS === 'android' && showEditProfile);
+  // iPhone: the field lift stays off (the sheet is a page sheet), but the full-width Save at the bottom still
+  // needs the keyboard's height to sit above it (ergonomia-polegar block 5).
+  const profileKbIos = useKeyboardLift(null, Platform.OS !== 'android' && showEditProfile);
+  const profileKbHeight = Platform.OS === 'android' ? profileLift.kbHeight : profileKbIos.kbHeight;
+  const insets = useSafeAreaInsets();
   const countryLift = useKeyboardLift(null, Platform.OS === 'android' && showCountryPicker);
   const profileNameRef = useRef(null);
   const profileYearRef = useRef(null);
@@ -1695,23 +1700,29 @@ export default function SettingsScreen({ navigation }) {
   // groups, on both layouts.
   function renderAccountActions() {
     return (
-      <View style={s.actionsCard} onLayout={(e) => { landY.current.actions = e.nativeEvent.layout.y; }}>
+      <View onLayout={(e) => { landY.current.actions = e.nativeEvent.layout.y; }}>
         {/* App search (AS-10): "Sair" / "Excluir conta" results only scroll here and highlight the row
-            (glow); the confirmation opens only from the person's own tap. */}
-        <TouchableOpacity style={[s.row, glow === 'signout' && s.rowGlow]} onPress={handleSignOut} accessibilityRole="button">
-          <View style={s.rowLeft}>
-            <FeatureIcon name="door" size={28} color={colors.ink} />
-            <WholeWordText style={s.rowLabel}>{t('settings_signout')}</WholeWordText>
-          </View>
-          {signingOut ? <ActivityIndicator color={colors.ink} /> : <RowChevron color={colors.tick} />}
-        </TouchableOpacity>
-        <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }, glow === 'delete' && s.rowGlow]} onPress={handleDeleteAccount} accessibilityRole="button">
-          <View style={s.rowLeft}>
-            <FeatureIcon name="trash" size={28} color={colors.risk} />
-            <WholeWordText style={[s.rowLabel, { color: colors.risk }]}>{t('settings_delete')}</WholeWordText>
-          </View>
-          <RowChevron color={colors.risk} />
-        </TouchableOpacity>
+            (glow); the confirmation opens only from the person's own tap. One-hand layout (founder
+            2026-12-12, ergonomia-polegar block 6): Sair in its own card, a clear gap, then Excluir conta
+            alone in a card of the risk colour, so a thumb aimed at Sair does not land on it. */}
+        <View style={s.actionsCard} testID="settings-signout-card">
+          <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }, glow === 'signout' && s.rowGlow]} onPress={handleSignOut} accessibilityRole="button">
+            <View style={s.rowLeft}>
+              <FeatureIcon name="door" size={28} color={colors.ink} />
+              <WholeWordText style={s.rowLabel}>{t('settings_signout')}</WholeWordText>
+            </View>
+            {signingOut ? <ActivityIndicator color={colors.ink} /> : <RowChevron color={colors.tick} />}
+          </TouchableOpacity>
+        </View>
+        <View style={[s.actionsCard, s.deleteCard]} testID="settings-delete-card">
+          <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }, glow === 'delete' && s.rowGlow]} onPress={handleDeleteAccount} accessibilityRole="button">
+            <View style={s.rowLeft}>
+              <FeatureIcon name="trash" size={28} color={colors.risk} />
+              <WholeWordText style={[s.rowLabel, { color: colors.risk }]}>{t('settings_delete')}</WholeWordText>
+            </View>
+            <RowChevron color={colors.risk} />
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -1958,9 +1969,7 @@ export default function SettingsScreen({ navigation }) {
               <Text style={s.modalCancel} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('cancel')}</Text>
             </TouchableOpacity>
             <Text style={s.modalTitle} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('profile_edit_title')}</Text>
-            <TouchableOpacity onPress={saveProfile} style={{ minWidth: 60, alignItems: 'flex-end' }}>
-              <Text style={s.modalClose} maxFontSizeMultiplier={NAV_MAX_SCALE}>{t('save')}</Text>
-            </TouchableOpacity>
+            <View style={{ minWidth: 60 }} />
           </View>
           <ScrollView {...profileLift.scrollProps} style={s.modalBody} showsVerticalScrollIndicator={false}>
             {/* ── About you ─────────────────────────────────────────── */}
@@ -2138,6 +2147,14 @@ export default function SettingsScreen({ navigation }) {
             {profileLift.spacer}
           </ScrollView>
 
+          {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 5): Save is a full-width button at
+              the bottom of the sheet (Cancel stays on top); it lifts above the keyboard. */}
+          <View style={[s.modalFoot, { marginBottom: profileKbHeight > 0 ? Math.max(0, profileKbHeight - insets.bottom) : 0 }]} testID="profile-save-footer">
+            <TouchableOpacity style={s.modalSaveBtn} onPress={saveProfile} accessibilityRole="button">
+              <WholeWordText style={s.modalSaveText}>{t('save')}</WholeWordText>
+            </TouchableOpacity>
+          </View>
+
           <DTSheet config={editSheet} onClose={() => setEditSheet(null)} />
 
           {/* COUNTRY PICKER: presented FROM the Edit profile sheet (nested), never as a
@@ -2278,6 +2295,7 @@ const settingsGraduated = (c) => ({
   setSum: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   setChev: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   // Sign out / Delete account: their own card under the groups (prototype S-out).
+  deleteCard: { marginTop: 44 }, // the gap between Sair and Excluir conta (ergonomia-polegar block 6)
   actionsCard: { marginHorizontal: 16, marginTop: 18, backgroundColor: c.raised, borderRadius: 22, overflow: 'hidden' },
 
   // Book layout (S-26 BK-7/BK-8): the left page lists the groups as raised rows; the open
@@ -2299,6 +2317,9 @@ const settingsGraduated = (c) => ({
   modalNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingHorizontal: 20, minHeight: 56, paddingVertical: 6 },
   modalTitle: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '600', color: c.ink },
   modalClose: { fontSize: 17, fontWeight: '600', color: c.ink },
+  modalFoot: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, paddingBottom: 8, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.raised },
+  modalSaveBtn: { minHeight: 52, borderRadius: 26, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
+  modalSaveText: { fontSize: 17, fontWeight: '700', color: c.onAct },
   modalCancel: { fontSize: 17, fontWeight: '400', color: c.ink },
   modalBody: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8 },
   sheetIntro: { fontSize: 15, lineHeight: 20, color: c.ink2, marginBottom: 8 },
