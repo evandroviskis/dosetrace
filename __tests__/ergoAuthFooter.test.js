@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { read } = require('./helpers/extractFn');
 
 const SRC = read('screens/AuthScreen.js');
-const main = SRC.slice(SRC.indexOf('  return (\n    <SafeAreaView style={s.container}>\n      <ScrollView {...kb.scrollProps}'));
+const main = SRC.slice(SRC.indexOf('  return (\n    <SafeAreaView style={s.container}>\n      <ScrollView\n        {...kb.scrollProps}'));
 const scrollEnd = main.indexOf('</ScrollView>');
 const scroll = main.slice(0, scrollEnd);
 const footer = main.slice(scrollEnd, main.indexOf('{sheets}'));
@@ -44,4 +44,13 @@ test('ERG-5: footer uses theme tokens only', () => {
   const m = SRC.match(/  footer: \{[^\n]*\}/)[0];
   assert.ok(!/#[0-9a-fA-F]{3,6}|'white'|'black'|rgba?\(/.test(m));
   assert.match(m, /c\.ground/);
+});
+
+test('ERG-6: nothing of the form hides behind the pinned footer at rest (iPhone Duo 2026-12-13: "Criar conta" half cut)', () => {
+  // A fixed 32 spacer under the last link made the content taller than the viewport by more than the link's own
+  // height on the Duo, so at rest the link sat half under the footer. The scroll ends at the link (a small
+  // content padding only) and the keyboard spacer stays the only extra room.
+  assert.ok(!/<View style=\{\{ height: 32 \}\} \/>/.test(scroll), 'no fixed 32 spacer in the form scroll');
+  assert.match(scroll, /\{kb\.spacer\}/);
+  assert.match(SRC, /  body: \{[^\n]*paddingBottom: 8[^\n]*\}/);
 });

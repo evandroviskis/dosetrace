@@ -27,6 +27,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import FeatureIcon from '../components/FeatureIcon';
 import useKeyboardLift from '../components/useKeyboardLift';
+import { authCompact } from '../lib/authLayout';
 import CheckMark from '../components/CheckMark';
 import AuthField from '../components/AuthField';
 import LegalModal from '../components/LegalModal';
@@ -340,7 +341,12 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
   const scrollRef = useRef(null);
   const kb = useKeyboardLift(scrollRef);
   const insets = useSafeAreaInsets();
-  const switchMode = (m) => { setMode(m); setPassword(''); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); };
+  // G1 (Duo 2026-12-13): when the form is taller than the room above the pinned footer, the gaps tighten.
+  const [compact, setCompact] = useState(false);
+  const natural = useRef(0);
+  const room = useRef(0);
+  const refit = () => { if (kb.kbHeight === 0) setCompact(authCompact({ naturalHeight: natural.current, viewHeight: room.current })); };
+  const switchMode = (m) => { natural.current = 0; setCompact(false); setMode(m); setPassword(''); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); };
 
   // ---- Views ---- (Graduated: docs/design/prototype.html authScreen())
   const backRow = (onPress) => (
@@ -406,7 +412,15 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
 
   return (
     <SafeAreaView style={s.container}>
-      <ScrollView {...kb.scrollProps} style={s.scroll} contentContainerStyle={s.body} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        {...kb.scrollProps}
+        onLayout={(e) => { if (kb.kbHeight === 0) room.current = e.nativeEvent.layout.height; refit(); }}
+        onContentSizeChange={(w, h) => { if (!compact && kb.kbHeight === 0) natural.current = h; refit(); if (kb.scrollProps.onContentSizeChange) kb.scrollProps.onContentSizeChange(w, h); }}
+        style={s.scroll}
+        contentContainerStyle={[s.body, compact && s.bodyCompact]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         {onBack ? backRow(() => onBack(mode)) : null}
         {!isSignIn ? (
           <View style={s.head}>
@@ -477,7 +491,6 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
           </DecoratedText>
         </TouchableOpacity>
 
-        <View style={{ height: 32 }} />
         {kb.spacer}
       </ScrollView>
       {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 1): the form scrolls above; the main
@@ -525,7 +538,8 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
 const makeStyles = (c) => StyleSheet.create({
   container: { flex: 1, backgroundColor: c.ground, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 0 },
   scroll: { flex: 1 },
-  body: { paddingHorizontal: 16, paddingTop: 8, gap: 14, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  body: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 14, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+  bodyCompact: { gap: 6 },
   navRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center' },
   backBtn: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   head: { gap: 8, paddingTop: 4 },
