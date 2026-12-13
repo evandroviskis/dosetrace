@@ -1,7 +1,7 @@
 -- Insulin and glucose diary (founder 2026-12-11; docs/specs/diario-insulina.md, plan
 -- docs/specs/diario-insulina-plano.md section 2; approved picture docs/design/diario-insulina.html).
 --
--- STATUS: NOT APPLIED (written 2026-12-11 in the cloud session; needs the founder's "pode aplicar").
+-- STATUS: APPLIED to production 2026-12-12 (founder "pode aplicar a migração", panel ef553940; verified: 3 protocol columns, dose_logs.diary_entry_id, diary_entries RLS + 4 policies + 2 triggers, dt_pre_request lists diary_entries, purge blanks the new columns).
 -- Additive only: three nullable columns and one new table; no data is changed. The app works before and
 -- after it:
 --   - protocols.is_insulin / insulin_kind are regular columns sent on every protocol push, NULL included
