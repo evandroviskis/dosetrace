@@ -453,7 +453,10 @@ export default function BodyMapModal({
                 <WholeWordText style={s.foot}>{t('bodymap_saved_text_kept')}</WholeWordText>
               </View>
             ) : null}
+          </ScrollView>
 
+          {/* Fixed under the scroll so the viewport edge never cuts them (iPhone 2026-12-13) */}
+          <View style={s.fixedInfo}>
             {longestText ? (
               <View style={s.sugLine}>
                 <View style={s.sugKey} />
@@ -468,7 +471,7 @@ export default function BodyMapModal({
                 ? <><Text style={{ fontWeight: '600' }}>{t(pluralKey('bodymap_n_selected', selected.length, language)).replace('{count}', String(selected.length))}{labelColon(language)}</Text> {selectedNames.join(' · ')}</>
                 : <Text style={{ color: colors.ink2 }}>{t('bodymap_no_selection')}</Text>}
             </WholeWordText>
-          </ScrollView>
+          </View>
 
           {/* Disclaimer */}
           <WholeWordText style={s.disclaimer}>{t('bodymap_disclaimer')}</WholeWordText>
@@ -519,6 +522,7 @@ const makeStyles = (c) => StyleSheet.create({
   round: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   routeBar: { marginBottom: 12 },
   scroll: { flexShrink: 1 },
+  fixedInfo: { gap: 8, paddingTop: 8 },
   scrollBody: { gap: 12, paddingBottom: 4 },
   figWrap: { alignItems: 'center', gap: 6 },
   capRow: { flexDirection: 'row', justifyContent: 'space-between' },
