@@ -81,10 +81,10 @@ test('PA-2: the hero line follows the prototype in 6 languages (more scans, no n
   for (const s of v) assert.doesNotMatch(s, /\d/);
 });
 
-test('PA-54: the Apple button is the system AppleAuthenticationButton, CONTINUE, black / white per theme, first', () => {
+test('PA-54: the Apple button is the system AppleAuthenticationButton, CONTINUE, black / white per theme, below Google', () => {
   assert.match(AUTH, /AA\.AppleAuthenticationButtonType\.CONTINUE/);
   assert.match(AUTH, /isDark \? AA\.AppleAuthenticationButtonStyle\.WHITE : AA\.AppleAuthenticationButtonStyle\.BLACK/);
-  assert.ok(AUTH.indexOf('<AppleSignInButton') < AUTH.indexOf('<GoogleMark />'), 'Apple first');
+  assert.ok(AUTH.indexOf('<GoogleMark />') < AUTH.indexOf('<AppleSignInButton'), 'Google, then Apple (founder 2026-12-12, ergonomia-polegar block 1)');
   assert.match(AUTH, /appleBtn: \{ height: 52 \}/);
 });
 

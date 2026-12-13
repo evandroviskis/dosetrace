@@ -4,7 +4,7 @@ import {
   Platform, StatusBar, Linking, BackHandler,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase, signInWithGoogle, signInWithApple, sendPasswordReset, sendSignupConfirmation, emailConfirmRedirectUrl } from '../lib/supabase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { fillStoreText } from '../lib/storeText';
@@ -339,6 +339,7 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
   // offset of Tudo pronto!, its title cut off).
   const scrollRef = useRef(null);
   const kb = useKeyboardLift(scrollRef);
+  const insets = useSafeAreaInsets();
   const switchMode = (m) => { setMode(m); setPassword(''); if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: false }); };
 
   // ---- Views ---- (Graduated: docs/design/prototype.html authScreen())
@@ -420,23 +421,6 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
           </View>
         )}
 
-        {/* Store-owned buttons follow the stores' rules (Apple HIG, Google branding). Apple first. */}
-        <View style={s.socials}>
-          <AppleSignInButton onPress={() => social(signInWithApple)} isDark={isDark} style={s.appleBtn} appleWeb={appleWeb} label={t('auth_continue_apple')} s={s} busy={loading} />
-          <TouchableOpacity
-            style={[s.googleBtn, isDark ? s.googleBtnDark : s.googleBtnLight, loading && s.busy]}
-            onPress={() => social(signInWithGoogle)}
-            disabled={loading}
-            accessibilityRole="button"
-            accessibilityLabel={t('onboarding_google_signin')}
-          >
-            <GoogleMark />
-            <WholeWordText style={[s.googleBtnText, googleFont && s.googleBtnFont, isDark ? s.googleBtnTextDark : s.googleBtnTextLight]}>{t('onboarding_google_signin')}</WholeWordText>
-          </TouchableOpacity>
-        </View>
-
-        <View style={s.orDivider}><View style={s.orLine} /><WholeWordText style={s.orText}>{t('onboarding_or')}</WholeWordText><View style={s.orLine} /></View>
-
         <AuthField
           label={t('onboarding_email')}
           value={email}
@@ -487,12 +471,6 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity style={[s.primaryBtn, loading && s.busy]} onPress={handleAuth} disabled={loading} accessibilityRole="button">
-          <WholeWordText style={s.primaryBtnText}>
-            {loading ? t('loading') : (isSignIn ? t('onboarding_signin_title') : t('onboarding_create_account'))}
-          </WholeWordText>
-        </TouchableOpacity>
-
         <TouchableOpacity style={s.linkBtnCenter} onPress={() => switchMode(isSignIn ? 'create' : 'signin')} accessibilityRole="button">
           <DecoratedText style={s.linkText}>
             {isSignIn ? t('onboarding_create_account') : t('onboarding_already_have_account')}
@@ -502,6 +480,37 @@ export default function AuthScreen({ onBack, initialMode, signInAsk }) {
         <View style={{ height: 32 }} />
         {kb.spacer}
       </ScrollView>
+      {/* One-hand layout (founder 2026-12-12, ergonomia-polegar block 1): the form scrolls above; the main
+          button, "or" and the two store buttons sit in a fixed block at the bottom, in the thumb's reach.
+          Same size; the Apple and Google buttons keep their exact look (Apple HIG / Google branding), only
+          their place changed. With the keyboard open the block lifts above it and keeps only the main button
+          (the stores' buttons return when the keyboard closes). */}
+      <View style={[s.footer, { marginBottom: kb.kbHeight > 0 ? Math.max(0, kb.kbHeight - insets.bottom) : 0 }]} testID="auth-footer">
+        <TouchableOpacity style={[s.primaryBtn, loading && s.busy]} onPress={handleAuth} disabled={loading} accessibilityRole="button">
+          <WholeWordText style={s.primaryBtnText}>
+            {loading ? t('loading') : (isSignIn ? t('onboarding_signin_title') : t('onboarding_create_account'))}
+          </WholeWordText>
+        </TouchableOpacity>
+
+        {kb.kbHeight > 0 ? null : (
+          <>
+            <View style={s.orDivider}><View style={s.orLine} /><WholeWordText style={s.orText}>{t('onboarding_or')}</WholeWordText><View style={s.orLine} /></View>
+            <View style={s.socials}>
+          <TouchableOpacity
+            style={[s.googleBtn, isDark ? s.googleBtnDark : s.googleBtnLight, loading && s.busy]}
+            onPress={() => social(signInWithGoogle)}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel={t('onboarding_google_signin')}
+          >
+            <GoogleMark />
+            <WholeWordText style={[s.googleBtnText, googleFont && s.googleBtnFont, isDark ? s.googleBtnTextDark : s.googleBtnTextLight]}>{t('onboarding_google_signin')}</WholeWordText>
+          </TouchableOpacity>
+          <AppleSignInButton onPress={() => social(signInWithApple)} isDark={isDark} style={s.appleBtn} appleWeb={appleWeb} label={t('auth_continue_apple')} s={s} busy={loading} />
+            </View>
+          </>
+        )}
+      </View>
       {sheets}
     </SafeAreaView>
   );
@@ -526,7 +535,8 @@ const makeStyles = (c) => StyleSheet.create({
   sub: { fontSize: 17, lineHeight: 22, color: c.ink2 },
   subStrong: { color: c.ink, fontWeight: '700' },
   hint: { fontSize: 13, lineHeight: 18, color: c.ink3 },
-  socials: { gap: 10, paddingTop: 6 },
+  socials: { gap: 10 },
+  footer: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, gap: 10, width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', backgroundColor: c.ground },
   appleBtn: { height: 52 },
   // Android's Apple button (Apple's rules: black / white only, same size as on iOS).
   appleWebBtn: { height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },

@@ -46,7 +46,7 @@ test('PA-112: Android runs the Supabase web OAuth flow with PKCE on our scheme; 
   assert.match(ios, /signInWithIdToken\(\{\n\s+provider: 'apple',/);
 });
 
-test('PA-113: the Android button follows Apple\'s rules (black on light / white on dark, Apple logo, "Continue with Apple", 52 pt, first) and only after the check', () => {
+test('PA-113: the Android button follows Apple\'s rules (black on light / white on dark, Apple logo, "Continue with Apple", 52 pt, after Google) and only after the check', () => {
   const auth = read('screens', 'AuthScreen.js');
   assert.match(auth, /if \(Platform\.OS === 'android'\) \{\n\s+if \(!appleWeb\) return null;/, 'no dead button');
   assert.match(auth, /appleWebAvailable\(\)\.then/);
@@ -54,7 +54,7 @@ test('PA-113: the Android button follows Apple\'s rules (black on light / white 
   assert.match(auth, /appleWebLight: \{ backgroundColor: '#000000' \}/);
   assert.match(auth, /appleWebDark: \{ backgroundColor: '#FFFFFF' \}/);
   assert.match(auth, /t\('auth_continue_apple'\)/);
-  assert.ok(auth.indexOf('<AppleSignInButton') < auth.indexOf('<GoogleMark />'), 'Apple first, as on iOS');
+  assert.ok(auth.indexOf('<GoogleMark />') < auth.indexOf('<AppleSignInButton'), 'Google, then Apple, same size (founder 2026-12-12, ergonomia-polegar block 1)');
   const i18n = read('i18n', 'translations.js');
   const v = [...i18n.matchAll(/\n\s+auth_continue_apple: '(.*)',/g)].map((m) => m[1]);
   assert.equal(v.length, 6);

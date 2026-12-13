@@ -128,6 +128,7 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
       // The spacer (or anything else) changed the page's height while a field waits: lift again.
       onContentSizeChange: () => { if (enabled && kbTop.current != null) lift(); },
     },
+    kbHeight: enabled ? kbHeight : 0, // a fixed footer lifts itself above the keyboard (AuthScreen)
     spacer: enabled && kbHeight > 0 ? <View style={{ height: kbHeight }} /> : null,
     liftField,
     fieldProps,
