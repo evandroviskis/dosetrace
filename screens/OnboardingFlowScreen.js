@@ -15,6 +15,8 @@ import { fillStoreText } from '../lib/storeText';
 import { useTheme } from '../lib/theme';
 import { useSheetGap } from '../components/useSheetInset';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
+import { welcomeHeadTop } from '../lib/welcomeLayout';
+import { useWindowSize } from '../lib/windowSize';
 import { saveOnboarding, loadOnboarding, markSeenOnboarding, markStashFresh, isStashFresh, clearOnboarding } from '../lib/onboardingStore';
 import { draftStore } from '../lib/onboardingDraftStore';
 import { supabase, missingProfileFields } from '../lib/supabase';
@@ -117,6 +119,20 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
   const { t, language, setLanguage, LANGUAGES, timeFormat } = useLanguage();
   const { colors } = useTheme();
   const s = useMemo(() => makeStyles(colors), [colors]);
+  // Welcome screen: the logo's centre at about 45% of the height (lib/welcomeLayout). The scroll area's top and height
+  // and the block's height are measured once per window height, so every device (iPhone, Duo, Folds) places it itself.
+  const { height: winH } = useWindowSize();
+  const welcomeWrapRef = useRef(null);
+  const [welcomeM, setWelcomeM] = useState(null);
+  const welcomeTop = welcomeM && welcomeM.forH === winH ? welcomeHeadTop({ windowHeight: winH, originY: welcomeM.originY, availableHeight: welcomeM.availH, blockHeight: welcomeM.blockH }) : welcomeHeadTop({ windowHeight: winH, originY: 90, availableHeight: winH - 90 - 170, blockHeight: 380 }); // first frame: an estimate, replaced by the measurement
+  const measureWelcome = (blockH) => {
+    const node = welcomeWrapRef.current;
+    if (!node || !node.measureInWindow) return;
+    node.measureInWindow((x, y, w, h) => {
+      if (!Number.isFinite(y) || !Number.isFinite(h)) return;
+      setWelcomeM((p) => (p && p.forH === winH ? p : { forH: winH, originY: y, availH: h, blockH }));
+    });
+  };
   const thisYear = new Date().getFullYear();
 
   const builder = mode === 'builder';
@@ -449,7 +465,8 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
         <ScrollView {...kb.scrollProps} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
 
           {cur === 'splash' && (
-            <View style={s.splashWrap}>
+            <View ref={welcomeWrapRef} collapsable={false} style={[s.splashWrap, { paddingTop: welcomeTop }]}>
+              <View onLayout={(e) => measureWelcome(e.nativeEvent.layout.height)}>
               <View style={s.splashHead}>
                 {/* The droplet app icon (founder 2026-09-07, Q1 = B) — its own artwork, fixed brand colours. */}
                 <Image source={require('../assets/adaptive-icon.png')} style={s.logo} resizeMode="contain" accessibilityIgnoresInvertColors />
@@ -473,6 +490,7 @@ export default function OnboardingFlowScreen({ onDone, session, mode, onBuilderD
                     );
                   })}
                 </View>
+              </View>
               </View>
             </View>
           )}
@@ -860,7 +878,7 @@ function makeStyles(colors) {
 
     // Splash (prototype: the block starts 90 pt under the language pill, not centred)
     splashWrap: { flex: 1 },
-    splashHead: { alignItems: 'center', gap: 14, paddingTop: 114 }, // picture 2026-11-24: the 44 pt top row (no pill now) + 70
+    splashHead: { alignItems: 'center', gap: 14 }, // the space above is lib/welcomeLayout (logo centre at 45% of the height; before a fixed 114)
     // the six language chips under the phrase (picture option B)
     langChips: { marginTop: 34, alignItems: 'center', gap: 10 },
     langChipHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
