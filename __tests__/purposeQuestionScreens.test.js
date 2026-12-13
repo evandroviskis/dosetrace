@@ -23,10 +23,10 @@ test('PQ-1: the question sits on step 1, right after the product name, once a pr
   const spell = step1.indexOf("t('protocols_spelling_note')");
   const tiles = step1.indexOf('<PurposeTiles');
   assert.ok(spell > 0 && tiles > spell, 'after the name field and its notes');
-  assert.match(step1, /\{name \? \(\n\s+<PurposeTiles key=\{type \+ ':' \+ \(compoundId \|\| name\)\} name=\{name\} ordered=\{purposeFor\(\{ type, compoundId, name, times: reminderTimes \}\)\} value=\{goals\} onToggle=\{toggleGoal\} t=\{t\} \/>/);
+  assert.match(step1, /\{name \? \(\n\s+<PurposeTiles key=\{type \+ ':' \+ \(compoundId \|\| name\)\} name=\{name\} compoundId=\{compoundId\} ordered=\{purposeFor\(\{ type, compoundId, name, times: reminderTimes \}\)\} value=\{goals\} onToggle=\{toggleGoal\} t=\{t\} \/>/);
   const nextFn = FORM.slice(FORM.indexOf('if (step === 1) {'), FORM.indexOf('if (step === 1) {') + 300);
   assert.doesNotMatch(nextFn, /goals/, 'goals are optional');
-  assert.match(TILES, /t\('purpose_q'\)\.replace\('\{name\}', name \|\| ''\)/);
+  assert.match(TILES, /t\('purpose_q'\)\.replace\('\{name\}', purposeName\(name, compoundId, t\)\)/);
   assert.match(TILES, /t\('purpose_sub'\)/);
 });
 

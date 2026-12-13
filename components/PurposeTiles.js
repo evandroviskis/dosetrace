@@ -10,10 +10,10 @@ import DecoratedText from './DecoratedText';
 import { useTheme } from '../lib/theme';
 import CheckMark from './CheckMark';
 import { tileStyles } from './CompoundPills';
-import { purposeTiles } from '../lib/protocolPurpose';
+import { purposeTiles, purposeName } from '../lib/protocolPurpose';
 import WholeWordText, { useCapGroup } from './WholeWordText';
 
-export default function PurposeTiles({ name, ordered, value, onToggle, t, limit = 6 }) {
+export default function PurposeTiles({ name, compoundId, ordered, value, onToggle, t, limit = 6 }) {
   const { colors } = useTheme();
   const s = useMemo(() => StyleSheet.create({ ...tileStyles(colors), ...styles(colors) }), [colors]);
   const [expanded, setExpanded] = useState(false);
@@ -30,7 +30,7 @@ export default function PurposeTiles({ name, ordered, value, onToggle, t, limit 
   return (
     <View style={s.wrap}>
       <View style={s.head}>
-        <WholeWordText style={s.title} accessibilityRole="header">{t('purpose_q').replace('{name}', name || '')}</WholeWordText>
+        <WholeWordText style={s.title} accessibilityRole="header">{t('purpose_q').replace('{name}', purposeName(name, compoundId, t))}</WholeWordText>
         <WholeWordText style={s.sub}>{t('purpose_sub')}</WholeWordText>
       </View>
       <View style={s.tileGrid}>

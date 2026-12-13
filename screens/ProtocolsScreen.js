@@ -3880,7 +3880,7 @@ export default function ProtocolsScreen() {
 
                 {/* PQ-1: "Para que você usa {produto}?" right after the product, once one is chosen. */}
                 {name ? (
-                  <PurposeTiles key={type + ':' + (compoundId || name)} name={name} ordered={purposeFor({ type, compoundId, name, times: reminderTimes })} value={goals} onToggle={toggleGoal} t={t} />
+                  <PurposeTiles key={type + ':' + (compoundId || name)} name={name} compoundId={compoundId} ordered={purposeFor({ type, compoundId, name, times: reminderTimes })} value={goals} onToggle={toggleGoal} t={t} />
                 ) : null}
               </>
             )}

@@ -245,6 +245,7 @@ export default function ProtocolAssistant({ door, form, ctx, catalog, t, languag
                   <PurposeTiles
                     key={conv.draft.type + ':' + (conv.draft.compoundId || conv.draft.name)}
                     name={conv.draft.name}
+                    compoundId={conv.draft.compoundId || null}
                     ordered={purposeFor({ type: conv.draft.type, compoundId: conv.draft.compoundId || null, name: conv.draft.name, times: conv.draft.times })}
                     value={goals}
                     onToggle={toggleGoal}
