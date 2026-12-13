@@ -127,6 +127,7 @@ const PROTOCOLS_HEADER_TOP = 14;
 const TRIO_DOT = 7 + 6; // the log card's dot (heroDotSm) and its gap (trioLabelRow)
 import { defaultSelection, pageWidth as pageWidthOf } from '../lib/bookLayout';
 import { getSelection, clearSelection } from '../lib/bookSelection';
+import { useTabReset } from '../lib/useTabReset';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue, noteDraftOutdated } from '../lib/draftStore';
 import { PALETTE, DEFAULT_PROTOCOL_COLOR, displayColor, sameColor, colorNameKey } from '../lib/protocolColors';
 import { pluralKey, servingPluralKey } from '../lib/plural';
@@ -3168,6 +3169,18 @@ export default function ProtocolsScreen() {
   const shownProtocol = (id) => protocols.find(p => p.id === id) || endedProtocols.find(p => p.id === id) || null;
   const openProtocol = showList && openId != null ? shownProtocol(openId) : null;
   const view = openProtocol ? 'detail' : showList && insPage ? 'insulins' : showList ? 'list' : 'heroes';
+  // Founder 2026-12-12 ("Protocolos > abro um protocolo > aperto em Protocolos e volto a todos os protocolos"):
+  // the Protocolos tab tapped again returns to its two heroes (the open protocol, the Insulinas page and the
+  // list close with the same calls as their back rows; the Fold's right page goes back to its default), then
+  // scrolls to the top (lib/tabReset). The form, the sheets and the windows sit over the bar.
+  useTabReset('Protocols', {
+    isAtStart: () => view === 'heroes' && !(book && bookSel.explicit),
+    toStart: () => { closeProtocol(); setInsPage(false); setShowList(false); },
+    scrollTop: () => {
+      if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true });
+      if (leftListRef.current) leftListRef.current.scrollTo({ y: 0, animated: true });
+    },
+  });
   // Book: the protocol on the right page (BK-4).
   const bookProtocol = book && bookOpenId != null ? shownProtocol(bookOpenId) : null;
   const zoomProtocol = zoom.id != null ? (protocols.find(p => p.id === zoom.id) || null) : null;

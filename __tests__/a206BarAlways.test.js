@@ -61,7 +61,7 @@ test('never hidden: MainStack draws ONE bar under every screen (tabs and the scr
 });
 
 test('the chosen tab is the tab under the stack; a screen over the tabs is noted', () => {
-  const M = load('lib/mainBar.js', {});
+  const M = load('lib/mainBar.js', { './tabReset': load('lib/tabReset.js') });
   const st = (top, tabIndex, extra) => ({ index: top, routes: [{ name: 'MainTabs', state: tabIndex == null ? undefined : { index: tabIndex, routes: TABS.map((name) => ({ name })) } }, ...(extra || [])] });
   assert.deepEqual(M.mainBarState(st(0, 2), TABS).index, 2);
   assert.equal(M.mainBarState(st(0, 2), TABS).overTabs, false);
@@ -75,7 +75,7 @@ test('the chosen tab is the tab under the stack; a screen over the tabs is noted
 });
 
 test('a tap on any tab closes the screens over the tabs and shows that tab; on the tabs it switches tab', () => {
-  const M = load('lib/mainBar.js', {});
+  const M = load('lib/mainBar.js', { './tabReset': load('lib/tabReset.js') });
   const calls = [];
   const nav = { popTo: (...a) => calls.push(['popTo', ...a]), navigate: (...a) => calls.push(['navigate', ...a]) };
   const routes = TABS.map((name) => ({ key: name, name }));
@@ -160,7 +160,7 @@ test('config: no native tab package left; no plugin needed for the blur', () => 
 // Senior review 2026-11-01 (B1): a notification tap navigates to MainTabs while a screen is open over
 // the tabs; the stack may then hold two MainTabs. The bar reads the MainTabs nearest the top.
 test('B1: with two MainTabs in the stack the bar follows the upper one; a screen over it still counts', () => {
-  const M = load('lib/mainBar.js', {});
+  const M = load('lib/mainBar.js', { './tabReset': load('lib/tabReset.js') });
   const tabs = (i) => ({ index: i, routes: TABS.map((name) => ({ name })) });
   const two = { index: 2, routes: [{ key: 'a', name: 'MainTabs', state: tabs(2) }, { key: 'b', name: 'SerumCurve' }, { key: 'c', name: 'MainTabs', state: tabs(0) }] };
   const b = M.mainBarState(two, TABS);
@@ -180,7 +180,7 @@ test('B1: with two MainTabs in the stack the bar follows the upper one; a screen
 // Senior review 2026-11-01 (B2): Premium during a purchase and the food chat while a message is sent
 // turn their swipe-back off (gestureEnabled false) — the bar must not take the person away either.
 test('B2: a tab tap does nothing while the screen on top holds the person (gestureEnabled false)', () => {
-  const M = load('lib/mainBar.js', {});
+  const M = load('lib/mainBar.js', { './tabReset': load('lib/tabReset.js') });
   const st = { index: 1, routes: [{ key: 'a', name: 'MainTabs', state: { index: 2, routes: TABS.map((name) => ({ name })) } }, { key: 'f', name: 'FoodChat' }] };
   assert.equal(M.mainBarState(st, TABS, { f: { options: { gestureEnabled: false } } }).locked, true);
   assert.equal(M.mainBarState(st, TABS, { f: { options: { gestureEnabled: true } } }).locked, false);

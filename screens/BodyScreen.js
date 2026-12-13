@@ -68,7 +68,8 @@ import { requestVaccine } from '../lib/appSearchStore';
 // bookHero paddingTop 8); the search corner is lifted to the shared 8 pt (B2).
 const BODY_BOOK_HEADER_TOP = 12;
 import { defaultSelection, pageWidth } from '../lib/bookLayout';
-import { setSelection } from '../lib/bookSelection';
+import { setSelection, clearSelection } from '../lib/bookSelection';
+import { useTabReset } from '../lib/useTabReset';
 import DashTile, { dashTileStyles } from './components/DashTile';
 import { reportCards, buildReport, orderCards, labTileSummary, markerCount } from '../lib/labReports';
 import SerumCurveScreen from './SerumCurveScreen';
@@ -373,6 +374,15 @@ export default function BodyScreen({ navigation, route }) {
   // detail flow above (BK-2).
   const book = useBook();
   const { sel, explicit, select } = useBookSelection('Body', defaultSelection('Body'));
+  const hubScrollRef = useRef(null);
+  // Founder 2026-12-12: the Meu corpo tab tapped again returns to its hub (the journal's back, all the way:
+  // the open report or marker closes, then the journal; the Fold's right page goes back to its first item),
+  // then scrolls to the top (lib/tabReset). Sheets and windows sit over the bar.
+  useTabReset('Body', {
+    isAtStart: () => (book ? !explicit : section === null),
+    toStart: () => { setDetail(null); setSection(null); fetchReports(); if (book) clearSelection('Body'); },
+    scrollTop: () => { if (hubScrollRef.current) hubScrollRef.current.scrollTo({ y: 0, animated: true }); },
+  });
   const reportKeys = useMemo(() => new Set(cards.map(c => c.key)), [cards]);
   const markerKeys = useMemo(() => new Set(allMarkerSeries.map(x => x.key)), [allMarkerSeries]);
   const vaxKeys = useMemo(() => new Set(vaccineList.map(v => String(v.id))), [vaccineList]);
@@ -1737,7 +1747,7 @@ export default function BodyScreen({ navigation, route }) {
         // AS-18: the app search is the right page while it is the chosen item (rightPage.id 'search').
         <BookPanes left={renderBookLeft()} right={sel === SEARCH_PAGE ? <AppSearchScreen embedded tab="Body" /> : renderBookRight()} rightKey={rightPage.group === 'vaccines' ? 'vaccines' : rightPage.id} />
       ) : section === null ? (
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
+        <ScrollView ref={hubScrollRef} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
           {/* App search B2: the magnifier in the one corner of the five tab roots (SearchCorner). */}
           <View style={s.hubHero}>
             <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>

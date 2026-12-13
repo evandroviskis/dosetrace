@@ -242,7 +242,8 @@ test('BK-17: Journey keeps the chat on the right page until another item is pick
   // A-208: the one setTimeout opens the Paywall after the preview sheet closes; it never changes the page.
   assert.doesNotMatch(src.replace(/setTimeout\(\(\) => navigation\.navigate\('Paywall'[^\n]*/, ''), /setTimeout|setInterval/, 'nothing on a timer changes the page');
   const clears = src.match(/clearSelection\('Journey'\)/g) || [];
-  assert.equal(clears.length, 1, 'the only automatic change is the lapsed-Premium Curve fallback');
+  assert.equal(clears.length, 2, 'the only automatic change is the lapsed-Premium Curve fallback; the other is the person tapping the chosen tab again (lib/tabReset)');
+  assert.match(src, /toStart: \(\) => clearSelection\('Journey'\)/);
   assert.match(src, /if \(premium === false && sel === 'curve'\) clearSelection\('Journey'\)/);
   const expr = src.match(/const page = ([^;]+);/)[1];
   const page = new Function('sel', 'premium', `return ${expr};`);

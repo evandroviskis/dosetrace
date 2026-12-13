@@ -154,7 +154,7 @@ test('BK-10: folding opens the group the user chose without touching the other r
   assert.match(eff, /scrollToSection\(target\)/, 'the list scrolls to the opened group');
   assert.match(region('function renderGroupCard(g)', 'function renderAccountActions()'), /onLayout=\{\(e\) => onSectionHeaderLayout\(g\.key, e\)\}/);
   // Unfolding keeps the selection: nothing clears it.
-  assert.doesNotMatch(SRC, /clearSelection|resetAllSelections/);
+  assert.doesNotMatch(SRC.replace("toStart: () => clearSelection('Settings')", '').replace("import { clearSelection } from '../lib/bookSelection';", ''), /clearSelection|resetAllSelections/, 'only the person tapping the chosen tab again clears it (lib/tabReset)');
 });
 
 test('BK-10/BK-11: sheets live outside both layouts, so a fold or unfold keeps them open with what was typed', () => {

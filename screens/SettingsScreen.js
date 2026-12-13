@@ -67,6 +67,8 @@ import { errorSheet as errorSheetConfig, ERROR_ICON, errorTitle } from '../lib/e
 import CheckMark from '../components/CheckMark';
 import { MONO } from '../lib/fonts';
 import BookPanes, { useBook, useBookSelection } from '../components/BookPanes';
+import { clearSelection } from '../lib/bookSelection';
+import { useTabReset } from '../lib/useTabReset';
 import SearchCorner, { SEARCH_PAGE, useTitleFit } from '../components/SearchCorner';
 import { HEADER_ROW, HEADER_STACKED, TITLE_STACKED } from '../lib/searchCorner';
 import AppSearchScreen from './AppSearchScreen';
@@ -470,6 +472,13 @@ export default function SettingsScreen({ navigation }) {
   const route = useRoute();
   const landY = useRef({});
   const bookLeftRef = useRef(null);
+  // Founder 2026-12-12: the Ajustes tab tapped again returns to its start (the Fold's right page goes back
+  // to its first group), then scrolls to the top (lib/tabReset). Its sheets are windows over the bar.
+  useTabReset('Settings', {
+    isAtStart: () => !book || !explicit,
+    toStart: () => clearSelection('Settings'),
+    scrollTop: () => { if (phoneScrollRef.current) phoneScrollRef.current.scrollTo({ y: 0, animated: true }); if (bookLeftRef.current) bookLeftRef.current.scrollTo({ y: 0, animated: true }); if (bookRightRef.current) bookRightRef.current.scrollTo({ y: 0, animated: true }); },
+  });
   const [glow, setGlow] = useState(null);
   useEffect(() => {
     if (!glow) return undefined;

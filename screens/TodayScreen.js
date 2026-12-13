@@ -93,6 +93,7 @@ import FoldChevron from '../components/FoldChevron';
 import { MONO } from '../lib/fonts';
 import FoodLogHero from './components/FoodLogHero';
 import BookPanes, { useBook, useBookSelection, useFoldPush, usePaneWidths } from '../components/BookPanes';
+import { useTabReset } from '../lib/useTabReset';
 import SearchCorner, { SEARCH_PAGE, useTitleFit } from '../components/SearchCorner';
 import { HEADER_ROW, HEADER_STACKED, TITLE_STACKED } from '../lib/searchCorner';
 import { setTodayFlags } from '../lib/appSearchStore';
@@ -446,6 +447,17 @@ export default function TodayScreen() {
   const rightScrollRef = useRef(null);
   // The embedded Dose log scrolls on request: 'top' (Alertas) or 'log' (the streak row: the log's title).
   const [logScroll, setLogScroll] = useState(null);
+  // Founder 2026-12-12: the Today tab tapped again returns to its start (the Fold's right page goes back to
+  // the Dose log), then scrolls to the top (lib/tabReset).
+  useTabReset('Today', {
+    isAtStart: () => !book || bookSel === 'log',
+    toStart: () => bookSelect('log'),
+    scrollTop: () => {
+      if (leftScrollRef.current) leftScrollRef.current.scrollTo({ y: 0, animated: true });
+      if (rightScrollRef.current) rightScrollRef.current.scrollTo({ y: 0, animated: true });
+      if (book) setLogScroll({ to: 'top', n: Date.now() });
+    },
+  });
   // DO-17: a "Doses concluídas" row tapped on the open Fold — the left page's Dose log opens its sheet.
   const [logOpen, setLogOpen] = useState(null);
   useEffect(() => {

@@ -15,7 +15,7 @@
  * (BK-8). On a phone, or folded, nothing changes (BK-2).
  */
 
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useWindowSize } from '../lib/windowSize';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,6 +26,7 @@ import SearchCorner, { SEARCH_PAGE, useTitleFit } from '../components/SearchCorn
 import { HEADER_ROW, HEADER_STACKED, TITLE_STACKED } from '../lib/searchCorner';
 import AppSearchScreen from './AppSearchScreen';
 import { setSelection, clearSelection } from '../lib/bookSelection';
+import { useTabReset } from '../lib/useTabReset';
 import ProgressScreen from './ProgressScreen';
 import SerumCurveScreen from './SerumCurveScreen';
 import { FeaturePreviewSheet } from '../components/FeaturePreviews';
@@ -88,7 +89,15 @@ export default function JourneyScreen() {
   const [premium, setPremium] = useState(null);
   const [previewKey, setPreviewKey] = useState(null); // A-208
   const book = useBook();
-  const { sel, params: selParams } = useBookSelection('Journey', 'progress');
+  const { sel, params: selParams, explicit } = useBookSelection('Journey', 'progress');
+  const dashRef = useRef(null);
+  // Founder 2026-12-12: the Evolução tab tapped again returns to its start (the Fold's right page goes back
+  // to Progress), then scrolls to the top (lib/tabReset).
+  useTabReset('Journey', {
+    isAtStart: () => !book || !explicit,
+    toStart: () => clearSelection('Journey'),
+    scrollTop: () => { if (dashRef.current) dashRef.current.scrollTo({ y: 0, animated: true }); },
+  });
   useFoldPush('Journey');
   // The Curve is Premium: if Premium ended while it was the open page, fall back to the default.
   useEffect(() => { if (premium === false && sel === 'curve') clearSelection('Journey'); }, [premium, sel]);
@@ -183,7 +192,7 @@ export default function JourneyScreen() {
   const outline = <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.selected]} />;
 
   const dashboard = (
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
+      <ScrollView ref={dashRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
         {/* App search B2: the magnifier in the one corner of the five tab roots (SearchCorner). */}
         <View style={[s.header, s.headerRow, titleFit.stacked && HEADER_STACKED]}>
           <View style={[s.headerText, titleFit.stacked && TITLE_STACKED]}>
