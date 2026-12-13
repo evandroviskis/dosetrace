@@ -40,10 +40,11 @@ import HelpMark from '../components/HelpMark';
 import RowChevron from '../components/RowChevron';
 import SegmentedBar from '../components/SegmentedBar';
 import GlucoseUnitRow from './components/GlucoseUnitRow';
+import { hasActiveInsulin } from '../lib/insulinDiary';
 import useKeyboardLift from '../components/useKeyboardLift';
 import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import {
-  getHistoryProtocols,
+  getHistoryProtocols, getActiveProtocols,
   getLogsSince, getTakenLogsSince, getActiveVials as getLocalVials,
 } from '../lib/database';
 import { hasPremium, getBillingStore, getSubscriptionStatus } from '../lib/entitlement';
@@ -205,17 +206,24 @@ const SETTINGS_GROUPS = [
   { key: 'support', labelKey: 'settings_support', sumKey: 'settings_sum_support' },
 ];
 
+// Insulin diary (picture docs/design/diario-insulina-unidade-glicemia.html screen 3): this fifth group exists only
+// for an account with insulin in the diary (hasActiveInsulin, the diary's own rule), after Notifications.
+const INSULIN_GROUP = { key: 'insulin', labelKey: 'ins_set_group', sumKey: 'ins_set_group_sum' };
+function settingsGroupsWithInsulin() {
+  return [SETTINGS_GROUPS[0], SETTINGS_GROUPS[1], INSULIN_GROUP, SETTINGS_GROUPS[2], SETTINGS_GROUPS[3]];
+}
+
 // The group on the right page: the chosen one, or Preferences (the first group, the default,
 // BK-7) when the choice is unknown.
-function bookGroup(sel) {
-  return SETTINGS_GROUPS.some((g) => g.key === sel) ? sel : 'account';
+function bookGroup(sel, groups = SETTINGS_GROUPS) {
+  return groups.some((g) => g.key === sel) ? sel : 'account';
 }
 
 // BK-10, folding: the group the user opened on the right page opens in the one-column
 // list. Only that key changes; every other remembered open/closed state is kept. A
 // default nobody chose changes nothing.
 function foldCollapsed(collapsed, { sel, explicit }) {
-  if (!explicit || !SETTINGS_GROUPS.some((g) => g.key === sel)) return collapsed;
+  if (!explicit || !(sel === INSULIN_GROUP.key || SETTINGS_GROUPS.some((g) => g.key === sel))) return collapsed;
   if (collapsed[sel] === false) return collapsed;
   return { ...collapsed, [sel]: false };
 }
@@ -407,7 +415,7 @@ export default function SettingsScreen({ navigation }) {
   };
   // Collapsible Settings sections (remembered). All start collapsed — the user
   // opens only what they need, so the screen stays clean.
-  const ALL_COLLAPSED = { account: true, notifications: true, privacy: true, support: true };
+  const ALL_COLLAPSED = { account: true, notifications: true, insulin: true, privacy: true, support: true };
   const [collapsed, setCollapsed] = useState(ALL_COLLAPSED);
 
   useEffect(() => {
@@ -556,6 +564,17 @@ export default function SettingsScreen({ navigation }) {
   const [setupRow, setSetupRow] = useState(null);
   // A-163 TM-17: "Team messages" under Support only after the account received a message.
   const teamList = useTeamMessages(user && user.id);
+  // The diary's own rule: an account with an active insulin (re-read each time Ajustes comes into view).
+  const [hasInsulin, setHasInsulin] = useState(false);
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    getCachedUser().then((u) => {
+      if (!alive || !u) return;
+      try { setHasInsulin(hasActiveInsulin(getActiveProtocols(u.id) || [])); } catch { setHasInsulin(false); }
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []));
+  const groups = hasInsulin ? settingsGroupsWithInsulin() : SETTINGS_GROUPS;
   const teamRow = settingsRow({ list: teamList, pending: {} });
   const groupSum = (g) => t(g.key === 'support' && teamRow ? 'settings_sum_support_msgs' : g.sumKey);
   useFocusEffect(
@@ -1304,7 +1323,7 @@ export default function SettingsScreen({ navigation }) {
             <RowChevron color={colors.tick} />
           </TouchableOpacity>
         ) : null}
-        <View style={s.row}>
+        <View style={s.row} onLayout={onRowLayout('doseReminders')}>
           <View style={s.rowLeft}>
             <FeatureIcon name="bell" size={28} color={colors.text} />
             <View style={{ flex: 1, paddingRight: 8 }}>
@@ -1600,8 +1619,6 @@ export default function SettingsScreen({ navigation }) {
             onChange={setTimeFormat}
           />
         </View>
-        {/* Insulin diary (DI-17): the glucose unit, for an account with the diary. */}
-        <GlucoseUnitRow s={s} colors={colors} t={t} onError={(e) => errorSheet(friendlyError(e, t, 'error_save_failed'), 'save')} />
         <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={openLanguagePicker}>
           <View style={s.rowLeft}>
             <FeatureIcon name="globe" size={28} color={colors.text} />
@@ -1616,9 +1633,28 @@ export default function SettingsScreen({ navigation }) {
     );
   }
 
+  // Insulin diary group (DI-17, DI-37): the glucose unit, and Lembretes — the existing dose-reminders switch
+  // (Notifications), shown with its state and opened there; never a second setting.
+  function renderInsulinBody() {
+    return (
+      <>
+        <GlucoseUnitRow s={s} colors={colors} t={t} onError={(e) => errorSheet(friendlyError(e, t, 'error_save_failed'), 'save')} />
+        <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={() => openGroupFor('notifications', 'doseReminders')} accessibilityRole="button" accessibilityLabel={`${t('ins_reminders_label')}, ${doseReminders ? t('ins_set_rem_on') : t('ins_set_rem_off')}`}>
+          <View style={s.rowLeft}>
+            <FeatureIcon name="bell" size={28} color={colors.text} />
+            <WholeWordText style={[s.rowLabel, { flex: 1 }]}>{t('ins_reminders_label')}</WholeWordText>
+          </View>
+          <WholeWordText style={[s.rowLabel, { color: colors.ink2 }]}>{doseReminders ? t('ins_set_rem_on') : t('ins_set_rem_off')}</WholeWordText>
+          <RowChevron color={colors.tick} />
+        </TouchableOpacity>
+      </>
+    );
+  }
+
   const GROUP_BODIES = {
     account: renderAccountBody,
     notifications: renderNotificationsBody,
+    insulin: renderInsulinBody,
     privacy: renderPrivacyBody,
     support: renderSupportBody,
   };
@@ -1697,7 +1733,7 @@ export default function SettingsScreen({ navigation }) {
           {renderReferralRow()}
 
           <View style={s.setCards} onLayout={(e) => { landY.current.cards = e.nativeEvent.layout.y; }}>
-            {SETTINGS_GROUPS.map(g => renderGroupCard(g))}
+            {groups.map(g => renderGroupCard(g))}
           </View>
 
           {renderAccountActions()}
@@ -1715,8 +1751,8 @@ export default function SettingsScreen({ navigation }) {
   // version; right page = that group, always open.
   function renderBook() {
     const searchOn = sel === SEARCH_PAGE; // AS-18: the app search is the right page (no group outlined)
-    const open = bookGroup(sel);
-    const openGroup = SETTINGS_GROUPS.find(g => g.key === open);
+    const open = bookGroup(sel, groups);
+    const openGroup = groups.find(g => g.key === open);
     const left = (
       <>
         <View style={[s.header, s.headerRow, titleFit.stacked && HEADER_STACKED]}>
@@ -1728,7 +1764,7 @@ export default function SettingsScreen({ navigation }) {
           {renderPremiumCard()}
           {renderReferralRow()}
           <View style={s.bookNav}>
-            {SETTINGS_GROUPS.map(g => {
+            {groups.map(g => {
               const on = !searchOn && g.key === open;
               return (
                 <TouchableOpacity

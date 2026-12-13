@@ -57,7 +57,7 @@ test('BK-2: the phone path keeps the collapsible, remembered groups, in the prot
   // Title outside the scroll, profile, Premium, each group = one card (header + body when open),
   // the Sign out / Delete account card, version.
   assert.match(PHONE, /<(?:Text|WholeWordText) style=\{s\.headerTitle\}>\{t\('settings_title'\)\}<\/(?:Text|WholeWordText)>[\s\S]*<ScrollView ref=\{phoneScrollRef\}/);
-  const order = ['renderProfileCard()', 'renderPremiumCard()', 'SETTINGS_GROUPS.map(g => renderGroupCard(g))', 'renderAccountActions()', 'renderVersionFooter()'];
+  const order = ['renderProfileCard()', 'renderPremiumCard()', 'groups.map(g => renderGroupCard(g))', 'renderAccountActions()', 'renderVersionFooter()'];
   let at = -1;
   for (const piece of order) {
     const i = PHONE.indexOf(piece);
@@ -66,7 +66,7 @@ test('BK-2: the phone path keeps the collapsible, remembered groups, in the prot
   }
   assert.match(region('function renderGroupCard(g)', 'function renderAccountActions()'), /\{open && renderGroupBody\(g\.key\)\}/);
   // The open/closed state is still remembered under the same key, toggled by the header.
-  assert.match(SRC, /const ALL_COLLAPSED = \{ account: true, notifications: true, privacy: true, support: true \};/);
+  assert.match(SRC, /const ALL_COLLAPSED = \{ account: true, notifications: true, insulin: true, privacy: true, support: true \};/);
   assert.match(region('function toggleSection(key)', 'function scrollToSection'), /AsyncStorage\.setItem\('dosetrace_settings_collapsed', JSON\.stringify\(next\)\)/);
   assert.match(region('function renderGroupCard(g)', 'function renderAccountActions()'), /onPress=\{\(\) => toggleSection\(g\.key\)\}/);
 });
@@ -79,7 +79,7 @@ test('BK-7: Preferences is the default right page; an unknown choice falls back 
   assert.equal(rules.bookGroup('notifications'), 'notifications');
   assert.equal(rules.bookGroup('privacy'), 'privacy');
   assert.equal(rules.bookGroup('deleted'), 'account', 'Recently deleted is no longer a Settings group');
-  assert.match(BOOK, /const open = bookGroup\(sel\);/);
+  assert.match(BOOK, /const open = bookGroup\(sel, groups\);/);
 });
 
 test('BK-7: every group body, the profile, Premium and the version come from ONE render each, used by both layouts', () => {
@@ -115,7 +115,7 @@ test('BK-7: every group body, the profile, Premium and the version come from ONE
 });
 
 test('BK-7/BK-8: the left page lists the groups, the open one outlined in ink; the right page is that group, open, under its title', () => {
-  assert.match(BOOK, /SETTINGS_GROUPS\.map\(g => \{/);
+  assert.match(BOOK, /groups\.map\(g => \{/);
   // A-163: the summary goes through groupSum (Support reads "Messages, FAQ, contact" once a team message exists).
   assert.match(BOOK, /\{groupSum\(g\)\}/, 'each group shows its summary on the left page too');
   assert.match(BOOK, /style=\{\[s\.bookNavRow, on && s\.bookNavRowOn\]\}/);

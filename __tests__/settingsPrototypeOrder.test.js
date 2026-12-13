@@ -76,7 +76,7 @@ test('phone order: title → profile → Premium → the four group cards → Si
     "{t('settings_title')}",
     'renderProfileCard()',
     'renderPremiumCard()',
-    'SETTINGS_GROUPS.map(g => renderGroupCard(g))',
+    'groups.map(g => renderGroupCard(g))',
     'renderAccountActions()',
     'renderVersionFooter()',
   ], 'phone');
@@ -95,7 +95,7 @@ test('a group card = name + summary + a round arrow in one card; the rows open i
   // A-163: the summary goes through groupSum (t(g.sumKey), or Support's "Messages, FAQ, contact").
   inOrder(card, ['{t(g.labelKey)}', '{groupSum(g)}', 'style={s.setChev}', "<GroupChevron dir={open ? 'up' : 'down'}", 'open && renderGroupBody(g.key)'], 'group card');
   // Still remembered open/closed under the same key, all closed at first; no "deleted" group.
-  assert.match(SET, /const ALL_COLLAPSED = \{ account: true, notifications: true, privacy: true, support: true \};/);
+  assert.match(SET, /const ALL_COLLAPSED = \{ account: true, notifications: true, insulin: true, privacy: true, support: true \};/);
   assert.match(region(SET, 'function toggleSection(key)', 'function scrollToSection'), /AsyncStorage\.setItem\('dosetrace_settings_collapsed', JSON\.stringify\(next\)\)/);
   // Prototype .setcard / .setchev: raised card, the arrow in a round well, ink. Tokens only.
   const g = SET.slice(SET.indexOf('const settingsGraduated = (c) => ({'));
@@ -141,7 +141,7 @@ test('Sign out and Delete account sit in their own card, outside every group (Si
   // Each wired exactly once in the whole screen; the book's left page shows the same card.
   assert.equal(SET.split('onPress={handleSignOut}').length - 1, 1);
   assert.equal(SET.split('onPress={handleDeleteAccount}').length - 1, 1);
-  inOrder(BOOK, ['renderProfileCard()', 'renderPremiumCard()', 'SETTINGS_GROUPS.map(g =>', 'renderAccountActions()', 'renderVersionFooter()'], 'book left page');
+  inOrder(BOOK, ['renderProfileCard()', 'renderPremiumCard()', 'groups.map(g =>', 'renderAccountActions()', 'renderVersionFooter()'], 'book left page');
 });
 
 test('no "Recently deleted" group in Settings any more (rebuild = replace)', () => {
