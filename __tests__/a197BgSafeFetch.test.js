@@ -86,14 +86,14 @@ test('A-197: the global fetch uses the background-safe path only while a backgro
   assert.deepEqual(calls.map((c) => c[0]), ['normal', 'safe', 'normal']);
 });
 
-test('A-197: index.js installs the background-safe fetch before the app mounts (Android only)', () => {
+test('A-197: index.js installs the background-safe fetch before the app mounts (Android and iPhone, F4 of the 84d92cc2 review)', () => {
   const fs = require('fs');
   const path = require('path');
   const src = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
   assert.match(src, /installBgSafeFetch\(\)/);
   assert.ok(src.indexOf('installBgSafeFetch()') < src.indexOf('registerRootComponent(App)'));
   const mod = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bgSafeFetch.js'), 'utf8');
-  assert.match(mod, /Platform\.OS !== 'android'/);
+  assert.match(mod, /Platform\.OS !== 'android' && Platform\.OS !== 'ios'/);
 });
 
 test('A-197 review 8: a status the Response refuses (0) rejects instead of hanging the run', async () => {

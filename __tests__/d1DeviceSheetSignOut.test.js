@@ -59,7 +59,7 @@ function jsxAttr(within, element, attr) {
 }
 
 const THEMED = fnDecl('ThemedRoot');
-const APPFN = fnDecl('App');
+const APPFN = fnDecl('AppMain'); // App is the iOS background-launch gate (lib/foregroundGate); the screen logic lives in AppMain
 // App's own arrow-function consts, by name (direct children of the App body).
 const APP_ARROWS = new Map();
 for (const st of APPFN.body.body) {

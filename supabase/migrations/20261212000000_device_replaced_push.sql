@@ -1,5 +1,7 @@
 -- STATUS: NOT APPLIED (2026-12-12). Apply only with the founder's go, AFTER the edge function
--- device-replaced-push is deployed (verify_jwt off, supabase/config.toml), so the first ping finds it.
+-- device-replaced-push is deployed (verify_jwt off, supabase/config.toml — CONFIRM at deploy that the
+-- deployed function really has verify_jwt off: pg_net sends no auth header, a function that
+-- verifies the JWT answers 401 and no push goes), so the first ping finds it.
 --
 -- One active device, OD-16 iPhone part (founder 2026-12-12, panel 4a360586 "A"): a replaced iPhone keeps
 -- firing its already-scheduled local reminders until it is opened (iOS has no background run). At the
@@ -33,6 +35,8 @@ begin
     return old;
   end if;
   begin
+    -- The function empties the queue when it runs; if it never does, rows older than a day go at the next takeover.
+    delete from public.replaced_push_queue where queued_at < now() - interval '1 day';
     insert into public.replaced_push_queue (expo_token, platform, queued_at)
     values (old.expo_token, old.platform, now())
     on conflict (expo_token) do update set queued_at = excluded.queued_at;

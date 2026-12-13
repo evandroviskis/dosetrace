@@ -89,6 +89,7 @@ test('A-108: Silent mode off → the resync runs every scheduler as before', asy
     syncRealityCheckReminder: spy('rc'), syncFoodLogReminder: spy('food'), syncMorningSummary: spy('summary'), restoreSnoozes: spy('snoozes'),
     enforcePendingCap: spy('cap'), // DV-053: the iPhone 64 guard runs last
     Platform: { OS: 'android' }, reportPlan: async () => calls.push('report'), // SR-2: iPhone only
+    cancelIfReplacedAfterScheduling: async () => false, // F1: no replaced verdict stored meanwhile
   };
   await loadFn('lib/notifications.js', 'async function syncAllNotificationsNow(', 'syncAllNotificationsNow', deps)();
   assert.deepEqual(calls, ['categories', 'doses', 'vials', 'checkin', 'rc', 'food', 'summary', 'snoozes', 'cap']);

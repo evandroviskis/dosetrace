@@ -58,6 +58,7 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import FoodChatScreen from './screens/FoodChatScreen';
 import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
+import { launchedInBackground, watchForeground } from './lib/foregroundGate';
 import { initNotifications, flushPushForget, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
 import { getRealityStart, runRealityMigration, clearRealityDeviceFlags } from './lib/realityCheck';
 import { notifTapTarget, responseKey } from './lib/notificationPlan';
@@ -674,7 +675,7 @@ function ThemedLoading() {
   );
 }
 
-export default function App() {
+function AppMain() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   // A password-reset link opened in an isolated client (lib/recoveryLink): the pending
@@ -1569,4 +1570,22 @@ export default function App() {
     </SafeAreaProvider>
     </WindowSizeRoot>
   );
+}
+
+// F1 (lib/foregroundGate): on iOS an app the system launched in the BACKGROUND (the silent device_replaced push)
+// renders nothing and runs none of AppMain's cold start until it first becomes active. Everything the system
+// needs in the background (notification actions, tasks) is registered at module scope from index.js.
+function useForegroundOpen() {
+  const [open, setOpen] = useState(() => !launchedInBackground(Platform.OS, AppState.currentState));
+  useEffect(() => {
+    if (open) return undefined;
+    return watchForeground({ getState: () => AppState.currentState, subscribe: (cb) => AppState.addEventListener('change', cb), onActive: () => setOpen(true) });
+  }, [open]);
+  return open;
+}
+
+export default function App() {
+  const open = useForegroundOpen();
+  if (!open) return null;
+  return <AppMain />;
 }

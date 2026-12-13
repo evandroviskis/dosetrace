@@ -13,6 +13,8 @@ verify_jwt = false
 
 [functions.device-replaced-push]
 verify_jwt = false
+# CONFIRM at deploy that the deployed function really has verify_jwt off (deploy with --no-verify-jwt or check the
+# dashboard): pg_net sends no Authorization header, so a function that verifies the JWT answers 401 and no push goes.
 
 [functions.health-probe]
 verify_jwt = false

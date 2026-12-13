@@ -3,8 +3,8 @@
 //
 // One data-only, high-priority message per Android device: no title, no body, no sound — nothing is
 // shown and nothing private travels. It only wakes the app's background task, which runs the same
-// reminder refresh as the 6-hourly Android task (lib/backgroundTasks). iOS is never sent one (it
-// keeps its local reminders and no background mode).
+// reminder refresh as the 6-hourly Android task (lib/backgroundTasks). iOS is never sent this one (it
+// keeps its local reminders; its only silent push is the one-off device_replaced, supabase/functions/device-replaced-push).
 export const WAKE_TYPE = 'refresh_wake';
 
 export function wakeMessages(tokens) {
