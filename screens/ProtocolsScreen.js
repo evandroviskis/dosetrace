@@ -30,6 +30,7 @@ import { isInsulinProtocol } from '../lib/insulinFlag';
 import GradSwitch from '../components/GradSwitch';
 import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog';
 import { startFromName } from '../lib/insulinCreate';
+import { nameBlockScrollWanted } from '../lib/editorScroll';
 import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
 import InsulinCreateFlow from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
@@ -2557,10 +2558,10 @@ export default function ProtocolsScreen() {
     && needsInsulinQuestion({ compoundId, name: insQName }, { isKnownName: isKnownCompoundName });
   const suggShown = showSuggestions && searchQuery.trim().length >= 2;
   useEffect(() => {
-    if (!showModal || !(insQShown || suggShown)) return;
+    if (!nameBlockScrollWanted({ showModal, insQShown, suggShown, editingId })) return;
     const id = setTimeout(() => { if (modalScrollRef.current && modalScrollRef.current.scrollTo) modalScrollRef.current.scrollTo({ y: Math.max(0, nameBlockY.current - 8), animated: true }); }, 60);
     return () => clearTimeout(id);
-  }, [insQShown, suggShown, showModal]);
+  }, [insQShown, suggShown, showModal, editingId]);
   // DI-11 (picture screen 5): the protocol page's "É uma insulina" switch. On: the kind is asked (a sheet with
   // the three kinds); off: the flag and kind are cleared (NULL, so the cloud and another phone get it).
   // Nothing else changes: every dose, reminder and note stays; nothing is deleted.
