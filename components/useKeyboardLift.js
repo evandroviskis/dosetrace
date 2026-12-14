@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { liftScrollY, windowShift, footerLift } from '../lib/keyboardLift';
-import { keyboardFrame } from '../lib/keyboardFrame';
+import { keyboardFrame, reportsFloating } from '../lib/keyboardFrame';
 import { useWindowSize } from '../lib/windowSize';
 
 export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
@@ -28,6 +28,7 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
   const scroll = useRef(null);
   const scrollY = useRef(0);
   const kbTop = useRef(null);
+  const floating = useRef(false); // Gboard switched to floating: sends only a keyboardDidShow with no usable height
   const field = useRef(null);
   const nodes = useRef({});
   const winHeight = useRef(0);
@@ -74,16 +75,27 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
       const ec = e && e.endCoordinates;
       // A-188: a split-screen report with no usable height is estimated (lib/keyboardFrame).
       const k = keyboardFrame(ec, winHeight.current, Platform.OS === 'android');
+      floating.current = reportsFloating(ec, Platform.OS === 'android');
       kbTop.current = k ? k.kbTop : null;
       setKbHeight(k ? k.kbHeight : 0);
       setTimeout(lift, 60); // once the spacer has laid out (onContentSizeChange lifts again)
     });
+    // iPhone (and any Android version that sends it): the frame moved while the keyboard stays open.
+    const change = Keyboard.addListener('keyboardDidChangeFrame', (e) => {
+      const ec = e && e.endCoordinates;
+      const k = keyboardFrame(ec, winHeight.current, Platform.OS === 'android');
+      if (!k) return;
+      floating.current = reportsFloating(ec, Platform.OS === 'android');
+      kbTop.current = k.kbTop;
+      setKbHeight(k.kbHeight);
+    });
     const hide = Keyboard.addListener('keyboardDidHide', () => {
       kbTop.current = null;
+      floating.current = false;
       field.current = null;
       setKbHeight(0);
     });
-    return () => { show.remove(); hide.remove(); };
+    return () => { show.remove(); hide.remove(); change.remove(); };
   }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const liftField = (ref) => { if (!enabled) return; field.current = ref; lift(); };
@@ -130,7 +142,7 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
     },
     kbHeight: enabled ? kbHeight : 0, // a fixed footer lifts itself above the keyboard (AuthScreen)
     // How far a pinned footer rises to sit on the keyboard (lib/keyboardLift footerLift): from the keyboard's top, never height - inset.
-    footerLift: (bottomInset = 0) => (enabled ? footerLift({ kbTop: kbTop.current, kbHeight, windowHeight: winHeight.current, bottomInset, android: Platform.OS === 'android' }) : 0),
+    footerLift: (bottomInset = 0) => (enabled ? footerLift({ kbTop: kbTop.current, kbHeight, windowHeight: winHeight.current, bottomInset, android: Platform.OS === 'android', floating: floating.current }) : 0),
     spacer: enabled && kbHeight > 0 ? <View style={{ height: kbHeight }} /> : null,
     liftField,
     fieldProps,
