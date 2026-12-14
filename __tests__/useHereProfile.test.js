@@ -56,6 +56,8 @@ function deps(B, st, held) {
   return {
     session: { user: { id: U } },
     setDeviceHeld: (v) => held.push(v),
+    setNoticeHold: () => {},
+    useHereNoticeHold: require('../lib/rootSheet').useHereNoticeHold,
     deviceFlow: () => B.flow,
     requestSync: () => {},
     syncAllNotifications: async () => {},
