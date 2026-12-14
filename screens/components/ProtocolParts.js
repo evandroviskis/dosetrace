@@ -8,7 +8,7 @@ import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import Svg, { Rect, Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
-import { useSheetGap } from '../../components/useSheetInset';
+import { useSheetGap, useSheetGapFooter } from '../../components/useSheetInset';
 import { MONO } from '../../lib/fonts';
 import FeatureIcon from '../../components/FeatureIcon';
 import { vialCells } from '../../lib/todayFormat';
@@ -185,7 +185,7 @@ export function DTSheet({ config, onClose, maxHeight }) {
 export function DTActionSheet({ config, onClose }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => sheetStyles(c), [c]);
-  const gap = useSheetGap(30); // A-136 (2)
+  const gap = useSheetGapFooter(30); // shared footer gap above the system bar
   const open = !!config;
   const shown = useLast(config);
   const after = useAfterDismiss(open);

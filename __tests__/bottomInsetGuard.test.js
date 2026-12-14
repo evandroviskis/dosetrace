@@ -25,7 +25,7 @@ const APP_FILES = [...jsFiles('screens'), ...jsFiles('components'), 'App.js'];
 // A Modal that is allowed to clear no bottom inset itself, with the reason. Should stay empty.
 const ALLOW = {};
 
-const CLEARS = /useSheetGap\(|useSheetGapAbove\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
+const CLEARS = /useSheetGap\(|useSheetGapFooter\(|useSheetGapAbove\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
 
 // Every <Modal ...>...</Modal> in a file, with the source of its enclosing function.
 function modalsOf(src) {
@@ -77,7 +77,7 @@ function clearsBottom({ slice, fn, src = '' }) {
     if (/useSheetGap\(|useSheetGapAbove\(|useSheetEdgePad\(/.test(body) && new RegExp(`=\\s*${h[1]}\\(`).test(fn)) return true;
   }
   const names = [];
-  const re = /const\s+(\w+)\s*=\s*(?:useSheetGapAbove|useSheetGap|useSheetEdgePad|footerBottomPad)\(/g;
+  const re = /const\s+(\w+)\s*=\s*(?:useSheetGapAbove|useSheetGapFooter|useSheetGap|useSheetEdgePad|footerBottomPad)\(/g;
   let m;
   while ((m = re.exec(fn))) names.push(m[1]);
   return names.some((n) => (fn.match(new RegExp(`\\b${n}\\b`, 'g')) || []).length > 1); // declared and used in the function
@@ -201,4 +201,28 @@ test('the curve, preview and explainer sheets sit no lower than before on any pl
   assert.match(read('components/CurveCards.js'), /useSheetGapAbove\(8\)/);
   assert.match(read('components/FeaturePreviews.js'), /useSheetGapAbove\(8\)/);
   assert.match(read('components/FeatureExplainers.js'), /useSheetGapAbove\(22\)/);
+});
+
+// Fold 7 cover, gesture bar, 2026-12-13: the insulin diary row sheet (Editar / Apagar / Cancelar, DTActionSheet)
+// sat about 25 px above the bar, tighter than the other sheets (about 60 px). Every action sheet keeps the shared
+// footer gap (lib/footerGap FOOTER_GAP) above the system bar on Android, through useSheetGapFooter.
+test('the action sheet keeps the shared footer gap above the system bar (Android inset + FOOTER_GAP), iOS unchanged', async () => {
+  const { sheetGapFooter } = await import('../lib/sheetInset.js');
+  const { footerBottomPad } = require('../lib/footerGap');
+  for (const inset of [0, 24, 48]) {
+    assert.ok(sheetGapFooter(30, inset, 'android') >= footerBottomPad(inset), `android ${inset}`);
+    assert.ok(sheetGapFooter(30, inset, 'android') >= 30, `android keeps its base ${inset}`);
+  }
+  assert.equal(sheetGapFooter(30, 24, 'android'), 48);
+  assert.equal(sheetGapFooter(30, 34, 'ios'), 30);
+  const src = read('screens/components/ProtocolParts.js');
+  const act = src.slice(src.indexOf('export function DTActionSheet'), src.indexOf('export function DTActionSheet') + 400);
+  assert.match(act, /const gap = useSheetGapFooter\(30\)/);
+  assert.match(src, /import \{[^}]*useSheetGapFooter[^}]*\} from '\.\.\/\.\.\/components\/useSheetInset'/);
+});
+
+test('no action sheet (DTActionSheet) goes back to the bare useSheetGap', () => {
+  const src = read('screens/components/ProtocolParts.js');
+  const i = src.indexOf('export function DTActionSheet');
+  assert.doesNotMatch(src.slice(i, src.indexOf('\n}\n', i)), /useSheetGap\(/);
 });
