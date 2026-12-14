@@ -25,7 +25,7 @@ import { cardTexts } from '../lib/unrecordedText';
 import { getCachedUser } from '../lib/supabase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { protocolDisplayName } from '../lib/protocolName';
-import { getAllLogs, getLogsSince, getTodayLogs, updateDoseLog, deleteDoseLog, updateVial, updateProtocol, getProtocolById, getVialsForProtocol, setDoseObservation } from '../lib/database';
+import { getAllLogs, getLogsSince, getTodayLogs, updateDoseLog, deleteDoseLog, updateVial, updateProtocol, getProtocolById, getVialsForProtocol, setDoseObservation, readInsulinDiary } from '../lib/database';
 import { scanMissedDoses, recordDoseTaken, unsyncedState, unrecordedQueue } from '../lib/doseActions';
 import { requestVialPrompt } from '../lib/vialPromptRequests';
 import { requestSync, forceSync, addSyncListener } from '../lib/sync';
@@ -586,11 +586,16 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   function askDelete(log) {
     leaveSheetThen(async () => {
       let supply = 'none';
+      let glucoseKept = null;
       try {
         const user = await getCachedUser();
-        if (user) supply = planDeleteDose(log, deleteContext(log, user.id)).supply;
+        if (user) {
+          const plan = planDeleteDose(log, deleteContext(log, user.id));
+          supply = plan.supply;
+          glucoseKept = plan.glucoseKept;
+        }
       } catch { /* the plain body */ }
-      setDeleteAsk({ log, supply });
+      setDeleteAsk({ log, supply, glucoseKept });
     });
   }
   function closeDeleteAsk() {
@@ -602,7 +607,10 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   function deleteContext(log, userId) {
     const protocol = log.protocol_id != null ? getProtocolById(log.protocol_id) : null;
     const vials = protocol ? (getVialsForProtocol(protocol.id) || []) : [];
-    return { protocol, vials, takenLogs: getAllLogs(userId) || [] };
+    // Insulin: the diary's entries, to tell whether a glucose reading stays (planDeleteDose glucoseKept).
+    let diaryEntries = [];
+    if (log.diary_entry_id) { try { diaryEntries = (readInsulinDiary(userId) || {}).entries || []; } catch { diaryEntries = []; } }
+    return { protocol, vials, takenLogs: getAllLogs(userId) || [], diaryEntries };
   }
 
   // The delete: exactly what Today's Undo does for this row (lib/deleteDose.js
@@ -769,7 +777,10 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
     title: t('log_delete_title'),
     body: t(DELETE_BODY[deleteAsk.supply] || DELETE_BODY.none)
       .replace('{name}', logName(deleteAsk.log))
-      .replace('{when}', doseWhen(deleteAsk.log)),
+      .replace('{when}', doseWhen(deleteAsk.log))
+      + (deleteAsk.glucoseKept
+        ? '\n\n' + t('log_delete_glucose_kept').replace('{value}', decimalText(deleteAsk.glucoseKept.value, language)).replace('{unit}', deleteAsk.glucoseKept.unit)
+        : ''),
     buttons: [
       { label: t('cancel'), kind: 'secondary' },
       { label: t('log_delete'), kind: 'danger', onPress: () => applyDelete(deleteAsk.log) },
