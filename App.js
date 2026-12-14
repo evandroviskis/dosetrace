@@ -35,7 +35,7 @@ import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
-import { rootSheetConfig, rootSheetPendingNow, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
+import { rootSheetConfig, rootSheetPendingNow, useHereNoticeHold, noticeHoldStillNeeded, NOTICE_HOLD_CAP_MS, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -375,7 +375,7 @@ function MainStack() {
 
 // Rendered inside ThemeProvider so it can theme the status bar + navigation
 // chrome (fixes white flashes during transitions in dark mode).
-function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDone, switchAsk, onSwitchContinue, onSwitchCancel, onSwitchClose, justConfirmed, onConfirmedShown, linkFailed, onLinkFailedShown, seenOnboarding, onFinishOnboarding, onBackToOnboarding, authEntry, device, deviceHeld, onDeviceSheetClose, onVerdictContinue, onVerdictRetry, onUseHere, onAskSignOut, onNoticeSeen, switchSignOut, onSwitchSignOutClose, accountHeld, accountAsk, onAccountSave, onAccountDiscard, onAccountRetry, onAccountAskClose, obAsk, onObKeep, onObDiscard, onObPremium, onObClose }) {
+function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDone, switchAsk, onSwitchContinue, onSwitchCancel, onSwitchClose, justConfirmed, onConfirmedShown, linkFailed, onLinkFailedShown, seenOnboarding, onFinishOnboarding, onBackToOnboarding, authEntry, device, deviceHeld, noticeHold, onDeviceSheetClose, onVerdictContinue, onVerdictRetry, onUseHere, onAskSignOut, onNoticeSeen, switchSignOut, onSwitchSignOutClose, accountHeld, accountAsk, onAccountSave, onAccountDiscard, onAccountRetry, onAccountAskClose, obAsk, onObKeep, onObDiscard, onObPremium, onObClose }) {
   const { colors, isDark } = useTheme();
   // A-194: the Fold's taskbar area under the tab bar shows the window background (Android).
   useEffect(() => { setWindowBackground(colors.ground); }, [colors.ground]);
@@ -484,7 +484,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
   const rootSheet = rootSheetConfig({ deviceSheet, linkSheet, deviceHeld, linkFirst: linkFailed === 'signout_failed' && !!dev.verdict });
 
   // Takeover notice / any root sheet pending: a feature-discovery sheet waits (never two Modals at once, iOS).
-  const rootPendingNow = rootSheetPendingNow({ rootSheet, accountSheet, deviceHeld, noticePending: !!(dev.notice && session && dev.notice.userId === session.user.id) });
+  const rootPendingNow = rootSheetPendingNow({ rootSheet, accountSheet, deviceHeld, noticeHold: noticeHold, noticePending: !!(dev.notice && session && dev.notice.userId === session.user.id) });
   useEffect(() => { setRootSheetPending(rootPendingNow); return () => setRootSheetPending(false); }, [rootPendingNow]);
 
   // A-127 (picture docs/design/a127-update-notice.html): below the minimum version — the founder's
@@ -699,6 +699,14 @@ function AppMain() {
   // again whenever it changes. deviceHeld hides the sheet while its button's action runs.
   const [device, setDevice] = useState(null);
   const [deviceHeld, setDeviceHeld] = useState(false);
+  // Late takeover notice: from "Usar aqui" until the notice is known / the answer brings none / the cap.
+  const [noticeHold, setNoticeHold] = useState(false);
+  const noticeKnown = !!(device && device.notice && session && device.notice.userId === session.user.id);
+  useEffect(() => {
+    if (!noticeHoldStillNeeded({ hold: noticeHold, noticeKnown })) { if (noticeHold) setNoticeHold(false); return undefined; }
+    const timer = setTimeout(() => setNoticeHold(false), NOTICE_HOLD_CAP_MS);
+    return () => clearTimeout(timer);
+  }, [noticeHold, noticeKnown]);
   const [switchSignOut, setSwitchSignOut] = useState(null); // the reset-link switch's sign-out sheet
   const switchGuard = useRef(null);
   if (!switchGuard.current) switchGuard.current = createBusyGuard();
@@ -1510,6 +1518,7 @@ function AppMain() {
               onSwitchSignOutClose={() => setSwitchSignOut(null)}
               device={device}
               deviceHeld={deviceHeld}
+              noticeHold={noticeHold}
               onDeviceSheetClose={() => setDeviceHeld(true)}
               onVerdictContinue={() => {
                 // Screen 2 / account deleted: wipe and sign out like an intentional sign-out; on a
@@ -1523,9 +1532,11 @@ function AppMain() {
               onUseHere={() => {
                 const uid = session && session.user && session.user.id;
                 if (!uid) { setDeviceHeld(false); return; }
+                setNoticeHold(true);
                 // Screen 4 "Use here": the takeover (then screen 1 / 1b); offline the question stays.
                 deviceFlow().useHere(uid)
                   .then((r) => {
+                    if (!useHereNoticeHold(r)) setNoticeHold(false); // the notice is written already, or never comes
                     // Gate B (wave 1): the takeover went through (go, or its rebuild queued for the
                     // next pass) → the intro answers refused on screen 4 go to this account now, as
                     // after continueSignedIn's device step; refused again they stay on the phone.
@@ -1535,7 +1546,7 @@ function AppMain() {
                       syncAllNotifications().then(() => registerPushToken()).catch(() => {}); // AD-88: no request here
                     }
                   })
-                  .catch(() => {})
+                  .catch(() => { setNoticeHold(false); })
                   .finally(() => { setDeviceHeld(false); reloadDevice(); });
               }}
               onAskSignOut={() => {
