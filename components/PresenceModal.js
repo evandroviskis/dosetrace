@@ -12,7 +12,8 @@
 // lib/footerGap); the drift guard is __tests__/bottomInsetGuard.test.js.
 import { useEffect, useRef, useState } from 'react';
 import { Modal as RNModal, View, StyleSheet, Animated, Easing, Platform } from 'react-native';
-import { reapplyNavigationIcons } from '../modules/dt-exact-alarm';
+import { reapplyNavigationIcons, pinNavigationIconsLight } from '../modules/dt-exact-alarm';
+import { onSheetShown } from '../lib/navBarIcons';
 import { useSheetPresence } from '../lib/sheetPresence';
 import { sheetMotion } from '../lib/sheetMotion';
 import { useWindowSize } from '../lib/windowSize';
@@ -24,7 +25,9 @@ import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 // or fade) and takes the native Modal away only when a SHORT close animation ends. The consumer's onDismiss runs
 // then (iOS: the native onDismiss; elsewhere a timer), so useAfterDismiss queues still wait for the window.
 const noop = () => {};
-export default function Modal({ children, ...props }) {
+// navIcons (Android): "light" / "dark" fixes this sheet's navigation-bar icons (a sheet on its own fixed surface, e.g. the
+// black video player); left out, the icons follow the app theme.
+export default function Modal({ children, navIcons, ...props }) {
   const shown = props.visible === undefined ? true : !!props.visible;
   useSheetPresence(shown);
   useReleaseFieldBehind(shown);
@@ -44,8 +47,8 @@ export default function Modal({ children, ...props }) {
   onDismissRef.current = props.onDismiss;
   const motionRef = useRef(motion);
   motionRef.current = motion;
-  // The sheet's own window gets the app theme's navigation-bar icon style once React Native has set it up (Android).
-  const onShow = (e) => { reapplyNavigationIcons(); if (props.onShow) props.onShow(e); };
+  // The sheet's own window gets the app theme's navigation-bar icon style (or its navIcons pin) once React Native has set it up (Android).
+  const onShow = (e) => { onSheetShown(navIcons, { reapplyNavigationIcons, pinNavigationIconsLight }); if (props.onShow) props.onShow(e); };
   const fireDismiss = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     if (!closing.current) return;

@@ -59,3 +59,12 @@ export function reapplyNavigationIcons() {
   if (lastNavIconsLight === null) return false;
   return setNavigationIconsLight(lastNavIconsLight);
 }
+
+// A full-screen sheet on its own fixed surface (the video player: black in both themes) pins ITS window's icon style
+// (isLightIcons true = pale). The native side marks that window so no later re-apply (foreground, configuration
+// change, theme change) overwrites it. Call it from the sheet's onShow, when its window exists. Does not touch the
+// remembered theme style.
+export function pinNavigationIconsLight(isLightIcons) {
+  if (!Native || !Native.pinNavigationIconsLight) return false;
+  try { return !!Native.pinNavigationIconsLight(!!isLightIcons); } catch { return false; }
+}

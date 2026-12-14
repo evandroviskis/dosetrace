@@ -82,7 +82,7 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
   const pct = total > 0 ? Math.min(1, Math.max(0, time / total)) : 0;
 
   return (
-    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent navIcons="light">
       <StatusBar style="light" />
       <View style={[s.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} onTouchStart={touchStart} onTouchEnd={touchEnd} onTouchCancel={touchCancel}>
         <View style={s.top}>

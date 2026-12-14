@@ -30,12 +30,12 @@ test('A-194: the app paints the window with the theme ground whenever the theme 
 // taskbar (a navigationBars inset, 168 px) is drawn for a LIGHT bar, and the enforced contrast scrim
 // lightens it further. Fix: the same native call sets the navigation-bar appearance from the colour
 // (dark ground → light icons → the taskbar is drawn dark) and turns the contrast scrim off.
-test('A-194 (2): the bar appearance follows the colour — light icons on a dark ground, dark icons on a light one', () => {
+// 2026-12-14: the bar's icon style no longer comes from the colour's luminance here (one writer: setNavigationIconsLight,
+// from the resolved theme, test navBarIconsFollowTheme); this call keeps the background, the API < 29 bar colour and the scrim off.
+test('A-194 (2): setWindowBackground leaves the icon style to setNavigationIconsLight', () => {
   const m = read('modules/dt-exact-alarm/android/src/main/java/expo/modules/dtexactalarm/DtExactAlarmModule.kt');
-  assert.match(m, /val lightBar = Color\.luminance\(c\) > 0\.5f/);
-  assert.match(m, /setSystemBarsAppearance\(\s*if \(lightBar\) WindowInsetsController\.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,\s*WindowInsetsController\.APPEARANCE_LIGHT_NAVIGATION_BARS\s*\)/);
-  // Android 8-10: the legacy flag, set or cleared the same way
-  assert.match(m, /View\.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR/);
+  const body = m.slice(m.indexOf('Function("setWindowBackground")'), m.indexOf('private var appLocaleTag'));
+  assert.doesNotMatch(body, /luminance|APPEARANCE_LIGHT_NAVIGATION_BARS|SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR/);
 });
 
 test('A-194 (2): the contrast scrim behind the navigation bar / taskbar is off (Android 10+)', () => {

@@ -2,8 +2,10 @@ package expo.modules.dtexactalarm
 
 import android.app.AlarmManager
 import android.app.LocaleManager
+import android.app.Activity
 import android.content.ComponentCallbacks
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
@@ -29,7 +31,10 @@ class DtExactAlarmModule : Module() {
   private var foldCallbacks: ComponentCallbacks? = null
   // The app's resolved-theme navigation-bar icon style (true = pale icons), kept so it is applied again whenever a window or
   // the configuration changes (coming back from the background, rotation, fold, a sheet's window).
-  private var navIconsLight: Boolean? = null
+  @Volatile private var navIconsLight: Boolean? = null
+  // Windows whose icon style a sheet fixed itself (the video player on its black surface): re-applies skip them. UI thread only;
+  // weak keys, so a closed sheet's window drops out on its own.
+  private val pinnedRoots = java.util.WeakHashMap<View, Boolean>()
 
   override fun definition() = ModuleDefinition {
     Name("DtExactAlarm")
@@ -110,6 +115,24 @@ class DtExactAlarmModule : Module() {
       true
     }
 
+    // A sheet that sits on its own fixed surface fixes ITS window's icon style (true = pale icons) and is skipped by every later
+    // re-apply. Called from the sheet's onShow, so the newest window of our activity is the sheet's. Android 9 and older have no window
+    // list (no hidden API is used): there the sheet's window keeps what React Native copies from the activity.
+    Function("pinNavigationIconsLight") { isLightIcons: Boolean ->
+      val activity = appContext.currentActivity ?: return@Function false
+      activity.runOnUiThread {
+        try {
+          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@runOnUiThread
+          val root = windowRoots().lastOrNull { it !== activity.window.decorView && unwrapActivity(it.context) === activity }
+          if (root != null) {
+            pinnedRoots[root] = true
+            applyNavIcons(root, !isLightIcons)
+          }
+        } catch (e: Throwable) { /* the theme style stays */ }
+      }
+      true
+    }
+
     Function("setWindowBackground") { color: String ->
       val activity = appContext.currentActivity ?: return@Function false
       activity.runOnUiThread {
@@ -118,19 +141,6 @@ class DtExactAlarmModule : Module() {
         window.setBackgroundDrawable(ColorDrawable(c))
         // Android 8-9 draw a transparent navigation bar light whatever the app theme (pale icons vanished on it in a dark theme): the ground colour.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) window.navigationBarColor = c
-        val lightBar = Color.luminance(c) > 0.5f
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-          window.insetsController?.setSystemBarsAppearance(
-            if (lightBar) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-          )
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-          @Suppress("DEPRECATION")
-          val flags = window.decorView.systemUiVisibility
-          @Suppress("DEPRECATION")
-          window.decorView.systemUiVisibility =
-            if (lightBar) flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
       }
       true
@@ -183,28 +193,34 @@ class DtExactAlarmModule : Module() {
     }
   }
 
-  // Activity window plus every other window of the process (React Native Modal dialogs), on the UI thread. Android 10+: the
-  // platform's WindowInspector; Android 8-9 have none, so the window list is read from WindowManagerGlobal (greylisted there).
+  // Activity window plus every other window of OUR activity (React Native Modal dialogs), on the UI thread. Android 10+: the
+  // platform's WindowInspector. Android 9 and older have no public window list: the activity window only (React Native copies its
+  // systemUiVisibility onto a new dialog on API 30 and below, ReactModalHostView). A pinned sheet window is left alone.
   private fun reapplyNavIcons() {
     val light = navIconsLight ?: return
     val activity = appContext.currentActivity ?: return
     activity.runOnUiThread {
-      applyNavIcons(activity.window.decorView, !light)
-      try {
-        for (root in windowRoots()) applyNavIcons(root, !light)
-      } catch (e: Throwable) { /* the activity window is done */ }
+      try { applyNavIcons(activity.window.decorView, !light) } catch (e: Throwable) { /* next window */ }
+      for (root in windowRoots()) {
+        try {
+          if (root === activity.window.decorView || unwrapActivity(root.context) !== activity) continue
+          if (pinnedRoots.containsKey(root)) continue
+          applyNavIcons(root, !light)
+        } catch (e: Throwable) { /* one window failing never stops the others */ }
+      }
     }
   }
 
-  private fun windowRoots(): List<View> {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return WindowInspector.getGlobalWindowViews()
-    return try {
-      val global = Class.forName("android.view.WindowManagerGlobal")
-      val instance = global.getMethod("getInstance").invoke(null)
-      val field = global.getDeclaredField("mViews").apply { isAccessible = true }
-      @Suppress("UNCHECKED_CAST")
-      (field.get(instance) as? List<View>)?.toList() ?: emptyList()
-    } catch (e: Throwable) { emptyList() }
+  private fun windowRoots(): List<View> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) WindowInspector.getGlobalWindowViews() else emptyList()
+
+  private fun unwrapActivity(context: Context?): Activity? {
+    var c = context
+    while (c is ContextWrapper) {
+      if (c is Activity) return c
+      c = c.baseContext
+    }
+    return null
   }
 
   private fun applyNavIcons(root: View, darkIcons: Boolean) {
