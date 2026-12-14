@@ -20,7 +20,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Platform, TextInput, View } from 'react-native';
 import { liftScrollY, windowShift, footerLift } from '../lib/keyboardLift';
-import { keyboardFrame, reportsFloating } from '../lib/keyboardFrame';
+import { keyboardFrame, reportsFloating, isOffscreenFrame } from '../lib/keyboardFrame';
 import { useWindowSize } from '../lib/windowSize';
 
 export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
@@ -83,6 +83,7 @@ export default function useKeyboardLift(extRef, enabled = true, opts = {}) {
     // iPhone (and any Android version that sends it): the frame moved while the keyboard stays open.
     const change = Keyboard.addListener('keyboardDidChangeFrame', (e) => {
       const ec = e && e.endCoordinates;
+      if (isOffscreenFrame(ec, winHeight.current)) return; // iOS: the frame of a hiding keyboard (lib/keyboardFrame)
       const k = keyboardFrame(ec, winHeight.current, Platform.OS === 'android');
       if (!k) return;
       floating.current = reportsFloating(ec, Platform.OS === 'android');
