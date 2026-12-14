@@ -1393,7 +1393,8 @@ function AppMain() {
         // that user id (DL-85, lib/signedOut afterAccountGone).
         // A-119 OD-10 / DL-85: a session that ended on its own (not intended) while the phone holds the
         // account's data — if the server says the account no longer exists, the deletion notice and wipe.
-        setTimeout(() => { try { firstSyncGate.reset(); } catch { /* the gate never breaks sign-out */ } afterSignedOut(intentional, wipeDeps(), gone).catch(() => {}); if (!intentional) checkGoneAfterSpurious(); }, 0);
+        setTimeout(() => { try { firstSyncGate.reset(); } catch { /* the gate never breaks sign-out */ } }, 0); // a new session starts as a fresh first pull
+        setTimeout(() => { afterSignedOut(intentional, wipeDeps(), gone).catch(() => {}); if (!intentional) checkGoneAfterSpurious(); }, 0);
       }
 
       if (_event === 'SIGNED_IN' && session?.user?.id) onSignedIn(session);
