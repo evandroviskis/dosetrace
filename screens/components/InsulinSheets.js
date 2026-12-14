@@ -17,7 +17,7 @@ import CheckMark from '../../components/CheckMark';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
-import { useSheetGap } from '../../components/useSheetInset';
+import { useSheetEdgePad } from '../../components/useSheetInset';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -130,16 +130,16 @@ function discardConfig(t, onClose) {
 function useSheet(visible) {
   const { colors: c } = useTheme();
   const s = useMemo(() => styles(c), [c]);
-  const gap = useSheetGap(0);
+  const edgePad = useSheetEdgePad(18); // the sheet's own surface runs under the system bar (no scrim strip)
   const kb = useSheetKeyboard(!!visible, { gap: 8 });
-  return { c, s, gap, kb };
+  return { c, s, edgePad, kb };
 }
 
 // insulins: the active insulin protocols (Today's order); preselect: the protocol id the tapped row is;
 // nameOf(p): the shown name; glucoseUnit: Ajustes' unit (stamped on the entry); onSave(plan) → Promise<boolean>.
 export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
-  const { c, s, gap, kb } = useSheet(visible);
+  const { c, s, edgePad, kb } = useSheet(visible);
   const [on, setOn] = useState({});
   const [units, setUnits] = useState({});
   const [glucose, setGlucose] = useState('');
@@ -192,8 +192,8 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
 
   return (
     <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseDose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseDose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseDose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : null]} onPress={tryCloseDose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseDose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_sheet_title')}</WholeWordText>
             <TouchableOpacity style={s.x} onPress={tryCloseDose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
@@ -295,7 +295,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
 
 export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
-  const { c, s, gap, kb } = useSheet(visible);
+  const { c, s, edgePad, kb } = useSheet(visible);
   const [value, setValue] = useState('');
   const [note, setNote] = useState('');
   const [keys, setKeys] = useState(true);
@@ -319,8 +319,8 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
   }
   return (
     <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseGlucose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseGlucose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseGlucose}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : null]} onPress={tryCloseGlucose} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseGlucose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_glucose_title')}</WholeWordText>
             <TouchableOpacity style={s.x} onPress={tryCloseGlucose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
@@ -353,7 +353,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
 // glucose, meal and note. onSave(edits) → Promise<boolean>; a failed save keeps the sheet open and says so.
 export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
-  const { c, s, gap, kb } = useSheet(visible);
+  const { c, s, edgePad, kb } = useSheet(visible);
   const [draft, setDraft] = useState(null);
   const [active, setActive] = useState(null); // 'g' or a dose id: what the keypad types into
   const [saving, setSaving] = useState(false);
@@ -393,8 +393,8 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
   const mealChips = draft.meal && !mealNames.includes(draft.meal) ? [draft.meal, ...mealNames] : mealNames; // a meal typed elsewhere stays a chip
   return (
     <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseEdit}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : { paddingBottom: gap }]} onPress={tryCloseEdit} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseEdit}>
+      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : null]} onPress={tryCloseEdit} accessible={false} onLayout={kb.onLayout}>
+        <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseEdit}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_edit_title')}</WholeWordText>
             <TouchableOpacity style={s.x} onPress={tryCloseEdit} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>

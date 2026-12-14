@@ -242,3 +242,42 @@ test('glucose-unit sheets: the area under them is the sheet\'s own surface, not 
   assert.match(src, /style=\{s\.scrim\}/);
   assert.doesNotMatch(src, /s\.scrim, \{ paddingBottom/);
 });
+
+// Android 2026-12-14 (fold7c, dt1, gesture nav): the insulin dose / glucose / edit sheets (edge sheets, top corners only)
+// ended ~90 px above the screen bottom with the scrim tint under them: the scrim carried useSheetGap, the sheet nothing.
+// Rule for EVERY edge sheet (a style with borderTopLeftRadius): its own surface runs to the screen bottom (the sheet's
+// paddingBottom carries the system inset through useSheetEdgePad / insets.bottom) and the file never lifts the sheet with a
+// scrim gap (useSheetGap). Floating sheets (rounded on all corners) keep their gap. The list shrinks, never grows:
+// a new edge sheet must follow the pattern; an exception needs a reason.
+const EDGE_SHEET_FILES = [
+  'screens/SerumCurveScreen.js', 'screens/LogScreen.js', 'screens/components/UnrecordedSheet.js',
+  'screens/components/GlucoseUnitSheets.js', 'screens/components/BodyMapModal.js', 'screens/components/DoseFixSheet.js',
+  'screens/components/DoseEditSheet.js', 'screens/components/InsulinSheets.js',
+];
+const EDGE_ALLOW = {}; // file -> reason, should stay empty
+
+test('edge-sheet detector: every file with a top-corners-only sheet style is in EDGE_SHEET_FILES', () => {
+  const found = APP_FILES.filter((f) => /borderTopLeftRadius: \d/.test(read(f)));
+  const missing = found.filter((f) => !EDGE_SHEET_FILES.includes(f));
+  assert.deepEqual(missing, [], 'a new edge sheet: add it to EDGE_SHEET_FILES and give its own surface the system inset');
+});
+
+test('every edge sheet puts the system inset in its own paddingBottom and never lifts itself with a scrim gap', () => {
+  const bad = [];
+  for (const f of EDGE_SHEET_FILES) {
+    if (EDGE_ALLOW[f]) continue;
+    const src = read(f);
+    if (/useSheetGap\(|useSheetGapAbove\(|useSheetGapFooter\(/.test(src)) bad.push(`${f}: scrim gap helper`);
+    if (!/style=\{\[s\.\w*[sS]heet\b[^\]]*paddingBottom: [^}]*(?:insets\.bottom|edgePad|pickerPad|sheetPad)/.test(src)) bad.push(`${f}: sheet paddingBottom without the inset`);
+  }
+  assert.deepEqual(bad, []);
+  for (const [f, why] of Object.entries(EDGE_ALLOW)) assert.ok(why && fs.existsSync(path.join(ROOT, f)), `EDGE_ALLOW ${f} needs a reason`);
+});
+
+test('insulin sheets: the surface runs under the bar (sheet paddingBottom), the scrim only lifts above the keyboard', () => {
+  const src = read('screens/components/InsulinSheets.js');
+  assert.match(src, /const edgePad = useSheetEdgePad\(18\)/);
+  assert.doesNotMatch(src, /useSheetGap\(/);
+  assert.equal((src.match(/style=\{\[s\.sheet, \{ paddingBottom: kb\.lift \? 18 : edgePad \}, kb\.sheetStyle\]\}/g) || []).length, 3);
+  assert.equal((src.match(/style=\{\[s\.scrim, kb\.lift \? \{ paddingBottom: kb\.lift\.bottom \} : null\]\}/g) || []).length, 3);
+});
