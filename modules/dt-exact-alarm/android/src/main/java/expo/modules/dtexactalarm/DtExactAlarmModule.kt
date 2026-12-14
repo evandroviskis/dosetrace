@@ -27,6 +27,9 @@ class DtExactAlarmModule : Module() {
   // MainActivity handles fold changes itself (no restart), so after opening the Fold a Modal took the
   // closed-Fold width and its sheet sat shifted left. Refresh the metrics on every configuration change.
   private var foldCallbacks: ComponentCallbacks? = null
+  // The app's resolved-theme navigation-bar icon style (true = pale icons), kept so it is applied again whenever a window or
+  // the configuration changes (coming back from the background, rotation, fold, a sheet's window).
+  private var navIconsLight: Boolean? = null
 
   override fun definition() = ModuleDefinition {
     Name("DtExactAlarm")
@@ -37,7 +40,7 @@ class DtExactAlarmModule : Module() {
         // B1 (Fold emulator 2026-12-02): the language is applied again here only below Android 13; the
         // per-app language of Android 13+ survives every configuration change on its own, and re-applying
         // it here looped (app locales flipping [] / [pt-BR] about 30 times a second).
-        override fun onConfigurationChanged(newConfig: Configuration) { DisplayMetricsHolder.initDisplayMetrics(ctx); if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) appLocaleTag?.let { applyLocale(it) } }
+        override fun onConfigurationChanged(newConfig: Configuration) { DisplayMetricsHolder.initDisplayMetrics(ctx); reapplyNavIcons(); if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) appLocaleTag?.let { applyLocale(it) } }
         @Deprecated("Deprecated in Java")
         override fun onLowMemory() {}
       }
@@ -49,6 +52,7 @@ class DtExactAlarmModule : Module() {
     // A-195: a hardware Esc asks before a Modal closes (ModalEscGuard).
     OnActivityEntersForeground {
       appContext.currentActivity?.let { ModalEscGuard.install(it) }
+      reapplyNavIcons()
     }
 
     OnDestroy {
@@ -101,15 +105,8 @@ class DtExactAlarmModule : Module() {
     // isLightIcons true = pale icons (dark app theme), false = dark icons (light app theme). Applied to the activity window and to
     // every other window of the process (React Native Modal dialogs), on the UI thread.
     Function("setNavigationIconsLight") { isLightIcons: Boolean ->
-      val activity = appContext.currentActivity ?: return@Function false
-      activity.runOnUiThread {
-        applyNavIcons(activity.window.decorView, !isLightIcons)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-          try {
-            for (root in WindowInspector.getGlobalWindowViews()) applyNavIcons(root, !isLightIcons)
-          } catch (e: Throwable) { /* the activity window is done */ }
-        }
-      }
+      navIconsLight = isLightIcons
+      reapplyNavIcons()
       true
     }
 
@@ -182,6 +179,30 @@ class DtExactAlarmModule : Module() {
       appContext.reactContext?.applicationContext?.resources?.let(update)
       appContext.currentActivity?.let { update(it.resources) }
     }
+  }
+
+  // Activity window plus every other window of the process (React Native Modal dialogs), on the UI thread. Android 10+: the
+  // platform's WindowInspector; Android 8-9 have none, so the window list is read from WindowManagerGlobal (greylisted there).
+  private fun reapplyNavIcons() {
+    val light = navIconsLight ?: return
+    val activity = appContext.currentActivity ?: return
+    activity.runOnUiThread {
+      applyNavIcons(activity.window.decorView, !light)
+      try {
+        for (root in windowRoots()) applyNavIcons(root, !light)
+      } catch (e: Throwable) { /* the activity window is done */ }
+    }
+  }
+
+  private fun windowRoots(): List<View> {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return WindowInspector.getGlobalWindowViews()
+    return try {
+      val global = Class.forName("android.view.WindowManagerGlobal")
+      val instance = global.getMethod("getInstance").invoke(null)
+      val field = global.getDeclaredField("mViews").apply { isAccessible = true }
+      @Suppress("UNCHECKED_CAST")
+      (field.get(instance) as? List<View>)?.toList() ?: emptyList()
+    } catch (e: Throwable) { emptyList() }
   }
 
   private fun applyNavIcons(root: View, darkIcons: Boolean) {

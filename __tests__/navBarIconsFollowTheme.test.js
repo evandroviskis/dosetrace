@@ -42,6 +42,9 @@ test('the native module applies it to the activity window and to every window of
   const k = read(KT);
   assert.match(k, /Function\("setNavigationIconsLight"\)/);
   assert.match(k, /WindowInspector\.getGlobalWindowViews\(\)/);
+  assert.match(k, /WindowManagerGlobal/); // Android 8-9 have no WindowInspector
+  assert.match(k, /OnActivityEntersForeground \{[^}]*reapplyNavIcons\(\)/); // back from the background
+  assert.match(k, /onConfigurationChanged\(newConfig: Configuration\) \{[^}]*reapplyNavIcons\(\)/); // rotation / fold
   assert.match(k, /applyNavIcons\(root, !isLightIcons\)[\s\S]*root\.windowInsetsController\?\.setSystemBarsAppearance/);
 });
 
