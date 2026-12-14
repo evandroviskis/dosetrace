@@ -17,6 +17,7 @@ import { formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour } from '
 import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
 import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from '../../lib/doseEdit';
 import WholeWordText from '../../components/WholeWordText';
+import { EDGE_BLEED } from '../../components/useSheetInset';
 
 // The local "HH:MM" of a moment, for formatTime.
 const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -149,7 +150,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
 const styles = (c) => StyleSheet.create({
   flex: { flex: 1 },
   scrim: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 18, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 18, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center', ...EDGE_BLEED },
   title: { fontSize: 22, fontWeight: '700', color: c.ink, letterSpacing: -0.3 },
   sub: { fontSize: 14, color: c.ink2 },
   pickRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },

@@ -17,7 +17,7 @@ import CheckMark from '../../components/CheckMark';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
-import { useSheetEdgePad } from '../../components/useSheetInset';
+import { useSheetEdgePad, EDGE_BLEED } from '../../components/useSheetInset';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -479,7 +479,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
 
 const styles = (c) => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: c.scrim, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 8, maxHeight: '92%', width: '100%', maxWidth: 560, alignSelf: 'center' },
+  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 8, maxHeight: '92%', width: '100%', maxWidth: 560, alignSelf: 'center', ...EDGE_BLEED },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink },
   x: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },

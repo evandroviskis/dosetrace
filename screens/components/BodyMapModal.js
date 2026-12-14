@@ -59,7 +59,7 @@ import { useWindowSize } from '../../lib/windowSize';
 import Svg, { Ellipse, Circle, Path } from 'react-native-svg';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useTheme } from '../../lib/theme';
-import { useSheetEdgePad } from '../../components/useSheetInset';
+import { useSheetEdgePad, EDGE_BLEED } from '../../components/useSheetInset';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { CONTENT_MAX_WIDTH } from '../../lib/responsive';
 import { getCachedUser } from '../../lib/supabase';
@@ -515,6 +515,7 @@ const makeStyles = (c) => StyleSheet.create({
     width: '100%',
     maxWidth: CONTENT_MAX_WIDTH,
     alignSelf: 'center',
+    ...EDGE_BLEED,
   },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 12 },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.ink },

@@ -281,3 +281,23 @@ test('insulin sheets: the surface runs under the bar (sheet paddingBottom), the 
   assert.equal((src.match(/style=\{\[s\.sheet, \{ paddingBottom: kb\.lift \? 18 : edgePad \}, kb\.sheetStyle\]\}/g) || []).length, 3);
   assert.equal((src.match(/style=\{\[s\.scrim, kb\.lift \? \{ paddingBottom: kb\.lift\.bottom \} : null\]\}/g) || []).length, 3);
 });
+
+// dt1 (1080x2340, density 450) 2026-12-14: the last pixel row under the dose sheet showed the scrim tint (sub-pixel
+// rounding of the sheet's bottom). Every edge sheet's surface bleeds EDGE_BLEED dp past the screen bottom on Android
+// (marginBottom: -2, spread from EDGE_BLEED of components/useSheetInset), so the last row is always the sheet's own.
+test('edge-sheet bleed: Android surface runs past the bottom edge, iOS untouched', () => {
+  const { sheetEdgeBleed, EDGE_BLEED_DP } = require('../lib/sheetInset');
+  assert.deepEqual(sheetEdgeBleed('android'), { marginBottom: -EDGE_BLEED_DP });
+  assert.ok(EDGE_BLEED_DP >= 1);
+  assert.deepEqual(sheetEdgeBleed('ios'), {});
+});
+
+test('every edge sheet style spreads EDGE_BLEED (the surface covers the last pixel row)', () => {
+  const bad = [];
+  for (const f of EDGE_SHEET_FILES) {
+    const src = read(f);
+    if (!/import \{[^}]*\bEDGE_BLEED\b[^}]*\} from '[./]+\/components\/useSheetInset'/.test(src)) bad.push(`${f}: no EDGE_BLEED import`);
+    if (!/\.\.\.EDGE_BLEED\b/.test(src)) bad.push(`${f}: sheet style without ...EDGE_BLEED`);
+  }
+  assert.deepEqual(bad, []);
+});

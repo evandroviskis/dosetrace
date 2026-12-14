@@ -20,6 +20,7 @@ import { planUnrecordedAnswer, groupsByWeek, weekGroups } from '../../lib/unreco
 import { questionTexts, summaryText, fill } from '../../lib/unrecordedText';
 import CheckMark from '../../components/CheckMark';
 import WholeWordText from '../../components/WholeWordText';
+import { EDGE_BLEED } from '../../components/useSheetInset';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -193,7 +194,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
 
 const styles = (c) => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 20, paddingHorizontal: 18, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '92%' },
+  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 20, paddingHorizontal: 18, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '92%', ...EDGE_BLEED },
   scroll: { flexGrow: 0 },
   scrollIn: { gap: 10 },
   context: { fontSize: 14, color: c.ink2, lineHeight: 19 },

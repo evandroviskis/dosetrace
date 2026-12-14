@@ -15,6 +15,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { pluralKey } from '../../lib/plural';
 import { MONO } from '../../lib/fonts';
 import WholeWordText from '../../components/WholeWordText';
+import { EDGE_BLEED } from '../../components/useSheetInset';
 
 const SHOW_FIRST = 8;
 
@@ -114,7 +115,7 @@ export default function DoseFixSheet({ ask, onChoose, onClose, onLink }) {
 
 const styles = (c) => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 20, paddingHorizontal: 18, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '92%' },
+  sheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 20, paddingHorizontal: 18, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: '92%', ...EDGE_BLEED },
   scroll: { flexGrow: 0 },
   scrollIn: { gap: 10 },
   title: { fontSize: 22, fontWeight: '700', color: c.ink, letterSpacing: -0.3 },

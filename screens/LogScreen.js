@@ -64,6 +64,7 @@ import DoseObservation from './components/DoseObservation';
 import { canObserveDose, markLabel, noteDraftKey, noteToSave, cleanNote, repeatOnFields, REPEAT_OFF, repeatAllowed } from '../lib/doseObservation';
 import WholeWordText from '../components/WholeWordText';
 import { tabUnder, TAB_KEYS } from '../lib/navBack';
+import { EDGE_BLEED } from '../components/useSheetInset';
 
 // The draft store key of one dose's unsaved site choice in the site editor (A-77 / BK-14).
 export function siteDraftKey(logId) {
@@ -1187,7 +1188,7 @@ const makeStyles = (c) => StyleSheet.create({
   // DO-12: the big Concluído, the primary action (ink), above Excluir esta dose.
   doneBtn: { minHeight: 52, borderRadius: 26, backgroundColor: c.act, alignItems: 'center', justifyContent: 'center' },
   doneBtnText: { fontSize: 17, fontWeight: '700', color: c.onAct },
-  doseSheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 18, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  doseSheet: { backgroundColor: c.raised, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 18, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center', ...EDGE_BLEED },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
   sheetTitle: { fontSize: 22, fontWeight: '700', color: c.ink, flex: 1, letterSpacing: -0.3 },
   sheetDone: { fontSize: 17, fontWeight: '600', color: c.ink },

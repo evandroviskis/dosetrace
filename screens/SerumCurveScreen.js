@@ -47,7 +47,7 @@ import FoldChevron from '../components/FoldChevron';
 import CollapsibleSection from '../components/CollapsibleSection';
 
 import { useTheme } from '../lib/theme';
-import { useSheetEdgePad } from '../components/useSheetInset';
+import { useSheetEdgePad, EDGE_BLEED } from '../components/useSheetInset';
 import { MONO, fontFamilyFor } from '../lib/fonts';
 import FeatureIcon from '../components/FeatureIcon';
 import { noStudyWarning } from '../lib/curveEvidence';
@@ -1701,7 +1701,7 @@ function makeStyles(c) {
     emptySub: { fontSize: 15, lineHeight: 20, color: c.ink2, textAlign: 'center' },
 
     modalScrim: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
-    sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 32, gap: 12, maxHeight: '80%', width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' },
+    sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 32, gap: 12, maxHeight: '80%', width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', ...EDGE_BLEED },
     sheetHeadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
     sheetTitle: { fontSize: 22, fontWeight: '600', color: c.ink, flexShrink: 1 },
     sheetDoneText: { fontSize: 17, fontWeight: '600', color: c.ink },
