@@ -3603,6 +3603,8 @@ export default function ProtocolsScreen() {
           const lastLine = lastLog && lastName
             ? t('protocols_log_last').replace('{name}', lastName).replace('{when}', lastLogWhen(lastLog.logged_at, new Date(), language, (hm) => formatTime(hm, language, timeFormat)))
             : null;
+          // One source for the number and the names (the free-plan count rule, DI-8): N ativos lists N names.
+          const hubList = hubEntries(protocols, protocolName, t('ins_group_title'));
           return (
             <View style={s.heroes}>
               <TouchableOpacity style={s.hero} activeOpacity={0.75} onPress={() => setShowList(true)} accessibilityRole="button">
@@ -3612,11 +3614,11 @@ export default function ProtocolsScreen() {
                   <RowChevron color={colors.tick} />
                 </View>
                 <View style={s.heroBig}>
-                  <WholeWordText style={s.heroNum}>{freeLimitCount(protocols)}</WholeWordText>
+                  <WholeWordText style={s.heroNum}>{hubList.length}</WholeWordText>
                   <WholeWordText style={s.heroUnit}>{t('protocols_active')}</WholeWordText>
                 </View>
                 <View style={s.heroNames}>
-                  {hubEntries(protocols, protocolName, t('ins_group_title')).map(p => (
+                  {hubList.map(p => (
                     <View key={p.key} style={s.heroNameRow}>
                       <View style={[s.heroDot, { backgroundColor: displayColor(p.color) || colors.data }]} />
                       <WholeWordText style={s.heroName}>{p.name}</WholeWordText>

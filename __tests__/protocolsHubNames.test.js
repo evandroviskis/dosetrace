@@ -30,3 +30,18 @@ test('the hub card renders hubEntries, not one row per protocol', () => {
   const PS = fs.readFileSync(path.join(__dirname, '..', 'screens', 'ProtocolsScreen.js'), 'utf8');
   assert.match(PS, /hubEntries\(protocols, protocolName, t\('ins_group_title'\)\)\.map/);
 });
+
+// Android 2026-12-13 (qa2): the hub said "3 ativos" and listed 4 names. The count and the names must come from the
+// SAME rows: hubEntries leaves out the rows the free-plan count leaves out (deleted_at set, sync deleted), and the
+// number shown is the number of entries.
+test('hub entries and the number shown come from the same rows, so "N ativos" lists N names', () => {
+  const ghost = { id: 9, name: 'Composto 2', type: 'recon', color: 'd', active: 1, deleted_at: '2026-12-01T00:00:00Z' };
+  const list = [lantus, humalog, cyp, ghost];
+  const e = hubEntries(list, nameOf, 'Insulinas');
+  assert.deepEqual(e.map((x) => x.name), ['Insulinas', 'Cipionato de testosterona']);
+  assert.equal(e.length, freeLimitCount(list));
+  const PS = fs.readFileSync(path.join(__dirname, '..', 'screens', 'ProtocolsScreen.js'), 'utf8');
+  assert.match(PS, /const hubList = hubEntries\(protocols, protocolName, t\('ins_group_title'\)\)/);
+  assert.match(PS, /\{hubList\.length\}/);
+  assert.doesNotMatch(PS, /\{freeLimitCount\(protocols\)\}/);
+});
