@@ -1098,7 +1098,7 @@ export const translations = {
     log_delete_body: "{name} · {when} is removed from your log, and one dose goes back to the vial. It cannot be undone.",
     log_delete_body_oral: "{name} · {when} is removed from your log, and one serving goes back to the bottle. It cannot be undone.",
     log_delete_body_plain: "{name} · {when} is removed from your log. It cannot be undone.",
-    log_delete_glucose_kept: "The glucose of {value} {unit} stays in the diary.",
+    log_delete_glucose_kept: "The glucose reading of {value} {unit} stays in the diary.",
     log_delete: "Delete",
     log_sheet_status: "Status",
     log_sheet_when: "When",
