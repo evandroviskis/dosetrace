@@ -22,6 +22,7 @@ import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 // animationType "none": this component animates its own content (lib/sheetMotion: slide up like React Native's,
 // or fade) and takes the native Modal away only when a SHORT close animation ends. The consumer's onDismiss runs
 // then (iOS: the native onDismiss; elsewhere a timer), so useAfterDismiss queues still wait for the window.
+const noop = () => {};
 export default function Modal({ children, ...props }) {
   const shown = props.visible === undefined ? true : !!props.visible;
   useSheetPresence(shown);
@@ -76,8 +77,8 @@ export default function Modal({ children, ...props }) {
     ? { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }
     : { opacity: p };
   return (
-    <RNModal {...props} visible={mounted} animationType="none" onDismiss={fireDismiss} statusBarTranslucent navigationBarTranslucent>
-      <Animated.View style={[s.fill, anim]}>
+    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={fireDismiss} statusBarTranslucent navigationBarTranslucent>
+      <Animated.View style={[s.fill, anim]} pointerEvents={shown ? 'auto' : 'none'}>
         <View style={s.fill} {...tapAwayProps}>{shown ? children : frozen.current}</View>
       </Animated.View>
     </RNModal>

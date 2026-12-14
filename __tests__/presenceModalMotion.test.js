@@ -20,7 +20,7 @@ test('slide sheets slide up (about 300 ms) and close short; fade sheets fade; no
 });
 
 test('PresenceModal: the native Modal is always animationType none, mounted until the close animation ends', () => {
-  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onDismiss=\{fireDismiss\} statusBarTranslucent navigationBarTranslucent>/);
+  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onRequestClose=\{shown \? props\.onRequestClose : noop\} onDismiss=\{fireDismiss\} statusBarTranslucent navigationBarTranslucent>/);
   assert.match(src, /const \[mounted, setMounted\] = useState\(shown\)/);
   // open = mount, then animate in; close = animate out, then unmount.
   assert.match(src, /if \(shown\) \{[\s\S]*setMounted\(true\)[\s\S]*Animated\.timing\(/);
@@ -60,4 +60,10 @@ test('PresenceModal freezes the children while closing: the last children seen w
 
 test('an opaque modal starts fully visible (no opacity-0 first frame over the native white container)', () => {
   assert.match(src, /useRef\(new Animated\.Value\(motion\.kind === 'none' \? 1 : 0\)\)/);
+});
+
+test('during the exit the frozen children take no touch and the hardware back does nothing', () => {
+  assert.match(src, /pointerEvents=\{shown \? 'auto' : 'none'\}/);
+  assert.match(src, /onRequestClose=\{shown \? props\.onRequestClose : noop\}/);
+  assert.ok(src.indexOf('onRequestClose={shown') > src.indexOf('{...props}'));
 });
