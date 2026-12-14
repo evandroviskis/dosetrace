@@ -479,7 +479,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
   };
   // D-1: no link sheet ("E-mail confirmado") takes the root slot while a device sheet's action is pending or
   // running — it did, and "Sair deste celular" never ran (__tests__/d1DeviceSheetSignOut).
-  const rootSheet = rootSheetConfig({ deviceSheet, linkSheet, deviceHeld });
+  const rootSheet = rootSheetConfig({ deviceSheet, linkSheet, deviceHeld, linkFirst: linkFailed === 'signout_failed' && !!dev.verdict });
 
   // A-127 (picture docs/design/a127-update-notice.html): below the minimum version — the founder's
   // per-platform minimum or A-119's server floor (DT003) — one full screen that cannot be closed,
@@ -592,7 +592,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
           <Stack.Screen name="Main" component={MainStack} />
         )}
       </Stack.Navigator>
-      <DTSheet config={rootSheet} onClose={deviceSheet ? closeDeviceSheet : closeLinkSheet} />
+      <DTSheet config={rootSheet} onClose={rootSheet === deviceSheet ? closeDeviceSheet : closeLinkSheet} />
       {/* DV-242: the cross-account sheet; A-119's device sheets come before it (one locked sheet at a time).
           One sheet at a time (2026-12-03): the cross-account and the onboarding keep / limit sheets also wait
           for a link sheet ("E-mail confirmado") to close — never two stacked (__tests__/obSheetQueue). */}
@@ -1507,7 +1507,7 @@ function AppMain() {
               onVerdictContinue={() => {
                 // Screen 2 / account deleted: wipe and sign out like an intentional sign-out; on a
                 // failure the screen comes back (the verdict stays until it worked).
-                continueAfterVerdict().catch(() => {}).finally(() => { setDeviceHeld(false); reloadDevice(); });
+                continueAfterVerdict().then((r) => { if (r && r.failed) setLinkFailed('signout_failed'); }).catch(() => {}).finally(() => { setDeviceHeld(false); reloadDevice(); });
               }}
               onVerdictRetry={() => {
                 // The count could not be read: try again (no wipe until it is read; Gate B round 2).

@@ -154,8 +154,8 @@ test('PA-65: Reset password — two fields with the eye, sheets for every messag
 test('PA-66: email links: confirmed and failed both show a DoseTrace sheet', () => {
   assert.match(APP, /if \(!ok\) \{[\s\S]{0,160}setLinkFailed\('confirm'\);/);
   // A-119: the device sheets come first; D-1: no link sheet while a device sheet's action runs (__tests__/d1DeviceSheetSignOut).
-  assert.match(APP, /const rootSheet = rootSheetConfig\(\{ deviceSheet, linkSheet, deviceHeld \}\);/);
-  assert.match(APP, /<DTSheet config=\{rootSheet\} onClose=\{deviceSheet \? closeDeviceSheet : closeLinkSheet\} \/>/);
+  assert.match(APP, /const rootSheet = rootSheetConfig\(\{ deviceSheet, linkSheet, deviceHeld, linkFirst: [^}]*\}\);/);
+  assert.match(APP, /<DTSheet config=\{rootSheet\} onClose=\{rootSheet === deviceSheet \? closeDeviceSheet : closeLinkSheet\} \/>/);
   assert.doesNotMatch(APP, /Alert\./);
   for (const k of ['auth_link_failed_title', 'auth_link_failed_msg']) assert.equal(valuesOf(k).length, 6, k);
 });
