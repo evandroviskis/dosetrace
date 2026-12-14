@@ -181,3 +181,17 @@ test('the dose sheet\'s When word: today, yesterday, a weekday this week, else t
   assert.equal(doseDayKind(new Date(2026, 8, 25, 9).toISOString(), now), 'date'); // a week back
   assert.equal(doseDayKind('nope', now), 'date');
 });
+
+// Review 2026-12-13: a protocol with a vial that was switched to "E uma insulina" still has its old vial rows. An
+// insulin save never takes from a vial, so deleting an insulin dose must never give one back ("uma dose volta
+// para o frasco"): the row goes, supply 'none', plain text.
+test('an insulin dose: the row is deleted, no vial gets a dose back, supply is none', () => {
+  const insulin = { ...recon, is_insulin: 1, insulin_kind: 'basal' };
+  const vial = { id: 1, protocol_id: 7, created_at: iso(T0), doses_taken: 3, total_doses: 10, active: 1 };
+  const logs = [taken(11, T0 + DAY), taken(12, T0 + 2 * DAY), taken(13, T0 + 3 * DAY)];
+  const plan = planDeleteDose(logs[1], { protocol: insulin, vials: [vial], takenLogs: logs });
+  assert.deepEqual(plan.deleteIds, [12]);
+  assert.equal(plan.vialRestore, null);
+  assert.equal(plan.oralRestore, null);
+  assert.equal(plan.supply, 'none');
+});
