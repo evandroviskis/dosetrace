@@ -2,10 +2,8 @@ package expo.modules.dtexactalarm
 
 import android.app.AlarmManager
 import android.app.LocaleManager
-import android.app.Activity
 import android.content.ComponentCallbacks
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
@@ -16,6 +14,7 @@ import android.os.LocaleList
 import android.os.Looper
 import android.view.View
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.view.inspector.WindowInspector
 import com.facebook.react.uimanager.DisplayMetricsHolder
 import expo.modules.kotlin.modules.Module
@@ -123,7 +122,7 @@ class DtExactAlarmModule : Module() {
       activity.runOnUiThread {
         try {
           if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@runOnUiThread
-          val root = windowRoots().lastOrNull { it !== activity.window.decorView && unwrapActivity(it.context) === activity }
+          val root = windowRoots().lastOrNull { it !== activity.window.decorView && isOurWindow(it, activity) }
           if (root != null) {
             pinnedRoots[root] = true
             applyNavIcons(root, !isLightIcons)
@@ -203,7 +202,7 @@ class DtExactAlarmModule : Module() {
       try { applyNavIcons(activity.window.decorView, !light) } catch (e: Throwable) { /* next window */ }
       for (root in windowRoots()) {
         try {
-          if (root === activity.window.decorView || unwrapActivity(root.context) !== activity) continue
+          if (root === activity.window.decorView || !isOurWindow(root, activity)) continue
           if (pinnedRoots.containsKey(root)) continue
           applyNavIcons(root, !light)
         } catch (e: Throwable) { /* one window failing never stops the others */ }
@@ -214,13 +213,11 @@ class DtExactAlarmModule : Module() {
   private fun windowRoots(): List<View> =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) WindowInspector.getGlobalWindowViews() else emptyList()
 
-  private fun unwrapActivity(context: Context?): Activity? {
-    var c = context
-    while (c is ContextWrapper) {
-      if (c is Activity) return c
-      c = c.baseContext
-    }
-    return null
+  // A dialog window of OUR activity shares the activity's window token (its decor context is a DecorContext, which never unwraps to the
+  // Activity), so the token tells our sheets from any other window of the process.
+  private fun isOurWindow(root: View, activity: android.app.Activity): Boolean {
+    val token = (root.layoutParams as? WindowManager.LayoutParams)?.token ?: return false
+    return token === (activity.window.decorView.layoutParams as? WindowManager.LayoutParams)?.token
   }
 
   private fun applyNavIcons(root: View, darkIcons: Boolean) {

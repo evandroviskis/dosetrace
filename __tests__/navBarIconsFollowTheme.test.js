@@ -140,7 +140,8 @@ test('PIN (Kotlin): the native module applies the style to the activity window a
   assert.match(k, /applyNavIcons\(root, !light\)[\s\S]*root\.windowInsetsController\?\.setSystemBarsAppearance/);
   // fix 4: one failing window never stops the others; only windows of OUR activity; the stored value is visible across threads
   assert.match(k, /for \(root in windowRoots\(\)\) \{\s*try \{[\s\S]*\} catch \(e: Throwable\)/);
-  assert.match(k, /unwrapActivity\(root\.context\) !== activity\) continue/);
+  assert.match(k, /!isOurWindow\(root, activity\)\) continue/);
+  assert.match(k, /private fun isOurWindow[\s\S]*\.token/); // a dialog's decor context never unwraps to the Activity (emulator 2026-12-14): the shared window token does
   assert.match(k, /@Volatile private var navIconsLight: Boolean\? = null/);
   // a pinned sheet window is skipped by every later re-apply
   assert.match(k, /pinnedRoots/);
