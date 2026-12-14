@@ -97,3 +97,47 @@ test('A: a failed sign-out after "Continue" says "Couldn\'t sign out" before the
   assert.match(app, /linkFirst: linkFailed === 'signout_failed' && !!dev\.verdict/);
   assert.match(app, /onClose=\{rootSheet === deviceSheet \? closeDeviceSheet : closeLinkSheet\}/);
 });
+
+test('C: a background check in flight when the session ends (Continue, sign-out) writes no verdict afterwards', async () => {
+  const kv = memKv();
+  let session = true;
+  const flow = mk(kv, {
+    hasStoredSession: async () => session,
+    rpcAnon: async () => { session = false; return { data: { status: 'replaced', user_id: U, at: '2026-12-13T10:00:00.000Z' }, error: null }; },
+  });
+  assert.equal(await flow.backgroundCheck(U), 'replaced');
+  assert.equal(raw(kv), undefined, 'no locked screen on a signed-out phone');
+});
+
+test('C: the session ending during the summary count also stops the write', async () => {
+  const kv = memKv();
+  let session = true;
+  const flow = mk(kv, { hasStoredSession: async () => session, summarize: async () => { session = false; return { count: 1 }; } });
+  await flow.backgroundCheck(U);
+  assert.equal(raw(kv), undefined);
+});
+
+test('C: the wipe marker appearing during the summary count stops the write', async () => {
+  const kv = memKv();
+  let marker = null;
+  const flow = mk(kv, { wipePending: async () => marker, summarize: async () => { marker = `wipe:${U}`; return { count: 1 }; } });
+  await flow.backgroundCheck(U);
+  assert.equal(raw(kv), undefined);
+});
+
+test('C: checkAccountGone still writes its verdict after the session ended', async () => {
+  const kv = memKv();
+  const flow = mk(kv, {
+    hasStoredSession: async () => false,
+    rpcAnon: async () => ({ data: false, error: null }),
+  });
+  assert.equal(await flow.checkAccountGone(U), true);
+  assert.equal(JSON.parse(raw(kv)).kind, 'gone');
+});
+
+test('C: with the session present the verdict is still written', async () => {
+  const kv = memKv();
+  const flow = mk(kv, { hasStoredSession: async () => true });
+  await flow.backgroundCheck(U);
+  assert.equal(JSON.parse(raw(kv)).kind, 'replaced');
+});
