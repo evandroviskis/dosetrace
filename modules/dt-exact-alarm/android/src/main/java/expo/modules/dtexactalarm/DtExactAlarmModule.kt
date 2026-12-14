@@ -116,6 +116,8 @@ class DtExactAlarmModule : Module() {
         val window = activity.window
         val c = Color.parseColor(color)
         window.setBackgroundDrawable(ColorDrawable(c))
+        // Android 8-9 draw a transparent navigation bar light whatever the app theme (pale icons vanished on it in a dark theme): the ground colour.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) window.navigationBarColor = c
         val lightBar = Color.luminance(c) > 0.5f
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
           window.insetsController?.setSystemBarsAppearance(

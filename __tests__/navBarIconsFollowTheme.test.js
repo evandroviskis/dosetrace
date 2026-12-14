@@ -53,3 +53,8 @@ test('the dark band stays gone: the plugin still turns the contrast scrim off', 
   assert.match(p, /enforceNavigationBarContrast/);
   assert.match(p, /'false'/);
 });
+
+test('Android 8-9: the navigation bar takes the ground colour (a transparent bar is drawn light there, pale icons vanished on it in a dark theme)', () => {
+  const k = read(KT);
+  assert.match(k, /Function\("setWindowBackground"\)[\s\S]*SDK_INT < Build\.VERSION_CODES\.Q\) window\.navigationBarColor = c/);
+});
