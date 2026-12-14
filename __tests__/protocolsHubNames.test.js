@@ -28,7 +28,8 @@ test('hub entries: no insulin keeps every protocol; the group sits where the fir
 
 test('the hub card renders hubEntries, not one row per protocol', () => {
   const PS = fs.readFileSync(path.join(__dirname, '..', 'screens', 'ProtocolsScreen.js'), 'utf8');
-  assert.match(PS, /hubEntries\(protocols, protocolName, t\('ins_group_title'\)\)\.map/);
+  assert.match(PS, /hubEntries\(protocols, protocolName, t\('ins_group_title'\)\)/);
+  assert.match(PS, /hubList\.map/);
 });
 
 // Android 2026-12-13 (qa2): the hub said "3 ativos" and listed 4 names. The count and the names must come from the
