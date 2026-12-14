@@ -12,6 +12,7 @@
 // lib/footerGap); the drift guard is __tests__/bottomInsetGuard.test.js.
 import { useEffect, useRef, useState } from 'react';
 import { Modal as RNModal, View, StyleSheet, Animated, Easing, Platform } from 'react-native';
+import { reapplyNavigationIcons } from '../modules/dt-exact-alarm';
 import { useSheetPresence } from '../lib/sheetPresence';
 import { sheetMotion } from '../lib/sheetMotion';
 import { useWindowSize } from '../lib/windowSize';
@@ -43,6 +44,8 @@ export default function Modal({ children, ...props }) {
   onDismissRef.current = props.onDismiss;
   const motionRef = useRef(motion);
   motionRef.current = motion;
+  // The sheet's own window gets the app theme's navigation-bar icon style once React Native has set it up (Android).
+  const onShow = (e) => { reapplyNavigationIcons(); if (props.onShow) props.onShow(e); };
   const fireDismiss = () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     if (!closing.current) return;
@@ -79,7 +82,7 @@ export default function Modal({ children, ...props }) {
     ? { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }
     : { opacity: p };
   return (
-    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={fireDismiss} statusBarTranslucent navigationBarTranslucent>
+    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={fireDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[s.fill, anim]} pointerEvents={shown ? 'auto' : 'none'}>
         <View style={s.fill} {...tapAwayProps}>{shown ? children : frozen.current}</View>
       </Animated.View>

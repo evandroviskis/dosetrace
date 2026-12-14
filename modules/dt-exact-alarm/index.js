@@ -44,3 +44,18 @@ export function setAppLocale(tag) {
 export function hasHeadlessRefresh() {
   return !!(Native && Native.scheduleRefresh);
 }
+
+// Navigation-bar icons follow the app's resolved theme on every window (Android; the phone's night mode would pick them
+// otherwise). isLightIcons true = pale icons (dark theme). The last style is remembered so a sheet that has just been
+// shown can get it again (reapplyNavigationIcons): React Native sets up each Modal window after the theme was applied.
+let lastNavIconsLight = null;
+export function setNavigationIconsLight(isLightIcons) {
+  lastNavIconsLight = !!isLightIcons;
+  if (!Native || !Native.setNavigationIconsLight) return false;
+  try { return !!Native.setNavigationIconsLight(!!isLightIcons); } catch { return false; }
+}
+
+export function reapplyNavigationIcons() {
+  if (lastNavIconsLight === null) return false;
+  return setNavigationIconsLight(lastNavIconsLight);
+}

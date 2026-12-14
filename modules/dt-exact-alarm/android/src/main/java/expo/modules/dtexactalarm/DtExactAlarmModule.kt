@@ -14,6 +14,7 @@ import android.os.LocaleList
 import android.os.Looper
 import android.view.View
 import android.view.WindowInsetsController
+import android.view.inspector.WindowInspector
 import com.facebook.react.uimanager.DisplayMetricsHolder
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -96,6 +97,22 @@ class DtExactAlarmModule : Module() {
       true
     }
 
+    // Navigation-bar icons follow the app's RESOLVED theme (not the phone's night mode, which picks @bool/dt_light_nav_bar_icons):
+    // isLightIcons true = pale icons (dark app theme), false = dark icons (light app theme). Applied to the activity window and to
+    // every other window of the process (React Native Modal dialogs), on the UI thread.
+    Function("setNavigationIconsLight") { isLightIcons: Boolean ->
+      val activity = appContext.currentActivity ?: return@Function false
+      activity.runOnUiThread {
+        applyNavIcons(activity.window.decorView, !isLightIcons)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          try {
+            for (root in WindowInspector.getGlobalWindowViews()) applyNavIcons(root, !isLightIcons)
+          } catch (e: Throwable) { /* the activity window is done */ }
+        }
+      }
+      true
+    }
+
     Function("setWindowBackground") { color: String ->
       val activity = appContext.currentActivity ?: return@Function false
       activity.runOnUiThread {
@@ -164,6 +181,21 @@ class DtExactAlarmModule : Module() {
       }
       appContext.reactContext?.applicationContext?.resources?.let(update)
       appContext.currentActivity?.let { update(it.resources) }
+    }
+  }
+
+  private fun applyNavIcons(root: View, darkIcons: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      root.windowInsetsController?.setSystemBarsAppearance(
+        if (darkIcons) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,
+        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+      )
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      @Suppress("DEPRECATION")
+      val flags = root.systemUiVisibility
+      @Suppress("DEPRECATION")
+      root.systemUiVisibility =
+        if (darkIcons) flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
     }
   }
 }
