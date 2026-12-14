@@ -40,3 +40,19 @@ test('the hook hands out the rise and the sign-in and Edit profile footers use i
     assert.match(src, /[fF]ooterLift\(insets\.bottom\)/, f);
   }
 });
+
+// Fold 7 open, 2026-12-13: Gboard FLOATING (undocked) floats in the middle of the window; the footer rose by
+// window - inset - kbTop and covered the Senha field. A floating keyboard's bottom (screenY + height) is clearly
+// above the window's bottom: the footer must not rise at all. A docked one ends at the window bottom (within the
+// navigation bar: the reported height leaves the bar out, so the end is window - inset).
+test('floating keyboard (its bottom is well above the window bottom): the footer does not rise', () => {
+  assert.equal(footerLift({ kbTop: 700, kbHeight: 420, windowHeight: 2184, bottomInset: 24, android: true }), 0);
+  assert.equal(footerLift({ kbTop: 1200, kbHeight: 500, windowHeight: 2184, bottomInset: 0, android: true }), 0);
+});
+
+test('docked keyboard (bottom at window - inset, or at the window bottom) and a closed one keep their lift', () => {
+  assert.ok(Math.abs(footerLift({ kbTop: 623.619, kbHeight: 312.381, windowHeight: 960, bottomInset: 24 }) - 312.381) < 0.01);
+  assert.equal(footerLift({ kbTop: 660, kbHeight: 300, windowHeight: 960, bottomInset: 0, android: true }), 300);
+  assert.equal(footerLift({ kbTop: 1800, kbHeight: 384, windowHeight: 2184, bottomInset: 0 }), 384);
+  assert.equal(footerLift({ kbTop: null, kbHeight: 0, windowHeight: 960, bottomInset: 24 }), 0);
+});
