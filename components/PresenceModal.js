@@ -29,7 +29,7 @@ export default function Modal({ children, ...props }) {
   const { height } = useWindowSize();
   const motion = sheetMotion(props.animationType, props.transparent);
   const [mounted, setMounted] = useState(shown);
-  const p = useRef(new Animated.Value(0)).current;
+  const p = useRef(new Animated.Value(motion.kind === 'none' ? 1 : 0)).current;
   const mountedRef = useRef(mounted);
   mountedRef.current = mounted;
   // The consumer resets its state as it sets visible=false: while the exit runs, keep drawing the last children seen

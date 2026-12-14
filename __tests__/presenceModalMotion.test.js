@@ -43,9 +43,9 @@ test('PresenceModal forwards onDismiss when the close animation ends (after the 
 // Defect of 4cd67b78 (seen on Android dt1): an OPAQUE native Modal window does not show the screen under it, so
 // a 150 ms exit slide revealed plain white; and the consumer resets its state when it sets visible=false, so the
 // live children (the blank new-protocol wizard) rendered during the exit.
-test('opaque (non-transparent) modals close instantly, keep their open animation; transparent keep the 150 ms exit', () => {
-  assert.deepEqual(sheetMotion('slide', false), { kind: 'slide', openMs: 300, closeMs: 0 });
-  assert.deepEqual(sheetMotion('fade', undefined), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 0 });
+test('opaque (non-transparent) modals close instantly, open instantly too (their native window starts on the white container of React Native, so an opacity 0 start flashes white in dark); transparent keep the 150 ms exit', () => {
+  assert.deepEqual(sheetMotion('slide', false), { kind: 'none', openMs: 0, closeMs: 0 });
+  assert.deepEqual(sheetMotion('fade', undefined), { kind: 'none', openMs: 0, closeMs: 0 });
   assert.deepEqual(sheetMotion('slide', true), { kind: 'slide', openMs: 300, closeMs: 150 });
   assert.deepEqual(sheetMotion('fade', true), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 150 });
   assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
@@ -56,4 +56,8 @@ test('opaque (non-transparent) modals close instantly, keep their open animation
 test('PresenceModal freezes the children while closing: the last children seen while visible until unmount', () => {
   assert.match(src, /if \(shown\) frozen\.current = children;/);
   assert.match(src, /\{shown \? children : frozen\.current\}/);
+});
+
+test('an opaque modal starts fully visible (no opacity-0 first frame over the native white container)', () => {
+  assert.match(src, /useRef\(new Animated\.Value\(motion\.kind === 'none' \? 1 : 0\)\)/);
 });
