@@ -37,7 +37,7 @@ test('A-204: the whole app — the root view and every Modal — closes the keyb
   const app = read('App.js');
   assert.match(app, /<View style=\{\{ flex: 1 \}\} \{\.\.\.tapAwayProps\}>\s*<NavigationContainer ref=\{navigationRef\}/);
   const modal = read('components/PresenceModal.js');
-  assert.match(modal, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}>\s*<View style=\{s\.fill\} \{\.\.\.tapAwayProps\}>\{children\}<\/View>/);
+  assert.match(modal, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}>\s*<View style=\{s\.fill\} \{\.\.\.tapAwayProps\}>\{shown \? children : frozen\.current\}<\/View>/);
   // Every Modal in the app comes from PresenceModal (no screen opens React Native's own).
   const { execSync } = require('node:child_process');
   const raw = execSync("grep -rln \"Modal } from 'react-native'\\|Modal, \\|, Modal\" screens components App.js || true", { cwd: path.join(__dirname, '..'), encoding: 'utf8' })

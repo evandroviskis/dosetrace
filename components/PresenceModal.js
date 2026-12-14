@@ -27,11 +27,15 @@ export default function Modal({ children, ...props }) {
   useSheetPresence(shown);
   useReleaseFieldBehind(shown);
   const { height } = useWindowSize();
-  const motion = sheetMotion(props.animationType);
+  const motion = sheetMotion(props.animationType, props.transparent);
   const [mounted, setMounted] = useState(shown);
   const p = useRef(new Animated.Value(0)).current;
   const mountedRef = useRef(mounted);
   mountedRef.current = mounted;
+  // The consumer resets its state as it sets visible=false: while the exit runs, keep drawing the last children seen
+  // while visible (never the reset ones, e.g. a blank wizard).
+  const frozen = useRef(children);
+  if (shown) frozen.current = children;
   const closing = useRef(false);
   const timer = useRef(null);
   const onDismissRef = useRef(props.onDismiss);
@@ -62,7 +66,7 @@ export default function Modal({ children, ...props }) {
       // iOS reports the end through the native onDismiss; elsewhere (and as a fallback) a short timer.
       timer.current = setTimeout(fireDismiss, Platform.OS === 'ios' ? 400 : 0);
     };
-    if (m.kind === 'none') { done(); return undefined; }
+    if (m.closeMs === 0) { done(); return undefined; }
     Animated.timing(p, { toValue: 0, duration: m.closeMs, easing: Easing.in(Easing.quad), useNativeDriver: true })
       .start(({ finished }) => { if (finished) done(); });
     return undefined;
@@ -74,7 +78,7 @@ export default function Modal({ children, ...props }) {
   return (
     <RNModal {...props} visible={mounted} animationType="none" onDismiss={fireDismiss} statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[s.fill, anim]}>
-        <View style={s.fill} {...tapAwayProps}>{children}</View>
+        <View style={s.fill} {...tapAwayProps}>{shown ? children : frozen.current}</View>
       </Animated.View>
     </RNModal>
   );

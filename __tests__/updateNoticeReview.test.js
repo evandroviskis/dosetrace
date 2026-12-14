@@ -59,7 +59,7 @@ test('1 the wrapper counts a Modal while it is visible (also with no visible pro
   // A-155: the same "shown" also ends the typing behind the Modal as it opens.
   assert.match(src, /const shown = props\.visible === undefined \? true : !!props\.visible;\s*useSheetPresence\(shown\);/);
   // A-204: every prop still goes to React Native's Modal; its content sits in the tap-away view.
-  assert.match(src, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}>\s*<View style=\{s\.fill\} \{\.\.\.tapAwayProps\}>\{children\}<\/View>/);
+  assert.match(src, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}>\s*<View style=\{s\.fill\} \{\.\.\.tapAwayProps\}>\{shown \? children : frozen\.current\}<\/View>/);
 });
 
 // ── 1 + 2. The gate: required / invitation wait for a calm screen, and re-check right before ────

@@ -12,8 +12,8 @@ const { sheetMotion, OPEN_MS, CLOSE_MS } = require('../lib/sheetMotion');
 const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'PresenceModal.js'), 'utf8');
 
 test('slide sheets slide up (about 300 ms) and close short; fade sheets fade; none is instant', () => {
-  assert.deepEqual(sheetMotion('slide'), { kind: 'slide', openMs: 300, closeMs: 150 });
-  assert.deepEqual(sheetMotion('fade'), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 150 });
+  assert.deepEqual(sheetMotion('slide', true), { kind: 'slide', openMs: 300, closeMs: 150 });
+  assert.deepEqual(sheetMotion('fade', true), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 150 });
   assert.deepEqual(sheetMotion('none'), { kind: 'none', openMs: 0, closeMs: 0 });
   assert.deepEqual(sheetMotion(undefined), { kind: 'none', openMs: 0, closeMs: 0 });
   assert.ok(CLOSE_MS <= 150, 'the native window blocks touches for the whole close animation');
@@ -27,7 +27,7 @@ test('PresenceModal: the native Modal is always animationType none, mounted unti
   assert.match(src, /const done = \(\) => \{\s*setMounted\(false\);/);
   assert.match(src, /\.start\(\(\{ finished \}\) => \{ if \(finished\) done\(\); \}\)/);
   // the animation kind comes from the consumer's animationType prop
-  assert.match(src, /sheetMotion\(props\.animationType\)/);
+  assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
   assert.match(src, /translateY/);
   // no prop of the consumer can put RN's own animation back
   assert.ok(src.indexOf('animationType="none"') > src.indexOf('{...props}'));
@@ -38,4 +38,22 @@ test('PresenceModal forwards onDismiss when the close animation ends (after the 
   assert.match(src, /onDismissRef\.current = props\.onDismiss/);
   assert.match(src, /onDismiss=\{fireDismiss\}/);
   assert.match(src, /setMounted\(false\)/);
+});
+
+// Defect of 4cd67b78 (seen on Android dt1): an OPAQUE native Modal window does not show the screen under it, so
+// a 150 ms exit slide revealed plain white; and the consumer resets its state when it sets visible=false, so the
+// live children (the blank new-protocol wizard) rendered during the exit.
+test('opaque (non-transparent) modals close instantly, keep their open animation; transparent keep the 150 ms exit', () => {
+  assert.deepEqual(sheetMotion('slide', false), { kind: 'slide', openMs: 300, closeMs: 0 });
+  assert.deepEqual(sheetMotion('fade', undefined), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 0 });
+  assert.deepEqual(sheetMotion('slide', true), { kind: 'slide', openMs: 300, closeMs: 150 });
+  assert.deepEqual(sheetMotion('fade', true), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 150 });
+  assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
+  // no exit animation when closeMs is 0: the native Modal unmounts at once (onDismiss still forwarded by done)
+  assert.match(src, /if \(m\.closeMs === 0\) \{ done\(\); return undefined; \}/);
+});
+
+test('PresenceModal freezes the children while closing: the last children seen while visible until unmount', () => {
+  assert.match(src, /if \(shown\) frozen\.current = children;/);
+  assert.match(src, /\{shown \? children : frozen\.current\}/);
 });
