@@ -150,6 +150,7 @@
       "./plugins/withAndroidBackupDisabled",
       "./plugins/withoutIosBackgroundFetch",
       "./plugins/withFoldConfigChanges",
+      "./plugins/withNavBarContrastOff",
       [
         "expo-splash-screen",
         {
