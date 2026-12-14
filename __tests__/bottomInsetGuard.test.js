@@ -226,3 +226,19 @@ test('no action sheet (DTActionSheet) goes back to the bare useSheetGap', () => 
   const i = src.indexOf('export function DTActionSheet');
   assert.doesNotMatch(src.slice(i, src.indexOf('\n}\n', i)), /useSheetGap\(/);
 });
+
+// Android 2026-12-13 (fold7c closed, dt1, both themes, gesture and 3-button): the glucose-unit sheets showed a thin strip of a
+// different tint between the sheet and the navigation bar. The change sheet floated its edge-style (top corners only)
+// surface above the scrim by useSheetGap (the scrim's tint under it); the question's bottom area was the native
+// SafeAreaView padding. Both now extend their OWN surface under the bar: the sheet's paddingBottom (useSheetEdgePad) and
+// the footer's, with the scrim / SafeAreaView adding nothing at the bottom.
+test('glucose-unit sheets: the area under them is the sheet\'s own surface, not the scrim or the SafeAreaView', () => {
+  const src = read('screens/components/GlucoseUnitSheets.js');
+  assert.doesNotMatch(src, /useSheetGap\(/, 'no scrim gap under an edge sheet');
+  assert.match(src, /const edgePad = useSheetEdgePad\(/);
+  assert.match(src, /style=\{\[s\.sheet, \{ paddingBottom: edgePad \}\]\}/);
+  assert.match(src, /style=\{\[s\.foot, \{ paddingBottom: footPad \}\]\}/);
+  assert.match(src, /<SafeAreaView style=\{s\.screen\} edges=\{\['top', 'left', 'right'\]\}>/);
+  assert.match(src, /style=\{s\.scrim\}/);
+  assert.doesNotMatch(src, /s\.scrim, \{ paddingBottom/);
+});

@@ -9,12 +9,12 @@
 // Theme tokens only; no emoji; no colour on any number.
 import { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Modal from '../../components/PresenceModal';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
 import DecoratedText from '../../components/DecoratedText';
-import { useSheetGap } from '../../components/useSheetInset';
+import { useSheetEdgePad } from '../../components/useSheetInset';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -56,6 +56,8 @@ export function GlucoseUnitQuestion({ visible, onChosen, onSkip, onClose }) {
   const { t, language } = useLanguage();
   const { colors: c } = useTheme();
   const s = useMemo(() => styles(c), [c]);
+  const insets = useSafeAreaInsets();
+  const footPad = 16 + Math.ceil(insets.bottom || 0); // the footer's own surface runs under the system bar
   const [pick, setPick] = useState(null);
   const [busy, setBusy] = useState(false);
   async function next() {
@@ -79,7 +81,7 @@ export function GlucoseUnitQuestion({ visible, onChosen, onSkip, onClose }) {
   const close = () => { setPick(null); if (onClose) onClose(); };
   return (
     <Modal visible={!!visible} animationType="slide" onRequestClose={close}>
-      <SafeAreaView style={s.screen}>
+      <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
         <View style={s.nav}>
           <TouchableOpacity style={s.navBtn} onPress={close} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button" accessibilityLabel={t('back')}>
             <Text style={s.navChev}>{'‹'}</Text>
@@ -96,7 +98,7 @@ export function GlucoseUnitQuestion({ visible, onChosen, onSkip, onClose }) {
           </View>
           <WholeWordText style={s.hint}>{t('ins_gu_later')}</WholeWordText>
         </ScrollView>
-        <View style={s.foot}>
+        <View style={[s.foot, { paddingBottom: footPad }]}>
           <TouchableOpacity style={[s.primary, (!pick || busy) && s.primaryOff]} disabled={!pick || busy} onPress={next} accessibilityRole="button" accessibilityState={{ disabled: !pick || busy, busy }}>
             <WholeWordText style={s.primaryText}>{t('ins_gu_continue')}</WholeWordText>
           </TouchableOpacity>
@@ -116,7 +118,7 @@ export function GlucoseUnitChangeSheet({ visible, current, onUse, onClose }) {
   const { t, language } = useLanguage();
   const { colors: c } = useTheme();
   const s = useMemo(() => styles(c), [c]);
-  const gap = useSheetGap(0);
+  const edgePad = useSheetEdgePad(18); // the sheet's own surface runs under the system bar (no scrim strip)
   const [picked, setPicked] = useState(null);
   const pick = picked || current;
   const differs = !!pick && pick !== current;
@@ -132,8 +134,8 @@ export function GlucoseUnitChangeSheet({ visible, current, onUse, onClose }) {
     : '';
   return (
     <Modal visible={!!visible} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={[s.scrim, { paddingBottom: gap }]} onPress={close} accessible={false}>
-        <Pressable style={s.sheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={close}>
+      <Pressable style={s.scrim} onPress={close} accessible={false}>
+        <Pressable style={[s.sheet, { paddingBottom: edgePad }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={close}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_set_glucose_unit')}</WholeWordText>
             <TouchableOpacity style={s.x} onPress={close} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
