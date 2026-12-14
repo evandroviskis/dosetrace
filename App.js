@@ -706,13 +706,13 @@ function AppMain() {
   const [explicitNoticeHold, setNoticeHold] = useState(false);
   const [noticeHoldExpired, setNoticeHoldExpired] = useState(false);
   const [noticeSeenFor, setNoticeSeenFor] = useState(null);
-  const sessionUid = session && session.user ? session.user.id : null;
-  const noticeKnown = !!(device && device.notice && sessionUid && device.notice.userId === sessionUid);
+  const noticeUid = session && session.user ? session.user.id : null;
+  const noticeKnown = !!(device && device.notice && noticeUid && device.notice.userId === noticeUid);
   useEffect(() => {
-    if (noticeKnown) setNoticeSeenFor(sessionUid);
-    else if (!sessionUid) setNoticeSeenFor(null);
-  }, [noticeKnown, sessionUid]);
-  const holdWanted = takeoverHoldWanted({ explicitHold: explicitNoticeHold, takeover: device && device.takeover, userId: sessionUid, noticeKnown, noticeSeen: noticeSeenFor != null && noticeSeenFor === sessionUid });
+    if (noticeKnown) setNoticeSeenFor(noticeUid);
+    else if (!noticeUid) setNoticeSeenFor(null);
+  }, [noticeKnown, noticeUid]);
+  const holdWanted = takeoverHoldWanted({ explicitHold: explicitNoticeHold, takeover: device && device.takeover, userId: noticeUid, noticeKnown, noticeSeen: noticeSeenFor != null && noticeSeenFor === noticeUid });
   useEffect(() => {
     if (!holdWanted) { setNoticeHoldExpired(false); return undefined; }
     const timer = setTimeout(() => setNoticeHoldExpired(true), NOTICE_HOLD_CAP_MS);
