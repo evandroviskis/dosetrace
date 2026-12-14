@@ -36,3 +36,22 @@ test('app.json lists the plugin', () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app.json'), 'utf8'));
   assert.ok(cfg.expo.plugins.includes('./plugins/withNavBarContrastOff'));
 });
+
+// Review finding: with the contrast flag false React Native's enableEdgeToEdge no longer sets the nav-bar icon
+// appearance (it only does inside "if (enforceNavigationBarContrast)"), so the icons followed the dialog theme default
+// (white) on light sheets. AppTheme must carry windowLightNavigationBar from a bool that is true by day, false by night
+// (the app's own light/dark setting reaches values-night through Appearance.setColorScheme -> AppCompat night mode).
+const { navBarIconsXml, LIGHT_ICONS_BOOL } = require('../plugins/withNavBarContrastOff');
+
+test('AppTheme sets windowLightNavigationBar from the bool, once, targetApi 27', () => {
+  const twice = setNavBarContrast(setNavBarContrast(styles()));
+  const hits = twice.resources.style[0].item.filter((i) => i.$.name === 'android:windowLightNavigationBar');
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0]._, '@bool/' + LIGHT_ICONS_BOOL);
+  assert.equal(hits[0].$['tools:targetApi'], '27');
+});
+
+test('the bool is true in values and false in values-night', () => {
+  assert.match(navBarIconsXml(true), new RegExp('<bool name="' + LIGHT_ICONS_BOOL + '">true</bool>'));
+  assert.match(navBarIconsXml(false), new RegExp('<bool name="' + LIGHT_ICONS_BOOL + '">false</bool>'));
+});
