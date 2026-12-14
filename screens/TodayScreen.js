@@ -324,8 +324,8 @@ export default function TodayScreen() {
   const [todayRows, setTodayRows] = useState([]);
   const [loading, setLoading] = useState(true);
   // Review fix: no empty state before the first pull had its say (new phone, fresh sign-in).
-  const firstPullSettled = useFirstPullSettled();
   const [listedEpoch, setListedEpoch] = useState(-1); // gate epoch at the start of the last finished list read
+  const firstPullSettled = useFirstPullSettled({ listedEpoch, reload: () => fetchProtocols() });
   const [userName, setUserName] = useState('');
   const [streak, setStreak] = useState(0);
   const [weekDots, setWeekDots] = useState([]);

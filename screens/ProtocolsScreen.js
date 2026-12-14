@@ -1176,9 +1176,9 @@ export default function ProtocolsScreen() {
   const [loading, setLoading] = useState(true);
   // Review fix: an empty list is the empty state only after the first pull had its say (new phone,
   // fresh sign-in); before that, Today's skeleton (lib/useFirstPullSettled).
-  const firstPullSettled = useFirstPullSettled();
   // The gate epoch at the start of the last finished list read: the empty card needs a read begun AFTER the settle.
   const [listedEpoch, setListedEpoch] = useState(-1);
+  const firstPullSettled = useFirstPullSettled({ listedEpoch, reload: () => fetchProtocols() });
   // Council fix 2: counts finished protocol fetches, so a deep link knows the list was loaded after it arrived.
   const [fetchGen, setFetchGen] = useState(0);
   const editStepGenRef = useRef(null);
