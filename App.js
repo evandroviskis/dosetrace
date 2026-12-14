@@ -74,6 +74,7 @@ installFontMapping();
 import { initDatabase, clearLocalDatabase, getLocalDataUserId, getDB } from './lib/database';
 // Profile synced (docs/specs/profile-synced.md): the gates read the profile from the synced table.
 import { withProfile, ensureProfileCopy, flushProfileEdits, startProfileEditFlush, useDroppedProfileEdit } from './lib/profile';
+import { firstSyncGate } from './lib/firstSyncGate';
 import { startSyncEngine, stopSyncEngine, fullImportFromCloud, isLocalDBEmpty, requestSync, addSyncListener, waitForSyncIdle, runSyncExclusive } from './lib/sync';
 import { isForegroundStale } from './lib/stillGoingGate';
 import { bootView, bootTabTarget, lastSignedInUser } from './lib/todaySkeleton';
@@ -1392,7 +1393,7 @@ function AppMain() {
         // that user id (DL-85, lib/signedOut afterAccountGone).
         // A-119 OD-10 / DL-85: a session that ended on its own (not intended) while the phone holds the
         // account's data — if the server says the account no longer exists, the deletion notice and wipe.
-        setTimeout(() => { afterSignedOut(intentional, wipeDeps(), gone).catch(() => {}); if (!intentional) checkGoneAfterSpurious(); }, 0);
+        setTimeout(() => { try { firstSyncGate.reset(); } catch { /* the gate never breaks sign-out */ } afterSignedOut(intentional, wipeDeps(), gone).catch(() => {}); if (!intentional) checkGoneAfterSpurious(); }, 0);
       }
 
       if (_event === 'SIGNED_IN' && session?.user?.id) onSignedIn(session);

@@ -89,3 +89,31 @@ test('firstPull wiring: Protocols and Today use the placeholder instead of the e
   assert.match(t, /showFirstPullPlaceholder/);
   assert.match(t, /!loading && firstPullSettled && \(\s*<View style=\{s\.empty\}/);
 });
+
+test('firstPull gate: reset() returns to the never-settled state (sign-out, then a new sign-in in the same run)', () => {
+  const bus = fakeSync(true);
+  let fg; let t = 1000; let cleared = 0;
+  const gate = mk(bus, { addForegroundListener: (fn) => { fg = fn; }, requestSync: () => {}, now: () => t, setTimer: () => 7, clearTimer: () => { cleared++; } });
+  bus.emit({ type: 'sync_complete' });
+  t += 120000; fg(); // closes + arms the cap
+  assert.equal(gate.hasSettledOnce(), true);
+  let n = 0;
+  gate.subscribe(() => { n++; });
+  gate.reset();
+  assert.equal(gate.hasSettledOnce(), false, 'a new session shows the skeleton, not the empty state');
+  assert.equal(gate.isOpen(), false);
+  assert.ok(cleared >= 1, 'the cap timer is stopped');
+  assert.ok(n >= 1, 'screens are told');
+  t += 120000; fg(); // before the new session's first result the foreground only waits (settledAt reset)
+  assert.equal(gate.hasSettledOnce(), false);
+  bus.emit({ type: 'sync_complete' });
+  assert.equal(gate.hasSettledOnce(), true);
+});
+
+test('firstPull wiring: the deferred SIGNED_OUT path resets the gate, never inline', () => {
+  const a = src('App.js');
+  assert.match(a, /firstSyncGate\.reset\(\)/);
+  const i = a.indexOf('firstSyncGate.reset()');
+  const block = a.slice(a.lastIndexOf("if (_event === 'SIGNED_OUT')", i), i);
+  assert.match(block, /setTimeout\(/, 'the reset sits inside the deferred setTimeout');
+});
