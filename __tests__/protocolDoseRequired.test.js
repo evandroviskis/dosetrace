@@ -30,7 +30,7 @@ test('joinMeta joins what is there with " · ": no empty piece, no double space'
 
 test('the wizard stops on the dose step (Next, Save) and the cards use the helpers', () => {
   const PS = read('screens/ProtocolsScreen.js');
-  assert.match(PS, /const doseMissingNow = doseMissingFor\(dose, language, protocols\.find\(\(p\) => p\.id === editingId\)\)/);
+  assert.match(PS, /const doseMissingNow = doseMissingFor\(dose, language, editedProtocol\(editingId, protocols, endedProtocols\)\)/);
   assert.match(PS, /function goNext\(\) \{[\s\S]*?if \(step === 3 && doseMissingNow\) \{\s*showMissingDose\(\);\s*return;\s*\}/);
   assert.match(PS, /async function saveProtocol\(arg\) \{[\s\S]*?if \(doseMissingNow\) \{\s*setStep\(3\);\s*showMissingDose\(\);\s*return;\s*\}/);
   assert.match(PS, /function showMissingDose\(\) \{\s*setWizSheet\(\{ title: t\('protocols_missing_dose'\), body: t\('protocols_missing_dose_msg'\)/);
@@ -63,6 +63,17 @@ test('an insulin with no dose: editing its time writes the time, never a dose', 
 
 test('the wizard asks for the dose only through doseMissingFor with the protocol being edited', () => {
   const PS = read('screens/ProtocolsScreen.js');
-  assert.match(PS, /const doseMissingNow = doseMissingFor\(dose, language, protocols\.find\(\(p\) => p\.id === editingId\)\)/);
+  assert.match(PS, /const doseMissingNow = doseMissingFor\(dose, language, editedProtocol\(editingId, protocols, endedProtocols\)\)/);
   assert.doesNotMatch(PS, /const doseMissingNow = doseMissing\(dose, language\)/);
+});
+
+test('review fix 3: an ENDED insulin being edited does not ask for a dose either (the lookup covers active + ended)', () => {
+  const { editedProtocol, doseMissingFor } = require('../lib/protocolDose');
+  const ended = { id: 7, name: 'Lantus', is_insulin: 1, insulin_kind: 'basal', dose: null };
+  const active = { id: 3, name: 'Zinc', dose: 5 };
+  assert.equal(editedProtocol(7, [active], [ended]), ended);
+  assert.equal(editedProtocol(3, [active], [ended]), active);
+  assert.equal(editedProtocol(null, [active], [ended]), undefined);
+  assert.equal(doseMissingFor('', 'pt', editedProtocol(7, [active], [ended])), false);
+  assert.equal(doseMissingFor('', 'pt', editedProtocol(3, [active], [ended])), true);
 });

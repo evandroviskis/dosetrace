@@ -50,7 +50,7 @@ import { readPieces, readScale, READ } from '../lib/readPieces';
 import useKeyboardLift from '../components/useKeyboardLift';
 import useSheetKeyboard from '../components/useSheetKeyboard';
 import { FOOTER_GAP } from '../lib/footerGap';
-import { doseMissing, doseMissingFor, hasDose, joinMeta } from '../lib/protocolDose';
+import { doseMissing, doseMissingFor, editedProtocol, hasDose, joinMeta } from '../lib/protocolDose';
 import useChosenInView from '../components/useChosenInView';
 import { doseUnitCheck } from '../lib/doseUnitCheck';
 import { friendlyError } from '../lib/friendlyError';
@@ -2302,7 +2302,7 @@ export default function ProtocolsScreen() {
     ? (diluentChoice === 'other' ? (diluentOther.trim() || null) : (diluentChoice || null))
     : null;
 
-  const doseMissingNow = doseMissingFor(dose, language, protocols.find((p) => p.id === editingId));
+  const doseMissingNow = doseMissingFor(dose, language, editedProtocol(editingId, protocols, endedProtocols));
   function showMissingDose() {
     setWizSheet({ title: t('protocols_missing_dose'), body: t('protocols_missing_dose_msg'), buttons: [{ label: t('ok'), kind: 'primary' }] });
   }
