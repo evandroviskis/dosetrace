@@ -134,6 +134,7 @@ import { defaultSelection, pageWidth as pageWidthOf } from '../lib/bookLayout';
 import { getSelection, clearSelection } from '../lib/bookSelection';
 import { useTabReset } from '../lib/useTabReset';
 import { useFirstPullSettled } from '../lib/useFirstPullSettled';
+import { firstSyncGate } from '../lib/firstSyncGate';
 import { showFirstPullPlaceholder } from '../lib/stillGoingGate';
 import { SkeletonBlock } from './components/TodaySkeleton';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue, noteDraftOutdated } from '../lib/draftStore';
@@ -1176,6 +1177,8 @@ export default function ProtocolsScreen() {
   // Review fix: an empty list is the empty state only after the first pull had its say (new phone,
   // fresh sign-in); before that, Today's skeleton (lib/useFirstPullSettled).
   const firstPullSettled = useFirstPullSettled();
+  // The gate epoch at the start of the last finished list read: the empty card needs a read begun AFTER the settle.
+  const [listedEpoch, setListedEpoch] = useState(-1);
   // Council fix 2: counts finished protocol fetches, so a deep link knows the list was loaded after it arrived.
   const [fetchGen, setFetchGen] = useState(0);
   const editStepGenRef = useRef(null);
@@ -1632,8 +1635,9 @@ export default function ProtocolsScreen() {
   }
 
   async function fetchProtocols() {
+    const readEpoch = firstSyncGate.settleEpoch();
     const user = await getCachedUser();
-    if (!user) { setLoading(false); setFetchGen((g) => g + 1); return; }
+    if (!user) { setLoading(false); setListedEpoch(readEpoch); setFetchGen((g) => g + 1); return; }
     const data = getActiveProtocols(user.id);
     setProtocols(data || []);
     try {
@@ -1657,6 +1661,7 @@ export default function ProtocolsScreen() {
     setVialsByProtocol(byProtocol);
     fetchDeletedProtocols();
     setLoading(false);
+    setListedEpoch(readEpoch);
     setFetchGen((g) => g + 1);
   }
 
@@ -3312,7 +3317,7 @@ export default function ProtocolsScreen() {
       <View style={s.blk}>{splitInsulins(sortedProtocols()).rest.map(renderCard)}</View>
     </>
   );
-  const firstPull = showFirstPullPlaceholder({ count: protocols.length, loading, settledOnce: firstPullSettled });
+  const firstPull = showFirstPullPlaceholder({ count: protocols.length, loading, settledOnce: firstPullSettled, settleEpoch: firstSyncGate.settleEpoch(), listedEpoch });
   const emptyState = firstPull ? <SkeletonBlock spec={{ key: 'empty', h: 260 }} first /> : (
     <View style={s.emptyCard}>
       <FeatureIcon name="type_vial" size={40} color={colors.ink2} />

@@ -325,6 +325,7 @@ export default function TodayScreen() {
   const [loading, setLoading] = useState(true);
   // Review fix: no empty state before the first pull had its say (new phone, fresh sign-in).
   const firstPullSettled = useFirstPullSettled();
+  const [listedEpoch, setListedEpoch] = useState(-1); // gate epoch at the start of the last finished list read
   const [userName, setUserName] = useState('');
   const [streak, setStreak] = useState(0);
   const [weekDots, setWeekDots] = useState([]);
@@ -1014,8 +1015,9 @@ export default function TodayScreen() {
   }
 
   async function fetchProtocols() {
+    const readEpoch = firstSyncGate.settleEpoch();
     const user = await getCachedUser();
-    if (!user) { setLoading(false); return; }
+    if (!user) { setLoading(false); setListedEpoch(readEpoch); return; }
 
     const data = getActiveProtocols(user.id);
     // DI-22: an insulin never enters Today's dose machinery; it has its own block (insulinEl).
@@ -1031,6 +1033,7 @@ export default function TodayScreen() {
       setVials(vialMap);
     }
     setLoading(false);
+    setListedEpoch(readEpoch);
   }
 
   // A-40 "Pending from yesterday": yesterday's slots with no row of any outcome,
@@ -2870,10 +2873,10 @@ export default function TodayScreen() {
   const emptyEl = (
     <>
         {skel('empty')}
-        {ready.doses && showFirstPullPlaceholder({ count: protocols.length + insulins.length, loading, settledOnce: firstPullSettled }) && (
+        {ready.doses && showFirstPullPlaceholder({ count: protocols.length + insulins.length, loading, settledOnce: firstPullSettled, settleEpoch: firstSyncGate.settleEpoch(), listedEpoch }) && (
           <SkeletonBlock spec={plan.find((b) => b.key === 'empty') || { key: 'empty', h: 260 }} first />
         )}
-        {ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && firstPullSettled && (
+        {ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && firstPullSettled && listedEpoch >= firstSyncGate.settleEpoch() && (
           <View style={s.empty} onLayout={onBlock('empty', s.empty)}>
             <FeatureIcon name="syringe" size={44} color={colors.ink2} />
             <WholeWordText style={s.emptyTitle}>{t('today_empty_title')}</WholeWordText>

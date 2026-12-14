@@ -87,7 +87,7 @@ test('firstPull wiring: Protocols and Today use the placeholder instead of the e
   assert.match(p, /showFirstPullPlaceholder/);
   assert.match(p, /const emptyState = firstPull \? <SkeletonBlock/);
   assert.match(t, /showFirstPullPlaceholder/);
-  assert.match(t, /!loading && firstPullSettled && \(\s*<View style=\{s\.empty\}/);
+  assert.match(t, /!loading && firstPullSettled && listedEpoch >= firstSyncGate\.settleEpoch\(\) && \(\s*<View style=\{s\.empty\}/);
 });
 
 test('firstPull gate: reset() returns to the never-settled state (sign-out, then a new sign-in in the same run)', () => {
@@ -116,4 +116,47 @@ test('firstPull wiring: the deferred SIGNED_OUT path resets the gate, never inli
   const i = a.indexOf('firstSyncGate.reset()');
   const block = a.slice(a.lastIndexOf("if (_event === 'SIGNED_OUT')", i), i);
   assert.match(block, /setTimeout\(/, 'the reset sits inside the deferred setTimeout');
+});
+
+// One-frame empty card after a takeover: settle (import_complete) comes BEFORE the screen's coalesced
+// reload has refilled the list. The empty state needs a list read that began after the settle.
+test('firstPull epoch: settle -> (no read yet) keeps the placeholder; a read with rows or empty then ends it', () => {
+  const { showFirstPullPlaceholder } = lib;
+  const bus = fakeSync(true);
+  const gate = mk(bus);
+  assert.equal(gate.settleEpoch(), 0);
+  let listedEpoch = -1;
+  const view = (count) => showFirstPullPlaceholder({ count, loading: false, settledOnce: gate.hasSettledOnce(), settleEpoch: gate.settleEpoch(), listedEpoch });
+  listedEpoch = gate.settleEpoch(); // a first read that began before the settle
+  assert.equal(view(0), true);
+  bus.emit({ type: 'import_complete' });
+  assert.equal(gate.settleEpoch(), 1);
+  assert.equal(view(0), true, 'settled, but no read began after the settle: still the placeholder (the one-frame empty card)');
+  listedEpoch = gate.settleEpoch(); // the coalesced reload finished
+  assert.equal(view(0), false, 'a genuinely empty account ends on the empty card right after that read');
+  assert.equal(view(3), false, 'rows: no placeholder');
+  bus.emit({ type: 'sync_complete' });
+  assert.equal(gate.settleEpoch(), 1, 'later syncs do not move the epoch (no loader flash)');
+  assert.equal(view(0), false);
+  bus.emit({ type: 'import_start' });
+  bus.emit({ type: 'import_complete' });
+  assert.equal(gate.settleEpoch(), 2);
+  assert.equal(view(0), true);
+});
+
+test('firstPull epoch: a read that STARTED before the settle does not count; callers without epochs keep the old rule', () => {
+  const { showFirstPullPlaceholder } = lib;
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: false, settledOnce: true, settleEpoch: 1, listedEpoch: 0 }), true);
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: false, settledOnce: true, settleEpoch: 0, listedEpoch: 0 }), false);
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: false, settledOnce: true }), false);
+});
+
+test('firstPull epoch wiring: both screens stamp the epoch at the START of each list read and pass it on', () => {
+  for (const f of ['screens/ProtocolsScreen.js', 'screens/TodayScreen.js']) {
+    const x = src(f);
+    assert.match(x, /const readEpoch = firstSyncGate\.settleEpoch\(\);\s*\n\s*const user = await getCachedUser\(\);/, f);
+    assert.match(x, /setListedEpoch\(readEpoch\)/, f);
+    assert.match(x, /listedEpoch/, f);
+  }
+  assert.match(src('screens/ProtocolsScreen.js'), /settleEpoch: firstSyncGate\.settleEpoch\(\), listedEpoch/);
 });
