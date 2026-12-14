@@ -56,13 +56,15 @@ export default function Modal({ children, ...props }) {
       if (timer.current) { clearTimeout(timer.current); timer.current = null; }
       setMounted(true);
       if (m.kind === 'none') { p.setValue(1); return undefined; }
-      p.setValue(0);
+      // a reopening in the middle of an exit continues from where the exit got to; only a fresh mount starts at 0
+      if (!mountedRef.current) p.setValue(0);
       Animated.timing(p, { toValue: 1, duration: m.openMs, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
       return undefined;
     }
     if (!closing.current && !mountedRef.current) return undefined;
     closing.current = true;
     const done = () => {
+      if (!closing.current) return;
       setMounted(false);
       // iOS reports the end through the native onDismiss; elsewhere (and as a fallback) a short timer.
       timer.current = setTimeout(fireDismiss, Platform.OS === 'ios' ? 400 : 0);

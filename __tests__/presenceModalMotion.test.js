@@ -24,7 +24,7 @@ test('PresenceModal: the native Modal is always animationType none, mounted unti
   assert.match(src, /const \[mounted, setMounted\] = useState\(shown\)/);
   // open = mount, then animate in; close = animate out, then unmount.
   assert.match(src, /if \(shown\) \{[\s\S]*setMounted\(true\)[\s\S]*Animated\.timing\(/);
-  assert.match(src, /const done = \(\) => \{\s*setMounted\(false\);/);
+  assert.match(src, /const done = \(\) => \{\s*(if \(!closing\.current\) return;\s*)?setMounted\(false\);/);
   assert.match(src, /\.start\(\(\{ finished \}\) => \{ if \(finished\) done\(\); \}\)/);
   // the animation kind comes from the consumer's animationType prop
   assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
@@ -66,4 +66,9 @@ test('during the exit the frozen children take no touch and the hardware back do
   assert.match(src, /pointerEvents=\{shown \? 'auto' : 'none'\}/);
   assert.match(src, /onRequestClose=\{shown \? props\.onRequestClose : noop\}/);
   assert.ok(src.indexOf('onRequestClose={shown') > src.indexOf('{...props}'));
+});
+
+test('reopening during the exit animates from the current value; done() runs only while closing', () => {
+  assert.match(src, /if \(!mountedRef\.current\) p\.setValue\(0\)/);
+  assert.match(src, /const done = \(\) => \{\s*if \(!closing\.current\) return;\s*setMounted\(false\);/);
 });
