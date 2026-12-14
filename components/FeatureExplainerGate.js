@@ -38,9 +38,12 @@ export default function FeatureExplainerGate({ candidates, onTry }) {
           const state = await loadExplainerState(AsyncStorage, user.id);
           const k = pickExplainer(state, list, Date.now());
           if (!k || !live) return;
-          // Remembered as soon as it is shown: a closed app never shows it twice.
+          // A sheet may have opened during the awaits: stay unrecorded, the change above retries.
+          if (keyRef.current || !mayShowDiscovery({ rootPending: rootSheetPending(), otherSheetsOpen: openSheetCount() > 0 })) return;
+          // Shown now (no await since the check), then remembered: a closed app never shows it twice, and a
+          // blocked one is never recorded unseen.
+          setKey(k);
           await saveShown(AsyncStorage, user.id, k, Date.now());
-          if (live) setKey(k);
         } catch { /* an explainer is never worth an error */ }
       };
       const arm = () => { if (timer) clearTimeout(timer); timer = setTimeout(run, SETTLE_MS); };
