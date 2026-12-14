@@ -35,7 +35,7 @@ import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
-import { rootSheetConfig, rootSheetPendingNow, useHereNoticeHold, noticeHoldStillNeeded, NOTICE_HOLD_CAP_MS, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
+import { rootSheetConfig, rootSheetPendingNow, useHereNoticeHold, takeoverHoldWanted, NOTICE_HOLD_CAP_MS, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -700,13 +700,25 @@ function AppMain() {
   const [device, setDevice] = useState(null);
   const [deviceHeld, setDeviceHeld] = useState(false);
   // Late takeover notice: from "Usar aqui" until the notice is known / the answer brings none / the cap.
-  const [noticeHold, setNoticeHold] = useState(false);
-  const noticeKnown = !!(device && device.notice && session && device.notice.userId === session.user.id);
+  // Review fix 2: also from the saved takeover marker (a sign-in's takeover queues the same rebuild; device.takeover,
+  // read off the UI thread by reloadDevice), released when the notice is known, never re-armed once seen, and
+  // after NOTICE_HOLD_CAP_MS as a backstop.
+  const [explicitNoticeHold, setNoticeHold] = useState(false);
+  const [noticeHoldExpired, setNoticeHoldExpired] = useState(false);
+  const [noticeSeenFor, setNoticeSeenFor] = useState(null);
+  const sessionUid = session && session.user ? session.user.id : null;
+  const noticeKnown = !!(device && device.notice && sessionUid && device.notice.userId === sessionUid);
   useEffect(() => {
-    if (!noticeHoldStillNeeded({ hold: noticeHold, noticeKnown })) { if (noticeHold) setNoticeHold(false); return undefined; }
-    const timer = setTimeout(() => setNoticeHold(false), NOTICE_HOLD_CAP_MS);
+    if (noticeKnown) setNoticeSeenFor(sessionUid);
+    else if (!sessionUid) setNoticeSeenFor(null);
+  }, [noticeKnown, sessionUid]);
+  const holdWanted = takeoverHoldWanted({ explicitHold: explicitNoticeHold, takeover: device && device.takeover, userId: sessionUid, noticeKnown, noticeSeen: noticeSeenFor != null && noticeSeenFor === sessionUid });
+  useEffect(() => {
+    if (!holdWanted) { setNoticeHoldExpired(false); return undefined; }
+    const timer = setTimeout(() => setNoticeHoldExpired(true), NOTICE_HOLD_CAP_MS);
     return () => clearTimeout(timer);
-  }, [noticeHold, noticeKnown]);
+  }, [holdWanted]);
+  const noticeHold = holdWanted && !noticeHoldExpired;
   const [switchSignOut, setSwitchSignOut] = useState(null); // the reset-link switch's sign-out sheet
   const switchGuard = useRef(null);
   if (!switchGuard.current) switchGuard.current = createBusyGuard();
