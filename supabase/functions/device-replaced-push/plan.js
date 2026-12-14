@@ -11,16 +11,14 @@ export const REPLACED_TYPE = 'device_replaced';
 
 // Apple wants priority 5 ('normal' in Expo's API) for a push that only has content-available: priority 10
 // is for pushes the user sees, and APNs may throttle or drop a silent one sent at 10. The Expo field for
-// content-available is contentAvailable (the older name is _contentAvailable, which the wake-refresh push
-// still sends). Both are set: Expo ignores the one it does not know, and the push never depends on which
-// name the deployed Expo service reads — this could not be checked against Expo's docs offline.
+// content-available is the documented _contentAvailable, the same one the wake-refresh push sends; no second spelling.
 export function replacedMessages(rows) {
   const seen = new Set();
   const out = [];
   for (const t of rows || []) {
     if (!t || t.platform !== 'ios' || !t.expo_token || seen.has(t.expo_token)) continue;
     seen.add(t.expo_token);
-    out.push({ to: t.expo_token, data: { type: REPLACED_TYPE }, priority: 'normal', contentAvailable: true, _contentAvailable: true });
+    out.push({ to: t.expo_token, data: { type: REPLACED_TYPE }, priority: 'normal', _contentAvailable: true });
   }
   return out;
 }

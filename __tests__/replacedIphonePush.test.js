@@ -24,9 +24,10 @@ test('server message builder: iOS only, silent, data only, one per token, nothin
     null,
   ]);
   assert.equal(out.length, 1);
-  // Apple wants priority 5 ('normal') for a content-available-only push; Expo's field is contentAvailable
-  // (the older _contentAvailable is kept beside it: a push must not depend on which name Expo reads).
-  assert.deepEqual(out[0], { to: 'ExponentPushToken[a]', data: { type: 'device_replaced' }, priority: 'normal', contentAvailable: true, _contentAvailable: true });
+  // Apple wants priority 5 ('normal') for a content-available-only push; only the documented Expo field
+  // _contentAvailable is sent (the same as wake-refresh), never a second spelling beside it.
+  assert.deepEqual(out[0], { to: 'ExponentPushToken[a]', data: { type: 'device_replaced' }, priority: 'normal', _contentAvailable: true });
+  assert.equal('contentAvailable' in out[0], false);
   for (const k of ['title', 'body', 'sound', 'badge', 'subtitle', 'channelId']) assert.ok(!(k in out[0]), k);
   assert.deepEqual(P.replacedMessages(null), []);
 });
