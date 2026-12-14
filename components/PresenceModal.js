@@ -10,17 +10,72 @@
 // included (statusBarTranslucent + navigationBarTranslucent, set here once and never per sheet), so a
 // sheet clears the system's bottom bar itself with the shared helpers (components/useSheetInset,
 // lib/footerGap); the drift guard is __tests__/bottomInsetGuard.test.js.
-import { Modal as RNModal, View, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal as RNModal, View, StyleSheet, Animated, Easing, Platform } from 'react-native';
 import { useSheetPresence } from '../lib/sheetPresence';
+import { sheetMotion } from '../lib/sheetMotion';
+import { useWindowSize } from '../lib/windowSize';
 import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 
+// Founder 2026-12-14 (proven on iOS, docs/evidence/2026-12-14-toque-engolido): React Native's own slide / fade left
+// the native window swallowing every touch for ~0.52 s after a sheet closed. The native Modal is therefore ALWAYS
+// animationType "none": this component animates its own content (lib/sheetMotion: slide up like React Native's,
+// or fade) and takes the native Modal away only when a SHORT close animation ends. The consumer's onDismiss runs
+// then (iOS: the native onDismiss; elsewhere a timer), so useAfterDismiss queues still wait for the window.
 export default function Modal({ children, ...props }) {
   const shown = props.visible === undefined ? true : !!props.visible;
   useSheetPresence(shown);
   useReleaseFieldBehind(shown);
+  const { height } = useWindowSize();
+  const motion = sheetMotion(props.animationType);
+  const [mounted, setMounted] = useState(shown);
+  const p = useRef(new Animated.Value(0)).current;
+  const mountedRef = useRef(mounted);
+  mountedRef.current = mounted;
+  const closing = useRef(false);
+  const timer = useRef(null);
+  const onDismissRef = useRef(props.onDismiss);
+  onDismissRef.current = props.onDismiss;
+  const motionRef = useRef(motion);
+  motionRef.current = motion;
+  const fireDismiss = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (!closing.current) return;
+    closing.current = false;
+    if (onDismissRef.current) onDismissRef.current();
+  };
+  useEffect(() => {
+    const m = motionRef.current;
+    if (shown) {
+      closing.current = false;
+      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+      setMounted(true);
+      if (m.kind === 'none') { p.setValue(1); return undefined; }
+      p.setValue(0);
+      Animated.timing(p, { toValue: 1, duration: m.openMs, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      return undefined;
+    }
+    if (!closing.current && !mountedRef.current) return undefined;
+    closing.current = true;
+    const done = () => {
+      setMounted(false);
+      // iOS reports the end through the native onDismiss; elsewhere (and as a fallback) a short timer.
+      timer.current = setTimeout(fireDismiss, Platform.OS === 'ios' ? 400 : 0);
+    };
+    if (m.kind === 'none') { done(); return undefined; }
+    Animated.timing(p, { toValue: 0, duration: m.closeMs, easing: Easing.in(Easing.quad), useNativeDriver: true })
+      .start(({ finished }) => { if (finished) done(); });
+    return undefined;
+  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const anim = motion.kind === 'slide'
+    ? { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }
+    : { opacity: p };
   return (
-    <RNModal {...props} statusBarTranslucent navigationBarTranslucent>
-      <View style={s.fill} {...tapAwayProps}>{children}</View>
+    <RNModal {...props} visible={mounted} animationType="none" onDismiss={fireDismiss} statusBarTranslucent navigationBarTranslucent>
+      <Animated.View style={[s.fill, anim]}>
+        <View style={s.fill} {...tapAwayProps}>{children}</View>
+      </Animated.View>
     </RNModal>
   );
 }
