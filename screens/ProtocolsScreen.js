@@ -72,7 +72,7 @@ import { pastStartAsk, pastStartWrites, editStartAsk, editStartWrites } from '..
 import { insertNewProtocol } from '../lib/protocolSave';
 import { tsMs, vialToReopen } from '../lib/deleteDose';
 import { startAfterEnd, isEnded } from '../lib/protocolEnd';
-import { requestSync, notifyDataChanged } from '../lib/sync';
+import { requestSync, notifyDataChanged, addSyncListener } from '../lib/sync';
 import { endProtocolFully } from '../lib/endProtocolFlow';
 import T from '../lib/trashSelection';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
@@ -1530,6 +1530,17 @@ export default function ProtocolsScreen() {
     if (p && !isInsulinProtocol(p)) setInsPage(false);
   }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
   useFocusEffect(useCallback(() => { fetchProtocols(); return () => setTrashSel(null); }, []));
+  // Review fix: the same events Today reloads on (a takeover or fresh sign-in imports in the background; the
+  // list must fill while the person sits here, not only on the next focus). Only the lists reload; an open
+  // form or sheet keeps its own state.
+  useEffect(() => {
+    const unsub = addSyncListener((e) => {
+      if (e.type === 'import_complete' || e.type === 'sync_complete' || e.type === 'data_changed' || (e.type === 'pull_table' && (e.table === 'protocols' || e.table === 'vials' || e.table === 'dose_logs'))) {
+        fetchProtocols();
+      }
+    });
+    return unsub;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Back from Premium opened over the wizard: bought -> the insulin path (the typed name prefilled as "Outra
   // insulina"); not bought -> the form exactly as it was.
   const resumeAfterPremium = useRef(null); // the latest render's handler (a focus callback must not hold a stale one)
