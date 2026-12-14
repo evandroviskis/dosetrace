@@ -132,6 +132,9 @@ const TRIO_DOT = 7 + 6; // the log card's dot (heroDotSm) and its gap (trioLabel
 import { defaultSelection, pageWidth as pageWidthOf } from '../lib/bookLayout';
 import { getSelection, clearSelection } from '../lib/bookSelection';
 import { useTabReset } from '../lib/useTabReset';
+import { useFirstPullSettled } from '../lib/useFirstPullSettled';
+import { showFirstPullPlaceholder } from '../lib/stillGoingGate';
+import { SkeletonBlock } from './components/TodaySkeleton';
 import { getDraft, setDraft, clearDraft, noteDraftText, noteDraftValue, noteDraftOutdated } from '../lib/draftStore';
 import { PALETTE, DEFAULT_PROTOCOL_COLOR, displayColor, sameColor, colorNameKey } from '../lib/protocolColors';
 import { pluralKey, servingPluralKey } from '../lib/plural';
@@ -1169,6 +1172,9 @@ export default function ProtocolsScreen() {
   // Recently deleted multi-select (founder 2026-10-03): null = not selecting; else the chosen ids.
   const [trashSel, setTrashSel] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Review fix: an empty list is the empty state only after the first pull had its say (new phone,
+  // fresh sign-in); before that, Today's skeleton (lib/useFirstPullSettled).
+  const firstPullSettled = useFirstPullSettled();
   // Council fix 2: counts finished protocol fetches, so a deep link knows the list was loaded after it arrived.
   const [fetchGen, setFetchGen] = useState(0);
   const editStepGenRef = useRef(null);
@@ -3292,7 +3298,8 @@ export default function ProtocolsScreen() {
       <View style={s.blk}>{splitInsulins(sortedProtocols()).rest.map(renderCard)}</View>
     </>
   );
-  const emptyState = (
+  const firstPull = showFirstPullPlaceholder({ count: protocols.length, loading, settledOnce: firstPullSettled });
+  const emptyState = firstPull ? <SkeletonBlock spec={{ key: 'empty', h: 260 }} first /> : (
     <View style={s.emptyCard}>
       <FeatureIcon name="type_vial" size={40} color={colors.ink2} />
       <WholeWordText style={s.emptyTitle}>{t('protocols_empty_title')}</WholeWordText>

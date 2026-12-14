@@ -17,6 +17,8 @@ import { sectionsReady, skeletonPlan, layoutFromMeasure } from '../lib/todaySkel
 import { cachedTodayLayout, saveTodayLayout, loadTodayLayout } from '../lib/todayLayoutStore';
 import { SkeletonBlock, TODAY_HEADER } from './components/TodaySkeleton';
 import { firstSyncGate } from '../lib/firstSyncGate';
+import { useFirstPullSettled } from '../lib/useFirstPullSettled';
+import { showFirstPullPlaceholder } from '../lib/stillGoingGate';
 import { checkAlert, todayShowsCheckAlert } from '../lib/realityCheckRules';
 import { useWindowSize } from '../lib/windowSize';
 import { useSheetGap } from '../components/useSheetInset';
@@ -321,6 +323,8 @@ export default function TodayScreen() {
   // A-78: today's rows (any outcome) — the dose card names its slots from them (cardPlan).
   const [todayRows, setTodayRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Review fix: no empty state before the first pull had its say (new phone, fresh sign-in).
+  const firstPullSettled = useFirstPullSettled();
   const [userName, setUserName] = useState('');
   const [streak, setStreak] = useState(0);
   const [weekDots, setWeekDots] = useState([]);
@@ -2866,7 +2870,10 @@ export default function TodayScreen() {
   const emptyEl = (
     <>
         {skel('empty')}
-        {ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && (
+        {ready.doses && showFirstPullPlaceholder({ count: protocols.length + insulins.length, loading, settledOnce: firstPullSettled }) && (
+          <SkeletonBlock spec={plan.find((b) => b.key === 'empty') || { key: 'empty', h: 260 }} first />
+        )}
+        {ready.doses && protocols.length === 0 && insulins.length === 0 && !loading && firstPullSettled && (
           <View style={s.empty} onLayout={onBlock('empty', s.empty)}>
             <FeatureIcon name="syringe" size={44} color={colors.ink2} />
             <WholeWordText style={s.emptyTitle}>{t('today_empty_title')}</WholeWordText>

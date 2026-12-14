@@ -1,0 +1,91 @@
+'use strict';
+// Review fix 1 (feat/diario-insulina): on a new phone right after "Usar aqui" or a fresh sign-in,
+// Protocols and Today showed the empty state until the first pull landed. The gate now says whether
+// it has settled at least once (hasSettledOnce, not isOpen), and the screens show Today's skeleton
+// while the list is empty and the gate has never settled.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { read } = require('./helpers/extractFn');
+
+function loadEsm(file) {
+  const src = read(file).replace(/^export\s+/gm, '');
+  const names = [...src.matchAll(/^(?:async\s+)?function\s+(\w+)|^const\s+(\w+)\s*=/gm)].map((m) => m[1] || m[2]);
+  // eslint-disable-next-line no-new-func
+  return new Function(`${src}\nreturn { ${names.join(', ')} };`)();
+}
+const lib = loadEsm('lib/stillGoingGate.js');
+
+function fakeSync(online = null) {
+  let listeners = [];
+  const bus = {
+    online,
+    addSyncListener: (fn) => { listeners.push(fn); },
+    isOnlineNow: () => bus.online,
+    emit: (e) => { for (const fn of listeners) fn(e); },
+  };
+  return bus;
+}
+const mk = (bus, extra = {}) => lib.createFirstSyncGate({ addSyncListener: bus.addSyncListener, isOnlineNow: bus.isOnlineNow, ...extra });
+const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('firstPull gate: hasSettledOnce is false until the first result, true after, and stays true when a foreground closes the gate', () => {
+  const bus = fakeSync(true);
+  let fg; let t = 1000;
+  const gate = mk(bus, { addForegroundListener: (fn) => { fg = fn; }, requestSync: () => {}, now: () => t, setTimer: () => 1, clearTimer: () => {} });
+  assert.equal(gate.hasSettledOnce(), false);
+  bus.emit({ type: 'sync_skipped' });
+  assert.equal(gate.hasSettledOnce(), false, 'sync_skipped does not settle');
+  bus.emit({ type: 'sync_start' });
+  assert.equal(gate.hasSettledOnce(), false);
+  bus.emit({ type: 'sync_complete' });
+  assert.equal(gate.hasSettledOnce(), true);
+  t += 120000; fg();
+  assert.equal(gate.isOpen(), false);
+  assert.equal(gate.hasSettledOnce(), true, 'an empty account must not flash a loader on every foreground');
+});
+
+test('firstPull gate: known offline counts as settled; an error settles; a full import resets then settles', () => {
+  const off = fakeSync(false);
+  assert.equal(mk(off).hasSettledOnce(), true);
+  const bus = fakeSync(true);
+  const gate = mk(bus);
+  bus.emit({ type: 'sync_error' });
+  assert.equal(gate.hasSettledOnce(), true);
+  bus.emit({ type: 'import_start' });
+  assert.equal(gate.hasSettledOnce(), false, 'a full import replaces the data: not settled until it ends');
+  bus.emit({ type: 'import_complete' });
+  assert.equal(gate.hasSettledOnce(), true);
+});
+
+test('firstPull gate: the cap opening settles it (never sticks) and subscribers hear every change', () => {
+  const bus = fakeSync(true);
+  let fg; let capFn; let t = 1000;
+  const gate = mk(bus, { addForegroundListener: (fn) => { fg = fn; }, requestSync: () => {}, now: () => t, setTimer: (fn) => { capFn = fn; return 1; }, clearTimer: () => {} });
+  let n = 0;
+  gate.subscribe(() => { n++; });
+  bus.emit({ type: 'sync_complete' });
+  assert.ok(n >= 1);
+  t += 120000; fg(); capFn();
+  assert.equal(gate.isOpen(), true);
+  assert.equal(gate.hasSettledOnce(), true);
+});
+
+test('firstPull: the empty state is not chosen while unsettled, and is chosen once settled with zero protocols', () => {
+  const { showFirstPullPlaceholder } = lib;
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: false, settledOnce: false }), true);
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: false, settledOnce: true }), false);
+  assert.equal(showFirstPullPlaceholder({ count: 2, loading: false, settledOnce: false }), false);
+  assert.equal(showFirstPullPlaceholder({ count: 0, loading: true, settledOnce: false }), false);
+});
+
+test('firstPull wiring: Protocols and Today use the placeholder instead of the empty state', () => {
+  const p = src('screens/ProtocolsScreen.js');
+  const t = src('screens/TodayScreen.js');
+  assert.match(p, /useFirstPullSettled/);
+  assert.match(p, /showFirstPullPlaceholder/);
+  assert.match(p, /const emptyState = firstPull \? <SkeletonBlock/);
+  assert.match(t, /showFirstPullPlaceholder/);
+  assert.match(t, /!loading && firstPullSettled && \(\s*<View style=\{s\.empty\}/);
+});
