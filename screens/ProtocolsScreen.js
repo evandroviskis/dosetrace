@@ -1,5 +1,5 @@
-import { coalesceReload } from '../lib/coalesceReload';
 import { forwardRef, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { coalesceReload } from '../lib/coalesceReload';
 import {
   View,
   Text,
