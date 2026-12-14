@@ -29,12 +29,13 @@ import { deviceFlow, deviceGate, subscribeDevice, readDeviceState, continueAfter
 import { noticeSheet, verdictSheet, askSheet, signOutSheet } from './lib/deviceCopy';
 import { UpdateInviteSheet, UpdateRequiredScreen, UpdateReadyBar } from './components/UpdateNotice';
 import { useUpdateNotice } from './components/useUpdateNotice';
+import { setRootSheetPending } from './lib/sheetPresence';
 import { isUpdateTap } from './lib/updateRules';
 import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
-import { rootSheetConfig, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
+import { rootSheetConfig, rootSheetPendingNow, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -481,6 +482,10 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
   // D-1: no link sheet ("E-mail confirmado") takes the root slot while a device sheet's action is pending or
   // running — it did, and "Sair deste celular" never ran (__tests__/d1DeviceSheetSignOut).
   const rootSheet = rootSheetConfig({ deviceSheet, linkSheet, deviceHeld, linkFirst: linkFailed === 'signout_failed' && !!dev.verdict });
+
+  // Takeover notice / any root sheet pending: a feature-discovery sheet waits (never two Modals at once, iOS).
+  const rootPendingNow = rootSheetPendingNow({ rootSheet, accountSheet, deviceHeld, noticePending: !!(dev.notice && session && dev.notice.userId === session.user.id) });
+  useEffect(() => { setRootSheetPending(rootPendingNow); return () => setRootSheetPending(false); }, [rootPendingNow]);
 
   // A-127 (picture docs/design/a127-update-notice.html): below the minimum version — the founder's
   // per-platform minimum or A-119's server floor (DT003) — one full screen that cannot be closed,

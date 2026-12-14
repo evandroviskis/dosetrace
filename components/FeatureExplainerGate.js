@@ -9,6 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getCachedUser } from '../lib/supabase';
 import { pickExplainer, loadExplainerState, saveShown } from '../lib/featureExplainers';
 import { FeatureExplainerSheet } from './FeatureExplainers';
+import { mayShowDiscovery, rootSheetPending, openSheetCount, onSheetsChange } from '../lib/sheetPresence';
 
 const SETTLE_MS = 700; // let the screen settle before the sheet slides up
 
@@ -18,11 +19,19 @@ export default function FeatureExplainerGate({ candidates, onTry }) {
   const [key, setKey] = useState(null);
   const candRef = useRef(candidates);
   candRef.current = candidates;
+  // A root sheet (the takeover notice) pending or visible: never two Modals at once (iOS leaves one invisible
+  // and touch-blocking). A shown explainer is hidden meanwhile and comes back after.
+  const [blocked, setBlocked] = useState(() => rootSheetPending());
+  const keyRef = useRef(null);
+  keyRef.current = key;
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      const timer = setTimeout(async () => {
+      let timer = null;
+      const run = async () => {
+        timer = null;
         try {
+          if (keyRef.current || !mayShowDiscovery({ rootPending: rootSheetPending(), otherSheetsOpen: openSheetCount() > 0 })) return; // the change below retries
           const user = await getCachedUser();
           if (!user || !live) return;
           const list = typeof candRef.current === 'function' ? candRef.current(user.id) : candRef.current;
@@ -33,9 +42,12 @@ export default function FeatureExplainerGate({ candidates, onTry }) {
           await saveShown(AsyncStorage, user.id, k, Date.now());
           if (live) setKey(k);
         } catch { /* an explainer is never worth an error */ }
-      }, SETTLE_MS);
-      return () => { live = false; clearTimeout(timer); setKey(null); };
+      };
+      const arm = () => { if (timer) clearTimeout(timer); timer = setTimeout(run, SETTLE_MS); };
+      arm();
+      const off = onSheetsChange(() => { if (live) { setBlocked(rootSheetPending()); if (!keyRef.current) arm(); } });
+      return () => { live = false; if (timer) clearTimeout(timer); off(); setKey(null); };
     }, [])
   );
-  return <FeatureExplainerSheet featureKey={key} onClose={() => setKey(null)} onTry={onTry ? () => { setKey(null); onTry(key); } : undefined} />;
+  return <FeatureExplainerSheet featureKey={blocked ? null : key} onClose={() => setKey(null)} onTry={onTry ? () => { setKey(null); onTry(key); } : undefined} />;
 }
