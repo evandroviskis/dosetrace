@@ -25,12 +25,6 @@ test('rootSheetPendingNow: the takeover notice hold counts as pending; the cap i
   assert.equal(rs.NOTICE_HOLD_CAP_MS, 3 * 60 * 1000);
 });
 
-test('noticeHoldStillNeeded: released once the notice is known', () => {
-  assert.equal(rs.noticeHoldStillNeeded({ hold: true, noticeKnown: false }), true);
-  assert.equal(rs.noticeHoldStillNeeded({ hold: true, noticeKnown: true }), false);
-  assert.equal(rs.noticeHoldStillNeeded({ hold: false, noticeKnown: false }), false);
-});
-
 test('wiring: App holds from Usar aqui, releases on notice / answer / cap', () => {
   const a = src('App.js');
   assert.match(a, /useHereNoticeHold\(/);
@@ -64,4 +58,25 @@ test('wiring: deviceFlow.load reads the takeover marker; App derives the hold fr
   assert.match(a, /takeoverHoldWanted\(/);
   assert.match(a, /device\.takeover/);
   assert.match(a, /noticeHoldExpired/);
+});
+
+// Senior review L1/L2 (wiring pins).
+test('L1 wiring: the explicit hold is cleared when the notice is known or the signed-in user changes', () => {
+  const a = src('App.js');
+  assert.match(a, /useEffect\(\(\) => \{ if \(noticeKnown\) setNoticeHold\(false\); \}, \[noticeKnown\]\);/);
+  assert.match(a, /useEffect\(\(\) => \{ setNoticeHold\(false\); \}, \[noticeUid\]\);/);
+});
+
+test('L2 wiring: deviceFlow tells the UI after every takeover marker clear', () => {
+  const f = src('lib/deviceFlow.js');
+  assert.match(f, /await writeJson\(KEYS\.takeover, null\);\n\s*changed\(\);/g);
+  assert.equal((f.match(/writeJson\(KEYS\.takeover, null\);\s*changed\(\)/g) || []).length, 2);
+});
+
+test('nit wiring: listedEpoch never goes backwards', () => {
+  for (const f of ['screens/TodayScreen.js', 'screens/ProtocolsScreen.js']) {
+    const s = src(f);
+    assert.doesNotMatch(s, /setListedEpoch\(readEpoch\)/);
+    assert.match(s, /setListedEpoch\(\(e\) => Math\.max\(e, readEpoch\)\)/);
+  }
 });

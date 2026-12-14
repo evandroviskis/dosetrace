@@ -155,7 +155,7 @@ test('firstPull epoch wiring: both screens stamp the epoch at the START of each 
   for (const f of ['screens/ProtocolsScreen.js', 'screens/TodayScreen.js']) {
     const x = src(f);
     assert.match(x, /const readEpoch = firstSyncGate\.settleEpoch\(\);\s*\n\s*const user = await getCachedUser\(\);/, f);
-    assert.match(x, /setListedEpoch\(readEpoch\)/, f);
+    assert.match(x, /setListedEpoch\(\(e\) => Math\.max\(e, readEpoch\)\)/, f);
     assert.match(x, /listedEpoch/, f);
   }
   assert.match(src('screens/ProtocolsScreen.js'), /settleEpoch: firstSyncGate\.settleEpoch\(\), listedEpoch/);

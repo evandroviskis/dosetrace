@@ -1637,7 +1637,7 @@ export default function ProtocolsScreen() {
   async function fetchProtocols() {
     const readEpoch = firstSyncGate.settleEpoch();
     const user = await getCachedUser();
-    if (!user) { setLoading(false); setListedEpoch(readEpoch); setFetchGen((g) => g + 1); return; }
+    if (!user) { setLoading(false); setListedEpoch((e) => Math.max(e, readEpoch)); setFetchGen((g) => g + 1); return; }
     const data = getActiveProtocols(user.id);
     setProtocols(data || []);
     try {
@@ -1661,7 +1661,7 @@ export default function ProtocolsScreen() {
     setVialsByProtocol(byProtocol);
     fetchDeletedProtocols();
     setLoading(false);
-    setListedEpoch(readEpoch);
+    setListedEpoch((e) => Math.max(e, readEpoch));
     setFetchGen((g) => g + 1);
   }
 

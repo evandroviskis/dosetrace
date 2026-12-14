@@ -1017,7 +1017,7 @@ export default function TodayScreen() {
   async function fetchProtocols() {
     const readEpoch = firstSyncGate.settleEpoch();
     const user = await getCachedUser();
-    if (!user) { setLoading(false); setListedEpoch(readEpoch); return; }
+    if (!user) { setLoading(false); setListedEpoch((e) => Math.max(e, readEpoch)); return; }
 
     const data = getActiveProtocols(user.id);
     // DI-22: an insulin never enters Today's dose machinery; it has its own block (insulinEl).
@@ -1033,7 +1033,7 @@ export default function TodayScreen() {
       setVials(vialMap);
     }
     setLoading(false);
-    setListedEpoch(readEpoch);
+    setListedEpoch((e) => Math.max(e, readEpoch));
   }
 
   // A-40 "Pending from yesterday": yesterday's slots with no row of any outcome,

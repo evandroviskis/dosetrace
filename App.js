@@ -712,6 +712,8 @@ function AppMain() {
     if (noticeKnown) setNoticeSeenFor(noticeUid);
     else if (!noticeUid) setNoticeSeenFor(null);
   }, [noticeKnown, noticeUid]);
+  useEffect(() => { if (noticeKnown) setNoticeHold(false); }, [noticeKnown]);
+  useEffect(() => { setNoticeHold(false); }, [noticeUid]);
   const holdWanted = takeoverHoldWanted({ explicitHold: explicitNoticeHold, takeover: device && device.takeover, userId: noticeUid, noticeKnown, noticeSeen: noticeSeenFor != null && noticeSeenFor === noticeUid });
   useEffect(() => {
     if (!holdWanted) { setNoticeHoldExpired(false); return undefined; }
