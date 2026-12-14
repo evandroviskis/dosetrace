@@ -135,7 +135,7 @@ test('Skipped: the row is deleted, the supply never moves', () => {
   const vial = { id: 1, protocol_id: 7, created_at: iso(T0), doses_taken: 3, total_doses: 10, active: 1 };
   const log = { id: 40, protocol_id: 7, outcome: 'Skipped', logged_at: iso(T0 + DAY) };
   const plan = planDeleteDose(log, { protocol: recon, vials: [vial], takenLogs: [] });
-  assert.deepEqual(plan, { deleteIds: [40], vialRestore: null, oralRestore: null, supply: 'none' });
+  assert.deepEqual(plan, { deleteIds: [40], vialRestore: null, oralRestore: null, supply: 'none', glucoseKept: null });
   const o = planDeleteDose({ ...log, protocol_id: 5 }, { protocol: oral, vials: [], takenLogs: [] });
   assert.equal(o.oralRestore, null);
 });
@@ -153,7 +153,7 @@ test('a Taken row that was flipped from Missed is deleted (the row keeps no trac
 test('deleted protocol / no protocol: row only', () => {
   const log = taken(60, T0 + DAY);
   const plan = planDeleteDose(log, { protocol: null, vials: [], takenLogs: [log] });
-  assert.deepEqual(plan, { deleteIds: [60], vialRestore: null, oralRestore: null, supply: 'none' });
+  assert.deepEqual(plan, { deleteIds: [60], vialRestore: null, oralRestore: null, supply: 'none', glucoseKept: null });
 });
 
 test('Missed rows and rows without an id are never deleted by this plan', () => {

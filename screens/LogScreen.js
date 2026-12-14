@@ -37,7 +37,7 @@ import { handledSlotIndexes } from '../lib/notificationPlan';
 import { friendlyError } from '../lib/friendlyError';
 import { errorSheet } from '../lib/errorSheet';
 import { formatTime } from '../lib/timeFormat';
-import { formatDate } from '../lib/localeFormat';
+import { formatDate, decimalText } from '../lib/localeFormat';
 import { hasPremium } from '../lib/entitlement';
 import { Analytics } from '../lib/analytics';
 import BodyMapModal from './components/BodyMapModal';
