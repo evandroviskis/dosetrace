@@ -15,6 +15,6 @@ test('Protocols reloads its list on import_complete, sync_complete, data_changed
   const m = p.match(/addSyncListener\(\(e\) => \{[\s\S]*?\n {4}\}\);/);
   assert.ok(m, 'a sync listener effect exists');
   for (const ev of ['import_complete', 'sync_complete', 'data_changed', 'pull_table']) assert.ok(m[0].includes(ev), ev);
-  assert.match(m[0], /fetchProtocols\(\)/);
-  assert.match(p, /return unsub;|return addSyncListener/);
+  assert.match(m[0], /reload\.trigger\(\)/);
+  assert.match(p, /reload\.cancel\(\); unsub\(\)/);
 });

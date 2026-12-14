@@ -1,3 +1,4 @@
+import { coalesceReload } from '../lib/coalesceReload';
 import { forwardRef, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   View,
@@ -1533,13 +1534,15 @@ export default function ProtocolsScreen() {
   // Review fix: the same events Today reloads on (a takeover or fresh sign-in imports in the background; the
   // list must fill while the person sits here, not only on the next focus). Only the lists reload; an open
   // form or sheet keeps its own state.
+  // One sync pass sends several of these events: they coalesce into one reload ~250 ms after the last.
   useEffect(() => {
+    const reload = coalesceReload(() => { fetchProtocols(); }, 250);
     const unsub = addSyncListener((e) => {
       if (e.type === 'import_complete' || e.type === 'sync_complete' || e.type === 'data_changed' || (e.type === 'pull_table' && (e.table === 'protocols' || e.table === 'vials' || e.table === 'dose_logs'))) {
-        fetchProtocols();
+        reload.trigger();
       }
     });
-    return unsub;
+    return () => { reload.cancel(); unsub(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Back from Premium opened over the wizard: bought -> the insulin path (the typed name prefilled as "Outra
   // insulina"); not bought -> the form exactly as it was.
