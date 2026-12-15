@@ -78,6 +78,16 @@ internal object WidgetRenderer {
 
   fun update(c: Context, mgr: AppWidgetManager, id: Int) {
     val rv = try { build(c, mgr, id) } catch (e: Throwable) { neutralViews(c, resolve(c, System.currentTimeMillis()), false) }
+    // Forced theme -> System (R13): a launcher that reuses the drawn view of the same layout keeps the colours painted at
+    // run time (the system look sets nothing to override them). So the view is replaced first by one of ANOTHER layout (bare,
+    // never on screen for more than the instant before the real update); the real one then inflates fresh from the resources.
+    // The look is NOT baked in System mode: a phone flip with the widget on screen must still repaint by itself.
+    val look = Look(c, resolve(c, System.currentTimeMillis()).theme)
+    val last = WidgetStore.lastLook(c, id)
+    if (look.forced == 0 && last > 0) {
+      try { mgr.updateAppWidget(id, RemoteViews(c.packageName, if (rv.layoutId == R.layout.dt_w_msg) R.layout.dt_w_lock else R.layout.dt_w_msg)) } catch (e: Throwable) { /* the launcher is gone */ }
+    }
+    if (look.forced != last) WidgetStore.setLastLook(c, id, look.forced)
     try { mgr.updateAppWidget(id, rv) } catch (e: Throwable) { /* the launcher is gone; the next update retries */ }
   }
 

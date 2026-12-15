@@ -18,6 +18,12 @@ object WidgetStore {
 
   private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+  // The look each widget was last drawn with (0 system, 1 light, 2 dark): kept apart from the store, clear() must not forget it
+  // (a widget painted in a forced theme still has to be refreshed after a sign-out that resets the theme to system).
+  private fun lookPrefs(c: Context) = c.applicationContext.getSharedPreferences("dt_widget_look", Context.MODE_PRIVATE)
+  fun lastLook(c: Context, id: Int): Int = lookPrefs(c).getInt("w$id", 0)
+  fun setLastLook(c: Context, id: Int, look: Int) { lookPrefs(c).edit().putInt("w$id", look).apply() }
+
   // Counts the snapshots written in this process: the action worker waits for the next one after a tap (the app refreshes
   // the widget after it wrote the dose, and React Native stops the JS timers once the headless task ends).
   @Volatile var snapshotWrites = 0L

@@ -283,3 +283,23 @@ test('R4-5: the redraw alarm is a 60 s window, and the manifest receives ACTION_
   assert.match(filter, /android\.intent\.action\.LOCALE_CHANGED/);
   assert.match(pr, /Intent\.ACTION_LOCALE_CHANGED/);
 });
+
+test('forced theme -> System: the launcher keeps the runtime colours of a reused view, so a different layout is shown first (R13)', () => {
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  const upd = r.slice(r.indexOf('fun update('), r.indexOf('private fun build('));
+  // each widget's last look (system / light / dark) is remembered in a file of its own (WidgetStore.clear must not forget it)
+  assert.match(read(`${KT}/WidgetStore.kt`), /fun lastLook\(c: Context, id: Int\): Int/);
+  assert.match(read(`${KT}/WidgetStore.kt`), /fun setLastLook\(c: Context, id: Int, look: Int\)/);
+  assert.match(read(`${KT}/WidgetStore.kt`), /getSharedPreferences\("dt_widget_look"/);
+  // forced -> system: a throwaway update with ANOTHER layout comes first, then the real one
+  assert.match(upd, /lastLook\(c, id\)/);
+  assert.match(upd, /setLastLook\(c, id, /);
+  assert.match(upd, /look\.forced == 0/);
+  assert.match(upd, /\.layoutId/);
+  const throwaway = upd.indexOf('updateAppWidget');
+  const real = upd.lastIndexOf('updateAppWidget');
+  assert.ok(throwaway > 0 && real > throwaway, 'two updateAppWidget calls, the throwaway first');
+  // the system palette is never baked at run time: a phone flip with the widget on screen must still repaint by itself
+  const p = read(`${KT}/WidgetPaint.kt`);
+  assert.match(p, /fun text\(rv: RemoteViews, role: String, vararg ids: Int\) \{ if \(forced != 0\)/);
+});
