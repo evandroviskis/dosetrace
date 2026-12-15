@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
@@ -25,15 +26,9 @@ internal object WidgetRenderer {
     val neutralTitle: String, val neutralBody: String, val busyText: String,
   )
 
-  private var cacheRaw: String? = null
-  private var cacheObj: JSONObject? = null
-
   private fun parse(raw: String?): JSONObject? {
     if (raw == null) return null
-    if (raw == cacheRaw) return cacheObj
-    val o = try { JSONObject(raw) } catch (e: Exception) { null }
-    cacheRaw = raw; cacheObj = o
-    return o
+    return try { JSONObject(raw) } catch (e: Exception) { null }
   }
 
   // R12: the phone's zone is the one the snapshot was built in (same id, or the same rules under another name).
@@ -180,7 +175,16 @@ internal object WidgetRenderer {
     s.look.tint(rv, role, icon); s.look.text(rv, role, label)
     val name = b.optString("action")
     rv.setOnClickPendingIntent(id, if (s.busy.state != 0 && (name == "conclude" || name == "undo")) openPI(s.c, urlOf(s, "today")) else tapPI(s, name))
-    if (s.busy.state == 1 && (name == "conclude" || name == "undo")) rv.setFloat(id, "setAlpha", 0.5f) else rv.setFloat(id, "setAlpha", 1f)
+    dim(rv, s, id, bg, icon, label, role, s.busy.state == 1 && (name == "conclude" || name == "undo"))
+  }
+
+  // The "working" dim. View.setAlpha is remotable only from API 31; below it the pieces dim through setImageAlpha and an
+  // alpha text colour (both remotable since API 16 / 1). Always set both ways: a redraw reuses the view.
+  private fun dim(rv: RemoteViews, s: Ctx, id: Int, bg: Int, icon: Int, label: Int, role: String, on: Boolean) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) { rv.setFloat(id, "setAlpha", if (on) 0.5f else 1f); return }
+    val a = if (on) 128 else 255
+    rv.setInt(bg, "setImageAlpha", a); rv.setInt(icon, "setImageAlpha", a)
+    rv.setTextColor(label, (s.look.color(role) and 0x00FFFFFF) or (a shl 24))
   }
 
   // After the "working" time with the tap still in the queue: the app has to be opened.
@@ -398,9 +402,8 @@ internal object WidgetRenderer {
       val color = Curves.protocolColor(l.str("color"), look)
       val curve = curveOf(l)
       val nx = l.optDouble("nowX", 1.0)
-      rv.setImageViewBitmap(idL, Curves.draw(s.c, look, curve, nx, wDp, hDp, color, 1, big))
-      rv.setImageViewBitmap(idD, Curves.draw(s.c, look, curve, nx, wDp, hDp, color, 2, big))
-      look.pair(rv, idL, idD)
+      rv.setImageViewBitmap(idL, Curves.draw(s.c, look, curve, nx, wDp, hDp, color, look.pair(1), big))
+      rv.setImageViewBitmap(idD, Curves.draw(s.c, look, curve, nx, wDp, hDp, color, look.pair(2), big))
     }
     fun value(l: JSONObject): String = listOfNotNull(l.str("value"), l.str("unit")).joinToString(" ")
     if (!s.medium) {

@@ -306,3 +306,42 @@ test('a widget action that hangs is given up on after the guard, and the ones be
   assert.equal(await next, 'ran');
   assert.equal(await serial(async () => 'again'), 'again', 'a fast run is not cut');
 });
+
+// ── senior review round 4: a temporary failure never drops a tap ─────────────────────────────────────────────────────
+
+test('a drain whose dependencies throw leaves the item queued (done() is not called); an open tap keeps its flag; a final refusal is removed', async () => {
+  const w = world({ os: 'android' });
+  const item = (id, extra = {}) => ({ id, action: 'conclude', pid: 'rid-2', day: DAY, ti: 0, slot: at(20), undoGen: 0, tapMs: at(19, 58), owner: ownerTag('u1'), secret: 'sec', ...extra });
+  w.native = { readQueue: () => [item('t1')], done: (id, o) => w.calls.done.push([id, o]) };
+  w.mayShow = async () => false; // a temporary ensureDb failure answers blocked
+  let out = await drainWidgetQueue(w);
+  assert.equal(out[0].result, 'blocked');
+  assert.deepEqual(w.calls.done, [], 'blocked: the item stays queued');
+  w.mayShow = async () => { throw new Error('db locked'); };
+  out = await drainWidgetQueue(w);
+  assert.deepEqual(w.calls.done, [], 'a thrown dependency: the item stays queued');
+  // open (re-decided at the tap time): the app has to open; the item stays so the widget shows busyText
+  w.mayShow = async () => true;
+  w.native = { readQueue: () => [item('t2', { tapMs: at(17, 0) })], done: (id, o) => w.calls.done.push([id, o]) }; // 3 h early
+  out = await drainWidgetQueue(w);
+  assert.equal(out[0].result, 'open');
+  assert.deepEqual(w.calls.done, [], 'open: kept marked');
+  // final answers are removed
+  w.native = { readQueue: () => [item('t3', { secret: 'bad' }), item('t4')], done: (id, o) => w.calls.done.push([id, o]) };
+  out = await drainWidgetQueue(w);
+  assert.deepEqual(w.calls.done.map((d) => d[0]), ['t3', 't4']);
+  assert.deepEqual(out.map((x) => x.result), ['refused', 'done']);
+});
+
+test('once the cause is gone the next drain empties the queue', async () => {
+  const w = world({ os: 'android' });
+  const queue = [{ id: 'k1', action: 'conclude', pid: 'rid-2', day: DAY, ti: 0, slot: at(20), undoGen: 0, tapMs: at(19, 58), owner: ownerTag('u1'), secret: 'sec' }];
+  w.native = { readQueue: () => queue.slice(), done: (id) => { const i = queue.findIndex((q) => q.id === id); if (i >= 0) queue.splice(i, 1); } };
+  w.mayShow = async () => { throw new Error('db locked'); };
+  await drainWidgetQueue(w);
+  assert.equal(queue.length, 1);
+  w.mayShow = async () => true;
+  const out = await drainWidgetQueue(w);
+  assert.equal(out[0].result, 'done');
+  assert.equal(queue.length, 0);
+});

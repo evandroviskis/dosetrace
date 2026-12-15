@@ -3,7 +3,6 @@ package expo.modules.dtwidget
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -64,7 +63,8 @@ class WidgetActionWorker(context: Context, params: WorkerParameters) : Coroutine
     }
     val n = NotificationCompat.Builder(applicationContext, CHANNEL)
       .setSmallIcon(android.R.drawable.stat_notify_sync).setOngoing(true).build()
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ForegroundInfo(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(NOTIF_ID, n)
+    // No service type: below API 31 WorkManager's SystemForegroundService declares none (a type throws there), and 12+ never asks.
+    return ForegroundInfo(NOTIF_ID, n)
   }
 
   private fun pending(id: String): Boolean {

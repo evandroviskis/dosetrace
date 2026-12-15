@@ -12,7 +12,7 @@ import android.os.Bundle
 // The ONE DoseTrace widget (home screen and lock screen): every kind, both sizes, drawn from the stored snapshot.
 // It redraws when the system asks (APPWIDGET_UPDATE, every 30 min at most), when the phone's time zone or clock changes
 // (R12: a snapshot built in another zone shows the neutral state) and at the next moment its content changes by itself
-// (the next snapshot entry, the end of a "working" flag): one inexact alarm, re-armed on every draw.
+// (the next snapshot entry, the end of a "working" flag): one inexact alarm (a 60 s window), re-armed on every draw.
 class DtWidgetProvider : AppWidgetProvider() {
   companion object {
     const val ACTION_REDRAW = "expo.modules.dtwidget.REDRAW"
@@ -39,7 +39,7 @@ class DtWidgetProvider : AppWidgetProvider() {
       val at = WidgetRenderer.nextChange(c, System.currentTimeMillis())
       val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
       if (at <= 0L) { cancelRedraw(c); return }
-      try { am.set(AlarmManager.RTC, at, redrawIntent(c)) } catch (e: Throwable) { /* the 30 minute update remains */ }
+      try { am.setWindow(AlarmManager.RTC, at, 60_000L, redrawIntent(c)) } catch (e: Throwable) { /* the 30 minute update remains */ }
     }
   }
 

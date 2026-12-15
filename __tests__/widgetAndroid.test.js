@@ -241,3 +241,45 @@ test('the pending / skipped mark is a ring, not a disc: the ring is a stroked ve
   assert.match(x, /android:strokeColor="#FFFFFFFF"/);
   assert.match(x, /android:fillColor="#00000000"/);
 });
+
+// ── senior review round 4: Android 7-11 launchers, the worker on Android 10-11, the parse cache, the alarm ──────────
+
+test('R4-1: no View.setAlpha through RemoteViews below API 31 (not @RemotableViewMethod: "Problem loading widget" on Android 7-11)', () => {
+  for (const f of ['WidgetRenderer.kt', 'WidgetPaint.kt', 'DtWidgetProvider.kt', 'WidgetActionWorker.kt', 'DtWidgetModule.kt']) {
+    const lines = read(`${KT}/${f}`).split('\n');
+    lines.forEach((ln, i) => {
+      if (!/"setAlpha"/.test(ln)) return;
+      const guard = lines.slice(Math.max(0, i - 2), i + 1).join('\n');
+      assert.match(guard, /SDK_INT >= (?:Build\.VERSION_CODES\.S\b|31)/, `${f}:${i + 1} setAlpha without an SDK_INT >= 31 guard`);
+    });
+  }
+  const p = read(`${KT}/WidgetPaint.kt`);
+  const pair = p.slice(p.indexOf('fun pair('), p.indexOf('fun bar('));
+  assert.doesNotMatch(pair, /setAlpha|setFloat/);
+  // The busy dim below 31 goes through remotable methods only.
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.match(r, /"setImageAlpha"/);
+});
+
+test('R4-2: the worker never declares a foreground service type below API 31 (SystemForegroundService has none: IllegalArgumentException on 10-11)', () => {
+  const w = read(`${KT}/WidgetActionWorker.kt`);
+  assert.doesNotMatch(w, /FOREGROUND_SERVICE_TYPE_DATA_SYNC/);
+  assert.doesNotMatch(w, /ForegroundInfo\(NOTIF_ID, n, /);
+  assert.match(w, /ForegroundInfo\(NOTIF_ID, n\)/);
+  assert.doesNotMatch(read('modules/dt-widget/android/src/main/AndroidManifest.xml'), /dataSync|foregroundServiceType/);
+});
+
+test('R4-4: the renderer keeps no parse cache (nothing survives a clear() or crosses threads)', () => {
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.doesNotMatch(r, /cacheRaw|cacheObj/);
+});
+
+test('R4-5: the redraw alarm is a 60 s window, and the manifest receives ACTION_LOCALE_CHANGED which the provider handles', () => {
+  const pr = read(`${KT}/DtWidgetProvider.kt`);
+  assert.match(pr, /am\.setWindow\(AlarmManager\.RTC, at, 60_000L?, redrawIntent\(c\)\)/);
+  assert.doesNotMatch(pr, /am\.set\(/);
+  const m = read('modules/dt-widget/android/src/main/AndroidManifest.xml');
+  const filter = m.slice(m.indexOf('<intent-filter>'), m.indexOf('</intent-filter>'));
+  assert.match(filter, /android\.intent\.action\.LOCALE_CHANGED/);
+  assert.match(pr, /Intent\.ACTION_LOCALE_CHANGED/);
+});

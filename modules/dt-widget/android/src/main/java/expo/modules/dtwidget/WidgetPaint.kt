@@ -38,12 +38,10 @@ internal class Look(val c: Context, theme: String) {
   fun tint(rv: RemoteViews, role: String, vararg ids: Int) { if (forced != 0) for (i in ids) rv.setInt(i, "setColorFilter", color(role)) }
   fun fill(rv: RemoteViews, role: String, vararg ids: Int) { if (forced != 0) for (i in ids) rv.setInt(i, "setBackgroundColor", color(role)) }
 
-  // A light and a dark picture stacked: the phone's mode picks one ('system'), or the forced theme does.
-  fun pair(rv: RemoteViews, light: Int, dark: Int) {
-    if (forced == 0) return
-    rv.setFloat(light, "setAlpha", if (forced == 1) 1f else 0f)
-    rv.setFloat(dark, "setAlpha", if (forced == 2) 1f else 0f)
-  }
+  // A light and a dark picture stacked: the phone's mode picks one ('system', the layouts' own alpha), or the forced
+  // theme does: both pictures are then drawn in the forced palette, so whichever the layout shows is the right one.
+  // (View.setAlpha is not a remotable method below API 31: a launcher would print "Problem loading widget".)
+  fun pair(which: Int): Int = if (forced == 0) which else forced
 
   // The Frasco bar: one progress bar per palette (system / light / dark), one visible.
   fun bar(rv: RemoteViews, sys: Int, l: Int, d: Int, permille: Int) {
