@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android widget layout. Colours: the phone's light/dark by default; a forced in-app theme repaints at run time (WidgetRenderer). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_card" android:importantForAccessibility="no" android:tint="@color/dt_raised" android:scaleType="fitXY" />
+  <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="14dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+      <ImageView android:id="@+id/lbl_icon" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/dt_ic_syringe" android:importantForAccessibility="no" android:tint="@color/dt_ink2" />
+      <TextView android:id="@+id/lbl" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:textSize="13sp" android:textColor="@color/dt_ink2" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+      <FrameLayout android:id="@+id/chip_wrap" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/chip_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_chip" android:importantForAccessibility="no" android:tint="@color/dt_well" android:scaleType="fitXY" />
+        <TextView android:id="@+id/chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="9.5sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="0.03" />
+      </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="2dp" android:orientation="vertical">
+      <LinearLayout android:id="@+id/lrow0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" android:orientation="vertical">
+        <FrameLayout android:background="@color/dt_line" android:id="@+id/lrow0_line" android:layout_width="match_parent" android:layout_height="1dp" android:visibility="gone">
+          
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+          <ImageView android:id="@+id/lrow0_dot" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="8dp" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" />
+          <TextView android:id="@+id/lrow0_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:textSize="12sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+          <TextView android:id="@+id/lrow0_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:textSize="13sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFeatureSettings="tnum" />
+          <FrameLayout android:id="@+id/lrow0_spacer" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1">
+            
+          </FrameLayout>
+          <FrameLayout android:id="@+id/lrow0_cv" android:layout_width="84dp" android:layout_height="20dp">
+            <ImageView android:id="@+id/lrow0_cv_l" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_light" />
+            <ImageView android:id="@+id/lrow0_cv_d" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_dark" />
+          </FrameLayout>
+        </LinearLayout>
+      </LinearLayout>
+      <LinearLayout android:id="@+id/lrow1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" android:orientation="vertical">
+        <FrameLayout android:background="@color/dt_line" android:id="@+id/lrow1_line" android:layout_width="match_parent" android:layout_height="1dp">
+          
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+          <ImageView android:id="@+id/lrow1_dot" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="8dp" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" />
+          <TextView android:id="@+id/lrow1_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:textSize="12sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+          <TextView android:id="@+id/lrow1_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:textSize="13sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFeatureSettings="tnum" />
+          <FrameLayout android:id="@+id/lrow1_spacer" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1">
+            
+          </FrameLayout>
+          <FrameLayout android:id="@+id/lrow1_cv" android:layout_width="84dp" android:layout_height="20dp">
+            <ImageView android:id="@+id/lrow1_cv_l" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_light" />
+            <ImageView android:id="@+id/lrow1_cv_d" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_dark" />
+          </FrameLayout>
+        </LinearLayout>
+      </LinearLayout>
+      <LinearLayout android:id="@+id/lrow2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" android:orientation="vertical">
+        <FrameLayout android:background="@color/dt_line" android:id="@+id/lrow2_line" android:layout_width="match_parent" android:layout_height="1dp">
+          
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+          <ImageView android:id="@+id/lrow2_dot" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="8dp" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" />
+          <TextView android:id="@+id/lrow2_name" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:visibility="gone" android:textSize="12sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+          <TextView android:id="@+id/lrow2_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:textSize="13sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFeatureSettings="tnum" />
+          <FrameLayout android:id="@+id/lrow2_spacer" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1">
+            
+          </FrameLayout>
+          <FrameLayout android:id="@+id/lrow2_cv" android:layout_width="84dp" android:layout_height="20dp">
+            <ImageView android:id="@+id/lrow2_cv_l" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_light" />
+            <ImageView android:id="@+id/lrow2_cv_d" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:alpha="@dimen/dt_alpha_dark" />
+          </FrameLayout>
+        </LinearLayout>
+      </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="horizontal">
+      <TextView android:id="@+id/footnote" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="10sp" android:textColor="@color/dt_ink3" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+      <TextView android:id="@+id/more" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:visibility="gone" android:textSize="11sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

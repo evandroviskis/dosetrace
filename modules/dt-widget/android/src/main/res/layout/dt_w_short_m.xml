@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android widget layout. Colours: the phone's light/dark by default; a forced in-app theme repaints at run time (WidgetRenderer). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_card" android:importantForAccessibility="no" android:tint="@color/dt_raised" android:scaleType="fitXY" />
+  <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/t0" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:clickable="true">
+        <ImageView android:id="@+id/t0_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:tint="@color/dt_well" android:scaleType="fitXY" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="8dp" android:orientation="vertical">
+          <ImageView android:id="@+id/t0_icon" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginBottom="8dp" android:src="@drawable/dt_ic_food" android:importantForAccessibility="no" android:tint="@color/dt_ink" />
+          <TextView android:id="@+id/t0_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="13sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
+      </FrameLayout>
+      <FrameLayout android:id="@+id/t1" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="10dp" android:clickable="true">
+        <ImageView android:id="@+id/t1_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_tile" android:importantForAccessibility="no" android:tint="@color/dt_well" android:scaleType="fitXY" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="8dp" android:orientation="vertical">
+          <ImageView android:id="@+id/t1_icon" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginBottom="8dp" android:src="@drawable/dt_ic_food" android:importantForAccessibility="no" android:tint="@color/dt_ink" />
+          <TextView android:id="@+id/t1_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="13sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
+      </FrameLayout>
+    </LinearLayout>
+  </LinearLayout>
+</FrameLayout>

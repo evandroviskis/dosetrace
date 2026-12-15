@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Only for Android 11 and older: an expedited work item runs as a foreground service there (WorkManager). -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <application>
+    <!-- The one DoseTrace widget (docs/specs/widget-snapshot.md): home screen and lock screen. Exported because the
+         launcher / system deliver APPWIDGET_UPDATE, TIMEZONE_CHANGED and TIME_SET to it (R12); the redraw they cause
+         only re-reads the stored snapshot, so a spoofed broadcast can do nothing else. -->
+    <receiver
+      android:name="expo.modules.dtwidget.DtWidgetProvider"
+      android:label="@string/dt_widget_gallery_name"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/dt_widget_info" />
+    </receiver>
+    <!-- The widget's own Concluir / Desfazer taps (R7): explicit, not exported; only our PendingIntents reach it. -->
+    <receiver
+      android:name="expo.modules.dtwidget.WidgetActionReceiver"
+      android:enabled="true"
+      android:exported="false" />
+  </application>
+</manifest>

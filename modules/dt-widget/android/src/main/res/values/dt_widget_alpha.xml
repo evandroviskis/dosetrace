@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two stacked pictures (a light and a dark one: curves, bars) where the phone's light / dark picks the visible one for
+     the "system" theme; a forced in-app theme sets the alphas at run time. -->
+<resources>
+  <item name="dt_alpha_light" format="float" type="dimen">1.0</item>
+  <item name="dt_alpha_dark" format="float" type="dimen">0.0</item>
+</resources>

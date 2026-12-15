@@ -1,0 +1,162 @@
+'use strict';
+// Widget package C (Android, docs/specs/widget-plano.md section 3.5, R7, R12, R13; WG-22, WG-29, WG-30, WG-31, WG-35,
+// WG-38): the AppWidgetProvider's repeatable setup, its generated colours / strings / icons, the delivery of a tap
+// (queue first, unique expedited work, immutable explicit PendingIntents) and the native module's contract. The
+// behaviour on a phone is proved on the emulators (docs/evidence, not committed).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const KT = 'modules/dt-widget/android/src/main/java/expo/modules/dtwidget';
+const RES = 'modules/dt-widget/android/src/main/res';
+const LANGS = ['en', 'es', 'pt', 'fr', 'de', 'it'];
+
+test('the generated resources are in the repo and up to date with theme.js and translations.js (WG-29, WG-30)', () => {
+  const { render, RES: dir } = require('../scripts/widget-android-resources.cjs');
+  const files = render();
+  assert.ok(Object.keys(files).length >= 20);
+  for (const [rel, content] of Object.entries(files)) assert.equal(fs.readFileSync(path.join(dir, rel), 'utf8'), content, rel);
+});
+
+test('colours: values/ is the light palette of lib/theme.js, values-night/ the dark one, dt_l_ / dt_d_ the two fixed ones (R13)', () => {
+  const theme = read('lib/theme.js');
+  const grab = (block) => { const o = {}; for (const m of block.matchAll(/\b(raised|well|line|ink|ink2|ink3|onInk|data|ok|attention):\s*'(#[0-9A-Fa-f]{6})'/g)) if (!o[m[1]]) o[m[1]] = m[2].toUpperCase(); return o; };
+  const light = grab(theme.slice(theme.indexOf('export const LIGHT'), theme.indexOf('export const DARK')));
+  const dark = grab(theme.slice(theme.indexOf('export const DARK'), theme.indexOf('export const DARK') + 6000));
+  const parse = (xml) => { const o = {}; for (const m of xml.matchAll(/<color name="(\w+)">#FF([0-9A-F]{6})<\/color>/g)) o[m[1]] = '#' + m[2]; return o; };
+  const day = parse(read(`${RES}/values/dt_widget_colors.xml`));
+  const night = parse(read(`${RES}/values-night/dt_widget_colors.xml`));
+  for (const k of Object.keys(light)) {
+    assert.equal(day[`dt_${k}`], light[k], `dt_${k}`);
+    assert.equal(night[`dt_${k}`], dark[k], `night dt_${k}`);
+    assert.equal(day[`dt_l_${k}`], light[k], `dt_l_${k}`);
+    assert.equal(day[`dt_d_${k}`], dark[k], `dt_d_${k}`);
+  }
+  assert.equal(Object.keys(light).length, 10);
+});
+
+test('strings: the neutral state, the gallery name and description and "not concluded yet" exist in all six languages (WG-30)', () => {
+  const dirs = { en: 'values', es: 'values-es', pt: 'values-pt', fr: 'values-fr', de: 'values-de', it: 'values-it' };
+  const { translations } = require('./helpers/translations').load();
+  for (const l of LANGS) {
+    const xml = read(`${RES}/${dirs[l]}/dt_widget_strings.xml`);
+    for (const k of ['dt_widget_gallery_name', 'dt_widget_gallery_desc', 'dt_widget_neutral_title', 'dt_widget_neutral_body', 'dt_widget_busy']) assert.match(xml, new RegExp(`name="${k}"`), `${l} ${k}`);
+    assert.ok(translations[l].widget_busy && translations[l].widget_neutral_body, l);
+  }
+});
+
+test('the manifest: one provider for home and lock screen, the tap receiver private (R7, R12, WG-22, WG-38)', () => {
+  const m = read('modules/dt-widget/android/src/main/AndroidManifest.xml');
+  const provider = m.slice(m.indexOf('DtWidgetProvider') - 40, m.indexOf('</receiver>'));
+  assert.match(provider, /android:exported="true"/);
+  for (const a of ['android.appwidget.action.APPWIDGET_UPDATE', 'android.intent.action.TIMEZONE_CHANGED', 'android.intent.action.TIME_SET']) assert.ok(provider.includes(a), a);
+  assert.match(provider, /android\.appwidget\.provider/);
+  const tap = m.slice(m.indexOf('WidgetActionReceiver') - 40);
+  assert.match(tap, /android:exported="false"/);
+  assert.doesNotMatch(tap.slice(0, tap.indexOf('/>')), /intent-filter/);
+  assert.doesNotMatch(m, /<activity|<service/);
+  const info = read(`${RES}/xml/dt_widget_info.xml`);
+  assert.match(info, /android:widgetCategory="home_screen\|keyguard"/);
+  assert.match(info, /android:targetCellWidth="2"/);
+  assert.match(info, /android:resizeMode="horizontal\|vertical"/);
+});
+
+test('the module: autolinked, the five functions of the contract, one native name for both platforms', () => {
+  const cfg = require('../modules/dt-widget/expo-module.config.json');
+  assert.deepEqual(cfg.android.modules, ['expo.modules.dtwidget.DtWidgetModule']);
+  const kt = read(`${KT}/DtWidgetModule.kt`);
+  assert.match(kt, /Name\("DtWidget"\)/);
+  for (const f of ['writeSnapshot', 'clear', 'setBusy', 'readQueue', 'done']) assert.match(kt, new RegExp(`Function\\("${f}"\\)`), f);
+  assert.match(read('modules/dt-widget/ios/DtWidgetModule.swift'), /Name\("DtWidget"\)/);
+});
+
+test('a tap (R7): queue to disk first, one unique expedited work item with a normal fallback, the headless task by name', () => {
+  const rec = read(`${KT}/WidgetActionReceiver.kt`);
+  assert.ok(rec.indexOf('WidgetStore.enqueue') > 0 && rec.indexOf('WidgetStore.enqueue') < rec.indexOf('WidgetActionWorker.enqueue'), 'queue before work');
+  assert.match(rec, /tapMs \+ BUSY_MS/);
+  assert.match(read('modules/dt-widget/index.js'), /HEADLESS_TASK = 'DoseTraceWidgetAction'/);
+  assert.doesNotMatch(rec, /startActivity|FLAG_ACTIVITY/); // never an activity from the receiver
+  const w = read(`${KT}/WidgetActionWorker.kt`);
+  assert.match(w, /enqueueUniqueWork\(id, ExistingWorkPolicy\.KEEP/);
+  assert.match(w, /setExpedited\(OutOfQuotaPolicy\.RUN_AS_NON_EXPEDITED_WORK_REQUEST\)/);
+  assert.match(w, /TASK_KEY = "DoseTraceWidgetAction"/);
+  assert.match(w, /getForegroundInfo/); // Android 11 and older run an expedited item as a foreground service
+  // The JS timers stop with the task, so the worker holds it until the refresh that shows the result wrote its snapshot.
+  assert.match(w, /WidgetStore\.snapshotWrites == writesBefore/);
+  assert.match(read(`${KT}/WidgetStore.kt`), /snapshotWrites\+\+/);
+  // ...and the JS task itself refreshes the widget after a drain (the debounced timer would stop with the task).
+  assert.match(read('lib/widgetRuntime.js'), /const done = await drainWidgetQueueNow\(\); if \(done && done\.length\) await refreshWidgetNow\(\);/);
+});
+
+test('the PendingIntents are explicit and immutable, with one data URI per widget and action; "open" goes only to our package (R7, WG-34)', () => {
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.doesNotMatch(r, /FLAG_MUTABLE/);
+  assert.equal((r.match(/PendingIntent\.FLAG_IMMUTABLE/g) || []).length, 2);
+  assert.match(r, /Intent\(s\.c, WidgetActionReceiver::class\.java\)/);
+  assert.match(r, /dtwidget:\/\/tap\/\$\{s\.widgetId\}\/\$name/);
+  assert.match(r, /setPackage\(c\.packageName\)/);
+  assert.match(r, /PendingIntent\.getActivity/);
+});
+
+test('the neutral state: unknown version, empty entries, past the horizon, another time zone, redraw on zone and clock change (R10, R12, WG-26)', () => {
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.match(r, /SUPPORTED = 1/);
+  assert.match(r, /horizon <= now/);
+  assert.match(r, /entries\.length\(\) == 0/);
+  assert.match(r, /sameZone/);
+  const p = read(`${KT}/DtWidgetProvider.kt`);
+  for (const a of ['ACTION_TIMEZONE_CHANGED', 'ACTION_TIME_CHANGED', 'ACTION_REDRAW']) assert.ok(p.includes(a), a);
+  assert.match(p, /onAppWidgetOptionsChanged/);
+  const s = read(`${KT}/WidgetStore.kt`);
+  assert.match(s, /fun clear\(c: Context\): Boolean = synchronized\(lock\) \{ prefs\(c\)\.edit\(\)\.clear\(\)\.commit\(\) \}/); // snapshot, queue and flags together
+});
+
+test('the renderer reads only fields of the frozen contract (WG-23) and carries no user-facing literal or colour of its own', () => {
+  const { ALLOW } = require('../lib/widgetSchema');
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  const known = new Set([...Object.keys(ALLOW.view), ...Object.keys(ALLOW.top || {}), ...Object.keys(ALLOW.entry || {}), ...Object.keys(ALLOW.action || {}), ...Object.keys(ALLOW.q || {}), ...Object.keys(ALLOW.row || {}), ...Object.keys(ALLOW.level || {}), ...Object.keys(ALLOW.button || {}), ...Object.keys(ALLOW.lock || {}), ...Object.keys(ALLOW.neutral || {}),
+    'view', 'entries', 'actions', 'lock', 'from', 'url', 'mode', 'q', 'neutral', 'title', 'body', 'tz', 'theme', 'v', 'horizonMs', 'busyText', 'owner', 'secret', 'rowLabel']);
+  const used = [...r.matchAll(/(?:str|optString|optJSONObject|optJSONArray|optInt|optLong|optDouble|optBoolean)\("(\w+)"/g)].map((m) => m[1]);
+  assert.ok(used.length > 40);
+  for (const f of used) assert.ok(known.has(f), `renderer reads "${f}", not in the contract`);
+  for (const f of ['WidgetRenderer.kt', 'WidgetPaint.kt', 'WidgetStore.kt', 'DtWidgetModule.kt', 'DtWidgetProvider.kt', 'WidgetActionReceiver.kt', 'WidgetActionWorker.kt']) {
+    const src = read(`${KT}/${f}`);
+    assert.doesNotMatch(src, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, f);
+    assert.doesNotMatch(src, /Color\.parseColor\("#|0x[Ff][Ff][0-9A-Fa-f]{6}/, `${f}: a hard-coded colour`);
+  }
+  // Text shown comes from the snapshot or the generated resources, never a quoted word of ours.
+  for (const call of r.match(/(?:setTextViewText|rv\.text)\([^;\n]*/g)) assert.doesNotMatch(call.replace(/\b(?:str|optString)\("\w+"\)/g, '').replace(/\?: ""/g, ''), /"[A-Za-z]{3,}/, call);
+});
+
+test('the layouts use only colour resources (both themes) and RemoteViews-safe views (WG-29, WG-31)', () => {
+  const dir = path.join(root, RES, 'layout');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.xml'));
+  assert.deepEqual(files.map((f) => f.replace('.xml', '')).sort(), ['dt_w_done', 'dt_w_level_m', 'dt_w_level_m1', 'dt_w_level_s', 'dt_w_lock', 'dt_w_msg', 'dt_w_next_m', 'dt_w_next_s', 'dt_w_short_m', 'dt_w_short_s', 'dt_w_today_m', 'dt_w_today_s', 'dt_w_vial_m', 'dt_w_vial_s']);
+  const allowed = new Set(['FrameLayout', 'LinearLayout', 'RelativeLayout', 'TextView', 'ImageView', 'ProgressBar', 'Button', 'ImageButton']);
+  const ids = new Set();
+  for (const f of files) {
+    const xml = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.doesNotMatch(xml, /#[0-9A-Fa-f]{3,8}\b/, `${f}: a literal colour`);
+    assert.doesNotMatch(xml, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, f);
+    assert.match(xml, /android:id="@\+id\/root"/);
+    assert.match(xml, /android:id="@\+id\/bg"/);
+    for (const m of xml.matchAll(/<(\w+)[\s>]/g)) assert.ok(allowed.has(m[1]), `${f}: ${m[1]} is not a RemoteViews view`);
+    for (const m of xml.matchAll(/@\+id\/(\w+)/g)) ids.add(m[1]);
+  }
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  for (const m of r.matchAll(/R\.id\.(\w+)/g)) assert.ok(ids.has(m[1]), `R.id.${m[1]} is in no layout`);
+  for (const m of r.matchAll(/R\.layout\.(\w+)/g)) assert.ok(files.includes(m[1] + '.xml'), m[1]);
+});
+
+test('the icons are the approved monoline set, vector, white strokes tinted at run time (WG-31)', () => {
+  const { ICONS } = require('../scripts/widget-android-resources.cjs');
+  assert.deepEqual(Object.keys(ICONS).sort(), ['check', 'curve', 'drop', 'food', 'list', 'lock', 'star', 'syringe', 'vial']);
+  for (const k of Object.keys(ICONS)) assert.match(read(`${RES}/drawable/dt_ic_${k}.xml`), /strokeWidth="70"/);
+});
+
+test('app.json needs nothing more for Android: the module is autolinked and the widget adds no config plugin (WG-38)', () => {
+  const plugins = require('../app.json').expo.plugins.map((p) => (Array.isArray(p) ? p[0] : p));
+  assert.ok(!plugins.some((p) => /widget/i.test(String(p)) && !String(p).includes('apple-targets')));
+});

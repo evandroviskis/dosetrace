@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'io.outcom.dosetrace'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.dtwidget"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // The Concluir / Desfazer taps: one unique expedited work item per tap (same WorkManager version as dt-exact-alarm).
+  implementation 'androidx.work:work-runtime-ktx:2.9.1'
+  // The worker starts the app's headless JS task 'DoseTraceWidgetAction' (version set by the RN Gradle plugin).
+  implementation 'com.facebook.react:react-android'
+}

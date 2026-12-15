@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android widget layout. Colours: the phone's light/dark by default; a forced in-app theme repaints at run time (WidgetRenderer). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_card" android:importantForAccessibility="no" android:tint="@color/dt_raised" android:scaleType="fitXY" />
+  <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="14dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+      <ImageView android:id="@+id/lbl_icon" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/dt_ic_syringe" android:importantForAccessibility="no" android:tint="@color/dt_ink2" />
+      <TextView android:id="@+id/lbl" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:textSize="13sp" android:textColor="@color/dt_ink2" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+    </LinearLayout>
+    <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="30sp" android:textColor="@color/dt_ink" android:fontFamily="sans-serif-light" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="-0.03" android:fontFeatureSettings="tnum" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+      <FrameLayout android:id="@+id/dot0" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot0_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot0_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot1" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot1_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot1_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot2" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot2_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot2_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot3" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot3_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot3_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot4" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot4_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot4_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot5" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot5_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot5_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot6" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot6_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot6_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+      <FrameLayout android:id="@+id/dot7" android:layout_width="9dp" android:layout_height="9dp" android:layout_marginEnd="5dp" android:visibility="gone">
+        <ImageView android:id="@+id/dot7_ok" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:src="@drawable/dt_shape_circle" android:importantForAccessibility="no" android:tint="@color/dt_ok" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/dot7_ring" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_ring" android:importantForAccessibility="no" android:tint="@color/dt_ink" android:scaleType="fitXY" />
+      </FrameLayout>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+      
+    </FrameLayout>
+    <TextView android:id="@+id/next_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:textSize="22sp" android:textColor="@color/dt_ink" android:fontFamily="sans-serif-light" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="-0.03" android:fontFeatureSettings="tnum" />
+    <TextView android:id="@+id/next_detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="12sp" android:textColor="@color/dt_ink2" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+    <TextView android:id="@+id/next_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="11.5sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+    <TextView android:id="@+id/all_done" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="12sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" />
+  </LinearLayout>
+</FrameLayout>
