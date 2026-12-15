@@ -357,3 +357,17 @@ test('once the cause is gone the next drain empties the queue', async () => {
   assert.equal(out[0].result, 'done');
   assert.equal(queue.length, 0);
 });
+
+test('Android: an injectable Concluir link opens Today straight on the site question (take), writing nothing; early or shared only focuses', async () => {
+  const inj = world({ os: 'android' });
+  const b = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), inj);
+  assert.equal(b.result, 'open');
+  assert.equal(b.target.params.params.focusDose.take, true);
+  assert.equal(inj.calls.conclude.length, 0);
+  const early = world({ os: 'android' }); early.setNow(at(10, 0));
+  const e = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), early);
+  assert.notEqual(e.target.params.params.focusDose && e.target.params.params.focusDose.take, true);
+  const shared = world({ os: 'android', sharesSlot: () => true });
+  const s = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), shared);
+  assert.notEqual(s.target.params.params.focusDose && s.target.params.params.focusDose.take, true);
+});
