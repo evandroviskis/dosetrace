@@ -1,0 +1,135 @@
+{
+  "v": 1,
+  "rev": 7,
+  "gen": 2,
+  "builtAt": 1797354000000,
+  "tz": "America/Sao_Paulo",
+  "theme": "system",
+  "lang": "pt",
+  "premium": false,
+  "secret": "3f9c1a7e5b2d4c80",
+  "owner": "a41c9e07d3b25f68",
+  "neutral": {
+    "title": "DoseTrace",
+    "body": "Abra o DoseTrace"
+  },
+  "busyText": "Ainda não concluída. Abra o app.",
+  "discreet": true,
+  "kind": "next",
+  "entries": [
+    {
+      "from": 1797354000000,
+      "lock": {
+        "time": "20:00",
+        "label": "Próxima dose · 20:00"
+      },
+      "actions": {
+        "conclude": {
+          "url": "dosetrace://widget/conclude?pid=c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4&day=2026-12-15&ti=0&slot=1797375600000&o=a41c9e07d3b25f68&s=3f9c1a7e5b2d4c80&g=0",
+          "mode": "open",
+          "q": {
+            "pid": "c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4",
+            "day": "2026-12-15",
+            "ti": 0,
+            "slot": 1797375600000,
+            "undoGen": 0
+          }
+        },
+        "today": {
+          "url": "dosetrace://widget/today",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "next",
+        "state": "ok",
+        "icon": "syringe",
+        "title": "Próxima dose",
+        "time": "20:00",
+        "when": "hoje",
+        "detail": "40 unidades na seringa",
+        "button": {
+          "label": "Concluir",
+          "action": "conclude",
+          "icon": "check"
+        }
+      }
+    },
+    {
+      "from": 1797368400000,
+      "lock": {
+        "time": "20:00",
+        "label": "Próxima dose · 20:00"
+      },
+      "actions": {
+        "conclude": {
+          "url": "dosetrace://widget/conclude?pid=c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4&day=2026-12-15&ti=0&slot=1797375600000&o=a41c9e07d3b25f68&s=3f9c1a7e5b2d4c80&g=0",
+          "mode": "direct",
+          "q": {
+            "pid": "c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4",
+            "day": "2026-12-15",
+            "ti": 0,
+            "slot": 1797375600000,
+            "undoGen": 0
+          }
+        },
+        "today": {
+          "url": "dosetrace://widget/today",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "next",
+        "state": "ok",
+        "icon": "syringe",
+        "title": "Próxima dose",
+        "time": "20:00",
+        "when": "hoje",
+        "detail": "40 unidades na seringa",
+        "button": {
+          "label": "Concluir",
+          "action": "conclude",
+          "icon": "check"
+        }
+      }
+    },
+    {
+      "from": 1797376200000,
+      "lock": {
+        "time": "08:00",
+        "label": "Próxima dose · 08:00"
+      },
+      "actions": {
+        "undo": {
+          "url": "dosetrace://widget/undo?pid=c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4&day=2026-12-15&ti=0&slot=1797375600000&o=a41c9e07d3b25f68&s=3f9c1a7e5b2d4c80&rec=r1",
+          "mode": "direct",
+          "q": {
+            "pid": "c0a8f2d4-1b3e-4c5a-9d6e-7f8091a2b3c4",
+            "day": "2026-12-15",
+            "ti": 0,
+            "slot": 1797375600000,
+            "rec": "r1",
+            "undoGen": 0
+          }
+        },
+        "today": {
+          "url": "dosetrace://widget/today",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "next",
+        "state": "done",
+        "icon": "syringe",
+        "title": "Próxima dose · concluída",
+        "doneText": "Dose concluída às 20:02",
+        "nextText": "Próxima: quarta-feira, 08:00",
+        "undo": {
+          "label": "Desfazer",
+          "action": "undo"
+        }
+      }
+    }
+  ],
+  "horizonMs": 1797958800000
+}

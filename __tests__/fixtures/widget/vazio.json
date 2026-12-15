@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "rev": 7,
+  "gen": 2,
+  "builtAt": 1797354000000,
+  "tz": "America/Sao_Paulo",
+  "theme": "system",
+  "lang": "pt",
+  "premium": false,
+  "secret": "3f9c1a7e5b2d4c80",
+  "owner": "a41c9e07d3b25f68",
+  "neutral": {
+    "title": "DoseTrace",
+    "body": "Abra o DoseTrace"
+  },
+  "busyText": "Ainda não concluída. Abra o app.",
+  "discreet": true,
+  "kind": "next",
+  "horizonMs": 0,
+  "entries": []
+}

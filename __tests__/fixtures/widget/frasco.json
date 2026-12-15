@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "rev": 7,
+  "gen": 2,
+  "builtAt": 1797354000000,
+  "tz": "America/Sao_Paulo",
+  "theme": "system",
+  "lang": "pt",
+  "premium": false,
+  "secret": "3f9c1a7e5b2d4c80",
+  "owner": "a41c9e07d3b25f68",
+  "neutral": {
+    "title": "DoseTrace",
+    "body": "Abra o DoseTrace"
+  },
+  "busyText": "Ainda não concluída. Abra o app.",
+  "discreet": true,
+  "kind": "vial",
+  "entries": [
+    {
+      "from": 1797354000000,
+      "lock": {
+        "time": "20:00",
+        "label": "Próxima dose · 20:00"
+      },
+      "actions": {
+        "vial": {
+          "url": "dosetrace://widget/vial",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "vial",
+        "state": "ok",
+        "icon": "vial",
+        "title": "Frasco 1",
+        "remaining": "6",
+        "remainingCaption": "doses restantes",
+        "bar": 0.4,
+        "days": "acaba em 21 dias"
+      }
+    }
+  ],
+  "horizonMs": 1797958800000
+}

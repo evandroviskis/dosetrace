@@ -1,0 +1,61 @@
+{
+  "v": 1,
+  "rev": 7,
+  "gen": 2,
+  "builtAt": 1797354000000,
+  "tz": "America/Sao_Paulo",
+  "theme": "system",
+  "lang": "pt",
+  "premium": false,
+  "secret": "3f9c1a7e5b2d4c80",
+  "owner": "a41c9e07d3b25f68",
+  "neutral": {
+    "title": "DoseTrace",
+    "body": "Abra o DoseTrace"
+  },
+  "busyText": "Ainda não concluída. Abra o app.",
+  "discreet": true,
+  "kind": "shortcuts",
+  "entries": [
+    {
+      "from": 1797354000000,
+      "lock": {
+        "time": "20:00",
+        "label": "Próxima dose · 20:00"
+      },
+      "actions": {
+        "food": {
+          "url": "dosetrace://widget/food",
+          "mode": "open"
+        },
+        "glucose": {
+          "url": "dosetrace://widget/glucose",
+          "mode": "open"
+        },
+        "today": {
+          "url": "dosetrace://widget/today",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "shortcuts",
+        "state": "ok",
+        "icon": "food",
+        "title": "Atalhos",
+        "buttons": [
+          {
+            "label": "Registrar refeição",
+            "action": "food",
+            "icon": "food"
+          },
+          {
+            "label": "Registrar glicemia",
+            "action": "glucose",
+            "icon": "drop"
+          }
+        ]
+      }
+    }
+  ],
+  "horizonMs": 1797958800000
+}

@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "rev": 7,
+  "gen": 2,
+  "builtAt": 1797354000000,
+  "tz": "America/Sao_Paulo",
+  "theme": "system",
+  "lang": "pt",
+  "premium": false,
+  "secret": "3f9c1a7e5b2d4c80",
+  "owner": "a41c9e07d3b25f68",
+  "neutral": {
+    "title": "DoseTrace",
+    "body": "Abra o DoseTrace"
+  },
+  "busyText": "Ainda não concluída. Abra o app.",
+  "discreet": false,
+  "kind": "today",
+  "entries": [
+    {
+      "from": 1797354000000,
+      "lock": {
+        "time": "20:00",
+        "label": "Próxima dose · 20:00"
+      },
+      "actions": {
+        "today": {
+          "url": "dosetrace://widget/today",
+          "mode": "open"
+        }
+      },
+      "view": {
+        "kind": "today",
+        "state": "ok",
+        "icon": "list",
+        "title": "Doses de hoje",
+        "count": "2 de 3",
+        "dots": [
+          true,
+          true,
+          false
+        ],
+        "rows": [
+          {
+            "time": "08:00",
+            "status": "done",
+            "statusText": "Concluída",
+            "name": "Tirzepatida",
+            "detail": "2,5 mg"
+          },
+          {
+            "time": "12:00",
+            "status": "done",
+            "statusText": "Concluída",
+            "name": "Vitamina D3",
+            "detail": "2.000 UI"
+          },
+          {
+            "time": "20:00",
+            "status": "pending",
+            "statusText": "Pendente",
+            "name": "Cipionato de testosterona",
+            "detail": "40 unidades"
+          }
+        ],
+        "nextTime": "20:00",
+        "nextDetail": "40 unidades",
+        "name": "Cipionato de testosterona"
+      }
+    }
+  ],
+  "horizonMs": 1797958800000
+}

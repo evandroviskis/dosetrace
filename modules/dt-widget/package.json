@@ -1,0 +1,7 @@
+{
+  "name": "dt-widget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DoseTrace local module: the home-screen widget's native side (iPhone WidgetKit extension bridge, Android AppWidgetProvider). Contract: docs/specs/widget-snapshot.md.",
+  "main": "index.js"
+}
