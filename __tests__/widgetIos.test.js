@@ -169,3 +169,20 @@ test('review fix 3 (R12): the zone is checked again when the view renders, not o
   assert.match(views, /SnapshotStore\.effective\(entry\.content\)/);
   assert.doesNotMatch(views, /entry\.content\.entry\?/);
 });
+
+// Found on the iPhone simulator (2026-12-15): the Nivel estimado widget never drew the snapshot's caption, and a
+// discreet Doses de hoje row with long units ("40 unidades") cut the word "Dose" down to "D".
+test('WG-18 the level widget draws the snapshot caption (no corpo, segundo o modelo) in small and in medium', () => {
+  const v = read('targets/widget/Views.swift');
+  const level = v.slice(v.indexOf('struct LevelView'), v.indexOf('// MARK: shortcuts'));
+  const small = level.slice(level.indexOf('var small'), level.indexOf('var medium'));
+  const medium = level.slice(level.indexOf('var medium'));
+  assert.match(small, /view\.caption/, 'small shows the caption');
+  assert.match(medium, /view\.caption/, 'medium shows the caption');
+});
+
+test('WG-36 a discreet Doses de hoje row keeps the word Dose whole next to long units', () => {
+  const v = read('targets/widget/Views.swift');
+  const row = v.slice(v.indexOf('func row(_ r: SnapRow)'), v.indexOf('// MARK: vial'));
+  assert.match(row, /r\.name == nil[^\n]*fixedSize|fixedSize[^\n]*r\.name == nil|\.layoutPriority\(1\)/, 'the unnamed label cannot be squeezed');
+});

@@ -277,7 +277,11 @@ struct TodayView: View {
       }.frame(width: 18, height: 18)
       Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(dim ? pal.ink2 : pal.ink)
       HStack(alignment: .firstTextBaseline, spacing: 6) {
-        if let n = first { Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(dim ? pal.ink2 : pal.ink) }
+        if let n = first {
+          // The unnamed label ("Dose") is short and never squeezed; a long compound name is the one that gives way.
+          Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(dim ? pal.ink2 : pal.ink)
+            .fixedSize(horizontal: r.name == nil, vertical: false).layoutPriority(r.name == nil ? 1 : 0)
+        }
         if (r.name != nil || rowLabel != nil), let d = r.detail { MonoText(text: d, size: 12, color: pal.ink2).lineLimit(1).fixedSize() }
       }
       Spacer(minLength: 0)
@@ -419,6 +423,7 @@ struct LevelView: View {
         Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
       }.padding(.top, 8)
       if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).padding(.top, 2) }
+      if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 10)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 1) }
       Spacer(minLength: 2)
       chip
       Text(view.footnoteShort ?? view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
@@ -433,6 +438,20 @@ struct LevelView: View {
         Spacer()
         chip
       }
+      if levels.count == 1, let l = levels.first {
+        // One level: the curve wide on the left, the value and its caption on the right, as drawn.
+        HStack(alignment: .center, spacing: 12) {
+          Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised).frame(height: 54)
+          VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+              Circle().fill(color(l)).frame(width: 9, height: 9)
+              Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 11)).foregroundColor(pal.ink2).lineLimit(2).minimumScaleFactor(0.8) }
+            if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(2) }
+          }.frame(width: 128, alignment: .leading)
+        }.padding(.top, 6)
+      } else {
       VStack(spacing: 0) {
         ForEach(Array(levels.enumerated()), id: \.offset) { i, l in
           if i > 0 { Rectangle().fill(pal.line).frame(height: 1) }
@@ -446,6 +465,7 @@ struct LevelView: View {
           }.frame(height: levels.count == 1 ? 40 : 27)
         }
       }.padding(.top, 6)
+      }
       Spacer(minLength: 0)
       HStack {
         // The drawing keeps this note on ONE line: the short form when the rows are many, the full one with a single row.
