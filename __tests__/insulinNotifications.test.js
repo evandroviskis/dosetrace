@@ -72,8 +72,8 @@ test('DI-23a: the local reminder uses the insulin text and category; the categor
 
 test('DI-23a: the notification Taken never records an insulin dose (a banner from before, or a server one)', () => {
   const src = read('lib/notificationActions.js');
-  const fn = src.slice(src.indexOf('async function markTaken(r) {'), src.indexOf('recordDoseTaken(', src.indexOf('async function markTaken(r) {')));
-  assert.match(fn, /if \(isInsulinProtocol\(protocol\)\) return; \/\/ DI-23a/);
+  const fn = src.slice(src.indexOf('export async function concludeSlot('), src.indexOf('recordDoseTaken(', src.indexOf('export async function concludeSlot(')));
+  assert.match(fn, /if \(isInsulinProtocol\(protocol\)\) return 'insulin'; \/\/ DI-23a/);
 });
 
 test('DI-23: the server sender reads is_insulin when the cloud has it, and uses the same insulin text', () => {

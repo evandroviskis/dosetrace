@@ -94,13 +94,13 @@ test('FX-7: the notification action marks taken through recordDoseTaken (behavio
     updateVial: () => { throw new Error('no own write path'); },
     localISO: require('../lib/localDate').localISO,
   };
-  const markTaken = loadFn('lib/notificationActions.js', 'async function markTaken(', 'markTaken', deps);
-  await markTaken({ id: 'dose-2-x', data: { protocolId: 2 } });
+  const markTaken = loadFn('lib/notificationActions.js', 'export async function concludeSlot(', 'concludeSlot', deps);
+  await markTaken({ id: 'dose-2-x', data: { protocolId: 2 } }); // concludeSlot: the notification's Mark taken goes through it
   assert.equal(calls.filter((c) => c[0] === 'record').length, 1, 'one shared write');
   assert.ok(calls.some((c) => c[0] === 'changed'));
   calls.length = 0;
   deps.recordDoseTaken = (id, o) => { calls.push(['record', id, o]); return { logId: null, alreadyLogged: true }; };
-  const refused = loadFn('lib/notificationActions.js', 'async function markTaken(', 'markTaken', deps);
+  const refused = loadFn('lib/notificationActions.js', 'export async function concludeSlot(', 'concludeSlot', deps);
   await refused({ id: 'dose-2-x', data: { protocolId: 2 } });
   assert.deepEqual(calls.map((c) => c[0]), ['record', 'nothing'], 'a refused tap says so and stops');
 });
@@ -184,9 +184,9 @@ test('A-40: a snoozed dose tapped after midnight inside slot + 12 h logs to yest
   assert.deepEqual(orig, { dayKey: '2026-09-27', slotMs }, 'an un-snoozed banner from yesterday: that slot (unchanged)');
 });
 
-test('A-40: notificationActions.markTaken routes through notificationTakeTarget', () => {
+test('A-40: notificationActions.concludeSlot (the shared body of markTaken) routes through notificationTakeTarget', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'notificationActions.js'), 'utf8');
-  const i = src.indexOf('async function markTaken(');
+  const i = src.indexOf('async function concludeSlot(');
   assert.match(src.slice(i, src.indexOf('\nasync function ', i + 10)), /notificationTakeTarget\(/);
 });
 

@@ -155,7 +155,7 @@ test('FX-27: injectable reminders use their own categories whose Taken button op
 });
 
 test('FX-27: the notification handler writes nothing for an injectable — it keeps the question for the app', () => {
-  const body = fnBody(read('lib', 'notificationActions.js'), 'async function markTaken(');
+  const body = fnBody(read('lib', 'notificationActions.js'), 'async function concludeSlot(');
   const ask = body.indexOf('needsSiteQuestion(');
   const write = body.indexOf('recordDoseTaken(');
   assert.ok(ask > 0 && write > 0 && ask < write, 'the type is checked before any write');
