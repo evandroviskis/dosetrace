@@ -277,3 +277,13 @@ test('paused, ended or deleted protocols never reach the widget', () => {
   const dead = [base({ active: 0 }), base({ deleted_at: '2026-12-01' }), base({ ended_at: '2026-12-01' })];
   assert.equal(first(mk({ protocols: dead })).state, 'empty');
 });
+
+test('a protocol made offline has no cloud id yet: its button only opens Today (never a link the app could not resolve)', () => {
+  const offline = base({ remote_id: null, client_id: null });
+  const e = mk({ protocols: [offline], now: at(15, 19, 30) }).entries[0]; // inside the 2 h window, so only the missing id keeps it from a direct button
+  assert.equal(e.view.button.action, 'today');
+  assert.equal(e.actions.conclude, undefined);
+  assert.deepEqual(validateSnapshot(mk({ protocols: [offline], now: at(15, 19, 30) })), []);
+  const withId = mk({ protocols: [base({ remote_id: null, client_id: 'client-9' })], now: at(15, 19, 30) }).entries[0];
+  assert.equal(withId.view.button.action, 'conclude', 'a client id is enough');
+});
