@@ -115,6 +115,18 @@ test('WG-12 / S-25 an insulin or an injectable only opens the app (its dose shee
   assert.equal(inj.calls.conclude.length + ins.calls.conclude.length, 0);
 });
 
+test('WG-11 an injectable Concluir asks the site question (take focus); an early or shared one only focuses Today', async () => {
+  const inj = world();
+  const b = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), inj);
+  const f = b.target.params.params.focusDose;
+  assert.equal(f.take, true, 'the app opens straight on the where-was-it-injected question');
+  assert.equal(inj.calls.conclude.length, 0);
+  const early = world(); early.setNow(at(10, 0));
+  const e = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), early);
+  assert.equal(e.result, 'open');
+  assert.notEqual(e.target.params.params.focusDose && e.target.params.params.focusDose.take, true, 'an early dose only opens Today');
+});
+
 test('WG-41 two protocols at the same time: opens Today, writes nothing', async () => {
   const w = world({ sharesSlot: () => true });
   assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'open');
