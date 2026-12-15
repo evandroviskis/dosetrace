@@ -60,6 +60,7 @@ import FoodChatScreen from './screens/FoodChatScreen';
 import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
 import { launchedInBackground, watchForeground, holdUrls, urlsToHandle } from './lib/foregroundGate';
+import { clearWidgetDataNow } from './lib/widgetBridge';
 import { initNotifications, flushPushForget, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
 import { getRealityStart, runRealityMigration, clearRealityDeviceFlags } from './lib/realityCheck';
 import { notifTapTarget, responseKey } from './lib/notificationPlan';
@@ -789,6 +790,7 @@ function AppMain() {
     // A cold start still holding a deleted account's session signs it out locally.
     signOutLocally: async () => { setStrictRemoval(true); try { const r = await completeLocalSignOut(supabase.auth); consumeIntentionalSignOut(); return r; } finally { setStrictRemoval(false); } },
     clearLocalDatabase,
+    clearWidgetData: clearWidgetDataNow, // the widget goes neutral first (WG-26)
     cancelAllNotifications,
     dismissAllNotifications,
     logOutPurchases,
@@ -819,6 +821,7 @@ function AppMain() {
     clearLocalDatabase,
     removeRcStart: () => AsyncStorage.removeItem(RC_START_KEY),
     clearRealityDeviceFlags, // S-03 per-device flags
+    clearWidgetData: clearWidgetDataNow, // WG-26: the previous account's widget is wiped first
     cancelAllNotifications, // the prior user's dose reminders never fire for the new one
     dismissAllNotifications, // Gate B 5: nor do the ones already delivered stay on the lock screen
     clearAllDrafts, // S-26 BK-14: typed-but-unsaved text stays with its account

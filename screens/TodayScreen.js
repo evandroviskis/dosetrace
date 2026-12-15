@@ -255,6 +255,12 @@ export default function TodayScreen() {
     setInsulinSheet({ preselect: f.protocolId != null ? f.protocolId : null });
     navigation.setParams({ insulinSheet: undefined });
   }, [route.params?.insulinSheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Widget (WG-21): the glucose shortcut opens the same glucose sheet as the diary button.
+  useEffect(() => {
+    if (!route.params?.glucoseSheet) return;
+    setGlucoseOpen(true);
+    navigation.setParams({ glucoseSheet: undefined });
+  }, [route.params?.glucoseSheet]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const f = route.params?.focusDose;
     if (!f) return;
