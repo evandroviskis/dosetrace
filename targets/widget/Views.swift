@@ -1,0 +1,511 @@
+import SwiftUI
+import WidgetKit
+
+// The DoseTrace widget views: ONE widget, four families (systemSmall, systemMedium, accessoryInline,
+// accessoryRectangular); the view switches on the family and on the snapshot's kind (next, today, vial, level,
+// shortcuts). Layout, sizes and colours follow docs/design/widget-dosetrace.html (iPhone, sections 1 to 7).
+// Taps: systemSmall can only have one target (widgetURL); systemMedium uses Link for the buttons (iOS 16.4 has no
+// widget buttons without an AppIntent, and the plan decided on none, R10).
+
+struct DoseEntry: TimelineEntry {
+  let date: Date
+  let content: WidgetContent
+}
+
+struct DoseWidgetView: View {
+  let entry: DoseEntry
+  @Environment(\.widgetFamily) var family
+  @Environment(\.colorScheme) var systemScheme
+
+  var body: some View {
+    let (pal, scheme) = Palette.resolve(theme: entry.content.theme, system: systemScheme)
+    switch family {
+    case .accessoryInline: LockInline(content: entry.content)
+    case .accessoryRectangular: LockRectangular(content: entry.content)
+    default:
+      Group {
+        if let view = entry.content.entry?.view {
+          switch entry.content.kind {
+          case "today": TodayView(view: view, pal: pal, family: family)
+          case "vial": VialView(view: view, pal: pal, family: family)
+          case "level": LevelView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
+          case "shortcuts": ShortcutsView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
+          default: NextView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
+          }
+        } else {
+          NeutralView(title: entry.content.neutralTitle, body: entry.content.neutralBody, pal: pal)
+        }
+      }
+      .environment(\.colorScheme, scheme)
+      .foregroundColor(pal.ink)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .widgetBackground(pal.raised)
+      .widgetURL(Self.tapURL(entry.content))
+    }
+  }
+
+  // The body tap (WG-34): Today (the vial screen for Frasco), the Premium offer for the invitation, the food log for
+  // Atalhos on the small size, and the app when the widget is neutral.
+  static func tapURL(_ c: WidgetContent) -> URL? {
+    let a = c.entry?.actions
+    func u(_ n: String) -> String? { a?[n]?.url }
+    var s: String?
+    switch c.kind {
+    case "vial": s = u("vial")
+    case "shortcuts": s = u("food")
+    case "level": s = c.entry?.view?.state == "premium" ? u("premium") : u("today")
+    default: s = u("today")
+    }
+    return URL(string: s ?? "dosetrace://widget/today")
+  }
+}
+
+extension View {
+  // iOS 17 needs containerBackground; 16.4 keeps a plain background.
+  @ViewBuilder func widgetBackground(_ color: Color) -> some View {
+    if #available(iOS 17.0, *) {
+      self.containerBackground(color, for: .widget)
+    } else {
+      self.padding(14).background(color)
+    }
+  }
+}
+
+// MARK: pieces
+
+struct LabelRow: View {
+  let icon: String
+  let text: String
+  let pal: Palette
+  var body: some View {
+    HStack(spacing: 6) {
+      Icon(name: icon, size: 15)
+      Text(text).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+    }
+    .foregroundColor(pal.ink2)
+  }
+}
+
+struct MonoText: View {
+  let text: String
+  var size: CGFloat = 12
+  let color: Color
+  var body: some View {
+    Text(text).font(.system(size: size, weight: .medium, design: .monospaced)).foregroundColor(color)
+  }
+}
+
+struct PillLink: View {
+  let label: String
+  let icon: String?
+  let url: String?
+  let pal: Palette
+  var ghost = false
+  var height: CGFloat = 34
+  var body: some View {
+    let content = HStack(spacing: 6) {
+      if let icon = icon { Icon(name: icon, size: 15) }
+      Text(label).font(.system(size: ghost ? 13 : 14, weight: ghost ? .semibold : .bold)).lineLimit(1).minimumScaleFactor(0.7)
+    }
+    .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+    .foregroundColor(ghost ? pal.ink : pal.onInk)
+    .background(Capsule().fill(ghost ? pal.well : pal.ink))
+    if let url = url, let u = URL(string: url) { Link(destination: u) { content } } else { content }
+  }
+}
+
+func actionURL(_ actions: [String: SnapAction]?, _ name: String?) -> String? {
+  guard let name = name else { return nil }
+  return actions?[name]?.url
+}
+
+// A title with one sentence under it: the empty and neutral states.
+struct MessageView: View {
+  let icon: String
+  let title: String
+  let text: String
+  let pal: Palette
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      LabelRow(icon: icon, text: title, pal: pal)
+      Spacer()
+      Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(3).minimumScaleFactor(0.8)
+    }
+  }
+}
+
+struct NeutralView: View {
+  let title: String
+  let body_: String
+  let pal: Palette
+  init(title: String, body: String, pal: Palette) { self.title = title; self.body_ = body; self.pal = pal }
+  var body: some View { MessageView(icon: "drop", title: title, text: body_, pal: pal) }
+}
+
+// MARK: next dose
+
+struct NextView: View {
+  let view: SnapView
+  let pal: Palette
+  let family: WidgetFamily
+  let actions: [String: SnapAction]?
+  var small: Bool { family == .systemSmall }
+
+  var body: some View {
+    if view.state == "done" { done } else if view.state == "empty" || view.time == nil {
+      MessageView(icon: view.icon ?? "syringe", title: view.title ?? "", text: view.body ?? "", pal: pal)
+    } else { ok }
+  }
+
+  var ok: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "syringe", text: view.title ?? "", pal: pal)
+      if small {
+        Text(view.time ?? "").font(.system(size: 40, weight: .light)).monospacedDigit().padding(.top, 8).minimumScaleFactor(0.7).lineLimit(1)
+        Spacer(minLength: 4)
+        VStack(alignment: .leading, spacing: 3) {
+          if let n = view.name {
+            Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+            MonoText(text: view.volume ?? view.detail ?? "", color: pal.ink2)
+          } else {
+            MonoText(text: view.detail ?? "", color: pal.ink2)
+          }
+        }
+      } else {
+        HStack(alignment: .center, spacing: 14) {
+          Text(view.time ?? "").font(.system(size: 44, weight: .light)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+          VStack(alignment: .leading, spacing: 3) {
+            if let n = view.name {
+              Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
+              MonoText(text: view.volume ?? "", color: pal.ink2)
+            } else {
+              if let w = view.when { Text(w).font(.system(size: 13)).foregroundColor(pal.ink2) }
+              MonoText(text: view.detail ?? "", color: pal.ink2)
+            }
+          }
+          Spacer(minLength: 0)
+        }.frame(maxHeight: .infinity)
+        if let b = view.button { PillLink(label: b.label ?? "", icon: b.icon, url: actionURL(actions, b.action), pal: pal) }
+      }
+    }
+  }
+
+  var done: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "syringe", text: view.title ?? "", pal: pal)
+      HStack(spacing: 12) {
+        ZStack { Circle().fill(pal.ok); Icon(name: "check", size: small ? 18 : 24).foregroundColor(pal.raised) }
+          .frame(width: small ? 30 : 44, height: small ? 30 : 44)
+        VStack(alignment: .leading, spacing: 3) {
+          Text(view.doneText ?? "").font(.system(size: small ? 13 : 16, weight: .semibold)).lineLimit(3).minimumScaleFactor(0.8)
+          if !small { MonoText(text: view.nextText ?? "", color: pal.ink2) }
+        }
+        Spacer(minLength: 0)
+      }.frame(maxHeight: .infinity)
+      if !small, let u = view.undo { PillLink(label: u.label ?? "", icon: nil, url: actionURL(actions, u.action), pal: pal, ghost: true, height: 30) }
+    }
+  }
+}
+
+// MARK: today's doses
+
+struct TodayView: View {
+  let view: SnapView
+  let pal: Palette
+  let family: WidgetFamily
+
+  var body: some View {
+    if view.state == "empty" || (view.rows ?? []).isEmpty {
+      MessageView(icon: view.icon ?? "list", title: view.title ?? "", text: view.body ?? "", pal: pal)
+    } else if family == .systemSmall { small } else { medium }
+  }
+
+  var small: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack {
+        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal)
+        Spacer(minLength: 4)
+        MonoText(text: view.count ?? "", color: pal.ink2)
+      }
+      HStack(spacing: 6) {
+        ForEach(Array((view.dots ?? []).prefix(8).enumerated()), id: \.offset) { _, done in
+          Circle().fill(done ? pal.ok : Color.clear).overlay(Circle().stroke(done ? pal.ok : pal.ink, lineWidth: 1.8)).frame(width: 14, height: 14)
+        }
+      }.padding(.top, 10)
+      Spacer(minLength: 4)
+      if let t = view.nextTime {
+        Text(t).font(.system(size: 34, weight: .light)).monospacedDigit().lineLimit(1)
+        MonoText(text: view.nextDetail ?? "", color: pal.ink2)
+      }
+    }
+  }
+
+  var medium: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack {
+        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal)
+        Spacer()
+        MonoText(text: view.count ?? "", color: pal.ink2)
+      }
+      VStack(spacing: 0) {
+        ForEach(Array((view.rows ?? []).prefix(3).enumerated()), id: \.offset) { i, r in
+          if i > 0 { Rectangle().fill(pal.line).frame(height: 1) }
+          row(r).frame(height: 31)
+        }
+      }.padding(.top, 8)
+      if let m = view.more, !m.isEmpty {
+        HStack { Spacer(); MonoText(text: m, color: pal.ink2) }.padding(.top, 2)
+      }
+      Spacer(minLength: 0)
+    }
+  }
+
+  func row(_ r: SnapRow) -> some View {
+    let done = r.status == "done"
+    return HStack(spacing: 10) {
+      ZStack {
+        Circle().fill(done ? pal.ok : Color.clear)
+        if done { Icon(name: "check", size: 11).foregroundColor(pal.raised) } else { Circle().stroke(pal.ink, lineWidth: 1.8) }
+      }.frame(width: 18, height: 18)
+      Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(done ? pal.ink2 : pal.ink)
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        if let n = r.name { Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(done ? pal.ink2 : pal.ink) }
+        if let d = r.detail { MonoText(text: d, size: 12, color: pal.ink2).lineLimit(1).fixedSize() }
+      }
+      Spacer(minLength: 0)
+      Text(r.statusText ?? "").font(.system(size: 12, weight: done ? .regular : .semibold)).foregroundColor(done ? pal.ink2 : pal.ink).lineLimit(1).minimumScaleFactor(0.7)
+    }
+  }
+}
+
+// MARK: vial
+
+struct VialView: View {
+  let view: SnapView
+  let pal: Palette
+  let family: WidgetFamily
+
+  var body: some View {
+    if view.state == "empty" || view.remaining == nil {
+      MessageView(icon: view.icon ?? "vial", title: view.title ?? "", text: view.body ?? "", pal: pal)
+    } else if family == .systemSmall { small } else { medium }
+  }
+
+  func bar(_ v: Double) -> some View {
+    GeometryReader { g in
+      ZStack(alignment: .leading) {
+        Capsule().fill(pal.well)
+        Capsule().fill(pal.ink).frame(width: max(6, g.size.width * CGFloat(min(1, max(0, v)))))
+      }
+    }.frame(height: 6)
+  }
+
+  var small: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "vial", text: view.title ?? "", pal: pal)
+      Text(view.remaining ?? "").font(.system(size: 42, weight: .light)).monospacedDigit().padding(.top, 8).lineLimit(1)
+      Text(view.remainingCaption ?? "").font(.system(size: 12, design: .monospaced)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
+      Spacer(minLength: 4)
+      bar(view.bar ?? 0)
+      MonoText(text: view.days ?? "", color: pal.ink).padding(.top, 7).lineLimit(1).minimumScaleFactor(0.7)
+      if let n = view.name { Text(n).font(.system(size: 11)).foregroundColor(pal.ink2).lineLimit(1).padding(.top, 2) }
+    }
+  }
+
+  var medium: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "vial", text: view.title ?? "", pal: pal)
+      HStack(alignment: .center, spacing: 18) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(view.remaining ?? "").font(.system(size: 44, weight: .light)).monospacedDigit().lineLimit(1)
+          Text(view.remainingCaption ?? "").font(.system(size: 12, design: .monospaced)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        VStack(alignment: .leading, spacing: 7) {
+          bar(view.bar ?? 0)
+          MonoText(text: view.days ?? "", color: pal.ink).lineLimit(1).minimumScaleFactor(0.7)
+          if let n = view.name { Text(n).font(.system(size: 12, weight: .semibold)).foregroundColor(pal.ink2).lineLimit(1) }
+        }
+      }.frame(maxHeight: .infinity)
+    }
+  }
+}
+
+// MARK: estimated level (Premium)
+
+struct Sparkline: View {
+  let curve: [Double]
+  let nowX: Double
+  let color: Color
+  let ink: Color
+  let raised: Color
+
+  var body: some View {
+    GeometryReader { g in
+      let w = g.size.width, h = g.size.height
+      let lo = curve.min() ?? 0, hi = curve.max() ?? 1
+      let span = max(hi - lo, 0.0001)
+      let count = max(curve.count - 1, 1)
+      let pts: [CGPoint] = curve.enumerated().map { i, v in
+        CGPoint(x: w * CGFloat(Double(i) / Double(count)), y: h - 3 - (h - 6) * CGFloat((v - lo) / span))
+      }
+      let nowIdx = min(max(Int((nowX * Double(count)).rounded()), 0), max(pts.count - 1, 0))
+      if pts.count > 1 {
+        ZStack {
+          Path { p in p.move(to: pts[0]); for q in pts[0...nowIdx] { p.addLine(to: q) } }
+            .stroke(color, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+          if nowIdx < pts.count - 1 {
+            Path { p in p.move(to: pts[nowIdx]); for q in pts[nowIdx...] { p.addLine(to: q) } }
+              .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
+          }
+          Rectangle().fill(ink).frame(width: 1.2, height: h).position(x: pts[nowIdx].x, y: h / 2)
+          Circle().fill(color).overlay(Circle().stroke(raised, lineWidth: 1.6)).frame(width: 8, height: 8).position(pts[nowIdx])
+        }
+      }
+    }
+  }
+}
+
+struct LevelView: View {
+  let view: SnapView
+  let pal: Palette
+  let family: WidgetFamily
+  let actions: [String: SnapAction]?
+
+  var body: some View {
+    if view.state == "premium" { premium }
+    else if (view.levels ?? []).isEmpty { MessageView(icon: view.icon ?? "curve", title: view.title ?? "", text: view.body ?? "", pal: pal) }
+    else if family == .systemSmall { small } else { medium }
+  }
+
+  var chip: some View {
+    Text((view.chip ?? "").uppercased()).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).lineLimit(1)
+      .padding(.horizontal, 6).padding(.vertical, 4)
+      .background(RoundedRectangle(cornerRadius: 8).fill(pal.well))
+      .overlay(RoundedRectangle(cornerRadius: 8).stroke(pal.line, lineWidth: 1))
+  }
+
+  // WG-19: the invitation only: no curve, no number, no compound.
+  var premium: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "star", text: view.title ?? "", pal: pal)
+      Spacer(minLength: 4)
+      Text(view.body ?? "").font(.system(size: 15, weight: .semibold)).lineLimit(3).minimumScaleFactor(0.8)
+      if family != .systemSmall, let b = view.button {
+        PillLink(label: b.label ?? "", icon: b.icon, url: actionURL(actions, b.action), pal: pal).padding(.top, 10)
+      } else if let b = view.button {
+        Text(b.label ?? "").font(.system(size: 13, weight: .bold)).foregroundColor(pal.attention).padding(.top, 6)
+      }
+    }
+  }
+
+  func color(_ l: SnapLevel) -> Color { Color.fromHex(l.color, fallback: pal.data) }
+
+  var small: some View {
+    let l = view.levels![0]
+    return VStack(alignment: .leading, spacing: 0) {
+      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal)
+      Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
+        .frame(height: 34).padding(.top, 8)
+      HStack(spacing: 6) {
+        Circle().fill(color(l)).frame(width: 9, height: 9)
+        Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
+      }.padding(.top, 8)
+      if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).padding(.top, 2) }
+      Spacer(minLength: 2)
+      chip
+      Text(view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 2)
+    }
+  }
+
+  var medium: some View {
+    let levels = Array((view.levels ?? []).prefix(3))
+    return VStack(alignment: .leading, spacing: 0) {
+      HStack {
+        LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal)
+        Spacer()
+        chip
+      }
+      VStack(spacing: 0) {
+        ForEach(Array(levels.enumerated()), id: \.offset) { i, l in
+          if i > 0 { Rectangle().fill(pal.line).frame(height: 1) }
+          HStack(spacing: 8) {
+            Circle().fill(color(l)).frame(width: 9, height: 9)
+            if let n = l.name { Text(n).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7) }
+            Spacer(minLength: 4)
+            Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 13, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
+            Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
+              .frame(width: 64, height: 22)
+          }.frame(height: levels.count == 1 ? 40 : 27)
+        }
+      }.padding(.top, 6)
+      Spacer(minLength: 0)
+      HStack {
+        Text(view.footnote ?? "").font(.system(size: 10.5)).foregroundColor(pal.ink3).lineLimit(2).minimumScaleFactor(0.7)
+        Spacer(minLength: 6)
+        if let m = view.more, !m.isEmpty { MonoText(text: m, size: 11, color: pal.ink2).lineLimit(1) }
+      }
+    }
+  }
+}
+
+// MARK: shortcuts
+
+struct ShortcutsView: View {
+  let view: SnapView
+  let pal: Palette
+  let family: WidgetFamily
+  let actions: [String: SnapAction]?
+
+  @ViewBuilder func tile(_ b: SnapButton) -> some View {
+    let content = VStack(spacing: 8) {
+      Icon(name: b.icon ?? "food", size: 26)
+      Text(b.label ?? "").font(.system(size: 13, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+    }
+    .foregroundColor(pal.ink)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(RoundedRectangle(cornerRadius: 16).fill(pal.well))
+    if family != .systemSmall, let u = actionURL(actions, b.action), let url = URL(string: u) {
+      Link(destination: url) { content }
+    } else {
+      content
+    }
+  }
+
+  var body: some View {
+    let buttons = view.buttons ?? []
+    if family == .systemSmall {
+      // One tap target on the small size (widgetURL): the food log. The glucose tile is on the medium size.
+      if let first = buttons.first { tile(first) }
+    } else {
+      HStack(spacing: 10) { ForEach(Array(buttons.enumerated()), id: \.offset) { _, b in tile(b) } }
+    }
+  }
+}
+
+// MARK: lock screen (time only, WG-22)
+
+struct LockInline: View {
+  let content: WidgetContent
+  var body: some View {
+    if let l = content.entry?.lock, let label = l.label ?? l.time {
+      Label { Text(label) } icon: { Icon(name: "syringe", size: 14) }
+    } else {
+      Text(content.neutralTitle)
+    }
+  }
+}
+
+struct LockRectangular: View {
+  let content: WidgetContent
+  var body: some View {
+    if let l = content.entry?.lock, let time = l.time {
+      let head = (l.label ?? "").replacingOccurrences(of: " · \(time)", with: "")
+      VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: 4) { Icon(name: "syringe", size: 13); Text(head).font(.system(size: 12, weight: .semibold)).lineLimit(1) }
+        Text(time).font(.system(size: 30, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+      }.frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      Text(content.neutralTitle).font(.system(size: 14, weight: .semibold))
+    }
+  }
+}
