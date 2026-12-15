@@ -228,3 +228,16 @@ test('Doses de hoje rows keep the drawing height (30dp) whatever the widget heig
     assert.doesNotMatch(tag, /layout_weight/, `row${i}`);
   }
 });
+
+test('Doses de hoje, discreet row as drawn: the word "Dose" (rowLabel) first, the units small beside it (drawing: Dose + 40 unidades)', () => {
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.match(r, /name \?: label \?: detail/);
+  assert.match(r, /if \(\(name != null \|\| label != null\) && detail != null\)/);
+});
+
+test('the pending / skipped mark is a ring, not a disc: the ring is a stroked vector (a tinted stroke-only shape painted a full disc on the phone)', () => {
+  const x = read(`${RES}/drawable/dt_shape_ring.xml`);
+  assert.match(x, /<vector/);
+  assert.match(x, /android:strokeColor="#FFFFFFFF"/);
+  assert.match(x, /android:fillColor="#00000000"/);
+});

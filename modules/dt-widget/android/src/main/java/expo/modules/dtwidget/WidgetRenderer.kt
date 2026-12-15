@@ -342,9 +342,9 @@ internal object WidgetRenderer {
         rv.setTextViewText(if (pending) ROW_TIME[i] else ROW_TIME_D[i], r.str("time") ?: "")
         val name = r.str("name")
         val detail = r.str("detail")
-        // Named: the compound and its dose beside it. Discreet: the dose alone, or "Dose" when it has none (WG-5).
-        rv.setTextViewText(if (pending) ROW_NAME[i] else ROW_NAME_D[i], name ?: detail ?: label ?: "")
-        if (name != null && detail != null) { rv.setTextViewText(ROW_DETAIL[i], detail); rv.show(ROW_DETAIL[i], true) } else rv.show(ROW_DETAIL[i], false)
+        // Named: the compound and its dose beside it. Discreet: the word "Dose" and the dose beside it, as drawn (WG-5).
+        rv.setTextViewText(if (pending) ROW_NAME[i] else ROW_NAME_D[i], name ?: label ?: detail ?: "")
+        if ((name != null || label != null) && detail != null) { rv.setTextViewText(ROW_DETAIL[i], detail); rv.show(ROW_DETAIL[i], true) } else rv.show(ROW_DETAIL[i], false)
         rv.setTextViewText(if (pending) ROW_STATUS_B[i] else ROW_STATUS[i], r.str("statusText") ?: "")
       }
       val hidden = rows.length() - n
