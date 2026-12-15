@@ -99,3 +99,42 @@ test('the extension reads exactly the fields of the frozen contract (nothing out
   for (const f of fields) assert.ok(f in ALLOW.view, `SnapView.${f} is not in the contract`);
   for (const f of ['kind', 'state', 'icon', 'title', 'body', 'time', 'button', 'undo', 'rows', 'levels', 'buttons']) assert.ok(fields.includes(f), f);
 });
+
+// ---- drawing match (docs/design/widget-dosetrace.html), same fixes as Android (7a2c3700, 24d86318, bcc270b0) -----------
+
+test('Doses de hoje rows: a skipped row has a muted ring and a dimmed row with a regular status; a pending status is bold; row height is fixed', () => {
+  const views = read('targets/widget/Views.swift');
+  const todayRow = views.slice(views.indexOf('func row(_ r: SnapRow)'), views.indexOf('// MARK: vial'));
+  assert.match(todayRow, /skipped\s*=\s*r\.status == "skipped"/);
+  assert.match(todayRow, /pending\s*=\s*!done && !skipped/);
+  assert.match(todayRow, /pal\.ink3/, 'the skipped mark is muted');
+  assert.match(todayRow, /dim\s*=\s*!pending/);
+  assert.match(todayRow, /weight:\s*pending \? \.semibold : \.regular/, 'only a pending status is bold');
+  assert.match(views, /row\(r\)\.frame\(height: 31\)/);
+});
+
+test('discreet Doses de hoje rows read the word Dose (rowLabel) plus the units, as drawn (WG-5)', () => {
+  const views = read('targets/widget/Views.swift');
+  const swift = read('targets/widget/Snapshot.swift');
+  assert.match(swift, /var rowLabel: String\?/);
+  assert.match(views, /r\.name \?\? rowLabel \?\? r\.detail/);
+  assert.match(views, /\(r\.name != nil \|\| rowLabel != nil\)/);
+});
+
+test('Nivel estimado keeps its footnote on one line: the short text of the drawing on the small size and with many rows', () => {
+  const swift = read('targets/widget/Snapshot.swift');
+  assert.match(swift, /var footnoteShort: String\?/);
+  const views = read('targets/widget/Views.swift');
+  const level = views.slice(views.indexOf('struct LevelView'), views.indexOf('// MARK: shortcuts'));
+  assert.match(level, /footnoteShort/);
+  assert.doesNotMatch(level, /footnote[^\n]*lineLimit\(2\)/);
+});
+
+test('the lock screen caption comes from the snapshot (lock.title), never cut at a separator', () => {
+  const swift = read('targets/widget/Snapshot.swift');
+  assert.match(swift, /struct SnapLock: Decodable \{[^}]*var title: String\?/);
+  const views = read('targets/widget/Views.swift');
+  const lock = views.slice(views.indexOf('struct LockRectangular'));
+  assert.match(lock, /l\.title/);
+  assert.doesNotMatch(lock, /replacingOccurrences/);
+});

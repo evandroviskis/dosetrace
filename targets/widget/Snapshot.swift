@@ -26,7 +26,7 @@ struct SnapEntry: Decodable {
   var actions: [String: SnapAction]?
 }
 
-struct SnapLock: Decodable { var time: String?; var label: String? }
+struct SnapLock: Decodable { var time: String?; var label: String?; var title: String? }
 struct SnapAction: Decodable { var url: String?; var mode: String? }
 struct SnapButton: Decodable { var label: String?; var action: String?; var icon: String? }
 
@@ -67,6 +67,7 @@ struct SnapView: Decodable {
   var count: String?
   var rows: [SnapRow]?
   var more: String?
+  var rowLabel: String?
   var dots: [Bool]?
   var nextTime: String?
   var nextDetail: String?
@@ -80,6 +81,7 @@ struct SnapView: Decodable {
   var levels: [SnapLevel]?
   var caption: String?
   var footnote: String?
+  var footnoteShort: String?
   // shortcuts
   var buttons: [SnapButton]?
 }

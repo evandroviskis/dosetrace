@@ -262,18 +262,24 @@ struct TodayView: View {
 
   func row(_ r: SnapRow) -> some View {
     let done = r.status == "done"
+    let skipped = r.status == "skipped"
+    let pending = !done && !skipped
+    let dim = !pending
+    let rowLabel = view.rowLabel
+    // Named: the compound and its dose beside it. Discreet: the word "Dose" (rowLabel) and the dose beside it, as drawn (WG-5).
+    let first = r.name ?? rowLabel ?? r.detail
     return HStack(spacing: 10) {
       ZStack {
         Circle().fill(done ? pal.ok : Color.clear)
-        if done { Icon(name: "check", size: 11).foregroundColor(pal.raised) } else { Circle().stroke(pal.ink, lineWidth: 1.8) }
+        if done { Icon(name: "check", size: 11).foregroundColor(pal.raised) } else { Circle().stroke(skipped ? pal.ink3 : pal.ink, lineWidth: 1.8) }
       }.frame(width: 18, height: 18)
-      Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(done ? pal.ink2 : pal.ink)
+      Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(dim ? pal.ink2 : pal.ink)
       HStack(alignment: .firstTextBaseline, spacing: 6) {
-        if let n = r.name { Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(done ? pal.ink2 : pal.ink) }
-        if let d = r.detail { MonoText(text: d, size: 12, color: pal.ink2).lineLimit(1).fixedSize() }
+        if let n = first { Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(dim ? pal.ink2 : pal.ink) }
+        if (r.name != nil || rowLabel != nil), let d = r.detail { MonoText(text: d, size: 12, color: pal.ink2).lineLimit(1).fixedSize() }
       }
       Spacer(minLength: 0)
-      Text(r.statusText ?? "").font(.system(size: 12, weight: done ? .regular : .semibold)).foregroundColor(done ? pal.ink2 : pal.ink).lineLimit(1).minimumScaleFactor(0.7)
+      Text(r.statusText ?? "").font(.system(size: 12, weight: pending ? .semibold : .regular)).foregroundColor(dim ? pal.ink2 : pal.ink).lineLimit(1).minimumScaleFactor(0.7)
     }
   }
 }
@@ -413,7 +419,7 @@ struct LevelView: View {
       if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).padding(.top, 2) }
       Spacer(minLength: 2)
       chip
-      Text(view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(2).minimumScaleFactor(0.7).padding(.top, 2)
+      Text(view.footnoteShort ?? view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
     }
   }
 
@@ -440,7 +446,8 @@ struct LevelView: View {
       }.padding(.top, 6)
       Spacer(minLength: 0)
       HStack {
-        Text(view.footnote ?? "").font(.system(size: 10.5)).foregroundColor(pal.ink3).lineLimit(2).minimumScaleFactor(0.7)
+        // The drawing keeps this note on ONE line: the short form when the rows are many, the full one with a single row.
+        Text(levels.count > 1 ? (view.footnoteShort ?? view.footnote ?? "") : (view.footnote ?? "")).font(.system(size: 10.5)).foregroundColor(pal.ink3).lineLimit(1).minimumScaleFactor(0.7)
         Spacer(minLength: 6)
         if let m = view.more, !m.isEmpty { MonoText(text: m, size: 11, color: pal.ink2).lineLimit(1) }
       }
@@ -499,7 +506,7 @@ struct LockRectangular: View {
   let content: WidgetContent
   var body: some View {
     if let l = content.entry?.lock, let time = l.time {
-      let head = (l.label ?? "").replacingOccurrences(of: " · \(time)", with: "")
+      let head = l.title ?? l.label ?? ""
       VStack(alignment: .leading, spacing: 1) {
         HStack(spacing: 4) { Icon(name: "syringe", size: 13); Text(head).font(.system(size: 12, weight: .semibold)).lineLimit(1) }
         Text(time).font(.system(size: 30, weight: .medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
