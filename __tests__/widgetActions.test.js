@@ -15,26 +15,41 @@ const ORAL = { id: 2, remote_id: 'rid-2', type: 'oral', user_id: 'u1' };
 const INJ = { id: 1, remote_id: 'rid-1', type: 'rtu', user_id: 'u1' };
 const INS = { id: 7, remote_id: 'rid-7', type: 'rtu', is_insulin: 1, insulin_kind: 'basal', user_id: 'u1' };
 
+// A small phone database: dose rows keyed by id with their source_key, the tap ledger, one vial. The fakes mirror the
+// real contracts: concludeSlot finds a replayed key (the ledger survives an Undo), undo functions write the same rows.
 function world(over = {}) {
   const m = new Map([[SECRET_KEY, 'sec']]);
   const storage = { getItem: async (k) => (m.has(k) ? m.get(k) : null), setItem: async (k, v) => { m.set(k, v); }, multiRemove: async (ks) => ks.forEach((k) => m.delete(k)) };
-  const calls = { conclude: [], done: [], undoOps: [] };
+  const calls = { conclude: [], done: [], undoOps: [], tx: 0, after: 0 };
+  const db = { rows: new Map(), ledger: new Set(), nextId: 55, vial: { id: 5, doses_taken: 3, active: 1 }, open: true };
   const protos = [ORAL, INJ, INS];
   let nowMs = at(20, 1);
   const w = {
-    calls, storage, m, setNow: (v) => { nowMs = v; },
+    calls, storage, m, db, setNow: (v) => { nowMs = v; },
     now: () => nowMs, os: 'ios',
     mayShow: async () => true,
     localOwner: () => 'u1',
     findProtocol: (pid) => protos.find((p) => p.remote_id === pid || p.client_id === pid) || null,
     sharesSlot: () => false,
-    takenCount: () => 0,
-    concludeSlot: async (r, o) => { calls.conclude.push({ r, o }); o.onLogged({ logId: 55, vialId: null }); return 'logged'; },
-    undoDeps: {
-      getProtocolById: () => ({ id: 2, user_id: 'u1' }), getVialById: () => null, getActiveVials: () => [], updateDoseLog: () => {}, deleteDoseLog: (id) => calls.undoOps.push(['del', id]),
-      updateVial: () => {}, updateProtocol: () => {}, wasDeleted: () => false,
+    slotOpen: () => db.open,
+    concludeSlot: async (r, o) => {
+      calls.conclude.push({ r, o });
+      if (db.ledger.has(r.claimKey)) return 'same';
+      const id = db.nextId++;
+      db.ledger.add(r.claimKey);
+      db.rows.set(id, { id, outcome: 'Taken', sync_status: 'pending', source_key: r.claimKey });
+      db.vial.doses_taken += 1;
+      o.onLogged({ logId: id, vialId: 5, prevVialDosesTaken: db.vial.doses_taken - 1 });
+      return 'logged';
     },
-    afterUndo: async () => {},
+    withTransaction: (fn) => { calls.tx += 1; return fn(); },
+    getDoseLog: (id) => db.rows.get(id) || null,
+    undoDeps: {
+      getProtocolById: () => ({ id: 2, user_id: 'u1' }), getVialById: () => db.vial, getActiveVials: () => [db.vial],
+      updateDoseLog: () => {}, deleteDoseLog: (id) => { calls.undoOps.push(['del', id]); db.rows.get(id).sync_status = 'deleted'; },
+      updateVial: (id, f) => { calls.undoOps.push(['vial', id, f]); Object.assign(db.vial, f); }, updateProtocol: () => {}, wasDeleted: () => false,
+    },
+    afterUndo: async () => { calls.after += 1; },
     native: { readQueue: () => [], done: (id, o) => calls.done.push([id, o]) },
     ...over,
   };
@@ -108,9 +123,10 @@ test('WG-41 two protocols at the same time: opens Today, writes nothing', async 
 test('R5 a second tap of the same link (or a queue replay) writes once; a slot already Taken is refused', async () => {
   const w = world();
   assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
+  w.db.open = true; // even when the slot looks open again, the key in the row stops a replay of the very same tap
   assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate');
-  assert.equal(w.calls.conclude.length, 1);
-  const taken = world({ takenCount: () => 1 });
+  assert.equal(w.db.rows.size, 1);
+  const taken = world(); taken.db.open = false;
   assert.equal((await handleWidgetAction(link('conclude'), taken)).result, 'already');
   assert.equal(taken.calls.conclude.length, 0);
 });
@@ -122,12 +138,11 @@ test('WG-10 / WG-42 Desfazer: undoes through the shared executor, the mark is on
   const u = link('undo', { rec: st.undo.rec });
   const r = await handleWidgetAction(u, w);
   assert.equal(r.result, 'undone');
-  assert.deepEqual(w.calls.undoOps, [['del', 55]]);
+  assert.deepEqual(w.calls.undoOps.map((o) => o[0]), ['del', 'vial']);
   const after = await readState(w.storage);
-  assert.equal(after.undone[55], true);
   assert.equal(after.undo, null);
   assert.equal((await handleWidgetAction(u, w)).result, 'nothing', 'the same Desfazer never undoes twice');
-  assert.equal(w.calls.undoOps.length, 1);
+  assert.equal(w.calls.undoOps.length, 2);
   assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate', 'the old link (undoGen 0) is dead after an undo');
   assert.equal((await handleWidgetAction(link('conclude', { g: 1 }), w)).result, 'done', 'the new link (undoGen 1) works again');
 });
@@ -150,4 +165,107 @@ test('Android: a conclude link only opens (the queue writes); the queue drains w
   assert.deepEqual(out.map((x) => x.result), ['done', 'refused']);
   assert.equal(w.calls.conclude[0].o.tapMs, at(19, 58), 'the dose is stamped with the tap, not with the drain');
   assert.deepEqual(w.calls.done.map((d) => d[0]), ['q1', 'q2']);
+});
+
+// ── senior review fixes: the dose row decides ─────────────────────────────────────────────────────────────────────
+
+test('two Desfazer taps running at once credit the vial once (the link delivered twice, or the queue and a link)', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  const st = await readState(w.storage);
+  const u = link('undo', { rec: st.undo.rec });
+  const before = w.db.vial.doses_taken;
+  const rs = await Promise.all([handleWidgetAction(u, w), handleWidgetAction(u, w), handleWidgetAction(u, w)]);
+  assert.deepEqual(rs.map((r) => r.result).sort(), ['nothing', 'nothing', 'undone']);
+  assert.equal(w.calls.undoOps.filter((o) => o[0] === 'vial').length, 1);
+  assert.equal(w.db.vial.doses_taken, before - 1, 'one dose given back, not three');
+  assert.equal(w.calls.after, 1);
+});
+
+test('after a restart the Desfazer of a dose deleted in the Dose log does nothing (the row decides, not a memory)', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  const st = await readState(w.storage);
+  w.db.rows.get(55).sync_status = 'deleted'; // deleted in the Dose log; the widget's own state still holds the record
+  const r = await handleWidgetAction(link('undo', { rec: st.undo.rec }), w);
+  assert.equal(r.result, 'nothing');
+  assert.deepEqual(w.calls.undoOps, [], 'no vial credit, no row written back');
+  const after = await readState(w.storage);
+  assert.equal(after.undo, null, 'the Desfazer is gone with its dose');
+  assert.equal((await handleWidgetAction(link('conclude', { g: 1 }), w)).result, 'done', 'and the slot can be concluded again with a new key');
+});
+
+test('a row hard-deleted by a pushed undo, a row turned back to Skipped, or another key: nothing is undone', async () => {
+  for (const mutate of [(db) => db.rows.delete(55), (db) => { db.rows.get(55).outcome = 'Skipped'; }, (db) => { db.rows.get(55).source_key = 'someone-else'; }]) {
+    const w = world();
+    await handleWidgetAction(link('conclude'), w);
+    const st = await readState(w.storage);
+    mutate(w.db);
+    assert.equal((await handleWidgetAction(link('undo', { rec: st.undo.rec }), w)).result, 'nothing');
+    assert.deepEqual(w.calls.undoOps, []);
+  }
+});
+
+test('the check and the undo run inside one transaction; a failing write rolls back and keeps the Desfazer', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  const st = await readState(w.storage);
+  assert.equal(w.calls.tx, 0);
+  w.withTransaction = (fn) => { w.calls.tx += 1; throw new Error('database is locked'); };
+  assert.equal((await handleWidgetAction(link('undo', { rec: st.undo.rec }), w)).result, 'nothing');
+  assert.equal(w.calls.tx, 1);
+  const kept = await readState(w.storage);
+  assert.ok(kept.undo && kept.records[kept.undo.rec], 'still there for a retry');
+});
+
+test('a kill between the claim and the write does not block the slot: nothing was claimed, the next tap writes', async () => {
+  const w = world();
+  const real = w.concludeSlot;
+  w.concludeSlot = async () => { throw new Error('killed'); };
+  await assert.rejects(handleWidgetAction(link('conclude'), w));
+  w.concludeSlot = real;
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
+  assert.equal(w.db.rows.size, 1);
+});
+
+test('the same tap replayed after the app was killed right after the write writes nothing (the key is in the row)', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  w.m.delete('dosetrace_widget_state'); // the state the widget kept is gone; the row and its key are not
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate');
+  assert.equal(w.db.rows.size, 1);
+});
+
+test('the Desfazer only lives for its window: a queued tap later than 10 minutes after the take does nothing', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  const st = await readState(w.storage);
+  w.setNow(at(20, 1) + 10 * 60 * 1000 + 1000);
+  assert.equal((await handleWidgetAction(link('undo', { rec: st.undo.rec }), w)).result, 'nothing');
+  assert.deepEqual(w.calls.undoOps, []);
+  const inTime = world();
+  await handleWidgetAction(link('conclude'), inTime);
+  const st2 = await readState(inTime.storage);
+  inTime.setNow(at(20, 1) + 9 * 60 * 1000);
+  assert.equal((await handleWidgetAction(link('undo', { rec: st2.undo.rec }), inTime)).result, 'undone');
+});
+
+test('a queued Desfazer is judged at ITS tap time, not at the drain time', async () => {
+  const w = world();
+  await handleWidgetAction(link('conclude'), w);
+  const st = await readState(w.storage);
+  w.setNow(at(21, 30)); // the drain runs much later
+  w.native = { readQueue: () => [{ id: 'u1', action: 'undo', pid: 'rid-2', day: DAY, ti: 0, slot: at(20), rec: st.undo.rec, tapMs: at(20, 5), owner: ownerTag('u1'), secret: 'sec' }], done: (id, o) => w.calls.done.push([id, o]) };
+  assert.deepEqual((await drainWidgetQueue(w)).map((x) => x.result), ['undone']);
+});
+
+test('a slot that is not open any more (another take, another position) is refused; nothing is written', async () => {
+  const w = world();
+  w.db.open = false;
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'already');
+  assert.equal(w.calls.conclude.length, 0);
+  const asked = [];
+  const v = world({ slotOpen: (p, day, slot, ti, tapMs) => { asked.push([p.id, day, slot, ti, tapMs]); return true; } });
+  await handleWidgetAction(link('conclude', { ti: 1 }), v);
+  assert.deepEqual(asked, [[2, DAY, at(20), 1, at(20, 1)]], 'the exact slot and tap time are checked');
 });
