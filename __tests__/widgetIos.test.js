@@ -138,3 +138,34 @@ test('the lock screen caption comes from the snapshot (lock.title), never cut at
   assert.match(lock, /l\.title/);
   assert.doesNotMatch(lock, /replacingOccurrences/);
 });
+
+test('review fix 1: both lock screen families adopt containerBackground on iOS 17+ (16.4 path unchanged)', () => {
+  const views = read('targets/widget/Views.swift');
+  const inline = views.slice(views.indexOf('struct LockInline'), views.indexOf('struct LockRectangular'));
+  const rect = views.slice(views.indexOf('struct LockRectangular'));
+  assert.match(inline, /#available\(iOS 17\.0, \*\)/);
+  assert.match(inline, /\.containerBackground\(\.clear, for: \.widget\)/);
+  assert.match(rect, /#available\(iOS 17\.0, \*\)/);
+  assert.match(rect, /\.containerBackground\(for: \.widget\)\s*\{\s*AccessoryWidgetBackground\(\)\s*\}/);
+  // the home families already adopt it through widgetBackground
+  assert.match(views, /self\.containerBackground\(color, for: \.widget\)/);
+});
+
+test('review fix 2: the Swift entry cap equals MAX_ENTRIES of lib/widgetData.js', () => {
+  const js = Number(/const MAX_ENTRIES = (\d+);/.exec(read('lib/widgetData.js'))[1]);
+  const m = /static let maxEntries = (\d+)/.exec(read('targets/widget/Snapshot.swift'));
+  assert.ok(m, 'Snapshot.swift declares maxEntries');
+  assert.equal(Number(m[1]), js);
+  assert.match(read('targets/widget/Snapshot.swift'), /current \+ maxEntries/);
+  assert.doesNotMatch(read('targets/widget/Snapshot.swift'), /current \+ 60/);
+});
+
+test('review fix 3 (R12): the zone is checked again when the view renders, not only when the timeline is built', () => {
+  const snap = read('targets/widget/Snapshot.swift');
+  const views = read('targets/widget/Views.swift');
+  assert.match(snap, /var tz: String\? = nil\s*\/\/ zone of the snapshot/);
+  assert.match(snap, /static func effective\(_ c: WidgetContent/);
+  assert.match(snap, /TimeZone\.current\.identifier/);
+  assert.match(views, /SnapshotStore\.effective\(entry\.content\)/);
+  assert.doesNotMatch(views, /entry\.content\.entry\?/);
+});

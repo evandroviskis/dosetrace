@@ -18,29 +18,31 @@ struct DoseWidgetView: View {
   @Environment(\.colorScheme) var systemScheme
 
   var body: some View {
-    let (pal, scheme) = Palette.resolve(theme: entry.content.theme, system: systemScheme)
+    // R12: the zone is checked again at render time; a zone change with the app closed shows the neutral state.
+    let content = SnapshotStore.effective(entry.content)
+    let (pal, scheme) = Palette.resolve(theme: content.theme, system: systemScheme)
     switch family {
-    case .accessoryInline: LockInline(content: entry.content)
-    case .accessoryRectangular: LockRectangular(content: entry.content)
+    case .accessoryInline: LockInline(content: content)
+    case .accessoryRectangular: LockRectangular(content: content)
     default:
       Group {
-        if let view = entry.content.entry?.view {
-          switch entry.content.kind {
+        if let view = content.entry?.view {
+          switch content.kind {
           case "today": TodayView(view: view, pal: pal, family: family)
           case "vial": VialView(view: view, pal: pal, family: family)
-          case "level": LevelView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
-          case "shortcuts": ShortcutsView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
-          default: NextView(view: view, pal: pal, family: family, actions: entry.content.entry?.actions)
+          case "level": LevelView(view: view, pal: pal, family: family, actions: content.entry?.actions)
+          case "shortcuts": ShortcutsView(view: view, pal: pal, family: family, actions: content.entry?.actions)
+          default: NextView(view: view, pal: pal, family: family, actions: content.entry?.actions)
           }
         } else {
-          NeutralView(title: entry.content.neutralTitle, body: entry.content.neutralBody, pal: pal)
+          NeutralView(title: content.neutralTitle, body: content.neutralBody, pal: pal)
         }
       }
       .environment(\.colorScheme, scheme)
       .foregroundColor(pal.ink)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .widgetBackground(pal.raised)
-      .widgetURL(Self.tapURL(entry.content))
+      .widgetURL(Self.tapURL(content))
     }
   }
 
@@ -494,6 +496,13 @@ struct ShortcutsView: View {
 struct LockInline: View {
   let content: WidgetContent
   var body: some View {
+    if #available(iOS 17.0, *) {
+      inner.containerBackground(.clear, for: .widget)
+    } else {
+      inner
+    }
+  }
+  @ViewBuilder private var inner: some View {
     if let l = content.entry?.lock, let label = l.label ?? l.time {
       Label { Text(label) } icon: { Icon(name: "syringe", size: 14) }
     } else {
@@ -505,6 +514,13 @@ struct LockInline: View {
 struct LockRectangular: View {
   let content: WidgetContent
   var body: some View {
+    if #available(iOS 17.0, *) {
+      inner.containerBackground(for: .widget) { AccessoryWidgetBackground() }
+    } else {
+      inner
+    }
+  }
+  @ViewBuilder private var inner: some View {
     if let l = content.entry?.lock, let time = l.time {
       let head = l.title ?? l.label ?? ""
       VStack(alignment: .leading, spacing: 1) {

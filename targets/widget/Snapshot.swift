@@ -93,12 +93,23 @@ struct WidgetContent {
   var entry: SnapEntry?
   var neutralTitle: String
   var neutralBody: String
+  var tz: String? = nil      // zone of the snapshot, checked again at render time (R12)
 }
 
 enum SnapshotStore {
   static let group = "group.io.outcom.dosetrace"
   static let fileName = "widget-snapshot.json"
   static let supportedVersion = 1
+  static let maxEntries = 96   // = MAX_ENTRIES in lib/widgetData.js
+
+  // Render-time zone check: entries are baked into the timeline, so a zone change with the app closed would keep
+  // showing the old zone's times until the next reload. Another zone shows the neutral state (R12).
+  static func effective(_ c: WidgetContent, zone: String = TimeZone.current.identifier) -> WidgetContent {
+    guard let tz = c.tz, tz != zone else { return c }
+    var n = c
+    n.entry = nil
+    return n
+  }
 
   static func load() -> Snapshot? {
     guard let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
@@ -133,11 +144,11 @@ enum SnapshotStore {
     var current = 0
     for (i, e) in sorted.enumerated() where (e.from ?? 0) <= nowMs { current = i }
     var out: [(Date, WidgetContent)] = []
-    for i in current..<min(sorted.count, current + 60) {
+    for i in current..<min(sorted.count, current + maxEntries) {
       let e = sorted[i]
       let at = i == current ? now : Date(timeIntervalSince1970: (e.from ?? 0) / 1000)
       out.append((at, WidgetContent(kind: s.kind ?? e.view?.kind ?? "next", theme: s.theme ?? "system", entry: e,
-                                    neutralTitle: s.neutral?.title ?? "", neutralBody: s.neutral?.body ?? "")))
+                                    neutralTitle: s.neutral?.title ?? "", neutralBody: s.neutral?.body ?? "", tz: s.tz)))
     }
     // After the snapshot's horizon the widget is neutral again.
     out.append((Date(timeIntervalSince1970: horizon / 1000), neutralContent(s)))
