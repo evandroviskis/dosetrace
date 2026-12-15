@@ -73,7 +73,14 @@ test('every widget_ / settings_widget string the screen and the builder use exis
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of used) assert.ok(translations[l][k], `${l}.${k}`);
 });
 
-test('the Nivel notice is marked as placeholder copy in every language until the founder approves the wording', () => {
+test('the Nivel notice carries the approved wording (founder 2026-12-15, panel 8fdcd5b7): no placeholder tag, names the curve, says 1 small and up to 3 medium', () => {
   const { translations } = load();
-  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.match(translations[l].widget_level_notice, /^\[[^\]]+\]/, l);
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
+    const v = translations[l].widget_level_notice;
+    assert.doesNotMatch(v, /^\[[^\]]+\]/, l);
+    assert.ok(v.includes(translations[l].body_card_dosing_title), l + ' names the curve');
+    assert.match(v, /\b1\b/, l);
+    assert.match(v, /\b3\b/, l);
+  }
+  assert.strictEqual(translations.pt.widget_level_notice, 'O widget mostra os compostos que você escolheu por último em Dose no corpo. O tamanho pequeno mostra 1 composto; o médio, até 3. Para mudar, escolha os compostos nessa curva.');
 });
