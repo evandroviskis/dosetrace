@@ -137,7 +137,7 @@ test('PIN (Kotlin): the native module applies the style to the activity window a
   assert.match(k, /WindowInspector\.getGlobalWindowViews\(\)/);
   assert.match(k, /OnActivityEntersForeground \{[\s\S]{0,160}reapplyNavIcons\(\)/); // back from the background
   assert.match(k, /onConfigurationChanged\(newConfig: Configuration\) \{[^}]*reapplyNavIcons\(\)/); // rotation / fold
-  assert.match(k, /applyNavIcons\(root, !light\)[\s\S]*root\.windowInsetsController\?\.setSystemBarsAppearance/);
+  assert.match(k, /applyBarIcons\(root, !light, true\)[\s\S]*root\.windowInsetsController\?\.setSystemBarsAppearance/);
   // fix 4: one failing window never stops the others; only windows of OUR activity; the stored value is visible across threads
   assert.match(k, /for \(root in windowRoots\(\)\) \{\s*try \{[\s\S]*\} catch \(e: Throwable\)/);
   assert.match(k, /!isOurWindow\(root, activity\)\) continue/);

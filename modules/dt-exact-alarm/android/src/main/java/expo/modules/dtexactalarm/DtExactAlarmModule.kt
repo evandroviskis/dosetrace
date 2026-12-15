@@ -105,7 +105,7 @@ class DtExactAlarmModule : Module() {
       true
     }
 
-    // Navigation-bar icons follow the app's RESOLVED theme (not the phone's night mode, which picks @bool/dt_light_nav_bar_icons):
+    // Navigation-bar icons (and the status-bar icons of every sheet window) follow the app's RESOLVED theme (not the phone's night mode, which picks @bool/dt_light_nav_bar_icons):
     // isLightIcons true = pale icons (dark app theme), false = dark icons (light app theme). Applied to the activity window and to
     // every other window of the process (React Native Modal dialogs), on the UI thread.
     Function("setNavigationIconsLight") { isLightIcons: Boolean ->
@@ -125,7 +125,7 @@ class DtExactAlarmModule : Module() {
           val root = windowRoots().lastOrNull { it !== activity.window.decorView && isOurWindow(it, activity) }
           if (root != null) {
             pinnedRoots[root] = true
-            applyNavIcons(root, !isLightIcons)
+            applyBarIcons(root, !isLightIcons, true)
           }
         } catch (e: Throwable) { /* the theme style stays */ }
       }
@@ -199,12 +199,12 @@ class DtExactAlarmModule : Module() {
     val light = navIconsLight ?: return
     val activity = appContext.currentActivity ?: return
     activity.runOnUiThread {
-      try { applyNavIcons(activity.window.decorView, !light) } catch (e: Throwable) { /* next window */ }
+      try { applyBarIcons(activity.window.decorView, !light, false) } catch (e: Throwable) { /* next window */ }
       for (root in windowRoots()) {
         try {
           if (root === activity.window.decorView || !isOurWindow(root, activity)) continue
           if (pinnedRoots.containsKey(root)) continue
-          applyNavIcons(root, !light)
+          applyBarIcons(root, !light, true)
         } catch (e: Throwable) { /* one window failing never stops the others */ }
       }
     }
@@ -220,18 +220,21 @@ class DtExactAlarmModule : Module() {
     return token === (activity.window.decorView.layoutParams as? WindowManager.LayoutParams)?.token
   }
 
-  private fun applyNavIcons(root: View, darkIcons: Boolean) {
+  // The icons of the system bars of one window follow the app's resolved theme, never the phone's night mode (darkIcons true = dark
+  // icons, for a light theme). A sheet window (a Dialog) gets BOTH bars: since Android 12 a dialog no longer inherits the activity's
+  // light-status flag and takes the phone's night mode (a white status bar clock on a white sheet, Android 13 emulator 2026-12-15).
+  // The activity window's status bar stays with expo-status-bar (status false), which the app drives from the same theme.
+  private fun applyBarIcons(root: View, darkIcons: Boolean, status: Boolean) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      root.windowInsetsController?.setSystemBarsAppearance(
-        if (darkIcons) WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS else 0,
-        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-      )
+      val mask = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS or (if (status) WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS else 0)
+      root.windowInsetsController?.setSystemBarsAppearance(if (darkIcons) mask else 0, mask)
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       @Suppress("DEPRECATION")
       val flags = root.systemUiVisibility
       @Suppress("DEPRECATION")
-      root.systemUiVisibility =
-        if (darkIcons) flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+      val mask = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR or (if (status) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0)
+      @Suppress("DEPRECATION")
+      root.systemUiVisibility = if (darkIcons) flags or mask else flags and mask.inv()
     }
   }
 }
