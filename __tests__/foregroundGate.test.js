@@ -172,9 +172,28 @@ test('holdUrls: keeps only the latest few links and ignores empty events', () =>
   L.handlers.clear();
 });
 
-test('AppMain reads the launch URL together with the buffered ones', () => {
+test('AppMain reads the launch URL together with the buffered ones, once, for the auth links and the widget links', () => {
   const main = sliceBlock(read('App.js'), 'function AppMain(');
-  assert.match(main, /urlsToHandle\(\(\) => Linking\.getInitialURL\(\)\)/);
+  assert.equal(main.match(/sharedUrlsToHandle\(\(\) => Linking\.getInitialURL\(\)\)/g).length, 2);
+  assert.doesNotMatch(main, /[^d]urlsToHandle\(/, 'no reader of its own: it would empty the buffer for the other');
+});
+
+test('the auth handler and the widget handler BOTH receive the held links (one reading empties the buffer)', async () => {
+  G.takeBufferedUrls(); G.resetSharedUrls();
+  const L = fakeLinking();
+  G.holdUrls(L);
+  const reset = 'dosetrace://reset-password?token_hash=r&type=recovery';
+  const widget = 'dosetrace://widget/conclude?pid=p&day=2026-12-15&ti=0&slot=1&o=x&s=y';
+  L.emit(reset); L.emit(widget);
+  const auth = []; const wid = [];
+  // the two effects of AppMain, in the order they run
+  const a = G.sharedUrlsToHandle(async () => null).then((urls) => urls.forEach((u) => auth.push(u)));
+  const b = G.sharedUrlsToHandle(async () => null).then((urls) => urls.forEach((u) => wid.push(u)));
+  await Promise.all([a, b]);
+  assert.deepEqual(auth, [reset, widget]);
+  assert.deepEqual(wid, [reset, widget], 'the widget handler still sees what the auth handler read');
+  G.resetSharedUrls();
+  L.handlers.clear();
 });
 
 test('index.js: the background-capable handlers are registered at module scope, before App is imported (they never wait for the gate)', () => {

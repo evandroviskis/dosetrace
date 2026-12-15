@@ -59,7 +59,7 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import FoodChatScreen from './screens/FoodChatScreen';
 import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
-import { launchedInBackground, watchForeground, holdUrls, urlsToHandle } from './lib/foregroundGate';
+import { launchedInBackground, watchForeground, holdUrls, sharedUrlsToHandle } from './lib/foregroundGate';
 import { clearWidgetDataNow } from './lib/widgetBridge';
 import { handleWidgetUrl, startWidgetSync, scheduleWidgetRefresh, drainWidgetQueueNow } from './lib/widgetRuntime';
 import { parseWidgetUrl } from './lib/widgetLinks';
@@ -1121,7 +1121,7 @@ function AppMain() {
     loadPendingRecovery().then((p) => { if (p && !cancelled) routeRecovery(p); }).catch(() => {});
     // The launch URL plus any link tapped while the gate was closed (lib/foregroundGate holds those).
     // A link both kept and delivered live is handled once (handleUrl dedupes by link key).
-    urlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach((u) => handleUrl(u)); }).catch(() => {});
+    sharedUrlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach((u) => handleUrl(u)); }).catch(() => {});
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
     return () => { cancelled = true; sub.remove(); };
   }, []);
@@ -1133,7 +1133,7 @@ function AppMain() {
       if (!url || !parseWidgetUrl(String(url))) return;
       handleWidgetUrl(String(url)).then((r) => { if (r && r.target) goPending(r.target); }).catch(() => {});
     };
-    urlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach(onWidgetUrl); }).catch(() => {});
+    sharedUrlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach(onWidgetUrl); }).catch(() => {});
     const sub = Linking.addEventListener('url', ({ url }) => onWidgetUrl(url));
     return () => { sub.remove(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
