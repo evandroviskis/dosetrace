@@ -59,7 +59,8 @@ import { scanMissedDoses, recordDoseTaken, recordSkipPending, recordSkipToday, g
 import UnrecordedHost from './components/UnrecordedHost';
 import { todayMayAsk, afterShown, afterLater, afterAnswered } from '../lib/unrecordedPeriod';
 import { pendingFromYesterday, pendingPromptFor } from '../lib/pendingYesterday';
-import { planUndoTake, takeRefusal } from '../lib/markTaken';
+import { takeRefusal } from '../lib/markTaken';
+import { undoDoseTake } from '../lib/undoTake';
 import { loggedOnly } from '../lib/declared';
 import { wasDeleted } from '../lib/deleteDose';
 import { planSitePickerAction } from '../lib/sitePickerActions';
@@ -1523,7 +1524,6 @@ export default function TodayScreen() {
     // A row deleted from the Dose log is gone: its Undo would give the dose back a second
     // time, or write the deleted row back (founder 2026-10-02, delete a dose).
     if (!record || record.logId == null || undoneIdsRef.current.has(record.logId) || wasDeleted(record.logId)) return;
-    undoneIdsRef.current.add(record.logId);
     dropPendingVial(record.logId); // A-141 (5): the undone take's vial prompt never opens
     try {
       if (record.timer) clearTimeout(record.timer);
@@ -1532,19 +1532,14 @@ export default function TodayScreen() {
         fx.undone = true;
         clearTimeout(fx.applyT);
       }
-      // The ONE undo plan (lib/markTaken.js planUndoTake, __tests__/pendingFlow.test.js):
-      // a flipped Missed row goes back to Missed; "today's dose — skip yesterday"
-      // wrote two rows and undo removes both (A-40). Supply goes back by one dose
-      // from what it is NOW, read fresh (another dose may have moved it since).
-      const proto = getProtocolById(record.protocolId);
-      const vialNow = record.vialId ? getVialById(record.vialId) : null;
-      const otherActiveVial = !!(record.vialId && proto
-        && (getActiveVials(proto.user_id) || []).some(v => v.protocol_id === record.protocolId && v.id !== record.vialId));
-      const plan = planUndoTake(record, { vialNow, otherActiveVial, unitsNow: proto ? (proto.units_taken || 0) : null });
-      // A-78: a logged skip goes back to Skipped at its own time, with its own site.
-      // UP-36: with who had written it (the app's Missed row stays the app's).
-      if (plan.restoreMissedId != null) updateDoseLog(plan.restoreMissedId, { outcome: plan.restoreOutcome, outcome_by_person: plan.restoreOutcomeByPerson, injection_site: plan.restoreSite, ...(plan.restoreLoggedAt ? { logged_at: plan.restoreLoggedAt } : {}) });
-      for (const id of plan.deleteIds) deleteDoseLog(id);
+      // The ONE undo (lib/undoTake.js, shared with the widget's Desfazer; plan lib/markTaken.js planUndoTake,
+      // __tests__/pendingFlow.test.js): a flipped Missed row goes back to Missed; "today's dose - skip yesterday"
+      // wrote two rows and undo removes both (A-40). Supply goes back by one dose from what it is NOW, read fresh.
+      const { undone, plan } = undoDoseTake(record, {
+        getProtocolById, getVialById, getActiveVials, updateDoseLog, deleteDoseLog, updateVial, updateProtocol, wasDeleted,
+        isUndone: (id) => undoneIdsRef.current.has(id), markUndone: (id) => undoneIdsRef.current.add(id),
+      });
+      if (!undone) return;
       // Only take back a count bump that actually landed (a pending-from-yesterday
       // row never changed today's count).
       if (plan.todayCount === 'none') {
@@ -1558,15 +1553,7 @@ export default function TodayScreen() {
       } else {
         resetTake(record.protocolId); // the pressed button is still showing "Taken"
       }
-      if (plan.vialRestore) {
-        const { id, ...fields } = plan.vialRestore;
-        updateVial(id, fields);
-        fetchProtocols();
-      }
-      if (plan.oralRestore) {
-        updateProtocol(plan.oralRestore.protocolId, { units_taken: plan.oralRestore.units_taken });
-        fetchProtocols();
-      }
+      if (plan.vialRestore || plan.oralRestore) fetchProtocols();
       // A-141 (6) (DL-09): the reminders follow the outcome the Undo restored — back to Skipped
       // stays silent, back to nothing is reminded again (the take had cancelled it).
       syncAllNotifications().catch(() => {});

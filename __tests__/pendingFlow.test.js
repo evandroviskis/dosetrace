@@ -176,7 +176,7 @@ test('S-17: TodayScreen applies planUndoTake and pendingPromptFor (the tested fu
   // undoTake() applies the undo of the Undo bar's record through applyUndo (S-20).
   assert.match(src, /function undoTake\(\) \{ applyUndo\(undoData\); \}/);
   const u = src.indexOf('function applyUndo(');
-  assert.match(src.slice(u, src.indexOf('\n  function ', u + 10)), /planUndoTake\(/);
+  assert.match(src.slice(u, src.indexOf('\n  function ', u + 10)), /undoDoseTake\(record/); // the plan itself runs in lib/undoTake.js (planUndoTake), shared with the widget
   const h = src.indexOf('function handleTake(');
   assert.match(src.slice(h, h + 3000), /pendingPromptFor\(/);
 });

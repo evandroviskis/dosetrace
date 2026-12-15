@@ -227,7 +227,8 @@ test('A-78: Undo of a flipped Skipped row puts it back to Skipped; a flipped Mis
 
 test('A-78: Today restores the outcome the undo plan gives, and carries flippedFrom into its undo record', () => {
   const today = fs.readFileSync(path.join(__dirname, '..', 'screens', 'TodayScreen.js'), 'utf8');
-  assert.match(today, /updateDoseLog\(plan\.restoreMissedId, \{ outcome: plan\.restoreOutcome/);
+  const undoSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'undoTake.js'), 'utf8'); // the one undo executor
+  assert.match(undoSrc, /updateDoseLog\(plan\.restoreMissedId, \{ outcome: plan\.restoreOutcome/);
   const actions = fs.readFileSync(path.join(__dirname, '..', 'lib', 'doseActions.js'), 'utf8');
   assert.match(actions, /flippedFrom: plan\.flippedFrom/);
 });
@@ -298,7 +299,7 @@ test('A-78: Today passes slot identity — Skip stamps the slot through recordSk
   assert.match(today, /const write = \{ tapMs, slotMs: slot\.slotMs, flipRowId: slot\.flipRowId \};/);
   assert.match(today, /flipRowId: o\.flipRowId/, 'the site answer writes the same slot');
   // UP-36 (2026-11-04): the undo also puts back who had written the row.
-  assert.match(today, /updateDoseLog\(plan\.restoreMissedId, \{ outcome: plan\.restoreOutcome, outcome_by_person: plan\.restoreOutcomeByPerson, injection_site: plan\.restoreSite, \.\.\.\(plan\.restoreLoggedAt \? \{ logged_at: plan\.restoreLoggedAt \} : \{\}\) \}\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'lib', 'undoTake.js'), 'utf8'), /updateDoseLog\(plan\.restoreMissedId, \{ outcome: plan\.restoreOutcome, outcome_by_person: plan\.restoreOutcomeByPerson, injection_site: plan\.restoreSite, \.\.\.\(plan\.restoreLoggedAt \? \{ logged_at: plan\.restoreLoggedAt \} : \{\}\) \}\)/);
   assert.match(today, /prevLoggedAt: res\.prevLoggedAt/);
   const actions = fs.readFileSync(path.join(__dirname, '..', 'lib', 'doseActions.js'), 'utf8');
   assert.match(actions, /flipRowId: opts\.flipRowId/);

@@ -277,8 +277,8 @@ test('DO-21: Today, the notification and Pendentes de ontem pass applyRepeat; th
   const pend = sliceBlock(TODAY, 'function writePending(');
   assert.match(pend, /recordDoseTaken\(protocolId, \{ \.\.\.write, applyRepeat: true \}\)/);
   const notif = read('lib/notificationActions.js');
-  assert.match(notif, /recordDoseTaken\(protocolId, \{ atNow: true, sourceKey, applyRepeat: true \}\)/);
-  assert.match(notif, /recordDoseTaken\(protocolId, \{ dayKey: target\.dayKey, slotMs: target\.slotMs, sourceKey, applyRepeat: true \}\)/);
+  assert.match(notif, /recordDoseTaken\(protocolId, \{ atNow: true, sourceKey, applyRepeat: true, \.\.\.tapOpt \}\)/);
+  assert.match(notif, /recordDoseTaken\(protocolId, \{ dayKey: target\.dayKey, slotMs: target\.slotMs, sourceKey, applyRepeat: true, \.\.\.tapOpt \}\)/);
   const row = sliceBlock(LOG, 'function markRowTaken(');
   assert.doesNotMatch(row, /applyRepeat/, 'a correction in the Dose log is described there, never stamped');
   assert.match(read('lib/doseActions.js'), /const rep = opts\.applyRepeat \? repeatOf\(protocol\) : null;/);
