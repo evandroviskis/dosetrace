@@ -67,8 +67,8 @@ test('mark taken / undo: the flipped row\'s marker goes back with its outcome', 
   assert.equal(planUndoTake({ logId: 70, flipped: true, flippedFrom: 'Skipped', prevOutcomeByPerson: 1 }).restoreOutcomeByPerson, 1);
   // Today's undo and the result of recordDoseTaken carry it.
   const today = fs.readFileSync(path.join(__dirname, '..', 'screens', 'TodayScreen.js'), 'utf8');
-  const undo = fs.readFileSync(path.join(__dirname, '..', 'lib', 'undoTake.js'), 'utf8'); // the one undo executor (widget R1)
-  assert.match(undo, /outcome_by_person: plan\.restoreOutcomeByPerson/);
+  const undoSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'undoTake.js'), 'utf8'); // the one undo executor (widget R1)
+  assert.match(undoSrc, /outcome_by_person: plan\.restoreOutcomeByPerson/);
   assert.match(today, /undoDoseTake\(record/);
   assert.match(today, /prevOutcomeByPerson: res\.prevOutcomeByPerson/);
   const actions = fs.readFileSync(path.join(__dirname, '..', 'lib', 'doseActions.js'), 'utf8');
