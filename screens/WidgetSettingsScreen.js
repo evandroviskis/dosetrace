@@ -16,6 +16,7 @@ import { supabase, getCachedUser } from '../lib/supabase';
 import { friendlyError } from '../lib/friendlyError';
 import { usePremiumUpdates } from '../lib/usePremium';
 import { previewWidget, scheduleWidgetRefresh } from '../lib/widgetRuntime';
+import { saveWidgetSetting } from '../lib/widgetSettings';
 import FeatureIcon from '../components/FeatureIcon';
 import GradSwitch from '../components/GradSwitch';
 import WholeWordText from '../components/WholeWordText';
@@ -56,10 +57,11 @@ export default function WidgetSettingsScreen({ navigation }) {
   // Saved to the account; a failed save (offline) must not LOOK saved: the control goes back and says so.
   const save = useCallback(async (key, val, revert) => {
     setError(null);
-    let err = null;
-    try { ({ error: err } = await supabase.auth.updateUser({ data: { [key]: val } })); } catch (e) { err = e; }
-    if (err) { revert(); setError(friendlyError(err, t, 'error_save_failed')); return; }
-    scheduleWidgetRefresh(300);
+    await saveWidgetSetting({
+      updateUser: (u) => supabase.auth.updateUser(u), key, val, revert,
+      onError: (err) => setError(friendlyError(err, t, 'error_save_failed')),
+      refresh: () => scheduleWidgetRefresh(300),
+    });
   }, [t]);
   const pickKind = (id) => { if (id === kind) return; const prev = kind; setKind(id); save('widgetKind', id, () => setKind(prev)); };
   const toggleName = (v) => { const prev = showName; setShowName(v); save('widgetShowName', v, () => setShowName(prev)); };

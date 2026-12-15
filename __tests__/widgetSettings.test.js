@@ -17,11 +17,25 @@ test('widgetKind and widgetShowName are profile keys that sync (not excluded)', 
   assert.equal(has('widgetShowName'), false);
 });
 
-test('the screen saves through the account (updateUser), reverts and says so on a failed save, and refreshes the widget', () => {
+test('a saved choice goes to the account and refreshes the widget; a failed save reverts the control, says so and refreshes nothing', async () => {
+  const { saveWidgetSetting } = require('../lib/widgetSettings');
+  const run = async (updateUser) => {
+    const log = [];
+    const ok = await saveWidgetSetting({ updateUser, key: 'widgetKind', val: 'today', revert: () => log.push('revert'), onError: (e) => log.push(['error', e && e.message]), refresh: () => log.push('refresh') });
+    return { ok, log };
+  };
+  const sent = [];
+  const good = await run(async (u) => { sent.push(u); return { error: null }; });
+  assert.deepEqual(sent, [{ data: { widgetKind: 'today' } }], 'only the one key, merged by the account (never an array rebuilt from a stale read)');
+  assert.deepEqual(good, { ok: true, log: ['refresh'] });
+  assert.deepEqual(await run(async () => ({ error: new Error('offline') })), { ok: false, log: ['revert', ['error', 'offline']] });
+  assert.deepEqual(await run(async () => { throw new Error('network'); }), { ok: false, log: ['revert', ['error', 'network']] });
+  assert.deepEqual(await run(async () => undefined), { ok: true, log: ['refresh'] });
+});
+
+test('the screen saves both choices through that one function', () => {
   const src = read('screens/WidgetSettingsScreen.js');
-  assert.match(src, /supabase\.auth\.updateUser\(\{ data: \{ \[key\]: val \} \}\)/);
-  assert.match(src, /revert\(\)/);
-  assert.match(src, /scheduleWidgetRefresh/);
+  assert.match(src, /saveWidgetSetting\(/);
   assert.match(src, /save\('widgetKind'/);
   assert.match(src, /save\('widgetShowName'/);
 });
