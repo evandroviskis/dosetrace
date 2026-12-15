@@ -186,3 +186,30 @@ test('WG-36 a discreet Doses de hoje row keeps the word Dose whole next to long 
   const row = v.slice(v.indexOf('func row(_ r: SnapRow)'), v.indexOf('// MARK: vial'));
   assert.match(row, /r\.name == nil[^\n]*fixedSize|fixedSize[^\n]*r\.name == nil|\.layoutPriority\(1\)/, 'the unnamed label cannot be squeezed');
 });
+
+// Senior review 2026-12-15 (Swift): small phones and 12 h time with long units.
+test('Nivel estimado: the compound name scales down to one line in the small and the medium single level (small phones)', () => {
+  const v = read('targets/widget/Views.swift');
+  const level = v.slice(v.indexOf('struct LevelView'), v.indexOf('// MARK: shortcuts'));
+  const small = level.slice(level.indexOf('var small'), level.indexOf('var medium'));
+  const medium = level.slice(level.indexOf('var medium'));
+  const nameLine = (s) => s.split('\n').find((l) => /if let n = l\.name/.test(l) && /size: 11/.test(l));
+  for (const s of [small, medium]) {
+    const l = nameLine(s);
+    assert.ok(l, 'name line found');
+    assert.match(l, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.8\)/);
+  }
+});
+
+test('Doses de hoje: the time keeps one line in 12 h (lineLimit(1) + fixedSize)', () => {
+  const v = read('targets/widget/Views.swift');
+  const row = v.slice(v.indexOf('func row(_ r: SnapRow)'), v.indexOf('// MARK: vial'));
+  const t = row.split('\n').find((l) => /Text\(r\.time/.test(l));
+  assert.match(t, /\.lineLimit\(1\)\.fixedSize\(\)/);
+});
+
+test('Doses de hoje: only the short unnamed label ("Dose") is fixed; a row whose first text is the detail can shrink', () => {
+  const v = read('targets/widget/Views.swift');
+  const row = v.slice(v.indexOf('func row(_ r: SnapRow)'), v.indexOf('// MARK: vial'));
+  assert.match(row, /fixedSize\(horizontal: r\.name == nil && rowLabel != nil, vertical: false\)\.layoutPriority\(r\.name == nil && rowLabel != nil \? 1 : 0\)/);
+});

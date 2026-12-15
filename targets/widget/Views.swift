@@ -275,12 +275,12 @@ struct TodayView: View {
         Circle().fill(done ? pal.ok : Color.clear)
         if done { Icon(name: "check", size: 11).foregroundColor(pal.raised) } else { Circle().stroke(skipped ? pal.ink3 : pal.ink, lineWidth: 1.8) }
       }.frame(width: 18, height: 18)
-      Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(dim ? pal.ink2 : pal.ink)
+      Text(r.time ?? "").font(.system(size: 13, weight: .medium, design: .monospaced)).foregroundColor(dim ? pal.ink2 : pal.ink).lineLimit(1).fixedSize()
       HStack(alignment: .firstTextBaseline, spacing: 6) {
         if let n = first {
           // The unnamed label ("Dose") is short and never squeezed; a long compound name is the one that gives way.
           Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(1).foregroundColor(dim ? pal.ink2 : pal.ink)
-            .fixedSize(horizontal: r.name == nil, vertical: false).layoutPriority(r.name == nil ? 1 : 0)
+            .fixedSize(horizontal: r.name == nil && rowLabel != nil, vertical: false).layoutPriority(r.name == nil && rowLabel != nil ? 1 : 0)
         }
         if (r.name != nil || rowLabel != nil), let d = r.detail { MonoText(text: d, size: 12, color: pal.ink2).lineLimit(1).fixedSize() }
       }
@@ -422,7 +422,7 @@ struct LevelView: View {
         Circle().fill(color(l)).frame(width: 9, height: 9)
         Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
       }.padding(.top, 8)
-      if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).padding(.top, 2) }
+      if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2) }
       if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 10)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 1) }
       Spacer(minLength: 2)
       chip
@@ -448,7 +448,7 @@ struct LevelView: View {
               Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
             }
             if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 11)).foregroundColor(pal.ink2).lineLimit(2).minimumScaleFactor(0.8) }
-            if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(2) }
+            if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8) }
           }.frame(width: 128, alignment: .leading)
         }.padding(.top, 6)
       } else {

@@ -40,6 +40,6 @@ test('My Protocols shows the button only for an action and hands it to Today; To
   assert.match(prot, /navigation\.navigate\('Today', \{ focusDose: \{ \.\.\.take\.focus, take: true, nonce: Date\.now\(\) \} \}\)/);
   const today = read('screens/TodayScreen.js');
   assert.match(today, /notifFocus\.take/);
-  assert.match(today, /handleTake\(focusCard, null, 0, \{ slot: cp\.next \}\)/);
+  assert.match(today, /handleTake\(focusCard, null, 0, \{ slot: cp\.next(, \.\.\.\(Number\.isFinite\(notifFocus\.tapMs\) \? \{ tapMs: notifFocus\.tapMs \} : \{\}\))? \}\)/);
   assert.match(today, /takePending\(item\)/);
 });

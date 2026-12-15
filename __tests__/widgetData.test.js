@@ -289,3 +289,11 @@ test('a protocol made offline has no cloud id yet: its button only opens Today (
   const withId = mk({ protocols: [base({ remote_id: null, client_id: 'client-9' })], now: at(15, 19, 30) }).entries[0];
   assert.equal(withId.view.button.action, 'conclude', 'a client id is enough');
 });
+
+test('a Concluir link drawn as open carries m=o so the handler never writes from it (both platforms); a direct one does not', () => {
+  const inj = mk({ now: at(15, 19, 0) });
+  assert.match(inj.entries[0].actions.conclude.url, /[?&]m=o(&|$)/);
+  const o = mk({ protocols: [oral()], now: at(15, 11, 0) });
+  const d = o.entries.find((x) => x.actions.conclude && x.actions.conclude.mode === 'direct');
+  assert.doesNotMatch(d.actions.conclude.url, /[?&]m=/);
+});

@@ -371,3 +371,61 @@ test('Android: an injectable Concluir link opens Today straight on the site ques
   const s = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), shared);
   assert.notEqual(s.target.params.params.focusDose && s.target.params.params.focusDose.take, true);
 });
+
+// Senior review (2026-12-15): take only when Today will take exactly the drawn slot; the tap time travels to the take;
+// an "open" link never writes an oral dose, on both platforms.
+for (const os of ['ios', 'android']) {
+  test(`${os}: take only when the drawn slot is still the open one (WG-11); a stale slot opens a plain focus so Today says already taken`, async () => {
+    const stale = world({ os, slotOpen: () => false });
+    const r = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), stale);
+    assert.equal(r.result, 'open');
+    assert.notEqual(r.target.params.params.focusDose.take, true, 'already taken elsewhere: no take, the already-taken toast path runs');
+    assert.equal(stale.calls.conclude.length, 0);
+    const ok = world({ os });
+    assert.equal((await handleWidgetAction(link('conclude', { pid: 'rid-1' }), ok)).target.params.params.focusDose.take, true, 'normal case still takes');
+  });
+
+  test(`${os}: a twice-daily injectable whose next slot is not the drawn one gets no take (slotOpen asked with the drawn slot, position and tap time)`, async () => {
+    const asked = [];
+    const w = world({ os, slotOpen: (p, day, slot, ti, tapMs) => { asked.push([day, slot, ti, tapMs]); return slot === at(20); } });
+    const drawn = await handleWidgetAction(link('conclude', { pid: 'rid-1', slot: at(21), ti: 1 }), w);
+    assert.notEqual(drawn.target.params.params.focusDose.take, true);
+    assert.deepEqual(asked[0], [DAY, at(21), 1, at(20, 1)]);
+  });
+
+  test(`${os}: an empty or malformed slot never gets take`, async () => {
+    for (const slot of ['', 'abc']) {
+      const w = world({ os });
+      const r = await handleWidgetAction(link('conclude', { pid: 'rid-1', slot }), w);
+      assert.equal(r.result, 'open');
+      assert.notEqual(r.target.params.params.focusDose && r.target.params.params.focusDose.take, true);
+      assert.equal(w.calls.conclude.length, 0);
+    }
+  });
+
+  test(`${os}: WG-11 the take carries the tap time, the dose's time`, async () => {
+    const w = world({ os });
+    const r = await handleWidgetAction(link('conclude', { pid: 'rid-1' }), w);
+    assert.equal(r.target.params.params.focusDose.tapMs, at(20, 1));
+  });
+
+  test(`${os}: a Concluir link drawn as open (m=o) never writes an oral dose: it opens Today focused (snapshot spec: open = the tap only opens the app)`, async () => {
+    const w = world({ os });
+    const r = await handleWidgetAction(link('conclude', { m: 'o' }), w);
+    assert.equal(r.result, 'open');
+    assert.equal(r.target.params.params.focusDose.protocolId, 2);
+    assert.notEqual(r.target.params.params.focusDose.take, true);
+    assert.equal(w.calls.conclude.length, 0);
+  });
+}
+
+test('the queue keeps a tap time: an Android queued injectable open is not re-timed by the drain', async () => {
+  const w = world({ os: 'android', native: { readQueue: () => [{ id: 1, action: 'conclude', pid: 'rid-1', day: DAY, ti: 0, slot: at(20), owner: ownerTag('u1'), secret: 'sec', undoGen: 0, tapMs: at(19, 59) }], done: () => {} } });
+  const out = await drainWidgetQueue(w);
+  assert.equal(out[0].result, 'open');
+});
+
+test('WG-11 Today uses the link tap time as the dose time for a widget take (focusDose.tapMs reaches handleTake)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'screens', 'TodayScreen.js'), 'utf8');
+  assert.match(src, /handleTake\(focusCard, null, 0, \{ slot: cp\.next, \.\.\.\(Number\.isFinite\(notifFocus\.tapMs\) \? \{ tapMs: notifFocus\.tapMs \} : \{\}\) \}\)/);
+});

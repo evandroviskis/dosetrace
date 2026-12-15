@@ -190,7 +190,7 @@ test('ED-8: the rule sits in handleTake, the one take every Today button uses', 
   assert.match(TODAY, /onTake=\{\(rect\) => handleTake\(p, rect, 0, \{ slot: opts\.takeSlot \|\| cp\.next, cancelUpTo: opts\.cancelUpTo \}\)\}/);
   assert.match(TODAY, /handleTake\(p, null, 0, \{ slot: sk \}\)/);
   assert.match(TODAY, /handleTake\(sp\.protocol, null, 0, \{ slot: sp\.slot \}\)/);
-  assert.match(TODAY, /handleTake\(focusCard, null, 0, \{ slot: cp\.next \}\)/);
+  assert.match(TODAY, /handleTake\(focusCard, null, 0, \{ slot: cp\.next(, \.\.\.\(Number\.isFinite\(notifFocus\.tapMs\) \? \{ tapMs: notifFocus\.tapMs \} : \{\}\))? \}\)/);
   // The card's button does not show "taken" before the answer.
   assert.match(TODAY, /function TakeButton\(\{[^}]*confirmFirst/);
   assert.match(TODAY, /if \(askFirst \|\| confirmFirst\) \{ onTake\(null\); return; \}/);

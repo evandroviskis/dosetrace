@@ -2294,7 +2294,8 @@ export default function TodayScreen() {
     const cp = cardPlan({ protocol: focusCard, logs: todayRows, nowMs: Date.now() });
     if (!cp.next) return;
     takenFocusRef.current = notifFocus.nonce;
-    handleTake(focusCard, null, 0, { slot: cp.next });
+    // WG-11: a widget take is the dose's time at the TAP (the link names it), not the seconds later Today opened.
+    handleTake(focusCard, null, 0, { slot: cp.next, ...(Number.isFinite(notifFocus.tapMs) ? { tapMs: notifFocus.tapMs } : {}) });
   }, [notifFocus, focusCard, pendingYest]); // eslint-disable-line react-hooks/exhaustive-deps
   const isPickedDose = (protocolId, dayKey, slotMs) => !!pickedDose
     && String(pickedDose.protocolId) === String(protocolId) && pickedDose.dayKey === dayKey
