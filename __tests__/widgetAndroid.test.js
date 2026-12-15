@@ -219,3 +219,12 @@ test('Kotlin: the store never hands a nullable String to a parser (the String? w
   const s = read(`${KT}/WidgetStore.kt`);
   for (const m of s.matchAll(/(?:JSONObject|JSONArray)\(prefs\(c\)\.getString\([^\n]*\)\)/g)) assert.match(m[0], /\?: "/, m[0]);
 });
+
+test('Doses de hoje rows keep the drawing height (30dp) whatever the widget height, they do not stretch (drawing: .and .dr height 30px)', () => {
+  const xml = read(`${RES}/layout/dt_w_today_m.xml`);
+  for (let i = 0; i < 4; i++) {
+    const tag = xml.match(new RegExp(`<LinearLayout android:id="@\\+id/row${i}"[^>]*>`))[0];
+    assert.match(tag, /android:layout_height="30dp"/, `row${i}`);
+    assert.doesNotMatch(tag, /layout_weight/, `row${i}`);
+  }
+});
