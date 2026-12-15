@@ -214,3 +214,8 @@ test('Kotlin: no deprecated Notification.Builder constructor in the worker', () 
   assert.doesNotMatch(w, /Notification\.Builder\(/);
   assert.match(w, /NotificationCompat\.Builder/);
 });
+
+test('Kotlin: the store never hands a nullable String to a parser (the String? warning)', () => {
+  const s = read(`${KT}/WidgetStore.kt`);
+  for (const m of s.matchAll(/(?:JSONObject|JSONArray)\(prefs\(c\)\.getString\([^\n]*\)\)/g)) assert.match(m[0], /\?: "/, m[0]);
+});

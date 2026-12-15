@@ -33,7 +33,7 @@ object WidgetStore {
   // Sign-out / delete / account switch / replaced phone: no snapshot, no queued tap, no flag survives (WG-26, WG-28).
   fun clear(c: Context): Boolean = synchronized(lock) { prefs(c).edit().clear().commit() }
 
-  private fun readArray(c: Context): JSONArray = try { JSONArray(prefs(c).getString(QUEUE, "[]")) } catch (e: Exception) { JSONArray() }
+  private fun readArray(c: Context): JSONArray = try { JSONArray(prefs(c).getString(QUEUE, "[]") ?: "[]") } catch (e: Exception) { JSONArray() }
 
   fun queue(c: Context): JSONArray = synchronized(lock) { readArray(c) }
 
@@ -57,7 +57,7 @@ object WidgetStore {
     prefs(c).edit().putString(QUEUE, out.toString()).putString(BUSY, b.toString()).commit()
   }
 
-  private fun busyMap(c: Context): JSONObject = try { JSONObject(prefs(c).getString(BUSY, "{}")) } catch (e: Exception) { JSONObject() }
+  private fun busyMap(c: Context): JSONObject = try { JSONObject(prefs(c).getString(BUSY, "{}") ?: "{}") } catch (e: Exception) { JSONObject() }
 
   fun setBusy(c: Context, id: String, untilMs: Long): Boolean = synchronized(lock) {
     val b = busyMap(c)
