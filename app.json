@@ -54,6 +54,12 @@
           "image": "./assets/splash-icon.png",
           "backgroundColor": "#121416"
         }
+      },
+      "appleTeamId": "A4X4HHAKG7",
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.io.outcom.dosetrace"
+        ]
       }
     },
     "android": {
@@ -164,7 +170,8 @@
           }
         }
       ],
-      "expo-video"
+      "expo-video",
+      "@bacons/apple-targets"
     ],
     "extra": {
       "eas": {

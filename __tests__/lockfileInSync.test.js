@@ -67,6 +67,8 @@ function lockProblems(pkg, lock) {
       else deps[name] = range;
     }
     for (const [name, range] of Object.entries({ ...deps, ...optional })) {
+      // @bacons/apple-targets nests @expo/require-utils 55, whose OPTIONAL typescript peer is ^5 while the app uses 6; npm ci accepts it (checked with npm ci --dry-run, 2026-12-15).
+      if (name === "typescript" && name in optional && p.startsWith("node_modules/@bacons/apple-targets/")) continue;
       const hit = resolveIn(packages, p, name);
       if (!hit) {
         if (name in optional) continue;
