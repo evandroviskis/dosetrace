@@ -61,6 +61,8 @@ import { initPurchases, logOutPurchases } from './lib/purchases';
 import { registerReminderRefresh } from './lib/backgroundTasks';
 import { launchedInBackground, watchForeground, holdUrls, urlsToHandle } from './lib/foregroundGate';
 import { clearWidgetDataNow } from './lib/widgetBridge';
+import { handleWidgetUrl, startWidgetSync, scheduleWidgetRefresh, drainWidgetQueueNow } from './lib/widgetRuntime';
+import { parseWidgetUrl } from './lib/widgetLinks';
 import { initNotifications, flushPushForget, askPermissionForArrivedProtocols, syncAllNotifications, watchExactAlarms, cancelAllNotifications, dismissAllNotifications, registerPushToken, RC_START_KEY } from './lib/notifications';
 import { getRealityStart, runRealityMigration, clearRealityDeviceFlags } from './lib/realityCheck';
 import { notifTapTarget, responseKey } from './lib/notificationPlan';
@@ -377,10 +379,15 @@ function MainStack() {
 // Rendered inside ThemeProvider so it can theme the status bar + navigation
 // chrome (fixes white flashes during transitions in dark mode).
 function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDone, switchAsk, onSwitchContinue, onSwitchCancel, onSwitchClose, justConfirmed, onConfirmedShown, linkFailed, onLinkFailedShown, seenOnboarding, onFinishOnboarding, onBackToOnboarding, authEntry, device, deviceHeld, noticeHold, onDeviceSheetClose, onVerdictContinue, onVerdictRetry, onUseHere, onAskSignOut, onNoticeSeen, switchSignOut, onSwitchSignOutClose, accountHeld, accountAsk, onAccountSave, onAccountDiscard, onAccountRetry, onAccountAskClose, obAsk, onObKeep, onObDiscard, onObPremium, onObClose }) {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, mode: themeMode } = useTheme();
   // A-194: the Fold's taskbar area under the tab bar shows the window background (Android).
   useEffect(() => { setWindowBackground(colors.ground); }, [colors.ground]);
   const { t, language, timeFormat } = useLanguage();
+  // Widget: the snapshot follows data changes, the app coming to the front and Premium (lib/widgetRuntime), and the
+  // app's own language, time format and Claro/Escuro/Sistema choice (written into it, R13). Android also writes the
+  // widget's own taps kept while the app was closed.
+  useEffect(() => { const off = startWidgetSync(); drainWidgetQueueNow().catch(() => {}); return off; }, []);
+  useEffect(() => { scheduleWidgetRefresh(800); }, [themeMode, language, timeFormat]);
   // DV-114 (DL-92): an 18+ or profile answer given offline is kept on this phone (lib/pendingGate) —
   // the gates read the account with that answer laid over it (same account only), so the person goes
   // on into the app; the toast says it goes to the account when the internet is back.
@@ -1116,6 +1123,18 @@ function AppMain() {
     const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
     return () => { cancelled = true; sub.remove(); };
   }, []);
+
+  // Widget taps (dosetrace://widget/...): not auth links. lib/widgetActions checks the secret, the owner and the guards
+  // (and, on iOS, writes a plain dose); then the app opens where the link says.
+  useEffect(() => {
+    const onWidgetUrl = (url) => {
+      if (!url || !parseWidgetUrl(String(url))) return;
+      handleWidgetUrl(String(url)).then((r) => { if (r && r.target) goPending(r.target); }).catch(() => {});
+    };
+    urlsToHandle(() => Linking.getInitialURL()).then((urls) => { urls.forEach(onWidgetUrl); }).catch(() => {});
+    const sub = Linking.addEventListener('url', ({ url }) => onWidgetUrl(url));
+    return () => { sub.remove(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     // Initialize local SQLite database. A lock held by a background task (its own connection) must never
