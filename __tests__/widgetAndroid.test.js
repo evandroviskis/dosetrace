@@ -133,7 +133,7 @@ test('the renderer reads only fields of the frozen contract (WG-23) and carries 
 test('the layouts use only colour resources (both themes) and RemoteViews-safe views (WG-29, WG-31)', () => {
   const dir = path.join(root, RES, 'layout');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.xml'));
-  assert.deepEqual(files.map((f) => f.replace('.xml', '')).sort(), ['dt_w_done', 'dt_w_level_m', 'dt_w_level_m1', 'dt_w_level_s', 'dt_w_lock', 'dt_w_msg', 'dt_w_next_m', 'dt_w_next_s', 'dt_w_short_m', 'dt_w_short_s', 'dt_w_today_m', 'dt_w_today_s', 'dt_w_vial_m', 'dt_w_vial_s']);
+  assert.deepEqual(files.map((f) => f.replace('.xml', '')).sort(), ['dt_w_done', 'dt_w_level_m', 'dt_w_level_m1', 'dt_w_level_s', 'dt_w_lock', 'dt_w_msg', 'dt_w_next_m', 'dt_w_next_s', 'dt_w_preview', 'dt_w_short_m', 'dt_w_short_s', 'dt_w_today_m', 'dt_w_today_s', 'dt_w_vial_m', 'dt_w_vial_s']);
   const allowed = new Set(['FrameLayout', 'LinearLayout', 'RelativeLayout', 'TextView', 'ImageView', 'ProgressBar', 'Button', 'ImageButton']);
   const ids = new Set();
   for (const f of files) {
@@ -159,4 +159,58 @@ test('the icons are the approved monoline set, vector, white strokes tinted at r
 test('app.json needs nothing more for Android: the module is autolinked and the widget adds no config plugin (WG-38)', () => {
   const plugins = require('../app.json').expo.plugins.map((p) => (Array.isArray(p) ? p[0] : p));
   assert.ok(!plugins.some((p) => /widget/i.test(String(p)) && !String(p).includes('apple-targets')));
+});
+
+// ---- drawing match (docs/design/widget-dosetrace.html, Android shapes) -----------------------------------------------
+
+test('Doses de hoje rows match the drawing: a done or skipped row is dimmed, a pending status is bold, a skipped row has its own muted mark', () => {
+  const xml = read(`${RES}/layout/dt_w_today_m.xml`);
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  for (let i = 0; i < 4; i++) {
+    const tag = (id) => (xml.match(new RegExp(`<TextView android:id="@\\+id/${id}"[^>]*>`)) || [''])[0];
+    assert.match(tag(`row${i}_time_d`), /dt_ink2/, `row${i} dim time`);
+    assert.match(tag(`row${i}_name_d`), /dt_ink2/, `row${i} dim name`);
+    assert.match(tag(`row${i}_status_b`), /textStyle="bold"[^>]*/, `row${i} bold status`);
+    assert.match(tag(`row${i}_status_b`), /dt_ink"/, `row${i} bold status is ink`);
+    assert.doesNotMatch(tag(`row${i}_status`), /textStyle="bold"/);
+    assert.match(xml, new RegExp(`<ImageView android:id="@\\+id/row${i}_skip"[^>]*dt_ink3`), `row${i} skipped mark`);
+  }
+  for (const k of ['ROW_TIME_D', 'ROW_NAME_D', 'ROW_STATUS_B', 'ROW_SKIP']) assert.match(r, new RegExp(k));
+  assert.match(r, /"skipped"/);
+});
+
+test('the gallery picker has a preview of the real layout (API 31+) and a picture (older), neither with a word of its own (drawing, WG-30)', () => {
+  const info = read(`${RES}/xml/dt_widget_info.xml`);
+  assert.match(info, /android:previewLayout="@layout\/dt_w_preview"/);
+  assert.match(info, /android:previewImage="@drawable\/dt_preview"/);
+  const lay = read(`${RES}/layout/dt_w_preview.xml`);
+  assert.doesNotMatch(lay, /android:text="[^@0-9]/);
+  assert.match(lay, /android:text="@string\/dt_widget_preview_title"/);
+  assert.ok(fs.existsSync(path.join(root, RES, 'drawable/dt_preview.xml')));
+  const { translations } = require('./helpers/translations').load();
+  for (const l of LANGS) assert.ok(translations[l].widget_title_next && translations[l].widget_on_syringe, l);
+});
+
+test('Nivel estimado small keeps its footnote on one line with the short text of the drawing ("Nao e um exame"), in six languages', () => {
+  const { ALLOW } = require('../lib/widgetSchema');
+  assert.equal(ALLOW.view.footnoteShort, 's');
+  const xml = read(`${RES}/layout/dt_w_level_s.xml`);
+  assert.match(xml.match(/<TextView android:id="@\+id\/footnote"[^>]*>/)[0], /maxLines="1"/);
+  assert.match(read(`${KT}/WidgetRenderer.kt`), /footnoteShort/);
+  const { translations } = require('./helpers/translations').load();
+  for (const l of LANGS) assert.ok(translations[l].widget_level_footnote_short && translations[l].widget_level_footnote_short.length < translations[l].widget_level_footnote.length, l);
+});
+
+test('the lock layout takes its caption from the snapshot (lock.title), it never cuts a text at a separator', () => {
+  const { ALLOW } = require('../lib/widgetSchema');
+  assert.equal(ALLOW.lock.title, 's');
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.doesNotMatch(r, /substringBefore|" · "/);
+  assert.match(r, /str\("title"\)/);
+});
+
+test('Kotlin: no deprecated Notification.Builder constructor in the worker', () => {
+  const w = read(`${KT}/WidgetActionWorker.kt`);
+  assert.doesNotMatch(w, /Notification\.Builder\(/);
+  assert.match(w, /NotificationCompat\.Builder/);
 });

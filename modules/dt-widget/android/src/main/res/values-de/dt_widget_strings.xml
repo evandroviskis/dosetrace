@@ -6,4 +6,7 @@
   <string name="dt_widget_neutral_title">DoseTrace</string>
   <string name="dt_widget_neutral_body">Öffne DoseTrace</string>
   <string name="dt_widget_busy">Noch nicht erledigt. Öffne die App.</string>
+  <string name="dt_widget_preview_title">Nächste Dosis</string>
+  <string name="dt_widget_preview_when">heute</string>
+  <string name="dt_widget_preview_detail">40 Einheiten in der Spritze</string>
 </resources>

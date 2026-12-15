@@ -27,6 +27,6 @@
         <TextView android:id="@+id/chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="9.5sp" android:textColor="@color/dt_ink" android:textStyle="bold" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="0.03" />
       </FrameLayout>
     </FrameLayout>
-    <TextView android:id="@+id/footnote" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textColor="@color/dt_ink3" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" />
+    <TextView android:id="@+id/footnote" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textSize="9.5sp" android:textColor="@color/dt_ink3" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
   </LinearLayout>
 </FrameLayout>

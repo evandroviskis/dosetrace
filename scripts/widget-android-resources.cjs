@@ -113,11 +113,20 @@ function strings(lang) {
     ['dt_widget_neutral_title', t.widget_neutral_title],
     ['dt_widget_neutral_body', t.widget_neutral_body],
     ['dt_widget_busy', t.widget_busy],
+    // The gallery preview (an example, discreet: time and units, no name): dt_w_preview.xml.
+    ['dt_widget_preview_title', t.widget_title_next],
+    ['dt_widget_preview_when', t.widget_when_today],
+    ['dt_widget_preview_detail', t.widget_on_syringe.split('{units}').join(t.widget_units_other.split('{n}').join('40'))],
   ];
   return `<?xml version="1.0" encoding="utf-8"?>\n${HEADER}\n<resources>\n${s.map(([k, v]) => `  <string name="${k}">${xmlEscape(v)}</string>`).join('\n')}\n</resources>\n`;
 }
 
 // → { relativePath: content }
+// The picker's picture for Android 11 and older: the card with the syringe mark, no words (nothing to translate).
+function preview() {
+  return `<?xml version="1.0" encoding="utf-8"?>\n${HEADER}\n<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n  <item>\n    <shape android:shape="rectangle">\n      <solid android:color="@color/dt_raised" />\n      <stroke android:width="1dp" android:color="@color/dt_line" />\n      <corners android:radius="22dp" />\n    </shape>\n  </item>\n  <item android:gravity="center" android:width="48dp" android:height="48dp" android:drawable="@drawable/dt_ic_syringe" />\n</layer-list>\n`;
+}
+
 function render() {
   const p = palettes();
   const c = colors(p);
@@ -127,6 +136,7 @@ function render() {
     'drawable/dt_bar.xml': bar('@color/dt_well', '@color/dt_ink'),
     'drawable/dt_bar_l.xml': bar('@color/dt_l_well', '@color/dt_l_ink'),
     'drawable/dt_bar_d.xml': bar('@color/dt_d_well', '@color/dt_d_ink'),
+    'drawable/dt_preview.xml': preview(),
   };
   for (const [lang, dir] of Object.entries(LOCALES)) out[`${dir}/dt_widget_strings.xml`] = strings(lang);
   for (const [name, d] of Object.entries(ICONS)) out[`drawable/dt_ic_${name}.xml`] = icon(d);

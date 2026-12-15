@@ -194,6 +194,7 @@ test('Nivel follows the saved selection: order kept, small = first, medium <= 3,
   assert.equal(named.more, undefined);
   assert.equal(named.chip, 'Estimativa');
   assert.equal(named.caption, 'no corpo, segundo o modelo');
+  assert.equal(named.footnoteShort, 'Não é um exame');
   assert.equal(named.footnote, 'Valor estimado a partir das suas doses. Não é um exame.');
 });
 
@@ -224,6 +225,7 @@ test('WG-22 lock part: only the time of the next dose, in both name settings, no
     const l = mk({ showName }).entries[0].lock;
     assert.equal(l.time, '20:00');
     assert.equal(l.label, 'Próxima dose · 20:00');
+    assert.equal(l.title, 'Próxima dose'); // the caption of the Android lock layout, so it never cuts the label
   }
 });
 

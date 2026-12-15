@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android widget layout. Colours: the phone's light/dark by default; a forced in-app theme repaints at run time (WidgetRenderer). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/dt_shape_card" android:importantForAccessibility="no" android:tint="@color/dt_raised" android:scaleType="fitXY" />
+  <LinearLayout android:id="@+id/content" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="14dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+      <ImageView android:id="@+id/lbl_icon" android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/dt_ic_syringe" android:importantForAccessibility="no" android:tint="@color/dt_ink2" />
+      <TextView android:id="@+id/lbl" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:textSize="13sp" android:textColor="@color/dt_ink2" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="@string/dt_widget_preview_title" />
+    </LinearLayout>
+    <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="40sp" android:textColor="@color/dt_ink" android:fontFamily="sans-serif-light" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:letterSpacing="-0.03" android:fontFeatureSettings="tnum" android:text="20:00" />
+    <TextView android:id="@+id/when_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"  android:textSize="12sp" android:textColor="@color/dt_ink2" android:fontFamily="monospace" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="@string/dt_widget_preview_when" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+      
+    </FrameLayout>
+        <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"  android:textSize="12sp" android:textColor="@color/dt_ink2" android:fontFamily="monospace" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false" android:text="@string/dt_widget_preview_detail" />
+  </LinearLayout>
+</FrameLayout>

@@ -6,4 +6,7 @@
   <string name="dt_widget_neutral_title">DoseTrace</string>
   <string name="dt_widget_neutral_body">Abre DoseTrace</string>
   <string name="dt_widget_busy">Aún no completada. Abre la app.</string>
+  <string name="dt_widget_preview_title">Próxima dosis</string>
+  <string name="dt_widget_preview_when">hoy</string>
+  <string name="dt_widget_preview_detail">40 unidades en la jeringa</string>
 </resources>

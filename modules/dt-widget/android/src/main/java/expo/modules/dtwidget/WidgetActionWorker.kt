@@ -1,6 +1,5 @@
 package expo.modules.dtwidget
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -9,6 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
@@ -62,7 +62,7 @@ class WidgetActionWorker(context: Context, params: WorkerParameters) : Coroutine
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       nm.createNotificationChannel(NotificationChannel(CHANNEL, "DoseTrace", NotificationManager.IMPORTANCE_MIN))
     }
-    val n = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(applicationContext, CHANNEL) else Notification.Builder(applicationContext))
+    val n = NotificationCompat.Builder(applicationContext, CHANNEL)
       .setSmallIcon(android.R.drawable.stat_notify_sync).setOngoing(true).build()
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ForegroundInfo(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(NOTIF_ID, n)
   }

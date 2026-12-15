@@ -229,9 +229,8 @@ internal object WidgetRenderer {
     rv.setImageViewResource(R.id.lbl_icon, R.drawable.dt_ic_syringe)
     val lk = s.entryLock()
     val time = lk?.str("time")
-    val label = lk?.str("label") ?: ""
-    // The label reads "Next dose · 20:00": the time is shown big, so the caption keeps the part before it.
-    rv.setTextViewText(R.id.lbl, if (time != null && label.contains(" · ")) label.substringBefore(" · ") else label)
+    // The time is shown big; the caption is the snapshot's own lock title (the label alone when there is no time).
+    rv.setTextViewText(R.id.lbl, lk?.str("title") ?: lk?.str("label") ?: "")
     rv.text(R.id.time, time)
     s.look.text(rv, "ink", R.id.time)
     rv.setOnClickPendingIntent(R.id.root, openPI(s.c, null))
@@ -292,6 +291,12 @@ internal object WidgetRenderer {
   private val ROW_NAME = intArrayOf(R.id.row0_name, R.id.row1_name, R.id.row2_name, R.id.row3_name)
   private val ROW_DETAIL = intArrayOf(R.id.row0_detail, R.id.row1_detail, R.id.row2_detail, R.id.row3_detail)
   private val ROW_STATUS = intArrayOf(R.id.row0_status, R.id.row1_status, R.id.row2_status, R.id.row3_status)
+  // The drawing: a done (or skipped) row is dimmed and its status regular; a pending row is full ink with a bold status. A
+  // RemoteViews cannot change a weight or follow the phone's mode with one view, so each piece has a twin, one visible.
+  private val ROW_TIME_D = intArrayOf(R.id.row0_time_d, R.id.row1_time_d, R.id.row2_time_d, R.id.row3_time_d)
+  private val ROW_NAME_D = intArrayOf(R.id.row0_name_d, R.id.row1_name_d, R.id.row2_name_d, R.id.row3_name_d)
+  private val ROW_STATUS_B = intArrayOf(R.id.row0_status_b, R.id.row1_status_b, R.id.row2_status_b, R.id.row3_status_b)
+  private val ROW_SKIP = intArrayOf(R.id.row0_skip, R.id.row1_skip, R.id.row2_skip, R.id.row3_skip)
 
   private fun today(s: Ctx): RemoteViews {
     val v = s.v
@@ -322,18 +327,25 @@ internal object WidgetRenderer {
         rv.show(ROW[i], i < n)
         look.fill(rv, "line", ROW_LINE[i])
         look.tint(rv, "ink", ROW_RING[i]); look.tint(rv, "ok", ROW_OK[i]); look.tint(rv, "raised", ROW_CHK[i])
-        look.text(rv, "ink", ROW_TIME[i], ROW_NAME[i]); look.text(rv, "ink2", ROW_DETAIL[i], ROW_STATUS[i])
+        look.tint(rv, "ink3", ROW_SKIP[i])
+        look.text(rv, "ink", ROW_TIME[i], ROW_NAME[i], ROW_STATUS_B[i]); look.text(rv, "ink2", ROW_DETAIL[i], ROW_STATUS[i], ROW_TIME_D[i], ROW_NAME_D[i])
         if (i >= n) continue
         val r = rows.optJSONObject(i) ?: JSONObject()
-        val done = r.optString("status") == "done"
-        rv.show(ROW_RING[i], !done); rv.show(ROW_OK[i], done); rv.show(ROW_CHK[i], done)
-        rv.setTextViewText(ROW_TIME[i], r.str("time") ?: "")
+        val status = r.optString("status")
+        val done = status == "done"
+        val skipped = status == "skipped"
+        val pending = !done && !skipped
+        rv.show(ROW_RING[i], pending); rv.show(ROW_SKIP[i], skipped); rv.show(ROW_OK[i], done); rv.show(ROW_CHK[i], done)
+        rv.show(ROW_TIME[i], pending); rv.show(ROW_TIME_D[i], !pending)
+        rv.show(ROW_NAME[i], pending); rv.show(ROW_NAME_D[i], !pending)
+        rv.show(ROW_STATUS[i], !pending); rv.show(ROW_STATUS_B[i], pending)
+        rv.setTextViewText(if (pending) ROW_TIME[i] else ROW_TIME_D[i], r.str("time") ?: "")
         val name = r.str("name")
         val detail = r.str("detail")
         // Named: the compound and its dose beside it. Discreet: the dose alone, or "Dose" when it has none (WG-5).
-        rv.setTextViewText(ROW_NAME[i], name ?: detail ?: label ?: "")
+        rv.setTextViewText(if (pending) ROW_NAME[i] else ROW_NAME_D[i], name ?: detail ?: label ?: "")
         if (name != null && detail != null) { rv.setTextViewText(ROW_DETAIL[i], detail); rv.show(ROW_DETAIL[i], true) } else rv.show(ROW_DETAIL[i], false)
-        rv.setTextViewText(ROW_STATUS[i], r.str("statusText") ?: "")
+        rv.setTextViewText(if (pending) ROW_STATUS_B[i] else ROW_STATUS[i], r.str("statusText") ?: "")
       }
       val hidden = rows.length() - n
       rv.text(R.id.more, v.str("more") ?: if (hidden > 0) "+$hidden" else null)
@@ -379,7 +391,8 @@ internal object WidgetRenderer {
     rv.setTextViewText(R.id.chip, v.str("chip") ?: "")
     look.tint(rv, "well", R.id.chip_bg); look.text(rv, "ink", R.id.chip)
     look.text(rv, "ink3", R.id.footnote)
-    rv.setTextViewText(R.id.footnote, v.str("footnote") ?: "")
+    // The small size (and the many-rows medium) has one line: the short form of the drawing; the one-row medium has the full note.
+    rv.setTextViewText(R.id.footnote, if (!s.medium || levels.length() > 1) (v.str("footnoteShort") ?: v.str("footnote") ?: "") else (v.str("footnote") ?: ""))
     val lineColor = Curves.protocolColor(first.str("color"), look)
     fun pic(idL: Int, idD: Int, l: JSONObject, wDp: Float, hDp: Float, big: Boolean) {
       val color = Curves.protocolColor(l.str("color"), look)

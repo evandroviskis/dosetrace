@@ -8,6 +8,8 @@
   android:targetCellHeight="2"
   android:updatePeriodMillis="1800000"
   android:initialLayout="@layout/dt_w_msg"
+  android:previewLayout="@layout/dt_w_preview"
+  android:previewImage="@drawable/dt_preview"
   android:description="@string/dt_widget_gallery_desc"
   android:resizeMode="horizontal|vertical"
   android:widgetCategory="home_screen|keyguard" />

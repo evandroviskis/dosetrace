@@ -37,6 +37,7 @@
         "chip": "Estimativa",
         "caption": "no corpo, segundo o modelo",
         "footnote": "Valor estimado a partir das suas doses. Não é um exame.",
+        "footnoteShort": "Não é um exame",
         "levels": [
           {
             "color": "#2F6FED",
