@@ -99,3 +99,19 @@ test('WG-42: a re-plan that fails in front keeps the note for the next time', as
   await f.afterUndo();
   assert.equal(m.get(REPLAN_KEY), '1');
 });
+
+test('a link whose answer was a soft failure (nothing, blocked, refused) is not remembered: a quick retry runs again', async () => {
+  const answers = ['nothing', 'blocked', 'refused', 'done'];
+  let n = 0;
+  const h = makeWidgetHandlers({
+    parseWidgetUrl, platform: 'ios', now: () => 1, afterRun: () => {}, buildDeps: () => ({}), drainWidgetQueue: async () => [],
+    handleWidgetAction: async () => ({ result: answers[n++] }),
+  });
+  const url = 'dosetrace://widget/conclude?pid=x&day=2026-12-15&ti=0&slot=1&o=o&s=s&g=0';
+  assert.equal((await h.handleWidgetUrl(url)).result, 'nothing');
+  assert.equal((await h.handleWidgetUrl(url)).result, 'blocked');
+  assert.equal((await h.handleWidgetUrl(url)).result, 'refused');
+  assert.equal((await h.handleWidgetUrl(url)).result, 'done');
+  assert.equal((await h.handleWidgetUrl(url)).result, 'done', 'a real answer is still remembered');
+  assert.equal(n, 4);
+});

@@ -32,6 +32,7 @@ function world(over = {}) {
     findProtocol: (pid) => protos.find((p) => p.remote_id === pid || p.client_id === pid) || null,
     sharesSlot: () => false,
     slotOpen: () => db.open,
+    keyUsed: (k) => db.ledger.has(k), // the tap ledger and the rows: a deleted row's key stays
     concludeSlot: async (r, o) => {
       calls.conclude.push({ r, o });
       if (db.ledger.has(r.claimKey)) return 'same';
@@ -123,12 +124,37 @@ test('WG-41 two protocols at the same time: opens Today, writes nothing', async 
 test('R5 a second tap of the same link (or a queue replay) writes once; a slot already Taken is refused', async () => {
   const w = world();
   assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
-  w.db.open = true; // even when the slot looks open again, the key in the row stops a replay of the very same tap
-  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate');
+  w.db.open = false; // the slot is filled now: a replay of the very same tap finds it taken
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'already');
   assert.equal(w.db.rows.size, 1);
   const taken = world(); taken.db.open = false;
   assert.equal((await handleWidgetAction(link('conclude'), taken)).result, 'already');
   assert.equal(taken.calls.conclude.length, 0);
+});
+
+test('R5 a dose deleted in the Dose log: a fresh Concluir writes again (the old key stays in the ledger), the old link does not', async () => {
+  const w = world();
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
+  w.db.rows.get(55).sync_status = 'deleted'; // deleted in the Dose log; the slot is open again, the key is still in the ledger
+  w.db.open = true;
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done', 'the link of the open slot writes with a new key');
+  assert.equal(w.db.rows.size, 2);
+  assert.equal((await readState(w.storage)).gens['rid-2|' + DAY + '|0'], 1, 'the slot moved to the next version');
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate', 'a replay of the old link (g 0) is refused by the version check');
+  w.db.open = false;
+  assert.equal((await handleWidgetAction(link('conclude', { g: 1 }), w)).result, 'already', 'and the slot is filled now');
+  assert.equal(w.db.rows.size, 2);
+});
+
+test('R5 a revoke wiped the widget state but the ledger survives: the same day Concluir still writes', async () => {
+  const w = world();
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
+  w.db.rows.get(55).sync_status = 'deleted';
+  w.m.delete(require('../lib/widgetGuard').STATE_KEY); // gens are back to 0
+  w.m.set(SECRET_KEY, 'sec');
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'done');
+  assert.equal(w.db.rows.size, 2);
+  assert.equal((await readState(w.storage)).gens['rid-2|' + DAY + '|0'], 1);
 });
 
 test('WG-10 / WG-42 Desfazer: undoes through the shared executor, the mark is on disk first, and an old Concluir link no longer works', async () => {
@@ -232,7 +258,8 @@ test('the same tap replayed after the app was killed right after the write write
   const w = world();
   await handleWidgetAction(link('conclude'), w);
   w.m.delete('dosetrace_widget_state'); // the state the widget kept is gone; the row and its key are not
-  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'duplicate');
+  w.db.open = false; // and the dose is in the row, so the slot is filled
+  assert.equal((await handleWidgetAction(link('conclude'), w)).result, 'already');
   assert.equal(w.db.rows.size, 1);
 });
 
@@ -268,4 +295,14 @@ test('a slot that is not open any more (another take, another position) is refus
   const v = world({ slotOpen: (p, day, slot, ti, tapMs) => { asked.push([p.id, day, slot, ti, tapMs]); return true; } });
   await handleWidgetAction(link('conclude', { ti: 1 }), v);
   assert.deepEqual(asked, [[2, DAY, at(20), 1, at(20, 1)]], 'the exact slot and tap time are checked');
+});
+
+test('a widget action that hangs is given up on after the guard, and the ones behind it still run', async () => {
+  const { makeSerial } = require('../lib/widgetSerial');
+  const serial = makeSerial({ timeoutMs: 20 });
+  const hung = serial(() => new Promise(() => {}));
+  const next = serial(async () => 'ran');
+  await assert.rejects(hung, /timed out/);
+  assert.equal(await next, 'ran');
+  assert.equal(await serial(async () => 'again'), 'again', 'a fast run is not cut');
 });

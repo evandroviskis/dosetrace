@@ -192,3 +192,43 @@ test('refresh between the first clear and the sign-out: the cancelled branch cle
   assert.equal(r, 'cancelled');
   assert.deepEqual(order, ['clear', 'signout', 'clear'], 'a refresh that slipped in while the account still looked signed in is wiped too');
 });
+
+const PROTO = { id: 1, user_id: 'u1', remote_id: 'r1', name: 'Vitamin D', type: 'oral', active: 1, start_date: '2026-11-01', interval_days: 1, doses_per_day: 1, reminder_time: '20:00', dose: '1', dose_unit: 'mg', created_at: new Date(2026, 10, 1).toISOString() };
+const NOW20 = new Date(2026, 11, 15, 19, 30).getTime();
+const concludeUrl = (snap) => { const e = snap.entries[0]; const c = e.actions && e.actions.conclude; return c ? c.url || c : null; };
+
+test('the refresh moves a slot to the next Concluir version while its key is already used, and keeps it for the tap', async () => {
+  const { keyOf } = require('../lib/widgetSerial');
+  const used = new Set([keyOf('r1', '2026-12-15', 0, 0), keyOf('r1', '2026-12-15', 0, 1)]);
+  const d = baseDeps({ now: () => NOW20, keyUsed: (k) => used.has(k), read: async () => ({ ownerId: 'u1', protocols: [PROTO], logs: [], vials: [], premium: false }) });
+  assert.equal(await refreshWidget(d), 'written');
+  assert.match(JSON.stringify(d.writes[0]), /g=2|undoGen":2/, 'the link carries version 2');
+  assert.equal((await readState(d.storage)).gens['r1|2026-12-15|0'], 2, 'and the state keeps it, so the tap agrees');
+});
+
+test('a refresh that finds its Desfazer gone never erases a newer Desfazer or the version bumps written meanwhile', async () => {
+  const at = NOW20 - 120000;
+  let release; const gate = new Promise((r) => { release = r; });
+  const d = baseDeps({ now: () => NOW20, undoLive: () => false, read: async () => ({ ownerId: 'u1', protocols: [PROTO], logs: [], vials: [], premium: false }) });
+  await writeState(d.storage, { undo: { at, pid: 'r1', day: '2026-12-15', ti: 0, slot: at, rec: 'old', undoGen: 0 }, gens: {}, records: { old: { logId: 1, sourceKey: 'k' } } });
+  // the refresh's own read of the state is slow: it holds the old picture while a Concluir lands
+  const get = d.storage.getItem; let slowOnce = true;
+  d.storage.getItem = async (k) => { const v = await get(k); if (k === STATE_KEY && slowOnce) { slowOnce = false; await gate; } return v; };
+  const p = refreshWidget(d);
+  await new Promise((r) => setImmediate(r));
+  const { serial } = require('../lib/widgetSerial');
+  const landed = serial(async () => {
+    const st = JSON.parse(await get(STATE_KEY));
+    st.undo = { at: NOW20, pid: 'r1', day: '2026-12-15', ti: 0, slot: at, rec: 'new', undoGen: 3 };
+    st.gens = { 'r1|2026-12-15|0': 3 };
+    st.records = { ...st.records, new: { logId: 2, sourceKey: 'k2' } };
+    await d.storage.setItem(STATE_KEY, JSON.stringify(st));
+  });
+  await new Promise((r) => setImmediate(r));
+  release();
+  await Promise.all([p, landed]);
+  const after = await readState(d.storage);
+  assert.equal(after.undo && after.undo.rec, 'new', 'the new Desfazer is still there');
+  assert.equal(after.gens['r1|2026-12-15|0'], 3);
+  assert.ok(after.records.new);
+});

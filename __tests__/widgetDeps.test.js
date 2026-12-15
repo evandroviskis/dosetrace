@@ -3,7 +3,7 @@
 // the UTC date boundary, a protocol found by its cloud id or its client id, and a shared time (WG-40, WG-41, WG-12).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { makeActionDeps } = require('../lib/widgetDeps');
+const { makeActionDeps, makeUndoFollowUp, REPLAN_KEY } = require('../lib/widgetDeps');
 
 // The row shape the real database returns: ISO UTC strings.
 const row = (id, pid, atMs, over = {}) => ({ id, protocol_id: pid, outcome: 'Taken', logged_at: new Date(atMs).toISOString(), slot_at: new Date(atMs).toISOString(), sync_status: 'synced', ...over });
@@ -62,4 +62,16 @@ test('sharesSlot: another active protocol whose open slot is the same time', () 
   assert.equal(phone({ protos: [a, b], nowMs: slot - 3600000 }).sharesSlot(a, '2026-12-15', slot), true);
   assert.equal(phone({ protos: [a, c], nowMs: slot - 3600000 }).sharesSlot(a, '2026-12-15', slot), false);
   assert.equal(phone({ protos: [a], nowMs: slot - 3600000 }).sharesSlot(a, '2026-12-15', slot), false, 'a protocol never shares with itself');
+});
+
+test('WG-42: a Desfazer in the background re-plans the reminders from the headless path too; the note is only the fallback', async () => {
+  const m = new Map(); const log = [];
+  const storage = { getItem: async (k) => m.get(k) || null, setItem: async (k, v) => { m.set(k, v); }, removeItem: async (k) => { m.delete(k); } };
+  const ok = makeUndoFollowUp({ storage, isActive: () => false, replan: async () => { log.push('replan'); }, replanLocal: async () => { log.push('local'); }, notifyDataChanged: () => log.push('notify') });
+  await ok.afterUndo();
+  assert.deepEqual(log, ['notify', 'local']);
+  assert.equal(m.has(REPLAN_KEY), false, 'done in the background: nothing owed');
+  const bad = makeUndoFollowUp({ storage, isActive: () => false, replan: async () => {}, replanLocal: async () => { throw new Error('busy'); }, notifyDataChanged: () => {} });
+  await bad.afterUndo();
+  assert.equal(m.get(REPLAN_KEY), '1', 'failed: the note stays for the next time in front');
 });
