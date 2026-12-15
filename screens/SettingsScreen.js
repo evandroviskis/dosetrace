@@ -1300,6 +1300,24 @@ export default function SettingsScreen({ navigation }) {
     );
   }
 
+  // Widget (docs/specs/widget.md WG-2): Ajustes > Widget, the home-screen and lock-screen widget's settings.
+  function renderWidgetRow() {
+    return (
+      <View style={s.subCard}>
+        <TouchableOpacity style={[s.row, { borderBottomWidth: 0 }]} onPress={() => navigation.navigate('WidgetSettings')} accessibilityRole="button">
+          <View style={s.rowLeft}>
+            <FeatureIcon name="list" size={28} color={colors.ink} />
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <WholeWordText style={s.rowLabel}>{t('settings_widget')}</WholeWordText>
+              <WholeWordText style={s.rowSub}>{t('settings_widget_sub')}</WholeWordText>
+            </View>
+          </View>
+          <RowChevron color={colors.tick} />
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   function renderVersionFooter() {
     return (
       <WholeWordText style={s.version}>
@@ -1744,6 +1762,7 @@ export default function SettingsScreen({ navigation }) {
           {renderProfileCard()}
           {renderPremiumCard()}
           {renderReferralRow()}
+          {renderWidgetRow()}
 
           <View style={s.setCards} onLayout={(e) => { landY.current.cards = e.nativeEvent.layout.y; }}>
             {groups.map(g => renderGroupCard(g))}
@@ -1776,6 +1795,7 @@ export default function SettingsScreen({ navigation }) {
           {renderProfileCard()}
           {renderPremiumCard()}
           {renderReferralRow()}
+          {renderWidgetRow()}
           <View style={s.bookNav}>
             {groups.map(g => {
               const on = !searchOn && g.key === open;

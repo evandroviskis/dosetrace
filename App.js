@@ -155,6 +155,7 @@ import FAQScreen from './screens/FAQScreen';
 import TeamMessagesScreen from './screens/TeamMessagesScreen';
 import ReferralCodeScreen from './screens/ReferralCodeScreen';
 import ReminderCheckScreen from './screens/ReminderCheckScreen';
+import WidgetSettingsScreen from './screens/WidgetSettingsScreen';
 import BodyScreen from './screens/BodyScreen';
 import JourneyScreen from './screens/JourneyScreen';
 import PaywallScreen from './screens/PaywallScreen';
@@ -353,6 +354,7 @@ function MainStack() {
       <Stack.Screen name="TeamMessages" component={TeamMessagesScreen} />
       <Stack.Screen name="ReferralCode" component={ReferralCodeScreen} />
       <Stack.Screen name="ReminderCheck" component={ReminderCheckScreen} />
+      <Stack.Screen name="WidgetSettings" component={WidgetSettingsScreen} />
       <Stack.Screen name="Paywall" component={PaywallScreen} />
       {/* The entry offer right after the account (docs/design/onboarding-offer.html); its end opens
           her first choice of "Como o DoseTrace pode ajudar você?" (OB-9, route.params.landing). */}

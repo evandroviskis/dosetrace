@@ -9,6 +9,7 @@ export const LANGUAGES = [
 
 export const translations = {
   'en': {
+    widget_title_level_pick: "Estimated level",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Home screen and lock screen",
@@ -3845,6 +3846,7 @@ export const translations = {
   },
 
   'es': {
+    widget_title_level_pick: "Nivel estimado",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Pantalla de inicio y de bloqueo",
@@ -7678,6 +7680,7 @@ export const translations = {
   },
 
   'pt': {
+    widget_title_level_pick: "Nível estimado",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Tela inicial e tela de bloqueio",
@@ -11510,6 +11513,7 @@ export const translations = {
     // ── end insulin and glucose diary ──
   },
   'fr': {
+    widget_title_level_pick: "Niveau estimé",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Écran d'accueil et écran verrouillé",
@@ -15342,6 +15346,7 @@ export const translations = {
     // ── end insulin and glucose diary ──
   },
   'de': {
+    widget_title_level_pick: "Geschätzter Spiegel",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Startbildschirm und Sperrbildschirm",
@@ -19175,6 +19180,7 @@ export const translations = {
   },
 
   'it': {
+    widget_title_level_pick: "Livello stimato",
     // Home-screen widget (docs/specs/widget.md WG-2, WG-30; the snapshot texts are written in the app language)
     settings_widget: "Widget",
     settings_widget_sub: "Schermata Home e blocco schermo",

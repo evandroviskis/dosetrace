@@ -1,0 +1,65 @@
+'use strict';
+// Ajustes > Widget (WG-2..5, WG-30): synced profile keys, the row and the screen, theme tokens only, every string in six languages.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { load } = require('./helpers/translations');
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const profileStore = require('../lib/profileStore');
+
+test('widgetKind and widgetShowName are profile keys that sync (not excluded)', () => {
+  assert.equal(profileStore.isProfileKey('widgetKind'), true);
+  assert.equal(profileStore.isProfileKey('widgetShowName'), true);
+  const ex = profileStore.EXCLUDED_KEYS;
+  const has = (k) => (ex instanceof Set ? ex.has(k) : Array.isArray(ex) ? ex.includes(k) : false);
+  assert.equal(has('widgetKind'), false);
+  assert.equal(has('widgetShowName'), false);
+});
+
+test('the screen saves through the account (updateUser), reverts and says so on a failed save, and refreshes the widget', () => {
+  const src = read('screens/WidgetSettingsScreen.js');
+  assert.match(src, /supabase\.auth\.updateUser\(\{ data: \{ \[key\]: val \} \}\)/);
+  assert.match(src, /revert\(\)/);
+  assert.match(src, /scheduleWidgetRefresh/);
+  assert.match(src, /save\('widgetKind'/);
+  assert.match(src, /save\('widgetShowName'/);
+});
+
+test('the name switch is off by default and Nivel estimado carries the Premium mark and the notice slot', () => {
+  const src = read('screens/WidgetSettingsScreen.js');
+  assert.match(src, /useState\(false\);\n  const \[preview/);
+  assert.match(src, /premium: true/);
+  assert.match(src, /kind === 'level' \? <WholeWordText style=\{s\.notice\}>\{t\('widget_level_notice'\)\}/);
+});
+
+test('the Settings row opens WidgetSettings and the screen is registered', () => {
+  assert.match(read('screens/SettingsScreen.js'), /navigation\.navigate\('WidgetSettings'\)/);
+  assert.match(read('App.js'), /<Stack\.Screen name="WidgetSettings" component=\{WidgetSettingsScreen\} \/>/);
+});
+
+test('both-theme sweep: the screen and the preview use theme tokens only (no raw colour)', () => {
+  for (const f of ['screens/WidgetSettingsScreen.js', 'components/WidgetPreview.js']) {
+    const src = read(f).replace(/\/\/.*$/gm, '');
+    assert.doesNotMatch(src, /#[0-9a-fA-F]{3,8}\b/, `${f}: raw hex`);
+    assert.doesNotMatch(src, /rgba?\(/, `${f}: raw rgb`);
+    assert.doesNotMatch(src, /['"](white|black)['"]/, `${f}: white/black`);
+    assert.doesNotMatch(src, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u, `${f}: emoji`);
+  }
+});
+
+test('every widget_ / settings_widget string the screen and the builder use exists in all six languages', () => {
+  const { translations } = load();
+  const used = new Set();
+  for (const f of ['screens/WidgetSettingsScreen.js', 'components/WidgetPreview.js', 'lib/widgetData.js']) {
+    for (const m of read(f).matchAll(/['"`]((?:widget_|settings_widget)[a-z0-9_]*)['"`]/g)) used.add(m[1]);
+  }
+  for (const k of ['widget_units', 'widget_vial_left', 'widget_vial_days']) { used.delete(k); used.add(`${k}_one`); used.add(`${k}_other`); }
+  assert.ok(used.size > 30);
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of used) assert.ok(translations[l][k], `${l}.${k}`);
+});
+
+test('the Nivel notice is marked as placeholder copy in every language until the founder approves the wording', () => {
+  const { translations } = load();
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.match(translations[l].widget_level_notice, /^\[[^\]]+\]/, l);
+});
