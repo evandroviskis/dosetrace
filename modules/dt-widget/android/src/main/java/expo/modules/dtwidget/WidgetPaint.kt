@@ -38,6 +38,28 @@ internal class Look(val c: Context, theme: String) {
   fun tint(rv: RemoteViews, role: String, vararg ids: Int) { if (forced != 0) for (i in ids) rv.setInt(i, "setColorFilter", color(role)) }
   fun fill(rv: RemoteViews, role: String, vararg ids: Int) { if (forced != 0) for (i in ids) rv.setInt(i, "setBackgroundColor", color(role)) }
 
+  // Every RemoteViews of the widget comes from here. System uses an alias of the layout (dt_widget_layouts.xml: same XML, another
+  // id), a forced theme the layout itself: a launcher reuses a drawn view when the layout id is the same, and a view painted at
+  // run time by a forced theme would keep its colours after the switch to System (found on API 28). A throwaway update first
+  // does not work: a launcher that is not in front is handed only the last views.
+  fun views(layout: Int): RemoteViews = RemoteViews(c.packageName, if (forced != 0) layout else when (layout) {
+    R.layout.dt_w_done -> R.layout.dt_w_done_sys
+    R.layout.dt_w_level_m -> R.layout.dt_w_level_m_sys
+    R.layout.dt_w_level_m1 -> R.layout.dt_w_level_m1_sys
+    R.layout.dt_w_level_s -> R.layout.dt_w_level_s_sys
+    R.layout.dt_w_lock -> R.layout.dt_w_lock_sys
+    R.layout.dt_w_msg -> R.layout.dt_w_msg_sys
+    R.layout.dt_w_next_m -> R.layout.dt_w_next_m_sys
+    R.layout.dt_w_next_s -> R.layout.dt_w_next_s_sys
+    R.layout.dt_w_short_m -> R.layout.dt_w_short_m_sys
+    R.layout.dt_w_short_s -> R.layout.dt_w_short_s_sys
+    R.layout.dt_w_today_m -> R.layout.dt_w_today_m_sys
+    R.layout.dt_w_today_s -> R.layout.dt_w_today_s_sys
+    R.layout.dt_w_vial_m -> R.layout.dt_w_vial_m_sys
+    R.layout.dt_w_vial_s -> R.layout.dt_w_vial_s_sys
+    else -> layout
+  })
+
   // A light and a dark picture stacked: the phone's mode picks one ('system', the layouts' own alpha), or the forced
   // theme does: both pictures are then drawn in the forced palette, so whichever the layout shows is the right one.
   // (View.setAlpha is not a remotable method below API 31: a launcher would print "Problem loading widget".)

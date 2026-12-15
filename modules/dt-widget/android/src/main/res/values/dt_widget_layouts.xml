@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R13: in System mode the widget uses these aliases (same XML, another id), forced themes the layouts themselves. A launcher
+     compares layout ids to decide between reusing the drawn view and inflating a fresh one; reusing a view painted at run
+     time (a forced theme) would keep its colours after the switch to System. -->
+<resources>
+  <item name="dt_w_done_sys" type="layout">@layout/dt_w_done</item>
+  <item name="dt_w_level_m_sys" type="layout">@layout/dt_w_level_m</item>
+  <item name="dt_w_level_m1_sys" type="layout">@layout/dt_w_level_m1</item>
+  <item name="dt_w_level_s_sys" type="layout">@layout/dt_w_level_s</item>
+  <item name="dt_w_lock_sys" type="layout">@layout/dt_w_lock</item>
+  <item name="dt_w_msg_sys" type="layout">@layout/dt_w_msg</item>
+  <item name="dt_w_next_m_sys" type="layout">@layout/dt_w_next_m</item>
+  <item name="dt_w_next_s_sys" type="layout">@layout/dt_w_next_s</item>
+  <item name="dt_w_short_m_sys" type="layout">@layout/dt_w_short_m</item>
+  <item name="dt_w_short_s_sys" type="layout">@layout/dt_w_short_s</item>
+  <item name="dt_w_today_m_sys" type="layout">@layout/dt_w_today_m</item>
+  <item name="dt_w_today_s_sys" type="layout">@layout/dt_w_today_s</item>
+  <item name="dt_w_vial_m_sys" type="layout">@layout/dt_w_vial_m</item>
+  <item name="dt_w_vial_s_sys" type="layout">@layout/dt_w_vial_s</item>
+</resources>

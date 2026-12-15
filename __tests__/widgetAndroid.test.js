@@ -284,22 +284,27 @@ test('R4-5: the redraw alarm is a 60 s window, and the manifest receives ACTION_
   assert.match(pr, /Intent\.ACTION_LOCALE_CHANGED/);
 });
 
-test('forced theme -> System: the launcher keeps the runtime colours of a reused view, so a different layout is shown first (R13)', () => {
-  const r = read(`${KT}/WidgetRenderer.kt`);
-  const upd = r.slice(r.indexOf('fun update('), r.indexOf('private fun build('));
-  // each widget's last look (system / light / dark) is remembered in a file of its own (WidgetStore.clear must not forget it)
-  assert.match(read(`${KT}/WidgetStore.kt`), /fun lastLook\(c: Context, id: Int\): Int/);
-  assert.match(read(`${KT}/WidgetStore.kt`), /fun setLastLook\(c: Context, id: Int, look: Int\)/);
-  assert.match(read(`${KT}/WidgetStore.kt`), /getSharedPreferences\("dt_widget_look"/);
-  // forced -> system: a throwaway update with ANOTHER layout comes first, then the real one
-  assert.match(upd, /lastLook\(c, id\)/);
-  assert.match(upd, /setLastLook\(c, id, /);
-  assert.match(upd, /look\.forced == 0/);
-  assert.match(upd, /\.layoutId/);
-  const throwaway = upd.indexOf('updateAppWidget');
-  const real = upd.lastIndexOf('updateAppWidget');
-  assert.ok(throwaway > 0 && real > throwaway, 'two updateAppWidget calls, the throwaway first');
-  // the system palette is never baked at run time: a phone flip with the widget on screen must still repaint by itself
+test('forced theme -> System: System draws with its own layout ids (aliases), so a launcher never reuses a view painted at run time (R13)', () => {
+  // Found on API 28: a launcher that reuses the drawn view of the SAME layout keeps the colours painted at run time (System
+  // sets nothing to override them). A throwaway update first does not work: a launcher that is not in front stops listening
+  // and the system hands it only the LAST views, so the layout id it compares is the real one. The id itself must differ:
+  // System uses an alias of every layout (same XML, another id), forced themes the layout itself.
+  const al = read(`${RES}/values/dt_widget_layouts.xml`);
+  const layouts = fs.readdirSync(path.join(root, RES, 'layout')).map((f) => f.replace('.xml', '')).filter((n) => n !== 'dt_w_preview');
+  assert.equal(layouts.length, 14);
+  for (const n of layouts) assert.match(al, new RegExp(`<item name="${n}_sys" type="layout">@layout/${n}</item>`), n);
+  assert.equal((al.match(/type="layout"/g) || []).length, layouts.length);
   const p = read(`${KT}/WidgetPaint.kt`);
+  assert.match(p, /fun views\(layout: Int\): RemoteViews/);
+  for (const n of layouts) assert.match(p, new RegExp(`R\\.layout\\.${n} -> R\\.layout\\.${n}_sys`), n);
+  assert.match(p, /if \(forced != 0\) layout else when \(layout\)/);
+  // nothing in the renderer builds a RemoteViews of a layout by itself, and no throwaway / swap machinery is left
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.doesNotMatch(r, /RemoteViews\(c\.packageName/);
+  assert.match(r, /fun rv\(layout: Int\) = look\.views\(layout\)/);
+  assert.match(r, /look\.views\(R\.layout\.dt_w_msg\)/);
+  assert.doesNotMatch(r, /postDelayed|LOOK_SWAP_MS|lastLook/);
+  assert.doesNotMatch(read(`${KT}/WidgetStore.kt`), /lastLook|dt_widget_look/);
+  // the system palette is never baked at run time: a phone flip with the widget on screen must still repaint by itself
   assert.match(p, /fun text\(rv: RemoteViews, role: String, vararg ids: Int\) \{ if \(forced != 0\)/);
 });
