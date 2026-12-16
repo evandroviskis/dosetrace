@@ -1,6 +1,8 @@
 package expo.modules.dtwidget
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.work.WorkManager
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -48,8 +50,17 @@ class DtWidgetModule : Module() {
     // The item is finished: written, or refused for good ('done' | 'refused'); out of the queue, the widget redraws.
     Function("done") { id: String, outcome: String ->
       val c = ctx() ?: return@Function false
+      // An 'open' (the drain decided the app must ask or show: too early, shared time, injectable, insulin) wrote nothing: the
+      // item leaves the queue FIRST (a second drain cannot open it again), then the app starts once at the tap's link.
+      val url = if (outcome == "open") WidgetStore.urlOf(c, id) else null
       val ok = WidgetStore.done(c, id)
       DtWidgetProvider.updateAll(c)
+      if (!url.isNullOrEmpty()) {
+        try {
+          val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          c.startActivity(i)
+        } catch (e: Throwable) { /* the busy flag is gone; the widget keeps its normal taps */ }
+      }
       ok
     }
   }

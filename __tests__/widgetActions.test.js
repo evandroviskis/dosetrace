@@ -438,8 +438,10 @@ test('an item that came back "open" is not kept: once the slot is no longer shar
   const first = await drainWidgetQueue(w);
   assert.equal(first[0].result, 'open');
   assert.equal(first[0].kept, false);
+  assert.deepEqual(w.calls.done, [['q1', 'open']], 'the native side is told open exactly once (it opens the app)');
   w.sharesSlot = () => false;
   const second = await drainWidgetQueue(w);
   assert.deepEqual(second, []);
   assert.equal(w.calls.conclude.length, 0, 'nothing was written, then or later');
+  assert.equal(w.calls.done.length, 1, 'the second drain opens nothing');
 });

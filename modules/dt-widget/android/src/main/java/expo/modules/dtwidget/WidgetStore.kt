@@ -48,6 +48,13 @@ object WidgetStore {
     prefs(c).edit().putString(QUEUE, out.toString()).commit()
   }
 
+  // The link a queued tap opens when the drain decides 'open' (null when none).
+  fun urlOf(c: Context, id: String): String? = synchronized(lock) {
+    val q = readArray(c)
+    for (i in 0 until q.length()) { val o = q.optJSONObject(i); if (o != null && o.optString("id") == id) return@synchronized o.optString("url").ifEmpty { null } }
+    null
+  }
+
   // The item is finished (written, or refused for good): out of the queue, its flag gone.
   fun done(c: Context, id: String): Boolean = synchronized(lock) {
     val q = readArray(c)

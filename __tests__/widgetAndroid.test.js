@@ -352,3 +352,18 @@ test('small (2x2) layouts and the message layout shrink their texts first (autoS
     }
   }
 });
+
+test('an "open" decided by the drain opens the app at the tap link, once: the item is removed first, then the app starts at its url (after 7dec0095)', () => {
+  const KTD = 'modules/dt-widget/android/src/main/java/expo/modules/dtwidget';
+  const mod = read(`${KTD}/DtWidgetModule.kt`);
+  const done = mod.slice(mod.indexOf('Function("done")'));
+  assert.match(done, /outcome == "open"/);
+  assert.match(done, /WidgetStore\.urlOf\(c, id\)/);
+  assert.ok(done.indexOf('WidgetStore.done(c, id)') > 0 && done.indexOf('WidgetStore.done(c, id)') < done.indexOf('startActivity'), 'out of the queue before the app opens: a second drain cannot open it again');
+  assert.match(mod, /Intent\.ACTION_VIEW[\s\S]{0,120}setPackage\(c\.packageName\)/); // only our own app answers
+  assert.match(read(`${KTD}/WidgetStore.kt`), /fun urlOf\(/);
+  const rec = read(`${KTD}/WidgetActionReceiver.kt`);
+  assert.match(rec, /put\("url"/); // the tap carries the link the app opens on 'open'
+  assert.match(read(`${KTD}/WidgetRenderer.kt`), /putExtra\("url"/);
+  assert.doesNotMatch(rec, /startActivity/); // still never from the receiver
+});

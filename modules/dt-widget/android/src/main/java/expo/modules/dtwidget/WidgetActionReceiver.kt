@@ -30,7 +30,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
     val item = JSONObject()
       .put("id", id).put("action", name).put("pid", pid).put("day", day).put("ti", ti)
       .put("slot", intent.getLongExtra("slot", 0L)).put("undoGen", undoGen).put("rec", rec)
-      .put("tapMs", tapMs).put("owner", intent.getStringExtra("owner") ?: "").put("secret", intent.getStringExtra("secret") ?: "")
+      .put("tapMs", tapMs).put("owner", intent.getStringExtra("owner") ?: "").put("secret", intent.getStringExtra("secret") ?: "").put("url", intent.getStringExtra("url") ?: "")
     if (WidgetStore.enqueue(context, item)) WidgetStore.setBusy(context, id, tapMs + BUSY_MS)
     // The work item is (re)scheduled even for a repeat tap: KEEP makes a second one a no-op while the first is alive.
     WidgetActionWorker.enqueue(context, id)

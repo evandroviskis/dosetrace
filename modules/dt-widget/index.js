@@ -49,7 +49,7 @@ export function readQueue() {
 }
 
 // Android: the queue item is finished (written, or refused for good): removes it and clears its busy flag, and
-// redraws. outcome: 'done' | 'refused'. → true when handed over.
+// redraws. outcome: 'done' | 'refused' | 'open' (Android also starts the app at the tap's link). → true when handed over.
 export function done(id, outcome = 'done') {
   if (!Native || !Native.done) return false;
   try { return Native.done(String(id), String(outcome)) !== false; } catch { return false; }

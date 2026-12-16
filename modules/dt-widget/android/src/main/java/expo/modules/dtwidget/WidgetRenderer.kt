@@ -137,6 +137,7 @@ internal object WidgetRenderer {
       .putExtra("action", name).putExtra("pid", q.optString("pid")).putExtra("day", q.optString("day"))
       .putExtra("ti", q.optInt("ti")).putExtra("slot", q.optLong("slot")).putExtra("undoGen", q.optInt("undoGen")).putExtra("rec", q.optString("rec"))
       .putExtra("owner", s.shown.snap?.optString("owner") ?: "").putExtra("secret", s.shown.snap?.optString("secret") ?: "")
+      .putExtra("url", urlOf(s, name) ?: urlOf(s, "today") ?: "")
     return PendingIntent.getBroadcast(s.c, s.widgetId, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
