@@ -222,7 +222,7 @@ test('small Doses de hoje: the big next time scales down instead of clipping in 
   const t = small.split('\n').find((l) => /Text\(t\)/.test(l));
   assert.match(t, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
   const label = v.slice(v.indexOf('struct LabelRow'), v.indexOf('struct MonoText'));
-  assert.match(label, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
+  assert.match(label, /\.lineLimit\(lines\)\.minimumScaleFactor\(0\.7\)/);
 });
 
 // iPhone SE (3rd gen), German: "Heutige Dosen" showed "Heuti..." because the count "2 von 4" won the width.
@@ -234,11 +234,44 @@ test('widget headers: the title keeps its width first, the trailing count or chi
     const label = head.find((l) => /LabelRow\(icon: view\.icon \?\? "list"/.test(l));
     const count = head.find((l) => /MonoText\(text: view\.count/.test(l));
     assert.match(label, /\.layoutPriority\(1\)/);
-    assert.match(count, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
+    // The small header drops the count when it does not fit (own test below); the medium one shrinks it.
+    if (part.includes('var medium') || part.includes('VStack(spacing: 0)')) assert.match(count, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
   }
   const level = v.slice(v.indexOf('var medium', v.indexOf('var chip')));
   const lab = level.split('\n').find((l) => /LabelRow\(icon: view\.icon \?\? "curve"/.test(l));
   assert.match(lab, /\.layoutPriority\(1\)/);
   const chip = v.slice(v.indexOf('var chip'), v.indexOf('// WG-19'));
   assert.match(chip, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
+});
+
+// iPhone SE (3rd gen) render in the six languages: the small Doses de hoje showed the count as a clipped sliver ("2...")
+// beside the title; the small Nivel estimado title clipped ("Nivel estimado ago..."), as did its English caption; the small
+// Proxima dose clipped the volume line ("0,4 mL · 40 un...").
+test('small Doses de hoje: the count is dropped when it does not fit beside the title, never shown as a clipped sliver', () => {
+  const v = read('targets/widget/Views.swift');
+  const today = v.slice(v.indexOf('struct TodayView'), v.indexOf('func row(_ r: SnapRow)'));
+  const small = today.slice(today.indexOf('var small'), today.indexOf('var medium'));
+  assert.match(small, /ViewThatFits\(in: \.horizontal\)/);
+  const count = small.split('\n').find((l) => /MonoText\(text: view\.count/.test(l));
+  assert.match(count, /\.lineLimit\(1\)/);
+  assert.doesNotMatch(count, /minimumScaleFactor/);
+});
+
+test('small Nivel estimado: the title may take a second line, the curve gives the height back', () => {
+  const v = read('targets/widget/Views.swift');
+  const level = v.slice(v.indexOf('struct LevelView'));
+  const small = level.slice(level.indexOf('var small'), level.indexOf('var medium'));
+  assert.match(small.split('\n').find((l) => /LabelRow\(icon: view\.icon \?\? "curve"/.test(l)), /lines: 2/);
+  assert.match(small.split('\n').find((l) => /\.frame\(.*maxHeight: 34/.test(l)) || '', /minHeight: \d+, maxHeight: 34/);
+  const label = v.slice(v.indexOf('struct LabelRow'), v.indexOf('struct MonoText'));
+  assert.match(label, /var lines: Int = 1/);
+  assert.match(label, /\.lineLimit\(lines\)\.minimumScaleFactor\(0\.7\)/);
+});
+
+test('Proxima dose: the volume line scales down on one line instead of clipping (small and medium)', () => {
+  const v = read('targets/widget/Views.swift');
+  const next = v.slice(v.indexOf('struct NextView'), v.indexOf('var done: some View'));
+  const lines = next.split('\n').filter((l) => /MonoText\(text: view\.(volume|detail)/.test(l));
+  assert.ok(lines.length >= 3);
+  for (const l of lines) assert.match(l, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
 });

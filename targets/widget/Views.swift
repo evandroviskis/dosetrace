@@ -79,10 +79,11 @@ struct LabelRow: View {
   let icon: String
   let text: String
   let pal: Palette
+  var lines: Int = 1   // the small Nivel estimado title may take a second line (long titles on a 4.7-inch phone)
   var body: some View {
     HStack(spacing: 6) {
       Icon(name: icon, size: 15)
-      Text(text).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+      Text(text).font(.system(size: 12.5, weight: .semibold)).lineLimit(lines).minimumScaleFactor(0.7)
     }
     .foregroundColor(pal.ink2)
   }
@@ -168,9 +169,9 @@ struct NextView: View {
         VStack(alignment: .leading, spacing: 3) {
           if let n = view.name {
             Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-            MonoText(text: view.volume ?? view.detail ?? "", color: pal.ink2)
+            MonoText(text: view.volume ?? view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
           } else {
-            MonoText(text: view.detail ?? "", color: pal.ink2)
+            MonoText(text: view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
           }
         }
       } else {
@@ -179,10 +180,10 @@ struct NextView: View {
           VStack(alignment: .leading, spacing: 3) {
             if let n = view.name {
               Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-              MonoText(text: view.volume ?? "", color: pal.ink2)
+              MonoText(text: view.volume ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
             } else {
               if let w = view.when { Text(w).font(.system(size: 13)).foregroundColor(pal.ink2) }
-              MonoText(text: view.detail ?? "", color: pal.ink2)
+              MonoText(text: view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
             }
           }
           Spacer(minLength: 0)
@@ -224,10 +225,14 @@ struct TodayView: View {
 
   var small: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack {
+      // The title keeps its width; the count shows only when it fits beside it (the dots already say it), never as a clipped sliver.
+      ViewThatFits(in: .horizontal) {
+        HStack {
+          LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
+          Spacer(minLength: 4)
+          MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1)
+        }
         LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
-        Spacer(minLength: 4)
-        MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.6)
       }
       HStack(spacing: 6) {
         ForEach(Array((view.dots ?? []).prefix(8).enumerated()), id: \.offset) { _, done in
@@ -415,9 +420,9 @@ struct LevelView: View {
   var small: some View {
     let l = view.levels![0]
     return VStack(alignment: .leading, spacing: 0) {
-      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal).layoutPriority(1)
+      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal, lines: 2).layoutPriority(1)
       Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
-        .frame(height: 34).padding(.top, 8)
+        .frame(minHeight: 18, maxHeight: 34).padding(.top, 8)
       HStack(spacing: 6) {
         Circle().fill(color(l)).frame(width: 9, height: 9)
         Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
