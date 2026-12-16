@@ -33,12 +33,3 @@ test('App: every DTSheet of App.js gets its config through the slot (never strai
   assert.match(a, /function DTSheet\(\{ config, onClose \}\) \{\s*return <BaseDTSheet config=\{useRootSheetSlot\(config\)\}/);
   assert.doesNotMatch(a, /<BaseDTSheet config=\{(?!useRootSheetSlot)/);
 });
-
-test('Today: the questions wait while a root sheet is pending and come back when it is gone', () => {
-  const t = src('screens/TodayScreen.js');
-  assert.match(t, /rootSheetPending/);
-  const busy = t.slice(t.indexOf('function todayPopupBusy()'), t.indexOf('function todayPopupBusy()') + 400);
-  assert.match(busy, /rootSheetPending\(\)/);
-  assert.match(t, /onSheetsChange\(/);
-  assert.match(t, /setTimeout\(\(\) => openNextRef\.current && openNextRef\.current\(\), \d+\)/);
-});

@@ -29,7 +29,7 @@ import { deviceFlow, deviceGate, subscribeDevice, readDeviceState, continueAfter
 import { noticeSheet, verdictSheet, askSheet, signOutSheet } from './lib/deviceCopy';
 import { UpdateInviteSheet, UpdateRequiredScreen, UpdateReadyBar } from './components/UpdateNotice';
 import { useUpdateNotice } from './components/useUpdateNotice';
-import { setRootSheetPending, useRootSheetSlot } from './lib/sheetPresence';
+import { setRootSheetPending, setRootDeviceHeld, useRootSheetSlot } from './lib/sheetPresence';
 
 // Frozen app after a takeover (iPhone Duo 2026-12-16, __tests__/rootSheetSlot): a root sheet that mounted over another
 // open (or still dismissing) sheet stayed invisible and swallowed every touch. Every DTSheet of App.js (the root sheets:
@@ -504,6 +504,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
   // Takeover notice / any root sheet pending: a feature-discovery sheet waits (never two Modals at once, iOS).
   const rootPendingNow = rootSheetPendingNow({ rootSheet, accountSheet, deviceHeld, noticeHold: noticeHold, noticePending: !!(dev.notice && session && dev.notice.userId === session.user.id) });
   useEffect(() => { setRootSheetPending(rootPendingNow); return () => setRootSheetPending(false); }, [rootPendingNow]);
+  useEffect(() => { setRootDeviceHeld(!!deviceHeld); return () => setRootDeviceHeld(false); }, [!!deviceHeld]);
 
   // A-127 (picture docs/design/a127-update-notice.html): below the minimum version — the founder's
   // per-platform minimum or A-119's server floor (DT003) — one full screen that cannot be closed,
