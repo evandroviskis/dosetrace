@@ -223,21 +223,25 @@ struct TodayView: View {
     } else if family == .systemSmall { small } else { medium }
   }
 
+  func dots(_ d: CGFloat) -> some View {
+    HStack(spacing: d >= 14 ? 6 : 5) {
+      ForEach(Array((view.dots ?? []).prefix(8).enumerated()), id: \.offset) { _, done in
+        Circle().fill(done ? pal.ok : Color.clear).overlay(Circle().stroke(done ? pal.ok : pal.ink, lineWidth: 1.8)).frame(width: d, height: d)
+      }
+    }
+  }
+  var countText: some View { MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1).fixedSize() }
+
   var small: some View {
     VStack(alignment: .leading, spacing: 0) {
-      // The title keeps its width; the count shows only when it fits beside it (the dots already say it), never as a clipped sliver.
+      // The header is the title alone. The count ("2 de 5") sits right of the dots: dots 14, then 12, then 10 pt on one line,
+      // and if it still does not fit, 14 pt dots with the count on a line under them. The count never disappears or clips.
+      LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
       ViewThatFits(in: .horizontal) {
-        HStack {
-          LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
-          Spacer(minLength: 4)
-          MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1)
-        }
-        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
-      }
-      HStack(spacing: 6) {
-        ForEach(Array((view.dots ?? []).prefix(8).enumerated()), id: \.offset) { _, done in
-          Circle().fill(done ? pal.ok : Color.clear).overlay(Circle().stroke(done ? pal.ok : pal.ink, lineWidth: 1.8)).frame(width: 14, height: 14)
-        }
+        HStack(spacing: 6) { dots(14); Spacer(minLength: 6); countText }
+        HStack(spacing: 6) { dots(12); Spacer(minLength: 6); countText }
+        HStack(spacing: 6) { dots(10); Spacer(minLength: 6); countText }
+        VStack(alignment: .leading, spacing: 4) { dots(14); countText }
       }.padding(.top, 10)
       Spacer(minLength: 4)
       if let t = view.nextTime {

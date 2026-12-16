@@ -247,13 +247,27 @@ test('widget headers: the title keeps its width first, the trailing count or chi
 // iPhone SE (3rd gen) render in the six languages: the small Doses de hoje showed the count as a clipped sliver ("2...")
 // beside the title; the small Nivel estimado title clipped ("Nivel estimado ago..."), as did its English caption; the small
 // Proxima dose clipped the volume line ("0,4 mL · 40 un...").
-test('small Doses de hoje: the count is dropped when it does not fit beside the title, never shown as a clipped sliver', () => {
+test('small Doses de hoje: the count sits right of the dots (14, 12, 10 pt on one line, then under them at 14), never hidden or clipped (decision 20a7d211, option A)', () => {
   const v = read('targets/widget/Views.swift');
   const today = v.slice(v.indexOf('struct TodayView'), v.indexOf('func row(_ r: SnapRow)'));
   const small = today.slice(today.indexOf('var small'), today.indexOf('var medium'));
-  assert.match(small, /ViewThatFits\(in: \.horizontal\)/);
-  const count = small.split('\n').find((l) => /MonoText\(text: view\.count/.test(l));
-  assert.match(count, /\.lineLimit\(1\)/);
+  // The header is the title alone, with priority.
+  const head = small.slice(0, small.indexOf('ViewThatFits'));
+  assert.match(head, /LabelRow\(icon: view\.icon \?\? "list", text: view\.title \?\? "", pal: pal\)\.layoutPriority\(1\)/);
+  assert.doesNotMatch(head, /view\.count/);
+  // The dots row: ViewThatFits with the 14, 12, 10 variants on one line, then the column variant.
+  const fits = small.slice(small.indexOf('ViewThatFits'));
+  assert.match(fits, /ViewThatFits\(in: \.horizontal\)/);
+  const hs = fits.match(/HStack[^\n]*\{[^]*?dots\((\d+)\)/g) || [];
+  const sizes = [...fits.matchAll(/dots\((\d+)\)/g)].map((m) => Number(m[1]));
+  assert.deepStrictEqual(sizes, [14, 12, 10, 14]);
+  assert.ok(hs.length >= 3);
+  assert.match(fits, /VStack\(alignment: \.leading, spacing: \d+\) \{\s*dots\(14\)/);
+  // The count is in every variant, in mono ink2, one line, never scaled away or truncated.
+  assert.strictEqual((fits.match(/countText/g) || []).length >= 4, true);
+  const count = today.split('\n').find((l) => /var countText/.test(l));
+  assert.match(count, /pal\.ink2/);
+  assert.match(count, /\.lineLimit\(1\)\.fixedSize\(\)/);
   assert.doesNotMatch(count, /minimumScaleFactor/);
 });
 
