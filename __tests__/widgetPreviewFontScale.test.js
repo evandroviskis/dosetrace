@@ -15,3 +15,13 @@ test('every Text of the widget preview has maxFontSizeMultiplier', () => {
   const bad = tags.filter((t) => !/maxFontSizeMultiplier=\{1\}/.test(t));
   assert.deepEqual(bad, []);
 });
+
+// Found on the Android emulator 2026-12-16 (font scale 2.0): maxFontSizeMultiplier caps the letter size but
+// the fixed lineHeight of each Text still grows with the system scale, so "Next dose" was overlapped by the
+// time and the lines drifted apart. allowFontScaling={false} freezes letter size and line height together.
+test('every Text of the widget preview also freezes its line height (allowFontScaling false)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'WidgetPreview.js'), 'utf8');
+  const tags = src.match(/<Text\b[^>]*>/g) || [];
+  const bad = tags.filter((t) => !/allowFontScaling=\{false\}/.test(t));
+  assert.deepEqual(bad, []);
+});
