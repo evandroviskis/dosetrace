@@ -152,7 +152,7 @@ test('R1: the diary edit sheet never re-draws its draft: the kept row, not a new
   const sec = src('screens/components/InsulinDiarySection.js');
   assert.ok(!/setEditing\(\s*restorableDiaryRow/.test(sec), 'setEditing is only called to discard');
   assert.ok(/restorableDiaryRow\(editing, diary\.rows\)\)\s*setEditing\(null\)/.test(sec));
-  assert.ok(/!restoredEdit\.current \|\| diary\.ready/.test(sec), 'the sheet waits for the rows before it draws');
+  assert.ok(/!restoredEdit\.current \|\| \(diary\.ready && restorableDiaryRow\(editing, diary\.rows\) != null\)/.test(sec), 'the sheet draws only for a valid row (wiring; the rule is run in R1 run)');
   assert.ok(/useKeptState\('insulinDiary:editing', null, diary\.ready/.test(sec), 'validated before the first draw when the rows are ready');
 });
 
@@ -219,8 +219,45 @@ test('R6: a failing database wipe still empties the drafts, then throws', () => 
   assert.equal(getDraft('protocolNote:1'), undefined);
 });
 
-test('R7: getDoseLogForRestore also filters by the local data owner', () => {
+// R7 is now run in T2 (user_id compared by sameLog).
+
+// ---- Third review 2026-12-16 ----
+test('T1: Continue with no session and a failing wipe says failed and keeps the verdict', async () => {
+  const { continueWithoutSession } = require('../lib/signedOut');
+  const calls = [];
+  const flow = { clearOnSignOut: async () => { calls.push('clear'); }, finishVerdict: async () => { calls.push('finish'); } };
+  const r = await continueWithoutSession({ wipeNow: () => { throw new Error('db'); }, flow });
+  assert.deepEqual(r, { failed: true });
+  assert.deepEqual(calls, [], 'the verdict is not removed');
+  const ok = await continueWithoutSession({ wipeNow: () => {}, flow });
+  assert.deepEqual(ok, { ok: true });
+  assert.deepEqual(calls, ['clear', 'finish']);
+});
+
+test('T2: a dose row of another account is not the kept one', () => {
+  const kept = { id: 7, outcome: 'Taken', logged_at: '2026-12-16T10:00:00.000Z', dose_amount: 5, dose_unit: 'mg' };
+  assert.equal(restorableDoseSheet({ ...kept, user_id: 'A' }, { ...kept, user_id: 'B' }), null);
+  const same = { ...kept, user_id: 'A' };
+  assert.equal(restorableDoseSheet(same, { ...kept, user_id: 'A' }), same);
+  assert.equal(restorableDoseSheet({ ...kept }, { ...kept, user_id: null }) !== null, true, 'a legacy row without owner on both sides');
   const db = src('lib/database.js');
-  const fn = db.slice(db.indexOf('export function getDoseLogForRestore'), db.indexOf('export function getDoseLogForRestore') + 900);
-  assert.ok(/getLocalDataUserId\(\)/.test(fn) && /user_id = \?/.test(fn));
+  const fn = db.slice(db.indexOf('export function getDoseLogForRestore'), db.indexOf('export function getDoseLogForRestore') + 600);
+  assert.ok(/SELECT id, user_id,/.test(fn) && !/getLocalDataUserId/.test(fn));
+});
+
+test('T3: a remount of the whole screen takes the typed text when the sheet first opens', () => {
+  clearAllDrafts();
+  const first = createSheetDraft('t3k', { now: 1000, size: SIZE_A });
+  first.sync(true); first.keep({ rowKey: 'd1', text: 'typed' }, true);
+  first.unmounted(1000, SIZE_A);
+  const second = createSheetDraft('t3k', { now: 1200, size: SIZE_A }); // mounted closed: no take at mount
+  assert.deepEqual(second.takeIfNotTaken(), { rowKey: 'd1', text: 'typed' });
+  assert.equal(second.takeIfNotTaken(), null, 'only once');
+});
+
+test('R1 (run): the kept diary row is returned as the same object, never a copy', () => {
+  const row = { key: 'd3', atMs: 100, glucose: 5, unit: 'mmol', meal: null, note: 'x', doses: [] };
+  assert.equal(restorableDiaryRow(row, [{ ...row }]), row);
+  assert.equal(restorableDiaryRow(row, [{ ...row, note: 'y' }]), null);
+  assert.equal(restorableDiaryRow(row, []), null);
 });

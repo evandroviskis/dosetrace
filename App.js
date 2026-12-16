@@ -1575,7 +1575,7 @@ function AppMain() {
               onVerdictContinue={() => {
                 // Screen 2 / account deleted: wipe and sign out like an intentional sign-out; on a
                 // failure the screen comes back (the verdict stays until it worked).
-                continueAfterVerdict().then((r) => { if (r && r.failed) setLinkFailed('signout_failed'); }).catch(() => {}).finally(() => releaseDeviceSlot());
+                continueAfterVerdict().then((r) => { if (r && r.failed) setLinkFailed('signout_failed'); }).catch(() => setLinkFailed('signout_failed')).finally(() => releaseDeviceSlot());
               }}
               onVerdictRetry={() => {
                 // The count could not be read: try again (no wipe until it is read; Gate B round 2).

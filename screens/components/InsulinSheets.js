@@ -389,6 +389,8 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
   useEffect(() => {
     if (!visible || !row) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const late = editKept.takeIfNotTaken(); // the screen was rebuilt while this sheet waited closed for the rows
+    if (late && late.rowKey === row.key) { setDraft(late.draft); setActive(late.active); setInitial(late.initial); return; }
     setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);
     setDraft(d);
