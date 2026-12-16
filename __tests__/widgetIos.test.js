@@ -224,3 +224,21 @@ test('small Doses de hoje: the big next time scales down instead of clipping in 
   const label = v.slice(v.indexOf('struct LabelRow'), v.indexOf('struct MonoText'));
   assert.match(label, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
 });
+
+// iPhone SE (3rd gen), German: "Heutige Dosen" showed "Heuti..." because the count "2 von 4" won the width.
+test('widget headers: the title keeps its width first, the trailing count or chip shrinks first (Doses de hoje small and medium, Nivel estimado medium)', () => {
+  const v = read('targets/widget/Views.swift');
+  const today = v.slice(v.indexOf('struct TodayView'), v.indexOf('func row(_ r: SnapRow)'));
+  for (const part of [today.slice(today.indexOf('var small'), today.indexOf('var medium')), today.slice(today.indexOf('var medium'))]) {
+    const head = part.slice(0, part.indexOf('VStack(spacing: 0)') > 0 ? part.length : part.length).split('\n');
+    const label = head.find((l) => /LabelRow\(icon: view\.icon \?\? "list"/.test(l));
+    const count = head.find((l) => /MonoText\(text: view\.count/.test(l));
+    assert.match(label, /\.layoutPriority\(1\)/);
+    assert.match(count, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
+  }
+  const level = v.slice(v.indexOf('var medium', v.indexOf('var chip')));
+  const lab = level.split('\n').find((l) => /LabelRow\(icon: view\.icon \?\? "curve"/.test(l));
+  assert.match(lab, /\.layoutPriority\(1\)/);
+  const chip = v.slice(v.indexOf('var chip'), v.indexOf('// WG-19'));
+  assert.match(chip, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
+});

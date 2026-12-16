@@ -225,9 +225,9 @@ struct TodayView: View {
   var small: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack {
-        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal)
+        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
         Spacer(minLength: 4)
-        MonoText(text: view.count ?? "", color: pal.ink2)
+        MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.6)
       }
       HStack(spacing: 6) {
         ForEach(Array((view.dots ?? []).prefix(8).enumerated()), id: \.offset) { _, done in
@@ -245,9 +245,9 @@ struct TodayView: View {
   var medium: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack {
-        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal)
+        LabelRow(icon: view.icon ?? "list", text: view.title ?? "", pal: pal).layoutPriority(1)
         Spacer()
-        MonoText(text: view.count ?? "", color: pal.ink2)
+        MonoText(text: view.count ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.6)
       }
       VStack(spacing: 0) {
         ForEach(Array((view.rows ?? []).prefix(3).enumerated()), id: \.offset) { i, r in
@@ -390,7 +390,7 @@ struct LevelView: View {
   }
 
   var chip: some View {
-    Text((view.chip ?? "").uppercased()).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).lineLimit(1)
+    Text((view.chip ?? "").uppercased()).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
       .padding(.horizontal, 6).padding(.vertical, 4)
       .background(RoundedRectangle(cornerRadius: 8).fill(pal.well))
       .overlay(RoundedRectangle(cornerRadius: 8).stroke(pal.line, lineWidth: 1))
@@ -415,7 +415,7 @@ struct LevelView: View {
   var small: some View {
     let l = view.levels![0]
     return VStack(alignment: .leading, spacing: 0) {
-      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal)
+      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal).layoutPriority(1)
       Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
         .frame(height: 34).padding(.top, 8)
       HStack(spacing: 6) {
@@ -434,7 +434,7 @@ struct LevelView: View {
     let levels = Array((view.levels ?? []).prefix(3))
     return VStack(alignment: .leading, spacing: 0) {
       HStack {
-        LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal)
+        LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal).layoutPriority(1)
         Spacer()
         chip
       }
