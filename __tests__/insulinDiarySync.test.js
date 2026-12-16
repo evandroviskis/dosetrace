@@ -105,7 +105,7 @@ test('DI-30a: switching "É uma insulina" off reaches the cloud and another phon
   const other = db2.getFirstSync('SELECT * FROM protocols WHERE remote_id = ?', [remote]);
   assert.equal(other.is_insulin, 1);
   assert.equal(other.insulin_kind, 'basal');
-  db.runSync(`UPDATE protocols SET is_insulin = NULL, insulin_kind = NULL, updated_at = 'L2', sync_status = 'pending' WHERE id = ?`, [id]);
+  db.runSync(`UPDATE protocols SET is_insulin = NULL, insulin_kind = NULL, insulin_changed = 'is_insulin,insulin_kind', updated_at = 'L2', sync_status = 'pending' WHERE id = ?`, [id]);
   await core.pushPending(db, cloud, U);
   assert.equal(cloud.rows('protocols', U).find((r) => r.id === remote).is_insulin, null, 'the off reached the cloud');
   await core.pullChanges(db2, cloud, U);

@@ -264,6 +264,8 @@ test('R1 (run): the kept diary row is returned as the same object, never a copy'
 });
 
 // A simulated monotonic clock: lib/monoClock reads global.performance.now.
+const REAL_PERF_NOW = global.performance.now;
+test.afterEach(() => { Object.defineProperty(global.performance, 'now', { value: REAL_PERF_NOW, configurable: true, writable: true }); }); // withClock never outlives its test
 function withClock(ms) { Object.defineProperty(global.performance, 'now', { value: () => ms, configurable: true, writable: true }); }
 
 test('T4: a sheet that mounted closed does not take a draft that was discarded minutes ago', () => {
@@ -282,4 +284,8 @@ test('T4: takeIfNotTaken is called only under lateRestore', () => {
   const sec = fs.readFileSync(require('path').join(__dirname, '../screens/components/InsulinDiarySection.js'), 'utf8');
   assert.ok(/lateRestore \? editKept\.takeIfNotTaken\(\) : null/.test(sheets));
   assert.ok(/lateRestore=\{restoredEdit\.current\}/.test(sec));
+});
+
+test('withClock never leaks: performance.now is the real one again after the tests that moved it', () => {
+  assert.equal(global.performance.now, REAL_PERF_NOW);
 });

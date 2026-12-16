@@ -94,3 +94,145 @@ test('copper columns: an update over an older build rewinds once and the push do
   assert.equal(row.ghk_cu_mg, 50);
   assert.equal(row.name, 'GHK-Cu (meu)');
 });
+
+// ── Round 2026-12-16 (senior review of e0535769): "changed here" marks (insulin_changed / copper_changed) ──
+const { toCloudPayload } = require('../lib/syncMappers');
+const { changeMarks } = require('../lib/insulinMarks');
+
+test('H1: upgrade, pending row, pull (rewind done), push: the cloud insulin mark is kept (and the cloud value comes down)', async () => {
+  const { cloud, db, pid } = await oldPhoneWithInsulinInCloud();
+  upgradeInsulinColumns(db);
+  db.runSync("UPDATE protocols SET name = 'Lantus (meu)', sync_status = 'pending' WHERE id = ?", [pid]);
+  await pullChanges(db, cloud, USER);
+  assert.equal(meta(db, 'pull_rewind:protocols'), null, 'the rewind is done');
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  assert.equal(remote.is_insulin, 1, 'the push after the rewind does not zero the cloud');
+  assert.equal(remote.insulin_kind, 'basal');
+  assert.equal(remote.name, 'Lantus (meu)');
+  const row = db.getFirstSync('SELECT is_insulin, insulin_kind FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.is_insulin, 1, 'the pending merge took what this phone did not change');
+  assert.equal(row.insulin_kind, 'basal');
+});
+
+test('H1: the same for copper (form and GHK-Cu)', async () => {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'GHK-Cu' });
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  remote.copper_form = 'acetate'; remote.ghk_cu_mg = 50;
+  for (const c of ['copper_form', 'ghk_cu_mg']) db.execSync(`ALTER TABLE protocols DROP COLUMN ${c};`);
+  upgradeCopperColumns(db);
+  db.runSync("UPDATE protocols SET name = 'GHK-Cu (meu)', sync_status = 'pending' WHERE id = ?", [pid]);
+  await pullChanges(db, cloud, USER);
+  await pushPending(db, cloud, USER);
+  assert.equal(remote.copper_form, 'acetate');
+  assert.equal(remote.ghk_cu_mg, 50);
+  const row = db.getFirstSync('SELECT copper_form, ghk_cu_mg FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.copper_form, 'acetate');
+  assert.equal(row.ghk_cu_mg, 50);
+});
+
+test('H1: a field this phone changed is not replaced by the cloud on the pending merge', async () => {
+  const { cloud, db, pid } = await oldPhoneWithInsulinInCloud();
+  upgradeInsulinColumns(db);
+  db.runSync("UPDATE protocols SET is_insulin = 1, insulin_kind = 'rapid', insulin_changed = 'is_insulin,insulin_kind', sync_status = 'pending' WHERE id = ?", [pid]);
+  await pullChanges(db, cloud, USER);
+  assert.equal(db.getFirstSync('SELECT insulin_kind FROM protocols WHERE id = ?', [pid]).insulin_kind, 'rapid');
+  await pushPending(db, cloud, USER);
+  assert.equal(cloud.rows('protocols', USER)[0].insulin_kind, 'rapid');
+});
+
+// A synced protocol (cloud has the insulin mark, optional reminder flag and copper) edited on this phone.
+async function syncedWithCloudValues() {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'X' });
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  Object.assign(remote, { is_insulin: 1, insulin_kind: 'basal', insulin_no_reminder: 1, copper_form: 'bis', ghk_cu_mg: 40 });
+  db.runSync("UPDATE protocols SET is_insulin = 1, insulin_kind = 'basal', insulin_no_reminder = 1, copper_form = 'bis', ghk_cu_mg = 40 WHERE id = ?", [pid]);
+  return { cloud, db, pid, remote };
+}
+const edit = (db, pid, fields) => {
+  const marks = changeMarks(fields, '2026-12-16T10:00:00.000Z', db.getFirstSync('SELECT insulin_changed, copper_changed FROM protocols WHERE id = ?', [pid]));
+  const sets = Object.keys({ ...fields, ...marks }).map((k) => `${k} = ?`).join(', ');
+  db.runSync(`UPDATE protocols SET ${sets}, updated_at = ?, sync_status = 'pending' WHERE id = ?`, [...Object.values({ ...fields, ...marks }), '2026-12-16T10:00:00.000Z', pid]);
+};
+
+test('H2 (i): turning the insulin on and then off before the first full pull reaches the cloud as NULL', async () => {
+  const { cloud, db, pid } = await syncedWithCloudValues();
+  const remote = new Proxy({}, { get: (_, k) => cloud.rows('protocols', USER)[0][k] }); // the cloud row as it is now
+  db.runSync("INSERT OR REPLACE INTO local_meta (key, value) VALUES ('pull_rewind:protocols', 'pending')");
+  edit(db, pid, { is_insulin: 1, insulin_kind: 'rapid' });
+  edit(db, pid, { is_insulin: null, insulin_kind: null, insulin_no_reminder: null });
+  await pushPending(db, cloud, USER);
+  assert.equal(remote.is_insulin ?? null, null);
+  assert.equal(remote.insulin_kind ?? null, null);
+  assert.equal(remote.insulin_no_reminder ?? null, null);
+});
+
+test('H2 (ii): marking the insulin without touching the reminder keeps the cloud insulin_no_reminder', async () => {
+  const { cloud, db, pid } = await syncedWithCloudValues();
+  const remote = new Proxy({}, { get: (_, k) => cloud.rows('protocols', USER)[0][k] }); // the cloud row as it is now
+  db.runSync("UPDATE protocols SET insulin_no_reminder = NULL WHERE id = ?", [pid]); // this phone never read it
+  db.runSync("INSERT OR REPLACE INTO local_meta (key, value) VALUES ('pull_rewind:protocols', 'pending')");
+  const payload = toCloudPayload('protocols', { ...db.getFirstSync('SELECT * FROM protocols WHERE id = ?', [pid]), ...changeMarks({ is_insulin: 1, insulin_kind: 'rapid' }, 'T'), is_insulin: 1, insulin_kind: 'rapid' });
+  assert.ok('is_insulin' in payload && 'insulin_kind' in payload);
+  edit(db, pid, { is_insulin: 1, insulin_kind: 'rapid' });
+  await pushPending(db, cloud, USER);
+  assert.equal(remote.insulin_kind, 'rapid');
+  assert.equal(remote.insulin_no_reminder, 1, 'the reminder flag was not sent as NULL over the cloud value');
+});
+
+test('H2 (iii): filling only ghk_cu_mg keeps the cloud copper_form', async () => {
+  const { cloud, db, pid } = await syncedWithCloudValues();
+  const remote = new Proxy({}, { get: (_, k) => cloud.rows('protocols', USER)[0][k] }); // the cloud row as it is now
+  db.runSync("UPDATE protocols SET copper_form = NULL WHERE id = ?", [pid]);
+  edit(db, pid, { ghk_cu_mg: 25 });
+  await pushPending(db, cloud, USER);
+  assert.equal(remote.ghk_cu_mg, 25);
+  assert.equal(remote.copper_form, 'bis');
+});
+
+test('H2 (iv): a row without the marks never sends these fields on an update', async () => {
+  const { db, pid } = await syncedWithCloudValues();
+  const row = { ...db.getFirstSync('SELECT * FROM protocols WHERE id = ?', [pid]), remote_id: 'r1', insulin_changed: null, copper_changed: null };
+  const p = toCloudPayload('protocols', row);
+  for (const k of ['is_insulin', 'insulin_kind', 'insulin_no_reminder', 'copper_form', 'ghk_cu_mg']) assert.ok(!(k in p), k);
+});
+
+test('H2 (v): the insert sends everything, and the marks settle after a push (guarded by updated_at)', async () => {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'New' });
+  db.runSync("UPDATE protocols SET is_insulin = 1, insulin_kind = 'basal', copper_form = 'bis', ghk_cu_mg = 12 WHERE id = ?", [pid]);
+  const row = db.getFirstSync('SELECT * FROM protocols WHERE id = ?', [pid]);
+  const p = toCloudPayload('protocols', { ...row, remote_id: null });
+  for (const k of ['is_insulin', 'insulin_kind', 'insulin_no_reminder', 'copper_form', 'ghk_cu_mg']) assert.ok(k in p, k);
+  edit(db, pid, { is_insulin: 1, insulin_kind: 'basal', ghk_cu_mg: 12 });
+  await pushPending(db, cloud, USER);
+  const after = db.getFirstSync('SELECT insulin_changed, copper_changed, sync_status FROM protocols WHERE id = ?', [pid]);
+  assert.equal(after.sync_status, 'synced');
+  assert.equal(after.insulin_changed, null);
+  assert.equal(after.copper_changed, null);
+});
+
+test('H2: changeMarks marks only the group written; updateProtocol uses it', () => {
+  assert.deepEqual(changeMarks({ name: 'x' }, 'T'), {});
+  assert.deepEqual(changeMarks({ insulin_no_reminder: 1 }, 'T'), { insulin_changed: 'insulin_no_reminder' });
+  assert.deepEqual(changeMarks({ ghk_cu_mg: 3 }, 'T'), { copper_changed: 'ghk_cu_mg' });
+  assert.deepEqual(changeMarks({ copper_form: null, is_insulin: null }, 'T'), { insulin_changed: 'is_insulin', copper_changed: 'copper_form' });
+  assert.deepEqual(changeMarks({ insulin_kind: 'basal' }, 'T', { insulin_changed: 'is_insulin' }), { insulin_changed: 'is_insulin,insulin_kind' }, 'extends the mark');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../lib/database.js'), 'utf8');
+  assert.ok(/changeMarks\(safe, now, prev\)/.test(src), 'updateProtocol marks the change');
+});
+
+test('H2: upgrade adds the mark columns without asking for a rewind; pending rows with values get marked', () => {
+  const db = makeDb();
+  for (const c of ['insulin_changed', 'copper_changed']) db.execSync(`ALTER TABLE protocols DROP COLUMN ${c};`);
+  db.runSync("INSERT INTO protocols (user_id, remote_id, name, type, is_insulin, copper_form, updated_at, sync_status) VALUES (?, 'r1', 'P', 'rtu', 1, 'bis', 'T1', 'pending')", [USER]);
+  upgradeInsulinColumns(db); upgradeCopperColumns(db);
+  assert.equal(meta(db, 'pull_rewind:protocols'), null, 'the marks alone ask for no rewind');
+  const r = db.getFirstSync("SELECT insulin_changed, copper_changed FROM protocols WHERE remote_id = 'r1'");
+  assert.equal(r.insulin_changed, 'is_insulin,insulin_kind,insulin_no_reminder');
+  assert.equal(r.copper_changed, 'copper_form,ghk_cu_mg');
+});

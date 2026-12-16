@@ -28,6 +28,8 @@ function seed(db, over = {}) {
 }
 const row = (db, id) => db.getFirstSync('SELECT * FROM protocols WHERE id = ?', [id]);
 const edit = (db, id, fields) => {
+  // as updateProtocol: the group written is marked "changed here" (lib/insulinMarks), so the push carries it
+  fields = { ...fields, ...require('../lib/insulinMarks').changeMarks(fields, 'T', db.getFirstSync('SELECT insulin_changed, copper_changed FROM protocols WHERE id = ?', [id])) };
   const k = Object.keys(fields);
   db.runSync(`UPDATE protocols SET ${k.map((c) => `${c} = ?`).join(', ')}, updated_at = ?, sync_status = 'pending' WHERE id = ?`, [...k.map((c) => fields[c]), new Date().toISOString(), id]);
 };
@@ -62,7 +64,7 @@ test('CU-11: both columns exist on a new install and are added to an older local
 
 test('CU-11: the payload always carries both, NULL included; only known forms and positive amounts go up', () => {
   for (const c of COLS) assert.ok(CLEARABLE_COLUMNS.protocols.includes(c), c);
-  const base = { name: 'KLOW', remote_id: 'r1' };
+  const base = { name: 'KLOW', remote_id: 'r1', copper_changed: 'copper_form,ghk_cu_mg' }; // written here: both go up
   assert.deepEqual([toCloudPayload('protocols', base).copper_form, toCloudPayload('protocols', base).ghk_cu_mg], [null, null]);
   assert.ok('copper_form' in toCloudPayload('protocols', base) && 'ghk_cu_mg' in toCloudPayload('protocols', base));
   const p = toCloudPayload('protocols', { ...base, copper_form: 'acetate', ghk_cu_mg: 50 });
