@@ -29,8 +29,8 @@ export default function WidgetPreview({ snapshot }) {
   if (!entry) {
     return (
       <View style={s.widget}>
-        <Text style={s.title} numberOfLines={1}>{snapshot ? snapshot.neutral.title : ''}</Text>
-        <Text style={s.small} numberOfLines={2}>{snapshot ? snapshot.neutral.body : ''}</Text>
+        <Text maxFontSizeMultiplier={1} style={s.title} numberOfLines={1}>{snapshot ? snapshot.neutral.title : ''}</Text>
+        <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={2}>{snapshot ? snapshot.neutral.body : ''}</Text>
       </View>
     );
   }
@@ -38,49 +38,49 @@ export default function WidgetPreview({ snapshot }) {
   const label = (
     <View style={s.lbl}>
       <FeatureIcon name={ICON[v.icon] || 'syringe'} size={14} color={colors.ink2} />
-      <Text style={s.lblText} numberOfLines={2}>{v.title}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.lblText} numberOfLines={2}>{v.title}</Text>
     </View>
   );
   let body = null;
   if (v.kind === 'next' && v.state === 'ok') {
     body = (<>
-      <Text style={s.big}>{v.time}</Text>
-      {v.name ? <Text style={s.nm} numberOfLines={1}>{v.name}</Text> : null}
-      {v.detail && !v.name ? <Text style={s.small} numberOfLines={2}>{v.detail}</Text> : null}
-      {v.volume ? <Text style={s.small} numberOfLines={1}>{v.volume}</Text> : null}
+      <Text maxFontSizeMultiplier={1} style={s.big}>{v.time}</Text>
+      {v.name ? <Text maxFontSizeMultiplier={1} style={s.nm} numberOfLines={1}>{v.name}</Text> : null}
+      {v.detail && !v.name ? <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={2}>{v.detail}</Text> : null}
+      {v.volume ? <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={1}>{v.volume}</Text> : null}
     </>);
   } else if (v.kind === 'today' && v.state === 'ok') {
     body = (<>
-      <Text style={s.nm}>{v.count}</Text>
-      {v.nextTime ? <Text style={s.big2}>{v.nextTime}</Text> : <Text style={s.small}>{v.body}</Text>}
-      {v.nextDetail ? <Text style={s.small} numberOfLines={1}>{v.nextDetail}</Text> : null}
+      <Text maxFontSizeMultiplier={1} style={s.nm}>{v.count}</Text>
+      {v.nextTime ? <Text maxFontSizeMultiplier={1} style={s.big2}>{v.nextTime}</Text> : <Text maxFontSizeMultiplier={1} style={s.small}>{v.body}</Text>}
+      {v.nextDetail ? <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={1}>{v.nextDetail}</Text> : null}
     </>);
   } else if (v.kind === 'vial' && v.state === 'ok') {
     body = (<>
-      <Text style={s.big2}>{v.remaining}</Text>
-      <Text style={s.small} numberOfLines={1}>{v.remainingCaption}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.big2}>{v.remaining}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={1}>{v.remainingCaption}</Text>
       <View style={s.bar}><View style={[s.barFill, { width: `${Math.round((v.bar || 0) * 100)}%` }]} /></View>
-      <Text style={s.small} numberOfLines={1}>{v.days}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={1}>{v.days}</Text>
     </>);
   } else if (v.kind === 'level' && v.state === 'ok') {
     const l = v.levels[0];
     body = (<>
-      <Text style={s.chip}>{v.chip}</Text>
-      <Text style={s.big2}>{l.value} <Text style={s.small}>{l.unit}</Text></Text>
+      <Text maxFontSizeMultiplier={1} style={s.chip}>{v.chip}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.big2}>{l.value} <Text maxFontSizeMultiplier={1} style={s.small}>{l.unit}</Text></Text>
       <Spark curve={l.curve} nowX={l.nowX} color={colors.data} />
-      <Text style={s.tiny} numberOfLines={1}>{v.footnote}</Text>
+      <Text maxFontSizeMultiplier={1} style={s.tiny} numberOfLines={1}>{v.footnote}</Text>
     </>);
   } else if (v.kind === 'shortcuts') {
     body = (<View style={s.shorts}>
       {v.buttons.map((b) => (
         <View key={b.action} style={s.short}>
           <FeatureIcon name={ICON[b.icon] || 'food'} size={16} color={colors.ink} />
-          <Text style={s.shortText} numberOfLines={2}>{b.label}</Text>
+          <Text maxFontSizeMultiplier={1} style={s.shortText} numberOfLines={2}>{b.label}</Text>
         </View>
       ))}
     </View>);
   } else {
-    body = <Text style={s.small} numberOfLines={3}>{v.body}</Text>;
+    body = <Text maxFontSizeMultiplier={1} style={s.small} numberOfLines={3}>{v.body}</Text>;
   }
   return (
     <View style={s.widget} accessible accessibilityRole="image">

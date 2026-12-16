@@ -86,5 +86,5 @@ test('the Nivel notice carries the approved wording (founder 2026-12-15, panel 8
 });
 
 test('the preview tile title may take two lines so Estimated level is not clipped to an ellipsis (iPhone pass 2026-12-16)', () => {
-  assert.match(read('components/WidgetPreview.js'), /<Text style=\{s\.lblText\} numberOfLines=\{2\}>\{v\.title\}<\/Text>/);
+  assert.match(read('components/WidgetPreview.js'), /<Text maxFontSizeMultiplier=\{1\} style=\{s\.lblText\} numberOfLines=\{2\}>\{v\.title\}<\/Text>/);
 });
