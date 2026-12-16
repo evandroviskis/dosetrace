@@ -10,7 +10,7 @@
 //   InsulinEditSheet — "Editar registro" (DI-26): the units of each dose, glucose, meal and note of one diary row.
 // Every number has the same colour and weight (DI-21). The writes go through onSave(plan) (lib/insulinDiary
 // planInsulinSave / planGlucoseSave). Theme tokens only; no emoji.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Pressable, ScrollView, StyleSheet, Platform } from 'react-native';
 import Modal from '../../components/PresenceModal';
 import CheckMark from '../../components/CheckMark';
@@ -25,6 +25,7 @@ import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat'
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
+import { createSheetDraft } from '../../lib/sheetDraft';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
@@ -140,25 +141,30 @@ function useSheet(visible) {
 export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nameOf, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
-  const [on, setOn] = useState({});
-  const [units, setUnits] = useState({});
-  const [glucose, setGlucose] = useState('');
-  const [meal, setMeal] = useState(null);
-  const [note, setNote] = useState('');
-  const [active, setActive] = useState(null); // 'g' or a protocol id: what the keypad types into
-  const [whenMs, setWhenMs] = useState(null);
+  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  const [doseDraft] = useState(() => createSheetDraft('insulinDiary:dose'));
+  const [d0] = useState(() => (visible ? doseDraft.take() : null));
+  const restored = useRef(!!d0);
+  const [on, setOn] = useState(d0 ? d0.on : {});
+  const [units, setUnits] = useState(d0 ? d0.units : {});
+  const [glucose, setGlucose] = useState(d0 ? d0.glucose : '');
+  const [meal, setMeal] = useState(d0 ? d0.meal : null);
+  const [note, setNote] = useState(d0 ? d0.note : '');
+  const [active, setActive] = useState(d0 ? d0.active : null); // 'g' or a protocol id: what the keypad types into
+  const [whenMs, setWhenMs] = useState(d0 ? d0.whenMs : null);
   const [timeOpen, setTimeOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
   const [discardDose, setDiscardDose] = useState(null);
-  const [sites, setSites] = useState({}); // DI-36: protocol id -> the stored site text of the body map (optional)
+  const [sites, setSites] = useState(d0 ? d0.sites : {}); // DI-36: protocol id -> the stored site text of the body map (optional)
   const [siteFor, setSiteFor] = useState(null); // the insulin whose map is open
   // Anything typed is asked about before it is thrown away (scrim, X, back); nothing typed closes at once.
   const tryCloseDose = () => (hasTypedInput({ units, glucose, note, meal, sites: Object.fromEntries(insulins.filter((p) => on[p.id]).map((p) => [p.id, sites[p.id]])) }) ? setDiscardDose(discardConfig(t, onClose)) : onClose && onClose());
 
   useEffect(() => {
     if (!visible) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     setDiscardDose(null);
     setFailed(false);
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
@@ -167,6 +173,10 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     setActive(first != null ? first : null);
     setNowMs(Date.now());
   }, [visible, preselect]);
+  useEffect(() => {
+    if (!visible) { doseDraft.clear(); return; }
+    doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites }, hasTypedInput({ units, glucose, note, meal, sites }));
+  }, [visible, on, units, glucose, meal, note, active, whenMs, sites]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // DI-37: the unit is the person's own choice; with none, the glucose field asks first (the question inside this sheet).
   const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
@@ -296,16 +306,24 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
 export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
-  const [value, setValue] = useState('');
-  const [note, setNote] = useState('');
+  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  const [glucoseDraft] = useState(() => createSheetDraft('insulinDiary:glucose'));
+  const [g0] = useState(() => (visible ? glucoseDraft.take() : null));
+  const restored = useRef(!!g0);
+  const [value, setValue] = useState(g0 ? g0.value : '');
+  const [note, setNote] = useState(g0 ? g0.note : '');
   const [keys, setKeys] = useState(true);
-  const [whenMs, setWhenMs] = useState(null);
+  const [whenMs, setWhenMs] = useState(g0 ? g0.whenMs : null);
   const [timeOpen, setTimeOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
   const [discardGlucose, setDiscardGlucose] = useState(null);
   const tryCloseGlucose = () => (hasTypedInput({ glucose: value, note }) ? setDiscardGlucose(discardConfig(t, onClose)) : onClose && onClose());
-  useEffect(() => { if (visible) { if (gu.needsUnit) gu.ask(); setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
+  useEffect(() => {
+    if (!visible) { glucoseDraft.clear(); return; }
+    glucoseDraft.keep({ value, note, whenMs }, hasTypedInput({ glucose: value, note }));
+  }, [visible, value, note, whenMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (visible) { if (restored.current) { restored.current = false; return; } if (gu.needsUnit) gu.ask(); setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
   const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
   const unit = gu.unit;
   const plan = planGlucoseSave({ glucoseText: value, glucoseUnit: unit, note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
