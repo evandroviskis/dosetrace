@@ -75,3 +75,32 @@ test('the Copper windows are drawn outside the collapsed section, so a kept one 
   assert.ok(body.indexOf('<CopperFormSheet') > closeAt, 'form window after the section closes');
   assert.ok(body.indexOf('<GhkAmountSheet') > closeAt, 'GHK window after the section closes');
 });
+
+// "Suas refeicoes" (Settings > Notifications): the window and the plan / times chosen in it survive the fold (2026-12-16).
+test('the meals window: the open choice and the unsaved plan and times come back after a remount, closing clears both', () => {
+  const { createSheetDraft } = require('../lib/sheetDraft');
+  clearAllDrafts();
+  assert.equal(readKept('meals:row:open', false), false);
+  writeKept('meals:row:open', true);
+  const d = createSheetDraft('meals:sheet');
+  assert.equal(d.take(), null, 'a fresh open starts from the saved choice');
+  d.keep({ plan: 'custom', custom: [{ at: '08:30', kind: 'meal' }], editing: 0 }, true);
+  assert.equal(readKept('meals:row:open', false), true, 'the rebuilt row still has the window open');
+  const back = createSheetDraft('meals:sheet').take();
+  assert.equal(back.plan, 'custom');
+  assert.equal(back.custom[0].at, '08:30');
+  assert.equal(back.editing, 0);
+  d.clear();
+  writeKept('meals:row:open', null);
+  assert.equal(createSheetDraft('meals:sheet').take(), null);
+  assert.equal(readKept('meals:row:open', false), false);
+});
+
+test('MealTimesSheet and its row use the kept open choice and the sheet draft', () => {
+  const src = read('screens/components/MealTimesSheet.js');
+  assert.ok(/\[open, setOpen\] = useKeptState\('meals:row:open'/.test(src));
+  assert.ok(src.includes("createSheetDraft('meals:sheet')"));
+  assert.ok(/useState\(k0 \? k0\.plan/.test(src), 'the plan starts from the kept draft');
+  assert.ok(/restored\.current/.test(src), 'a restored sheet does not overwrite the draft with the saved choice');
+  assert.ok(/\[mealsOpen, setMealsOpen\] = useKeptState/.test(read('screens/components/CalculatorSection.js')));
+});

@@ -23,6 +23,8 @@ import { pluralKey } from '../../lib/plural';
 import { useSheetGap } from '../../components/useSheetInset';
 import RowChevron from '../../components/RowChevron';
 import FeatureIcon from '../../components/FeatureIcon';
+import useKeptState from '../../components/useKeptState';
+import { createSheetDraft } from '../../lib/sheetDraft';
 import { DTSheet, DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -40,15 +42,26 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   const gap = useSheetGap(30);
-  const [plan, setPlan] = useState('three');
-  const [custom, setCustom] = useState(presetMeals('three'));
+  // A remount while the sheet is open (fold / unfold on Android) takes back the plan and times chosen so far
+  // (lib/sheetDraft); a fresh open starts from the saved choice.
+  const [kept] = useState(() => createSheetDraft('meals:sheet'));
+  const [k0] = useState(() => (visible ? kept.take() : null));
+  const restored = useRef(!!k0);
+  const [plan, setPlan] = useState(k0 ? k0.plan : 'three');
+  const [custom, setCustom] = useState(k0 ? k0.custom : presetMeals('three'));
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState(null);
-  const [editing, setEditing] = useState(null); // index of the custom time being changed
+  const [editing, setEditing] = useState(k0 ? k0.editing : null); // index of the custom time being changed
+
+  useEffect(() => {
+    if (!visible) { kept.clear(); return; }
+    kept.keep({ plan, custom, editing }, true);
+  }, [visible, plan, custom, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Opens on the saved choice (or the design's first option).
   useEffect(() => {
     if (!visible) return;
+    if (restored.current) { restored.current = false; return; }
     let alive = true;
     getCachedUser().then((user) => {
       if (!alive) return;
@@ -183,7 +196,7 @@ export function MealTimesRow({ onChange, variant = 'card' }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   const [choice, setChoice] = useState(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKeptState('meals:row:open', false); // kept across a fold / unfold remount (lib/keptState)
   const changed = useRef(onChange); // a parent's inline callback never re-runs the read
   changed.current = onChange;
   const tell = (n) => { if (changed.current) changed.current(n); };

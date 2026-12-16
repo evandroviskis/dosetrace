@@ -28,6 +28,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import useKeptState from '../../components/useKeptState';
 import { numbersWeight, afterWeighInDelete } from '../../lib/numbersWeight';
 import { openPicker } from '../../lib/pickerGate';
 import { weightTrend } from '../../lib/weightTrend';
@@ -207,7 +208,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const [rcThen, setRcThen] = useState(() => (rcDraft && rcDraft.then) || '');
   const [rcStart, setRcStart] = useState(null);     // { date, weightKg } — open check-in
   const [rcStartOpen, setRcStartOpen] = useState(false); // the start sheet (part 9)
-  const [mealsOpen, setMealsOpen] = useState(false); // MR-3: "Your meals", right after a check starts
+  const [mealsOpen, setMealsOpen] = useKeptState('meals:calc:open', false); // MR-3: "Your meals", right after a check starts
   const [rcExplain, setRcExplain] = useState(false);     // free plan: "See how it works" (part 11)
   const [soFarOpen, setSoFarOpen] = useState(false);
   const [rcLogOpen, setRcLogOpen] = useState(false); // founder 2026-10-27: the history arrives closed     // "Your reality check so far" (part 8)
