@@ -121,7 +121,7 @@ test('PIN (React component): the theme provider pushes the icon style whenever t
 test('PIN (React component): every sheet runs onSheetShown with its navIcons prop and never hands the prop to React Native', () => {
   const m = read('components/PresenceModal.js');
   assert.match(m, /onSheetShown\(navIcons, \{ reapplyNavigationIcons, pinNavigationIconsLight \}\)/);
-  assert.match(m, /function Modal\(\{ children, navIcons, \.\.\.props \}\)/);
+  assert.match(m, /function Modal\(\{ children, navIcons, root, \.\.\.props \}\)/);
   assert.match(m, /onShow=\{onShow\}/);
 });
 

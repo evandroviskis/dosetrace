@@ -11,7 +11,8 @@ installFakeReact({ os: 'ios' });
 const sp = require('../lib/sheetPresence');
 const { createPendingSheets } = require('../lib/pendingSheet');
 
-const sheet = { title: 'x' };
+// a root sheet of App.js in the app's one queue (lib/sheetPresence): requested, on screen, leaving; unmount = gone
+const rootWindow = () => mount(() => sp.useSheetSlot(true, { root: true }));
 function todayHarness() {
   const refs = {};
   const r = (k) => (refs[k] = refs[k] || { current: false });
@@ -50,11 +51,11 @@ test('1 a device sheet whose action is pending (deviceHeld) still blocks Today',
   sp.setRootDeviceHeld(false);
 });
 
-test('1 a root sheet wanted: Glucose is kept; it opens ONCE, 900 ms after the sheet is gone', (t) => {
+test('1 a root sheet wanted: Glucose is kept; it opens ONCE, as soon as the sheet is gone', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = todayHarness();
-  const off = sp.watchRootSheetGone(() => h.openNextQuestion(), 900);
-  const root = mount(() => sp.useRootSheetSlot(sheet));
+  const off = sp.onRootSheetsGone(() => h.openNextQuestion());
+  const root = rootWindow();
   assert.equal(sp.rootSheetBlocking(), true);
   h.requestGlucose();
   assert.equal(h.state.glucoseOpens, 0);
@@ -63,9 +64,6 @@ test('1 a root sheet wanted: Glucose is kept; it opens ONCE, 900 ms after the sh
   assert.equal(h.state.glucoseOpens, 0, 'never while the sheet is up');
   root.unmount(); // the sheet is no longer wanted
   assert.equal(sp.rootSheetBlocking(), false);
-  t.mock.timers.tick(899);
-  assert.equal(h.state.glucoseOpens, 0);
-  t.mock.timers.tick(1);
   assert.equal(h.state.glucoseOpens, 1);
   t.mock.timers.tick(5000);
   assert.equal(h.state.glucoseOpens, 1, 'once');
@@ -76,14 +74,10 @@ test('2 obSheet / droppedSheet (DTSheet too) on screen: Today waits; after it cl
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = todayHarness();
   let asked = 0;
-  const off = sp.watchRootSheetGone(() => { asked += 1; }, 900);
-  const ob = mount(() => sp.useRootSheetSlot({ title: 'ob' })); // obSheet, with no device / link sheet
-  t.mock.timers.tick(700); // the slot is granted: the sheet is on screen
+  const off = sp.onRootSheetsGone(() => { asked += 1; });
+  const ob = rootWindow(); // obSheet, with no device / link sheet
   assert.equal(h.todayPopupBusy(), true);
   ob.unmount();
-  t.mock.timers.tick(899);
-  assert.equal(asked, 0);
-  t.mock.timers.tick(1);
   assert.equal(asked, 1);
   t.mock.timers.tick(5000);
   assert.equal(asked, 1);
@@ -110,14 +104,13 @@ function extra(h) {
 test('4a the Insulin sheet asked by the widget / a notification is kept while a root sheet is wanted, and opens after it is gone', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = todayHarness(); const e = extra(h);
-  const off = sp.watchRootSheetGone(() => e.openNextQuestion(), 900);
-  const root = mount(() => sp.useRootSheetSlot(sheet));
+  const off = sp.onRootSheetsGone(() => e.openNextQuestion());
+  const root = rootWindow();
   e.requestInsulinSheet(7);
   assert.equal(e.state.insulin, null, 'not over the root sheet');
   t.mock.timers.tick(5000);
   assert.equal(e.state.insulin, null);
   root.unmount();
-  t.mock.timers.tick(900);
   assert.deepEqual(e.state.insulin, { preselect: 7 });
   off();
 });
@@ -131,15 +124,14 @@ test('4a with nothing open the Insulin sheet opens at once', () => {
 test('4b the empty-vial prompt\'s timer never opens it over a root sheet on screen; it opens after the sheet is gone', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const h = todayHarness(); const e = extra(h);
-  const off = sp.watchRootSheetGone(() => e.openNextQuestion(), 900);
+  const off = sp.onRootSheetsGone(() => e.openNextQuestion());
   e.showVialPromptFor({ id: 1 }, 450);
-  const root = mount(() => sp.useRootSheetSlot(sheet)); // the sheet comes up during the 450 ms
+  const root = rootWindow(); // the sheet comes up during the 450 ms
   t.mock.timers.tick(450);
   assert.equal(e.state.vialShown, 0, 'the timer did not open it');
   t.mock.timers.tick(5000);
   assert.equal(e.state.vialShown, 0);
   root.unmount();
-  t.mock.timers.tick(900);
   assert.equal(e.state.vialShown, 1);
   t.mock.timers.tick(5000);
   assert.equal(e.state.vialShown, 1, 'once');

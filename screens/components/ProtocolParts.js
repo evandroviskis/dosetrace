@@ -73,7 +73,8 @@ function useLast(config) {
 //                  under the text; each button's onPress then receives what was typed, and a button with
 //                  needsInput stays off (dimmed) while the field is empty. The sheet rises above the keyboard.
 // No buttons: no empty button row.
-export function DTSheet({ config, onClose, maxHeight }) {
+// root (App.js DTSheet only): a root sheet goes ahead of the ordinary windows in the queue (lib/sheetPresence).
+export function DTSheet({ config, onClose, maxHeight, root }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => sheetStyles(c), [c]);
   const centerGap = useSheetGap(16); // A-136 (2): clear the system bottom bar (Android)
@@ -169,7 +170,7 @@ export function DTSheet({ config, onClose, maxHeight }) {
     </Pressable>
   );
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={dismiss} onDismiss={after.onDismiss}>
+    <Modal root={root} visible={open} transparent animationType="fade" onRequestClose={dismiss} onDismiss={after.onDismiss}>
       {/* A sheet with a field sits above the keyboard, on both platforms (Android is edge to edge: its
           window is never resized, so the padding comes from the keyboard events, as on iPhone). */}
       {shown.input ? (

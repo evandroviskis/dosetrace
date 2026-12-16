@@ -10,6 +10,9 @@ const { read } = require('./helpers/extractFn');
 
 const ROOT = path.join(__dirname, '..');
 const P = require('../lib/sheetPresence');
+// a window in the app's one queue (what PresenceModal does): asked → close() frees its turn
+let sheetSeq = 0;
+function markSheet() { const id = 'review' + (++sheetSeq); P.sheetQueue.request(id); return () => P.sheetQueue.remove(id); }
 const { createUpdateGate } = require('../lib/updateGate');
 const { createUpdateFlow } = require('../lib/updateFlow');
 const { createPlayUpdate } = require('../lib/playUpdate');
@@ -57,13 +60,13 @@ test('1 drift guard: every file that draws a <Modal> takes it from components/Pr
 test('1 the wrapper counts a Modal while it is visible (also with no visible prop: React Native shows it) and stops on close / unmount', () => {
   const src = read('components/PresenceModal.js');
   // A-155: the same "shown" also ends the typing behind the Modal as it opens.
-  assert.match(src, /const shown = props\.visible === undefined \? true : !!props\.visible;\s*useSheetPresence\(shown\);/);
+  assert.match(src, /const wanted = props\.visible === undefined \? true : !!props\.visible;[\s\S]*const slot = useSheetSlot\(wanted, \{ root: !!root, parent \}\);\s*[^\n]*\n\s*const shown = wanted && slot\.granted;/);
   // A-204: every prop still goes to React Native's Modal; its content sits in the tap-away view.
-  assert.match(src, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}[^>]*>\s*<View style=\{\[s\.fill, side\]\} \{\.\.\.tapAwayProps\}>\{shown \? children : frozen\.current\}<\/View>/);
+  assert.match(src, /<RNModal \{\.\.\.props\}[^>]*>\s*<Animated\.View style=\{\[s\.fill, anim\]\}[^>]*>\s*<SheetParentContext\.Provider value=\{slot\.id\}>\s*<View style=\{\[s\.fill, side\]\} \{\.\.\.tapAwayProps\}>\{shown \? children : frozen\.current\}<\/View>/);
 });
 
 // ── 1 + 2. The gate: required / invitation wait for a calm screen, and re-check right before ────
-function makeGate({ state, candidate, root = () => tabs, ctx = {}, settleMs, clock } = {}) {
+function makeGate({ state, candidate, root = () => tabs, ctx = {}, clock } = {}) {
   const timers = [];
   const shown = { required: [], invite: [] };
   const recorded = [];
@@ -83,14 +86,13 @@ function makeGate({ state, candidate, root = () => tabs, ctx = {}, settleMs, clo
     onInvite: (i) => shown.invite.push(i),
     setTimer: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimer: () => {},
-    settleMs, now: clock ? () => clock.t : undefined,
   });
   const fire = async () => { while (timers.length) timers.shift().fn(); await settle(); };
   return { gate, shown, recorded, timers, fire, ctx: c };
 }
 
 test('1 HIGH: the protocol editor (a pageSheet Modal) is open when "required" flips → the required screen WAITS (the form and its typed text stay); it shows when the editor closes', async () => {
-  const editor = P.markSheet(true); // ProtocolsScreen editor <Modal presentationStyle="pageSheet"> through PresenceModal
+  const editor = markSheet(true); // ProtocolsScreen editor <Modal presentationStyle="pageSheet"> through PresenceModal
   const g = makeGate({ state: () => ({ required: { reason: 'Termos novos' } }) });
   await g.gate.evalRequired();
   assert.deepEqual(g.shown.required, [], 'nothing is swapped while the editor is open (the NavigationContainer stays mounted)');
@@ -110,7 +112,7 @@ test('2 HIGH: the required screen waits on a pushed screen and shows when the ro
   await settle();
   assert.equal(g.shown.required.length, 1);
   // Unlock is at once, whatever is open.
-  const s = P.markSheet(true);
+  const s = markSheet(true);
   g.gate.dispose();
   const g2 = makeGate({ state: () => ({ required: null }) });
   await g2.gate.evalRequired();
@@ -126,7 +128,7 @@ test('2 HIGH: the invitation waits for a calm screen, and is re-checked RIGHT BE
   g.gate.setReading(reading);
   g.gate.requestInvite(false);
   await g.fire(); // the first-screen delay
-  const sheet = P.markSheet(true); // a sheet opens while the read is still running
+  const sheet = markSheet(true); // a sheet opens while the read is still running
   release();
   await settle();
   assert.deepEqual(g.shown.invite, []);
@@ -606,22 +608,19 @@ test('I-1 merge with REM: one channel setup (app-news named with settings_versio
   assert.match(read('lib/updateRuntime.js'), /askNotificationPermission\(\)/);
 });
 
-// Senior review of 22871e31, fix 4c: the invitation waits for the NATIVE dismissal of the last sheet too (a Modal
-// presented while the previous one is still leaving stays invisible and swallows the touches, iOS).
-test('4c the invitation does not show the moment the sheet counter reaches 0: it waits the settle time, and a root sheet wanted blocks it', async () => {
-  const clock = { t: 1000 };
-  const g = makeGate({ state: () => ({ required: null }), candidate: () => ({ version: '1.3.3', lines: [], askOptIn: false }), settleMs: 700, clock });
-  const sheet = P.markSheet(true);
+// Senior review of 22871e31, fix 4c (now by the queue, no timer): the invitation waits for the NATIVE dismissal of the
+// last window too (a Modal presented while the previous one is still leaving stays invisible and swallows the touches, iOS).
+test('4c the invitation waits while a window is leaving (until its native dismissal), and a root sheet wanted blocks it', async () => {
+  const g = makeGate({ state: () => ({ required: null }), candidate: () => ({ version: '1.3.3', lines: [], askOptIn: false }) });
+  P.sheetQueue.request('four-c');
   g.gate.requestInvite(false);
   await g.fire(); // the first-screen delay
   assert.equal(g.shown.invite.length, 0);
-  sheet(); // the counter goes 1 -> 0
+  P.sheetQueue.withdraw('four-c'); // the window is closed by the person: it is leaving
   await settle();
-  assert.equal(g.shown.invite.length, 0, 'not at once');
-  assert.ok(g.timers.some((x) => x.ms === 700), 'a re-check is armed for the end of the wait');
-  clock.t += 699; g.gate.poke(); await settle();
-  assert.equal(g.shown.invite.length, 0, '699 ms is not enough');
-  g.ctx.blocked = true; clock.t += 5000; g.gate.poke(); await settle();
+  assert.equal(g.shown.invite.length, 0, 'not while the window is still leaving');
+  P.sheetQueue.release('four-c'); // onDismiss
+  g.ctx.blocked = true; g.gate.poke(); await settle();
   assert.equal(g.shown.invite.length, 0, 'blocked by a root sheet');
   g.ctx.blocked = false; g.gate.poke(); await settle();
   assert.equal(g.shown.invite.length, 1);

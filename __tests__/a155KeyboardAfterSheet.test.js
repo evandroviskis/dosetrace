@@ -94,7 +94,7 @@ test('A-155: every Modal ends the typing behind it as it opens, before its own f
   // A layout effect on the opening only (a re-render of an open sheet never closes its own keyboard).
   assert.match(tap, /export function useReleaseFieldBehind\(open\) \{\s*useLayoutEffect\(\(\) => \{\s*if \(open\) releaseFieldBehind\(\{ focused: focusedInput, dismiss: \(\) => Keyboard\.dismiss\(\) \}\);\s*\}, \[!!open\]\);/);
   const modal = read('components/PresenceModal.js');
-  assert.match(modal, /const shown = props\.visible === undefined \? true : !!props\.visible;\s*useSheetPresence\(shown\);\s*useReleaseFieldBehind\(shown\);/);
+  assert.match(modal, /const shown = wanted && slot\.granted;\s*useReleaseFieldBehind\(shown\);/);
 });
 
 test('A-155: every Android system date / time dialog ends the typing behind it (SystemPicker), none drawn raw', () => {

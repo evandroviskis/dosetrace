@@ -29,14 +29,13 @@ import { deviceFlow, deviceGate, subscribeDevice, readDeviceState, continueAfter
 import { noticeSheet, verdictSheet, askSheet, signOutSheet } from './lib/deviceCopy';
 import { UpdateInviteSheet, UpdateRequiredScreen, UpdateReadyBar } from './components/UpdateNotice';
 import { useUpdateNotice } from './components/useUpdateNotice';
-import { setRootSheetPending, setRootDeviceHeld, useRootSheetSlot } from './lib/sheetPresence';
+import { setRootSheetPending, setRootDeviceHeld } from './lib/sheetPresence';
 
-// Frozen app after a takeover (iPhone Duo 2026-12-16, __tests__/rootSheetSlot): a root sheet that mounted over another
-// open (or still dismissing) sheet stayed invisible and swallowed every touch. Every DTSheet of App.js (the root sheets:
-// device, link, account, onboarding, dropped) only presents when no other sheet is open and the last one is fully gone
-// (lib/sheetPresence useRootSheetSlot); until then it waits, hidden and harmless.
+// Every DTSheet of App.js is a ROOT sheet (device / takeover, link, account, onboarding, dropped edit, required export):
+// in the app's one queue of windows (lib/sheetPresence, components/PresenceModal) it goes ahead of the ordinary windows
+// that wait, and never covers one on screen (frozen app after a takeover, iPhone Duo 2026-12-16).
 function DTSheet({ config, onClose }) {
-  return <BaseDTSheet config={useRootSheetSlot(config)} onClose={onClose} />;
+  return <BaseDTSheet root config={config} onClose={onClose} />;
 }
 import { isUpdateTap } from './lib/updateRules';
 import { requestForcedInvite } from './lib/updateRuntime';

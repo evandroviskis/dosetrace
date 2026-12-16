@@ -29,7 +29,7 @@ import { useFocusEffect, useNavigation, useRoute, useIsFocused } from '@react-na
 import useClock from '../components/useClock';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { orphanedPendingCount, discardOrphaned } from '../lib/accountActions';
-import { rootSheetBlocking, watchRootSheetGone } from '../lib/sheetPresence';
+import { rootSheetBlocking, onRootSheetsGone } from '../lib/sheetPresence';
 import { shouldPromptOrphans, orphanPromptKey, orphanedSheet } from '../lib/orphanedPending';
 import { getCachedUser } from '../lib/supabase';
 import { profileUser } from '../lib/pendingGateStore';
@@ -648,11 +648,12 @@ export default function TodayScreen() {
       };
     }, [])
   );
-  // Frozen app after a takeover (__tests__/rootSheetSlot): Today's questions never open over a root sheet (the takeover
-  // notice, a device sheet) — two iOS Modals at once leave one invisible and touch-blocking. They wait (todayPopupBusy)
-  // and ask again once the root sheet is gone and its native dismissal has ended.
+  // Frozen app after a takeover (__tests__/sheetQueue): the app's one queue of windows (lib/sheetPresence) already never
+  // shows two at once; Today's questions also do not even START while a root sheet (the takeover notice, a device sheet)
+  // is requested, on screen or leaving, or a device answer is in flight (todayPopupBusy), and ask again, once, when the
+  // queue reports the root sheet gone (its native dismissal has ended: no timer).
   const openNextRef = useRef(null);
-  useEffect(() => watchRootSheetGone(() => openNextRef.current && openNextRef.current(), 900), []);
+  useEffect(() => onRootSheetsGone(() => openNextRef.current && openNextRef.current()), []);
 
   // F6 (Today v2.1): a new local day re-dates Today — on return to the foreground (any layout)
   // and at midnight while it is open: the date, doses, Pending from yesterday, the Missed scan
@@ -1761,7 +1762,7 @@ export default function TodayScreen() {
     if (delayMs) vialTimerRef.current = setTimeout(presentVialPrompt, delayMs); else presentVialPrompt();
   }
   // A root sheet (takeover notice, device sheet) wanted or on screen: the prompt waits for it (openNextQuestion presents it
-  // 900 ms after the sheet is gone) — two iOS Modals at once leave one invisible and touch-blocking.
+  // when the sheet is gone) — two iOS Modals at once leave one invisible and touch-blocking.
   function presentVialPrompt() {
     if (rootSheetBlocking()) { vialDeferredRef.current = true; return; }
     setShowVialPrompt(true);

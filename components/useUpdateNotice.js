@@ -11,11 +11,11 @@
 //              app stays in the foreground, and is re-checked right before it shows.
 //   ready    — Android Play finished the flexible download.
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { updateFlow, takeForcedInvite, onForcedInvite } from '../lib/updateRuntime';
 import { subscribeDevice } from '../lib/deviceRuntime';
 import { createUpdateGate } from '../lib/updateGate';
-import { openSheetCount, onSheetsChange, rootSheetBlocking, ROOT_SLOT_SETTLE_MS } from '../lib/sheetPresence';
+import { openSheetCount, onSheetsChange, rootSheetBlocking } from '../lib/sheetPresence';
 
 // "Atualizar" with the opt-in question on screen: the answer goes first and is awaited — a yes may
 // show the iOS permission dialog, which must be answered before the App Store opens (otherwise it
@@ -49,7 +49,6 @@ export function useUpdateNotice({ session, onMain, language, navigationRef, bloc
         try { return nav && (!nav.isReady || nav.isReady()) && nav.getRootState ? nav.getRootState() : null; } catch { return null; }
       },
       ctx: () => live.current,
-      settleMs: Platform.OS === 'ios' ? ROOT_SLOT_SETTLE_MS.ios : ROOT_SLOT_SETTLE_MS.android,
       onRequired: setRequired,
       onInvite: setInvite,
       setTimer: (fn, ms) => setTimeout(fn, ms),

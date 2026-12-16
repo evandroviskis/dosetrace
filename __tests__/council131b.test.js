@@ -33,7 +33,7 @@ function fnBody(src, name) {
 
 test('council 1: DTSheet takes an opt-in maxHeight; with it the text scrolls and the buttons stay pinned below the scroll', () => {
   const sheet = fnBody(code('screens/components/ProtocolParts.js'), 'DTSheet');
-  assert.match(sheet, /export function DTSheet\(\{ config, onClose, maxHeight \}\)/);
+  assert.match(sheet, /export function DTSheet\(\{ config, onClose, maxHeight, root \}\)/);
   assert.match(sheet, /maxHeight \? \{ maxHeight \} : null/, 'the sheet itself gets the max height');
   const open = sheet.indexOf('<ScrollView');
   const close = sheet.indexOf('</ScrollView>');

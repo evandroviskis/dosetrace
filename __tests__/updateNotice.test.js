@@ -494,12 +494,12 @@ test('every DoseTrace sheet reports itself open (the invitation never shows over
   assert.match(read('screens/components/BodySheets.js'), /import Modal from '\.\.\/\.\.\/components\/PresenceModal';/);
   const P = require('../lib/sheetPresence');
   assert.equal(P.openSheetCount(), 0);
-  const a = P.markSheet(true);
-  const b = P.markSheet(true);
+  P.sheetQueue.request('t1');
+  P.sheetQueue.request('t2'); // asked: counts although it waits for the first
   assert.equal(P.openSheetCount(), 2);
-  a(); a(); // closing twice counts once
+  P.sheetQueue.remove('t1'); P.sheetQueue.remove('t1'); // twice counts once
   assert.equal(P.openSheetCount(), 1);
-  b();
+  P.sheetQueue.remove('t2');
   assert.equal(P.openSheetCount(), 0);
 });
 
