@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const P = require('../lib/sheetPresence');
 // a window in the app's one queue (what PresenceModal does): asked → close() frees its turn
 let sheetSeq = 0;
-function markSheet() { const id = 'review' + (++sheetSeq); P.sheetQueue.request(id); return () => P.sheetQueue.remove(id); }
+function markSheet() { const id = 'review' + (++sheetSeq); P.sheetQueue.request(id); return () => { P.sheetQueue.withdraw(id); P.sheetQueue.release(id); }; }
 const { createUpdateGate } = require('../lib/updateGate');
 const { createUpdateFlow } = require('../lib/updateFlow');
 const { createPlayUpdate } = require('../lib/playUpdate');

@@ -62,7 +62,7 @@ test('1 a root sheet wanted: Glucose is kept; it opens ONCE, as soon as the shee
   root.rerender(); // still wanted
   t.mock.timers.tick(5000);
   assert.equal(h.state.glucoseOpens, 0, 'never while the sheet is up');
-  root.unmount(); // the sheet is no longer wanted
+  root.unmount(); t.mock.timers.tick(600); // the native window goes: the turn is freed by the unmount timer // the sheet is no longer wanted
   assert.equal(sp.rootSheetBlocking(), false);
   assert.equal(h.state.glucoseOpens, 1);
   t.mock.timers.tick(5000);
@@ -77,7 +77,7 @@ test('2 obSheet / droppedSheet (DTSheet too) on screen: Today waits; after it cl
   const off = sp.onRootSheetsGone(() => { asked += 1; });
   const ob = rootWindow(); // obSheet, with no device / link sheet
   assert.equal(h.todayPopupBusy(), true);
-  ob.unmount();
+  ob.unmount(); t.mock.timers.tick(600); // the native window goes: the turn is freed by the unmount timer
   assert.equal(asked, 1);
   t.mock.timers.tick(5000);
   assert.equal(asked, 1);
@@ -110,7 +110,7 @@ test('4a the Insulin sheet asked by the widget / a notification is kept while a 
   assert.equal(e.state.insulin, null, 'not over the root sheet');
   t.mock.timers.tick(5000);
   assert.equal(e.state.insulin, null);
-  root.unmount();
+  root.unmount(); t.mock.timers.tick(600); // the native window goes: the turn is freed by the unmount timer
   assert.deepEqual(e.state.insulin, { preselect: 7 });
   off();
 });
@@ -131,7 +131,7 @@ test('4b the empty-vial prompt\'s timer never opens it over a root sheet on scre
   assert.equal(e.state.vialShown, 0, 'the timer did not open it');
   t.mock.timers.tick(5000);
   assert.equal(e.state.vialShown, 0);
-  root.unmount();
+  root.unmount(); t.mock.timers.tick(600); // the native window goes: the turn is freed by the unmount timer
   assert.equal(e.state.vialShown, 1);
   t.mock.timers.tick(5000);
   assert.equal(e.state.vialShown, 1, 'once');

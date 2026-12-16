@@ -20,12 +20,15 @@ test('slide sheets slide up (about 300 ms) and close short; fade sheets fade; no
 });
 
 test('PresenceModal: the native Modal is always animationType none, mounted until the close animation ends', () => {
-  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onRequestClose=\{shown \? props\.onRequestClose : noop\} onDismiss=\{fireDismiss\} onShow=\{onShow\} statusBarTranslucent navigationBarTranslucent>/);
+  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onRequestClose=\{shown \? props\.onRequestClose : noop\} onDismiss=\{onNativeDismiss\} onShow=\{onShow\} statusBarTranslucent navigationBarTranslucent>/);
   assert.match(src, /const \[mounted, setMounted\] = useState\(false\)/);
   // open = mount, then animate in; close = animate out, then unmount.
-  assert.match(src, /if \(shown\) \{[\s\S]*setMounted\(true\)[\s\S]*Animated\.timing\(/);
-  assert.match(src, /const done = \(\) => \{\s*(if \(!closing\.current\) return;\s*)?setMounted\(false\);/);
-  assert.match(src, /\.start\(\(\{ finished \}\) => \{ if \(finished\) done\(\); \}\)/);
+  // (the order of events is lib/presenceMachine, tested in presenceMachine.test.js)
+  assert.match(src, /mount: \(v\) => setMounted\(v\)/);
+  assert.match(src, /Animated\.timing\(p, \{ toValue: 1,/);
+  assert.match(src, /Animated\.timing\(p, \{ toValue: 0, duration: m\.closeMs,[^\n]*\.start\(\(\{ finished \}\) => cb\(finished\)\)/);
+  const mach = fs.readFileSync(path.join(__dirname, '..', 'lib', 'presenceMachine.js'), 'utf8');
+  assert.match(mach, /ui\.close\(m, \(finished\) => \{ if \(finished\) done\(\); \}\)/);
   // the animation kind comes from the consumer's animationType prop
   assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
   assert.match(src, /translateY/);
@@ -36,8 +39,8 @@ test('PresenceModal: the native Modal is always animationType none, mounted unti
 test('PresenceModal forwards onDismiss when the close animation ends (after the native Modal unmounts)', () => {
   assert.match(src, /onDismiss/);
   assert.match(src, /onDismissRef\.current = props\.onDismiss/);
-  assert.match(src, /onDismiss=\{fireDismiss\}/);
-  assert.match(src, /setMounted\(false\)/);
+  assert.match(src, /onDismiss=\{onNativeDismiss\}/);
+  assert.match(src, /mount: \(v\) => setMounted\(v\)/);
 });
 
 // Defect of 4cd67b78 (seen on Android dt1): an OPAQUE native Modal window does not show the screen under it, so
@@ -50,7 +53,7 @@ test('opaque (non-transparent) modals close instantly, open instantly too (their
   assert.deepEqual(sheetMotion('fade', true), { kind: 'fade', openMs: OPEN_MS.fade, closeMs: 150 });
   assert.match(src, /sheetMotion\(props\.animationType, props\.transparent\)/);
   // no exit animation when closeMs is 0: the native Modal unmounts at once (onDismiss still forwarded by done)
-  assert.match(src, /if \(m\.closeMs === 0\) \{ done\(\); return undefined; \}/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'lib', 'presenceMachine.js'), 'utf8'), /if \(!m \|\| m\.closeMs === 0\) \{ done\(\); return; \}/);
 });
 
 test('PresenceModal freezes the children while closing: the last children seen while visible until unmount', () => {
@@ -69,6 +72,7 @@ test('during the exit the frozen children take no touch and the hardware back do
 });
 
 test('reopening during the exit animates from the current value; done() runs only while closing', () => {
-  assert.match(src, /if \(!mountedRef\.current\) p\.setValue\(0\)/);
-  assert.match(src, /const done = \(\) => \{\s*if \(!closing\.current\) return;\s*setMounted\(false\);/);
+  assert.match(src, /if \(fresh\) p\.setValue\(0\)/);
+  const mach = fs.readFileSync(path.join(__dirname, '..', 'lib', 'presenceMachine.js'), 'utf8');
+  assert.match(mach, /function done\(\) \{\s*if \(!closing\) return;\s*mounted = false;/);
 });

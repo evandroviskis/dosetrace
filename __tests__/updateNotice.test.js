@@ -497,9 +497,10 @@ test('every DoseTrace sheet reports itself open (the invitation never shows over
   P.sheetQueue.request('t1');
   P.sheetQueue.request('t2'); // asked: counts although it waits for the first
   assert.equal(P.openSheetCount(), 2);
-  P.sheetQueue.remove('t1'); P.sheetQueue.remove('t1'); // twice counts once
+  const close = (id) => { P.sheetQueue.withdraw(id); P.sheetQueue.release(id); }; // closed, native dismissal ended
+  close('t1'); close('t1'); // twice counts once
   assert.equal(P.openSheetCount(), 1);
-  P.sheetQueue.remove('t2');
+  close('t2');
   assert.equal(P.openSheetCount(), 0);
 });
 

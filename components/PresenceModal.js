@@ -21,6 +21,7 @@ import { Modal as RNModal, View, StyleSheet, Animated, Easing, Platform } from '
 import { reapplyNavigationIcons, pinNavigationIconsLight } from '../modules/dt-exact-alarm';
 import { onSheetShown } from '../lib/navBarIcons';
 import { useSheetSlot } from '../lib/sheetPresence';
+import { createPresenceMachine } from '../lib/presenceMachine';
 import { sheetMotion } from '../lib/sheetMotion';
 import { sheetSidePad } from '../lib/sheetInset';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,7 +33,6 @@ import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 // animationType "none": this component animates its own content (lib/sheetMotion: slide up like React Native's,
 // or fade) and takes the native Modal away only when a SHORT close animation ends. The consumer's onDismiss runs
 // then (iOS: the native onDismiss; elsewhere a timer), so useAfterDismiss queues still wait for the window.
-const IOS_DISMISS_SAFETY_MS = 1500;
 const noop = () => {};
 // The id of the PresenceModal this one is rendered in (null at the top): see lib/sheetPresence (children).
 const SheetParentContext = createContext(null);
@@ -52,62 +52,48 @@ export default function Modal({ children, navIcons, root, ...props }) {
   const motion = sheetMotion(props.animationType, props.transparent);
   const [mounted, setMounted] = useState(false);
   const p = useRef(new Animated.Value(motion.kind === 'none' ? 1 : 0)).current;
-  const mountedRef = useRef(mounted);
-  mountedRef.current = mounted;
   // The consumer resets its state as it sets visible=false: while the exit runs, keep drawing the last children seen
   // while visible (never the reset ones, e.g. a blank wizard).
   const frozen = useRef(children);
   if (shown) frozen.current = children;
-  const closing = useRef(false);
-  const timer = useRef(null);
   const onDismissRef = useRef(props.onDismiss);
   onDismissRef.current = props.onDismiss;
   const motionRef = useRef(motion);
   motionRef.current = motion;
+  const slotRef = useRef(slot);
+  slotRef.current = slot;
+  // The order of events of this window (onShow, the close animation, the native dismissal, the timers) is
+  // lib/presenceMachine, tested apart from React Native.
+  const machine = useRef(null);
+  if (!machine.current) {
+    machine.current = createPresenceMachine({
+      isIOS: Platform.OS === 'ios',
+      ui: {
+        mount: (v) => setMounted(v),
+        open: (m, fresh) => {
+          if (m.kind === 'none') { p.setValue(1); return; }
+          // a reopening in the middle of an exit continues from where the exit got to; only a fresh mount starts at 0
+          if (fresh) p.setValue(0);
+          Animated.timing(p, { toValue: 1, duration: m.openMs, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+        },
+        close: (m, cb) => Animated.timing(p, { toValue: 0, duration: m.closeMs, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(({ finished }) => cb(finished)),
+        dismissing: () => slotRef.current.dismissing(),
+        // the native window is gone: only now does the next window of the queue present
+        release: () => slotRef.current.release(),
+        consumerDismiss: () => { if (onDismissRef.current) onDismissRef.current(); },
+      },
+    });
+  }
   // The sheet's own window gets the app theme's navigation-bar icon style (or its navIcons pin) once React Native has set it up (Android).
-  const onShow = (e) => { onSheetShown(navIcons, { reapplyNavigationIcons, pinNavigationIconsLight }); if (props.onShow) props.onShow(e); };
-  const releaseRef = useRef(slot.release);
-  releaseRef.current = slot.release;
-  const fireDismiss = () => {
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (!closing.current) return;
-    closing.current = false;
-    // the native window is gone: only now does the next window of the queue present
-    releaseRef.current();
-    if (onDismissRef.current) onDismissRef.current();
-  };
-  useEffect(() => {
-    const m = motionRef.current;
-    if (shown) {
-      closing.current = false;
-      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-      setMounted(true);
-      if (m.kind === 'none') { p.setValue(1); return undefined; }
-      // a reopening in the middle of an exit continues from where the exit got to; only a fresh mount starts at 0
-      if (!mountedRef.current) p.setValue(0);
-      Animated.timing(p, { toValue: 1, duration: m.openMs, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-      return undefined;
-    }
-    if (!closing.current && !mountedRef.current) { releaseRef.current(); return undefined; } // never on screen: the turn is free at once
-    closing.current = true;
-    const done = () => {
-      if (!closing.current) return;
-      setMounted(false);
-      // iOS reports the end through the native onDismiss (the timer is only a safety net so a missed callback never
-      // keeps the queue shut); Android has none: one frame after the close animation.
-      timer.current = setTimeout(fireDismiss, Platform.OS === 'ios' ? IOS_DISMISS_SAFETY_MS : 16);
-    };
-    if (m.closeMs === 0) { done(); return undefined; }
-    Animated.timing(p, { toValue: 0, duration: m.closeMs, easing: Easing.in(Easing.quad), useNativeDriver: true })
-      .start(({ finished }) => { if (finished) done(); });
-    return undefined;
-  }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const onShow = (e) => { machine.current.nativeShown(); onSheetShown(navIcons, { reapplyNavigationIcons, pinNavigationIconsLight }); if (props.onShow) props.onShow(e); };
+  const onNativeDismiss = () => machine.current.nativeDismissed();
+  useEffect(() => { machine.current.setShown(shown, motionRef.current); }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => machine.current.dispose(), []);
   const anim = motion.kind === 'slide'
     ? { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }
     : { opacity: p };
   return (
-    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={fireDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
+    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={onNativeDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[s.fill, anim]} pointerEvents={shown ? 'auto' : 'none'}>
         <SheetParentContext.Provider value={slot.id}>
           <View style={[s.fill, side]} {...tapAwayProps}>{shown ? children : frozen.current}</View>

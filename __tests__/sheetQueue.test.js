@@ -15,7 +15,9 @@ const { createPendingSheets } = require('../lib/pendingSheet');
 function windowHook(p) { return sp.useSheetSlot(p.wanted, { root: !!p.root, parent: p.parent || null }); }
 function win(wanted, extra = {}) { return mount(windowHook, { wanted, ...extra }); }
 const clean = () => { /* the queue is a module singleton: every test unmounts what it mounted */ };
-const idle = () => assert.equal(sp.openSheetCount(), 0, 'the queue starts and ends every test empty');
+// setTimeout is the test's: an unmounted window frees its turn by a timer (500 ms), Today's question is delivered on the next turn.
+test.mock.timers.enable({ apis: ['setTimeout'] });
+const idle = () => { test.mock.timers.tick(600); assert.equal(sp.openSheetCount(), 0, 'the queue starts and ends every test empty'); };
 
 test('1 two windows asked together: one on screen, the second only after the first one\'s native dismissal', () => {
   idle();
@@ -64,11 +66,15 @@ test('4 a window that stops being asked while it waits leaves the queue and neve
   [live, gone, next].forEach((h) => h.unmount()); idle();
 });
 
-test('5 unmounting in the middle frees the turn (a live window, and a waiting one)', () => {
+test('5 unmounting a waiting window frees its place at once; a live one holds the turn until the native window is gone (timer)', () => {
   const live = win(true); const waiting = win(true); const last = win(true);
   waiting.unmount();
   assert.equal(last.value.granted, false, 'the live one still holds the turn');
-  live.unmount(); // the screen of the live window went away with no native dismissal to report
+  live.unmount(); // e.g. the HowtoPlayer rendered by a condition: its native dismissal is still running
+  assert.equal(last.value.granted, false, 'not before the native window had time to go');
+  test.mock.timers.tick(499);
+  assert.equal(last.value.granted, false);
+  test.mock.timers.tick(1);
   assert.equal(last.value.granted, true);
   last.unmount(); idle();
 });
@@ -84,15 +90,22 @@ test('6 no window appears before the onDismiss of the previous one, however many
   a.unmount(); late.forEach((h) => h.unmount()); idle();
 });
 
-test('7 a window asked again while it is leaving takes its turn back, with no flash of another', () => {
+test('7 a window asked again while it is leaving takes its turn back: before the dismissal ended it is live again; after the native window was taken away it waits for release() and then goes first', () => {
   const a = win(true); const b = win(true);
   a.rerender({ wanted: false });
   a.rerender({ wanted: true });
-  assert.equal(a.value.granted, true);
-  a.value.release(); // a late native onDismiss of the first exit changes nothing
-  assert.equal(a.value.granted, true);
+  assert.equal(a.value.granted, true, 'still closing (animation): it simply comes back');
+  a.rerender({ wanted: false });
+  a.value.dismissing(); // done(): the native window was taken away
+  a.rerender({ wanted: true });
+  assert.equal(a.value.granted, false, 'the native window is leaving: it cannot be presented yet');
   assert.equal(b.value.granted, false);
-  a.unmount(); b.unmount(); idle();
+  const c = win(true);
+  a.value.release(); // onDismiss
+  assert.equal(a.value.granted, true, 'it goes back to the front');
+  assert.equal(b.value.granted, false);
+  assert.equal(c.value.granted, false);
+  a.unmount(); b.unmount(); c.unmount(); idle();
 });
 
 test('8 a window rendered inside another one is presented from it (iOS) and does not wait for it', () => {
@@ -104,6 +117,8 @@ test('8 a window rendered inside another one is presented from it (iOS) and does
   assert.equal(edit.value.granted, true);
   assert.equal(other.value.granted, false);
   edit.unmount(); // the parent goes away: its children go with it
+  assert.equal(other.value.granted, false, 'its native window needs a moment to go');
+  test.mock.timers.tick(500);
   assert.equal(other.value.granted, true);
   country.unmount(); other.unmount(); idle();
 });
@@ -137,7 +152,9 @@ test('9 the update invitation respects the queue: it waits for a window that is 
   gate.dispose(); a.unmount(); b.unmount(); idle();
 });
 
-test('10 the frozen app of the iPhone Duo: the device notice asked while the unrecorded-doses question is open waits, loses nothing, and a held question comes back once', () => {
+const tick = async () => { test.mock.timers.tick(5); await Promise.resolve(); };
+
+test('10 the frozen app of the iPhone Duo: the device notice asked while the unrecorded-doses question is open waits, loses nothing, and a held question comes back once', async () => {
   let shownCount = 0;
   let kept = false;
   let qh = null;
@@ -161,14 +178,16 @@ test('10 the frozen app of the iPhone Duo: the device notice asked while the unr
   device.rerender({ wanted: false, root: true }); device.value.release(); // "Usar aqui" pressed: the answer is in flight
   assert.equal(shownCount, 1, 'the device answer is still pending');
   sp.setRootDeviceHeld(false);
+  await tick();
   assert.equal(shownCount, 2, 'it comes back, once');
   qh.rerender({ wanted: false }); qh.value.release();
   const again = win(true, { root: true }); again.rerender({ wanted: false, root: true }); again.value.release();
+  await tick();
   assert.equal(shownCount, 2, 'and not again');
   off(); qh.unmount(); device.unmount(); again.unmount(); idle();
 });
 
-test('10b a question that was kept back by a root sheet comes back once, after the root sheet is gone', () => {
+test('10b a question that was kept back by a root sheet comes back once, after the root sheet is gone', async () => {
   let asks = 0;
   let again = false;
   const off = sp.onRootSheetsGone(() => { if (again) { again = false; asks += 1; } });
@@ -177,8 +196,11 @@ test('10b a question that was kept back by a root sheet comes back once, after t
   root.rerender({ wanted: false, root: true });
   assert.equal(asks, 0, 'the sheet is closing: its native dismissal has not ended');
   root.value.release();
+  assert.equal(asks, 0, 'not inside the release itself');
+  await tick();
   assert.equal(asks, 1);
   const r2 = win(true, { root: true }); r2.rerender({ wanted: false, root: true }); r2.value.release();
+  await tick();
   assert.equal(asks, 1, 'once');
   off(); root.unmount(); r2.unmount(); idle();
 });
@@ -206,18 +228,58 @@ test('12 the discovery sheets and Today wait for a root sheet from the queue its
   root.unmount(); idle();
 });
 
+test('16 two children of the same mother: one in the air at a time; grandchildren are free', () => {
+  const mother = win(true);
+  const c1 = win(true, { parent: mother.value.id }); const c2 = win(true, { parent: mother.value.id });
+  assert.equal(c1.value.granted, true);
+  assert.equal(c2.value.granted, false, 'the second inner sheet of Edit protocol waits for the first');
+  const g = win(true, { parent: c1.value.id });
+  assert.equal(g.value.granted, true, 'a grandchild is presented from its mother');
+  g.rerender({ wanted: false, parent: c1.value.id }); g.value.release();
+  c1.rerender({ wanted: false, parent: mother.value.id });
+  assert.equal(c2.value.granted, false, 'not before the first one\'s native dismissal');
+  c1.value.release();
+  assert.equal(c2.value.granted, true);
+  [mother, c1, c2, g].forEach((h) => h.unmount()); idle();
+});
+
+test('17 Today\'s question is not called before the request a root sheet\'s own onDismiss makes', async () => {
+  let asked = 0;
+  const off = sp.onRootSheetsGone(() => { asked += 1; });
+  const root = win(true, { root: true });
+  root.rerender({ wanted: false, root: true });
+  root.value.release(); // the native dismissal ended: the button's action (its onDismiss) now asks another root sheet
+  const next = win(true, { root: true });
+  await tick();
+  assert.equal(asked, 0, 'a root sheet is requested again: Today keeps waiting');
+  next.rerender({ wanted: false, root: true }); next.value.release();
+  await tick();
+  assert.equal(asked, 1);
+  off(); root.unmount(); next.unmount(); idle();
+});
+
+test('18 the how-to player is always mounted by the FAQ (visible follows the video): a Modal unmounted while on screen leaves its native window with no one to report it', () => {
+  const faq = read('screens/FAQScreen.js');
+  assert.doesNotMatch(faq, /\{playing \? \(\s*<HowtoPlayer/);
+  assert.match(faq, /<HowtoPlayer\s+video=\{playing \? playing\.video : null\}/);
+  assert.match(read('components/HowtoPlayer.js'), /<Modal visible=\{!!video\}/);
+});
+
 // ── wiring pins (the component needs React Native; its drive is on the device pass) ─────────────────────────
 const fs = require('node:fs');
 const path = require('node:path');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-test('13 PresenceModal holds the turn until the native dismissal: released in fireDismiss (iOS onDismiss / Android a frame after the close), at once when never on screen', () => {
+test('13 PresenceModal drives the queue through lib/presenceMachine (release at the native dismissal, dismissing at done, onShow before any close)', () => {
   const m = read('components/PresenceModal.js');
   assert.match(m, /const slot = useSheetSlot\(wanted, \{ root: !!root, parent \}\);/);
   assert.match(m, /const shown = wanted && slot\.granted;/);
-  assert.match(m, /releaseRef\.current\(\);\s*if \(onDismissRef\.current\) onDismissRef\.current\(\);/);
-  assert.match(m, /if \(!closing\.current && !mountedRef\.current\) \{ releaseRef\.current\(\);/);
-  assert.match(m, /Platform\.OS === 'ios' \? IOS_DISMISS_SAFETY_MS : 16/);
+  assert.match(m, /createPresenceMachine\(/);
+  assert.match(m, /release: \(\) => slotRef\.current\.release\(\)/);
+  assert.match(m, /dismissing: \(\) => slotRef\.current\.dismissing\(\)/);
+  assert.match(m, /machine\.current\.nativeShown\(\)/);
+  assert.match(m, /onDismiss=\{onNativeDismiss\}/);
+  assert.match(m, /const onNativeDismiss = \(\) => machine\.current\.nativeDismissed\(\)/);
   assert.match(m, /<SheetParentContext\.Provider value=\{slot\.id\}>/);
 });
 
