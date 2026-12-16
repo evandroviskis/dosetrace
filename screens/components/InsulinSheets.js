@@ -372,17 +372,22 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
 export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
-  const [draft, setDraft] = useState(null);
-  const [active, setActive] = useState(null); // 'g' or a dose id: what the keypad types into
+  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft), only for the same row.
+  const [editKept] = useState(() => createSheetDraft('insulinDiary:edit'));
+  const [e0] = useState(() => { const k = visible && row ? editKept.take() : null; return k && k.rowKey === row.key ? k : null; });
+  const restored = useRef(!!e0);
+  const [draft, setDraft] = useState(e0 ? e0.draft : null);
+  const [active, setActive] = useState(e0 ? e0.active : null); // 'g' or a dose id: what the keypad types into
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [initial, setInitial] = useState(null); // the draft as opened: "anything changed" compares to it
+  const [initial, setInitial] = useState(e0 ? e0.initial : null); // the draft as opened: "anything changed" compares to it
   const [discardEdit, setDiscardEdit] = useState(null);
   const [siteDose, setSiteDose] = useState(null); // the dose whose map is open
   // DI-37: a row that already has a glucose keeps its own unit; a new glucose needs the chosen unit (asked when none).
   const gu = useGlucoseUnitAsk(glucoseUnit, (u) => { const withUnit = (d) => (d && d.glucose === '' ? { ...d, unit: u } : d); setDraft(withUnit); setInitial(withUnit); if (onUnitChosen) onUnitChosen(u); });
   useEffect(() => {
     if (!visible || !row) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);
     setDraft(d);
@@ -390,6 +395,10 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
     setActive(row.doses && row.doses[0] ? row.doses[0].id : (row.glucose != null ? 'g' : null));
     setSaving(false); setFailed(false);
   }, [visible, row]);
+  useEffect(() => {
+    if (!visible || !row) { editKept.clear(); return; }
+    if (draft && initial) editKept.keep({ rowKey: row.key, draft, active, initial }, JSON.stringify(draft) !== JSON.stringify(initial));
+  }, [visible, row, draft, active, initial]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!row || !draft) return null;
   const plan = planEdit(row, draft, language);
   const tryCloseEdit = () => (JSON.stringify(draft) !== JSON.stringify(initial) ? setDiscardEdit(discardConfig(t, onClose)) : onClose && onClose());

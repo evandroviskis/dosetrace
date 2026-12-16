@@ -34,7 +34,7 @@ import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog
 import { startFromName } from '../lib/insulinCreate';
 import { nameBlockScrollWanted, nameBlockScrollY, nameBlockScrollOnKeyboard } from '../lib/editorScroll';
 import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
-import InsulinCreateFlow from './components/InsulinCreateFlow';
+import InsulinCreateFlow, { clearInsulinCreateDraft } from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
 import { quotaLimitFrom, fillQuotaMessage } from '../lib/scanQuotaMessage';
@@ -1605,7 +1605,7 @@ export default function ProtocolsScreen() {
   // The closed sheet is reset to a new protocol only after it has left the screen.
   useEffect(() => {
     // Insulin diary: a window closed in any way (swipe down included) leaves the insulin path.
-    if (!showModal && !wizardPresented) setInsulinFlow((f) => (f ? null : f));
+    if (!showModal && !wizardPresented) setInsulinFlow((f) => { if (f) clearInsulinCreateDraft(); return f ? null : f; });
     if (!showModal && !wizardPresented && resetOnHiddenRef.current) {
       resetOnHiddenRef.current = false;
       resetForm();
@@ -2681,10 +2681,12 @@ export default function ProtocolsScreen() {
       promptUpgrade();
       return;
     }
+    clearInsulinCreateDraft(); // a new opening starts empty; only a remount while open takes the draft back
     setInsulinFlow({ start });
     if (!showModal) { resetForm(); setShowModal(true); }
   }
   function closeInsulinFlow() {
+    clearInsulinCreateDraft();
     setInsulinFlow(null);
     closeWizard();
   }

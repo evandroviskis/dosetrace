@@ -9,7 +9,7 @@
 // addingToDiary (the diary exists: "Adicionar ao diário"), onCreate(rows) → Promise<boolean>, onClose.
 // It is drawn INSIDE the new-protocol window (screens/ProtocolsScreen, the same Modal and its keyboard lift):
 // never a second full-screen popup beside it (modalStacking guard), and the wheel sheet is presented from it.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Platform } from 'react-native';
 import CheckMark from '../../components/CheckMark';
 import FeatureIcon from '../../components/FeatureIcon';
@@ -22,28 +22,36 @@ import { INSULIN_PICKER, pickerSections } from '../../lib/insulinCatalog';
 import { markedInsulins, pickerState, defaultLine, insulinRows, INSULIN_KINDS_PICKABLE } from '../../lib/insulinCreate';
 import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNoticeRuntime';
 import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
+import { createSheetDraft } from '../../lib/sheetDraft';
 
 const ORDER = INSULIN_PICKER.map((e) => e.id);
 const EMPTY_OTHER = { on: false, name: '', kind: null };
+export const clearInsulinCreateDraft = () => createSheetDraft('insulinCreate').clear();
 
 export default function InsulinCreateFlow({ visible, start = null, addingToDiary = false, activeIds = null, userId, onCreate, onClose }) {
   const { colors: c } = useTheme();
   const { t, language, timeFormat } = useLanguage();
   const s = useMemo(() => styles(c), [c]);
-  const [step, setStep] = useState(null); // 'notice' | 'pick' | 'schedule'
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState(new Set());
-  const [other, setOther] = useState(EMPTY_OTHER);
-  const [lines, setLines] = useState({});
-  const [mode, setMode] = useState({}); // key → 'none' | 'time' (a rapid / typed insulin: "Sem horário fixo" or "Definir horário")
+  // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  // The window is not mounted while closed, so the screen clears the draft when it opens and closes it (clearInsulinCreateDraft).
+  const [kept] = useState(() => createSheetDraft('insulinCreate'));
+  const [k0] = useState(() => (visible ? kept.take() : null));
+  const restored = useRef(!!k0);
+  const [step, setStep] = useState(k0 ? k0.step : null); // 'notice' | 'pick' | 'schedule'
+  const [query, setQuery] = useState(k0 ? k0.query : '');
+  const [picked, setPicked] = useState(k0 ? new Set(k0.picked) : new Set());
+  const [other, setOther] = useState(k0 ? k0.other : EMPTY_OTHER);
+  const [lines, setLines] = useState(k0 ? k0.lines : {});
+  const [mode, setMode] = useState(k0 ? k0.mode : {}); // key → 'none' | 'time' (a rapid / typed insulin: "Sem horário fixo" or "Definir horário")
   const [saving, setSaving] = useState(false);
   const [timeFor, setTimeFor] = useState(null); // the line whose time sheet is open
-  const [fromStart, setFromStart] = useState(false);
+  const [fromStart, setFromStart] = useState(k0 ? k0.fromStart : false);
 
   // Each opening starts clean: the notice first unless this account saw it (DI-2), then the picker, or the
   // schedule straight away for "É uma insulina?" → Sim (DI-9).
   useEffect(() => {
     if (!visible) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     let alive = true;
     setQuery(''); setLines({}); setMode({}); setSaving(false); setTimeFor(null);
     setPicked(new Set(((start && start.picked) || []).filter((id) => !(activeIds && activeIds.has(id)))));
@@ -54,6 +62,10 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     insulinNoticeSeen().then((seen) => { if (alive) setStep(seen ? after : 'notice'); }).catch(() => { if (alive) setStep('notice'); });
     return () => { alive = false; };
   }, [visible, start]);
+  useEffect(() => {
+    if (!visible) { kept.clear(); return; }
+    kept.keep({ step, query, picked: Array.from(picked), other, lines, mode, fromStart }, step != null);
+  }, [visible, step, query, picked, other, lines, mode, fromStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inDiary = (id) => !!(activeIds && activeIds.has(id));
   const sections = useMemo(() => pickerSections(query, t), [query, t]);

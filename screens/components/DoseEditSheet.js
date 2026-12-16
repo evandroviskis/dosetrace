@@ -5,7 +5,7 @@
 //   mode 'dose' — "Alterar dose": this dose's own amount, in its own unit; only this dose changes.
 // Graduated sheet look (the dose sheet's), theme tokens only; on iPhone the number pad never covers
 // Save (KeyboardAvoidingView + a tap outside the field closes it — the vial-window lesson).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Pressable, Platform, KeyboardAvoidingView, Keyboard, TouchableWithoutFeedback, StyleSheet } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Modal from '../../components/PresenceModal';
@@ -18,6 +18,7 @@ import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
 import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from '../../lib/doseEdit';
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
+import { createSheetDraft } from '../../lib/sheetDraft';
 
 // The local "HH:MM" of a moment, for formatTime.
 const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -28,19 +29,31 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   const { t, language, timeFormat } = useLanguage();
   const insets = useSafeAreaInsets();
   const s = styles(colors);
-  const [at, setAt] = useState(Date.now());
-  const [text, setText] = useState('');
+  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft), for the same log and mode.
+  const [kept] = useState(() => createSheetDraft('doseEdit'));
+  const [k0] = useState(() => { const k = edit ? kept.take() : null; return k && k.logId === edit.log.id && k.mode === edit.mode ? k : null; });
+  const restored = useRef(!!k0);
+  const [at, setAt] = useState(k0 ? k0.at : Date.now());
+  const [text, setText] = useState(k0 ? k0.text : '');
   const [error, setError] = useState(null);
   const [androidPicker, setAndroidPicker] = useState(null); // 'date' | 'time' | null
 
   useEffect(() => {
     if (!edit) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     const ms = Date.parse(edit.log.logged_at);
     setAt(Number.isFinite(ms) ? ms : Date.now());
     setText(edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '');
     setError(null);
     setAndroidPicker(null);
   }, [edit, language]);
+  useEffect(() => {
+    if (!edit) { kept.clear(); return; }
+    const first = Date.parse(edit.log.logged_at);
+    const startText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
+    const changed = edit.mode === 'time' ? at !== (Number.isFinite(first) ? first : at) : text !== startText;
+    kept.keep({ logId: edit.log.id, mode: edit.mode, at, text }, changed);
+  }, [edit, at, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!edit) return <Modal visible={false} transparent onRequestClose={onClose}><View /></Modal>;
   const { mode, log, name } = edit;

@@ -22,6 +22,7 @@ import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { useSheetGap } from '../../components/useSheetInset';
 import useChosenInView from '../../components/useChosenInView';
 import { pluralKey } from '../../lib/plural';
+import { createSheetDraft } from '../../lib/sheetDraft';
 import { dosesPerVial } from '../../lib/doseMath';
 import { formatDate } from '../../lib/localeFormat';
 import { vialPromptKeys, vialPromptBack, oldVialNote } from '../../lib/newVial';
@@ -207,21 +208,32 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   const s = useMemo(() => makeStyles(colors), [colors]);
   const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const vialKb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
-  const [newVialMonth, setNewVialMonth] = useState(new Date().getMonth());
-  const [newVialDay, setNewVialDay] = useState(String(new Date().getDate()));
-  const [expMonth, setExpMonth] = useState(null);
-  const [expYear, setExpYear] = useState(null);
+  // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  const [kept] = useState(() => createSheetDraft('vial:new'));
+  const [k0] = useState(() => (visible ? kept.take() : null));
+  const restored = useRef(!!k0);
+  const [newVialMonth, setNewVialMonth] = useState(k0 ? k0.month : new Date().getMonth());
+  const [newVialDay, setNewVialDay] = useState(k0 ? k0.day : String(new Date().getDate()));
+  const [expMonth, setExpMonth] = useState(k0 ? k0.expMonth : null);
+  const [expYear, setExpYear] = useState(k0 ? k0.expYear : null);
   const [confirmEnd, setConfirmEnd] = useState(false); // A-85: "End {name}?" in the same card
   // "Today" is picked each time the window opens; a new box's month and year start blank; each opening
   // starts on the window, never on the question.
   useEffect(() => {
     if (!visible) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     const td = new Date();
     setNewVialMonth(td.getMonth());
     setNewVialDay(String(td.getDate()));
     setExpMonth(null); setExpYear(null);
     setConfirmEnd(false);
   }, [visible]);
+  useEffect(() => {
+    if (!visible) { kept.clear(); return; }
+    const td = new Date();
+    const typed = newVialMonth !== td.getMonth() || newVialDay !== String(td.getDate()) || expMonth != null || expYear != null;
+    kept.keep({ month: newVialMonth, day: newVialDay, expMonth, expYear }, typed);
+  }, [visible, newVialMonth, newVialDay, expMonth, expYear]); // eslint-disable-line react-hooks/exhaustive-deps
   // One save per opening: a double tap on Start new never writes twice (data review 2026-10-26).
   const latch = useRef(createOpenLatch()).current;
   useEffect(() => { if (visible) latch.release(); }, [visible]);
@@ -316,20 +328,32 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   const s = useMemo(() => makeStyles(colors), [colors]);
   const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
-  const [month, setMonth] = useState(null);
-  const [day, setDay] = useState('');
-  const [validDays, setValidDays] = useState('');
-  const [dosesUsed, setDosesUsed] = useState('');
-  const [expMonth, setExpMonth] = useState(null);
-  const [expYear, setExpYear] = useState(null);
-  const [capacity, setCapacity] = useState(null);
+  // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  const [kept] = useState(() => createSheetDraft('vial:edit'));
+  const [k0] = useState(() => (visible ? kept.take() : null));
+  const restored = useRef(!!k0);
+  const [month, setMonth] = useState(k0 ? k0.month : null);
+  const [day, setDay] = useState(k0 ? k0.day : '');
+  const [validDays, setValidDays] = useState(k0 ? k0.validDays : '');
+  const [dosesUsed, setDosesUsed] = useState(k0 ? k0.dosesUsed : '');
+  const [expMonth, setExpMonth] = useState(k0 ? k0.expMonth : null);
+  const [expYear, setExpYear] = useState(k0 ? k0.expYear : null);
+  const [capacity, setCapacity] = useState(k0 ? k0.capacity : null);
   // Opens with the vial's current values.
   useEffect(() => {
     if (!visible || !protocol) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     const v = editVialStart(protocol, vial);
     setMonth(v.month); setDay(v.day); setValidDays(v.validDays); setDosesUsed(v.dosesUsed);
     setExpMonth(v.expMonth); setExpYear(v.expYear); setCapacity(v.capacity);
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!visible) { kept.clear(); return; }
+    if (!protocol) return;
+    const v = editVialStart(protocol, vial);
+    const typed = month !== v.month || day !== v.day || validDays !== v.validDays || dosesUsed !== v.dosesUsed || expMonth !== v.expMonth || expYear !== v.expYear;
+    kept.keep({ month, day, validDays, dosesUsed, expMonth, expYear, capacity }, typed);
+  }, [visible, month, day, validDays, dosesUsed, expMonth, expYear, capacity]); // eslint-disable-line react-hooks/exhaustive-deps
   // One save per opening (data review 2026-10-26); "Date in the future" frees it.
   const latch = useRef(createOpenLatch()).current;
   useEffect(() => { if (visible) latch.release(); }, [visible]);

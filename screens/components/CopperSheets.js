@@ -3,7 +3,7 @@
 // Cancelar changes nothing) and "Quanto de GHK-Cu tem no frasco?" (a blend's GHK-Cu, read with parseDecimal in
 // the app language, never above the vial total; "Não sei" clears). Both write only through onSave(fields) — the
 // screen saves them on the protocol. Theme tokens only (the sheetStyles look of ProtocolParts).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Pressable, Platform, KeyboardAvoidingView, Keyboard, ScrollView, StyleSheet } from 'react-native';
 import Modal from '../../components/PresenceModal';
 import CheckMark from '../../components/CheckMark';
@@ -12,6 +12,7 @@ import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { inputNumber } from '../../lib/localeFormat';
+import { createSheetDraft } from '../../lib/sheetDraft';
 import { formOptions, parseGhkAmount, mgText } from '../../lib/copperCycle';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -63,13 +64,22 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
   // left, the field scrolled into view (modalKeyboard.test.js); iPhone: the KeyboardAvoidingView.
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible);
   const gap = kb.lift ? kb.lift.bottom : restGap;
-  const [text, setText] = useState('');
+  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
+  const [kept] = useState(() => createSheetDraft('copper:ghk'));
+  const [k0] = useState(() => (visible ? kept.take() : null));
+  const restored = useRef(!!k0);
+  const [text, setText] = useState(k0 ? k0.text : '');
   const [error, setError] = useState(null);
   useEffect(() => {
     if (!visible) return;
+    if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     setText(current != null ? inputNumber(current, language) : '');
     setError(null);
   }, [visible, current, language]);
+  useEffect(() => {
+    if (!visible) { kept.clear(); return; }
+    kept.keep({ text }, text !== (current != null ? inputNumber(current, language) : ''));
+  }, [visible, text]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = totalMg != null ? mgText(totalMg, language) : '';
   function save() {
     const r = parseGhkAmount(text, language, totalMg);
