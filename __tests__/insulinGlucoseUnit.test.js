@@ -138,3 +138,25 @@ test('DI-37: the edit sheet and the sheet for the consultation never name a gues
   const sheet = S.sheetRows({ rows: [], days: 14, nowMs: Date.now(), language: 'pt', defaultUnit: null });
   assert.equal(sheet.glucoseUnit, null);
 });
+
+test('DI-37: a flush waiting for the account never undoes a choice made meanwhile (one operation at a time)', async () => {
+  const storage = mem();
+  storage.m.dt_glucose_unit = JSON.stringify({ userId: 'u1', unit: 'mg/dL', skipped: false, sent: false });
+  const writes = [];
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  let first = true;
+  const st = G.createGlucoseUnitStore({
+    storage,
+    writeMeta: async (d) => { writes.push(d); if (first) { first = false; await gate; } return {}; },
+  });
+  await st.readNow({ userId: 'u1', meta: null });
+  const choosing = st.choose('u1', 'mmol/L');
+  await new Promise((r) => setTimeout(r, 5));
+  release();
+  assert.equal(await choosing, true);
+  await st.read({ userId: 'u1', meta: null });
+  const local = JSON.parse(storage.m.dt_glucose_unit);
+  assert.equal(local.unit, 'mmol/L');
+  assert.equal(writes[writes.length - 1].glucose_unit, 'mmol/L');
+});
