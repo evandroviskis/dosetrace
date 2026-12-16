@@ -297,3 +297,34 @@ test('a Concluir link drawn as open carries m=o so the handler never writes from
   const d = o.entries.find((x) => x.actions.conclude && x.actions.conclude.mode === 'direct');
   assert.doesNotMatch(d.actions.conclude.url, /[?&]m=/);
 });
+
+// DI-22 (docs/specs/diario-insulina.md): an insulin has no effect on rings and streaks, and Today's ring leaves it out. The
+// widget's count and dots leave it out the same way (same isInsulinProtocol), while the insulin rows stay in the medium list (WG-16).
+test('DI-22 Doses de hoje: the count and the dots leave the insulins out, the rows keep them', () => {
+  const ins = base({ id: 7, remote_id: 'ins7', name: 'Lantus', is_insulin: 1, insulin_kind: 'basal', reminder_time: '07:30', dose: null, dose_unit: null, concentration: null });
+  const ins2 = base({ id: 8, remote_id: 'ins8', name: 'Novorapid', is_insulin: 1, insulin_kind: 'basal', reminder_time: '13:00', dose: null, dose_unit: null, concentration: null });
+  const prots = [inject, oral({ reminder_time: '12:00' }), ins, ins2];
+  const logs = [logRow(7, 'Taken', at(15, 7, 31), { dose_amount: 14 }), logRow(2, 'Taken', at(15, 12, 1))];
+  const v = first(mk({ widgetKind: 'today', protocols: prots, logs, now: at(15, 14, 0) }));
+  assert.equal(v.count, '1 de 2', 'two non-insulin doses, one taken; the taken insulin is not counted');
+  assert.deepEqual(v.dots, [true, false], 'one dot per non-insulin dose');
+  assert.equal(v.rows.length, 4, 'the list still shows the insulin rows');
+  // only insulins today: no count and no dots (never "0 de 0")
+  const only = first(mk({ widgetKind: 'today', protocols: [ins], logs: [logRow(7, 'Taken', at(15, 7, 31), { dose_amount: 14 })], now: at(15, 9, 0) }));
+  assert.equal(only.state, 'ok');
+  assert.equal(only.count, undefined);
+  assert.equal(only.dots, undefined);
+  assert.equal(only.rows.length, 1);
+});
+
+test('a typed dose and a draw volume are never rounded to one decimal (0.25 mg is not 0.3 mg; 0.25 mL is not 0.3 mL)', () => {
+  const sema = base({ name: 'Semaglutide', dose: '0.25', dose_unit: 'mg', concentration: '1', concentration_unit: 'mg' });
+  const n = first(mk({ protocols: [sema], showName: true }));
+  assert.equal(n.volume, '0,25 mL · 25 unidades');
+  const small = base({ name: 'Semaglutide', dose: '0.125', dose_unit: 'mg', concentration: '1', concentration_unit: 'mg' });
+  assert.equal(first(mk({ protocols: [small], showName: true })).volume, '0,13 mL · 12,5 unidades');
+  const pill = oral({ dose: '0.25', dose_unit: 'mg' });
+  const d = first(mk({ protocols: [pill] }));
+  assert.match(JSON.stringify(d), /0,25 mg/);
+  assert.doesNotMatch(JSON.stringify(d), /0,3 mg/);
+});
