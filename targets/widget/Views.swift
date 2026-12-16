@@ -82,7 +82,7 @@ struct LabelRow: View {
   var body: some View {
     HStack(spacing: 6) {
       Icon(name: icon, size: 15)
-      Text(text).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+      Text(text).font(.system(size: 12.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
     }
     .foregroundColor(pal.ink2)
   }
@@ -236,7 +236,7 @@ struct TodayView: View {
       }.padding(.top, 10)
       Spacer(minLength: 4)
       if let t = view.nextTime {
-        Text(t).font(.system(size: 34, weight: .light)).monospacedDigit().lineLimit(1)
+        Text(t).font(.system(size: 34, weight: .light)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         MonoText(text: view.nextDetail ?? "", color: pal.ink2)
       }
     }

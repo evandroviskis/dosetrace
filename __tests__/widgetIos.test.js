@@ -213,3 +213,14 @@ test('Doses de hoje: only the short unnamed label ("Dose") is fixed; a row whose
   const row = v.slice(v.indexOf('func row(_ r: SnapRow)'), v.indexOf('// MARK: vial'));
   assert.match(row, /fixedSize\(horizontal: r\.name == nil && rowLabel != nil, vertical: false\)\.layoutPriority\(r\.name == nil && rowLabel != nil \? 1 : 0\)/);
 });
+
+// iPhone SE (3rd gen) render, 12 h German: the small Doses de hoje clipped "8:00 PM" to "8:00..." and the title to "Heuti...".
+test('small Doses de hoje: the big next time scales down instead of clipping in 12 h, and the title may shrink to 0.7', () => {
+  const v = read('targets/widget/Views.swift');
+  const today = v.slice(v.indexOf('struct TodayView'), v.indexOf('func row(_ r: SnapRow)'));
+  const small = today.slice(today.indexOf('var small'), today.indexOf('var medium'));
+  const t = small.split('\n').find((l) => /Text\(t\)/.test(l));
+  assert.match(t, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.6\)/);
+  const label = v.slice(v.indexOf('struct LabelRow'), v.indexOf('struct MonoText'));
+  assert.match(label, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
+});
