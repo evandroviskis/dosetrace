@@ -63,7 +63,7 @@ test('1 the wrapper counts a Modal while it is visible (also with no visible pro
 });
 
 // ── 1 + 2. The gate: required / invitation wait for a calm screen, and re-check right before ────
-function makeGate({ state, candidate, root = () => tabs, ctx = {} } = {}) {
+function makeGate({ state, candidate, root = () => tabs, ctx = {}, settleMs, clock } = {}) {
   const timers = [];
   const shown = { required: [], invite: [] };
   const recorded = [];
@@ -83,6 +83,7 @@ function makeGate({ state, candidate, root = () => tabs, ctx = {} } = {}) {
     onInvite: (i) => shown.invite.push(i),
     setTimer: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimer: () => {},
+    settleMs, now: clock ? () => clock.t : undefined,
   });
   const fire = async () => { while (timers.length) timers.shift().fn(); await settle(); };
   return { gate, shown, recorded, timers, fire, ctx: c };
@@ -603,4 +604,31 @@ test('I-1 merge with REM: one channel setup (app-news named with settings_versio
   assert.match(set, /onAppLanguageChanged\(\)/);
   assert.doesNotMatch(set, /registerPushToken|nameNewsChannel/);
   assert.match(read('lib/updateRuntime.js'), /askNotificationPermission\(\)/);
+});
+
+// Senior review of 22871e31, fix 4c: the invitation waits for the NATIVE dismissal of the last sheet too (a Modal
+// presented while the previous one is still leaving stays invisible and swallows the touches, iOS).
+test('4c the invitation does not show the moment the sheet counter reaches 0: it waits the settle time, and a root sheet wanted blocks it', async () => {
+  const clock = { t: 1000 };
+  const g = makeGate({ state: () => ({ required: null }), candidate: () => ({ version: '1.3.3', lines: [], askOptIn: false }), settleMs: 700, clock });
+  const sheet = P.markSheet(true);
+  g.gate.requestInvite(false);
+  await g.fire(); // the first-screen delay
+  assert.equal(g.shown.invite.length, 0);
+  sheet(); // the counter goes 1 -> 0
+  await settle();
+  assert.equal(g.shown.invite.length, 0, 'not at once');
+  assert.ok(g.timers.some((x) => x.ms === 700), 'a re-check is armed for the end of the wait');
+  clock.t += 699; g.gate.poke(); await settle();
+  assert.equal(g.shown.invite.length, 0, '699 ms is not enough');
+  g.ctx.blocked = true; clock.t += 5000; g.gate.poke(); await settle();
+  assert.equal(g.shown.invite.length, 0, 'blocked by a root sheet');
+  g.ctx.blocked = false; g.gate.poke(); await settle();
+  assert.equal(g.shown.invite.length, 1);
+  g.gate.dispose();
+});
+
+test('4c useUpdateNotice reads the root-sheet signal at every check, not only the render-time flag', () => {
+  const src = read('components/useUpdateNotice.js');
+  assert.match(src, /rootSheetBlocking/);
 });

@@ -257,10 +257,17 @@ export default function TodayScreen() {
     const open = insulinPopupRef.current;
     if (was && !open) setTimeout(() => openNextQuestion(), 450);
   }, [insulinSheet, glucoseOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The Insulin sheet from the widget / a notification: like the glucose one, kept while another popup or a root sheet is
+  // up (it opens from openNextQuestion when they are gone); one already open just takes the new preselection.
+  const pendingInsulinRef = useRef(null);
+  function requestInsulinSheet(preselect) {
+    if (!insulinSheet && todayPopupBusy()) { pendingInsulinRef.current = { preselect }; return; }
+    setInsulinSheet({ preselect });
+  }
   useEffect(() => {
     const f = route.params?.insulinSheet;
     if (!f) return;
-    setInsulinSheet({ preselect: f.protocolId != null ? f.protocolId : null });
+    requestInsulinSheet(f.protocolId != null ? f.protocolId : null);
     navigation.setParams({ insulinSheet: undefined });
   }, [route.params?.insulinSheet]); // eslint-disable-line react-hooks/exhaustive-deps
   // Declared before the effect below: its dependency list reads it at every render.
@@ -1436,8 +1443,10 @@ export default function TodayScreen() {
     // site editor; the question waits and opens when that editor closes.
     if (rootSheetBlocking()) return; // a root sheet (takeover notice, device sheet) is pending: the retry comes when it is gone
     if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (it closes, then the question opens)
+    if (vialDeferredRef.current && !logPopupOpenRef.current) { vialDeferredRef.current = false; presentVialPrompt(); return; } // the vial prompt that waited for a root sheet
     if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
     if (pendingGlucoseRef.current) { pendingGlucoseRef.current = false; setGlucoseOpen(true); return; }
+    if (pendingInsulinRef.current) { const p = pendingInsulinRef.current; pendingInsulinRef.current = null; setInsulinSheet(p); return; }
     const q = siteQueueRef.current.shift();
     // No site question waits: the embedded Log's editor, else the next protocol question (A-121
     // SG-22 / SG-29: one at a time, after any other popup has closed; the check guards itself).
@@ -1661,7 +1670,7 @@ export default function TodayScreen() {
       logPopupOpenRef.current = false;
       if (vialDeferredRef.current) {
         vialDeferredRef.current = false;
-        vialTimerRef.current = setTimeout(() => setShowVialPrompt(true), 450);
+        vialTimerRef.current = setTimeout(presentVialPrompt, 450);
         return;
       }
       setTimeout(openNextQuestion, 450); // a question that waited for the editor
@@ -1746,7 +1755,13 @@ export default function TodayScreen() {
     vialDeferredRef.current = false;
     // BK-20: the embedded Dose log's site editor is open — the prompt opens after it closes.
     if (logPopupOpenRef.current) { vialDeferredRef.current = true; return; }
-    if (delayMs) vialTimerRef.current = setTimeout(() => setShowVialPrompt(true), delayMs); else setShowVialPrompt(true);
+    if (delayMs) vialTimerRef.current = setTimeout(presentVialPrompt, delayMs); else presentVialPrompt();
+  }
+  // A root sheet (takeover notice, device sheet) wanted or on screen: the prompt waits for it (openNextQuestion presents it
+  // 900 ms after the sheet is gone) — two iOS Modals at once leave one invisible and touch-blocking.
+  function presentVialPrompt() {
+    if (rootSheetBlocking()) { vialDeferredRef.current = true; return; }
+    setShowVialPrompt(true);
   }
 
   async function createNewVial({ month, day }) {

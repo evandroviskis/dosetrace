@@ -11,11 +11,11 @@
 //              app stays in the foreground, and is re-checked right before it shows.
 //   ready    — Android Play finished the flexible download.
 import { useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { updateFlow, takeForcedInvite, onForcedInvite } from '../lib/updateRuntime';
 import { subscribeDevice } from '../lib/deviceRuntime';
 import { createUpdateGate } from '../lib/updateGate';
-import { openSheetCount, onSheetsChange } from '../lib/sheetPresence';
+import { openSheetCount, onSheetsChange, rootSheetBlocking, ROOT_SLOT_SETTLE_MS } from '../lib/sheetPresence';
 
 // "Atualizar" with the opt-in question on screen: the answer goes first and is awaited — a yes may
 // show the iOS permission dialog, which must be answered before the App Store opens (otherwise it
@@ -34,7 +34,8 @@ export function useUpdateNotice({ session, onMain, language, navigationRef, bloc
   const [ready, setReady] = useState(false);
   const uid = (session && session.user && session.user.id) || null;
   const live = useRef({});
-  live.current = { uid, meta: (session && session.user && session.user.user_metadata) || {}, onMain, language, blocked };
+  // blocked: the render-time flag, or a root sheet (device, link, account, onboarding, dropped-edit) wanted / on screen — read at every check.
+  live.current = { uid, meta: (session && session.user && session.user.user_metadata) || {}, onMain, language, get blocked() { return !!blocked || rootSheetBlocking(); } };
 
   const gateRef = useRef(null);
   // Made on first use (and again after a cleanup: React may run an effect twice in development).
@@ -48,6 +49,7 @@ export function useUpdateNotice({ session, onMain, language, navigationRef, bloc
         try { return nav && (!nav.isReady || nav.isReady()) && nav.getRootState ? nav.getRootState() : null; } catch { return null; }
       },
       ctx: () => live.current,
+      settleMs: Platform.OS === 'ios' ? ROOT_SLOT_SETTLE_MS.ios : ROOT_SLOT_SETTLE_MS.android,
       onRequired: setRequired,
       onInvite: setInvite,
       setTimer: (fn, ms) => setTimeout(fn, ms),

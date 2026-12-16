@@ -19,7 +19,7 @@ function todayHarness() {
     rootSheetBlocking: sp.rootSheetBlocking,
     teamSheetOpenRef: r('team'), bodyMapOpenRef: r('body'), vialPromptOpenRef: r('vial'), inactivePromptOpenRef: r('inactive'),
     skipSheetOpenRef: r('skip'), todaySheetOpenRef: r('today'), unrecOpenRef: r('unrec'), insulinPopupRef: r('ins'),
-    logPopupOpenRef: r('log'), focusedRef: { current: true }, pendingGlucoseRef: { current: false },
+    logPopupOpenRef: r('log'), vialDeferredRef: r('vialDeferred'), pendingInsulinRef: { current: null }, presentVialPrompt: () => {}, setInsulinSheet: () => {}, focusedRef: { current: true }, pendingGlucoseRef: { current: false },
     get glucoseOpen() { return state.glucoseOpen; },
     setGlucoseOpen: (v) => { state.glucoseOpen = v; if (v) state.glucoseOpens += 1; },
   };
@@ -87,4 +87,69 @@ test('2 obSheet / droppedSheet (DTSheet too) on screen: Today waits; after it cl
   t.mock.timers.tick(5000);
   assert.equal(asked, 1);
   off();
+});
+
+// ── fix 4: the openings that had no guard ───────────────────────────────────────────────────────────────────
+function extra(h) {
+  const state = { insulin: null, vialShown: 0 };
+  h.deps.pendingInsulinRef = { current: null };
+  h.deps.insulinSheet = null;
+  h.deps.setInsulinSheet = (v) => { state.insulin = v; };
+  h.deps.setShowVialPrompt = (v) => { if (v) state.vialShown += 1; };
+  h.deps.vialDeferredRef = { current: false };
+  h.deps.vialTimerRef = { current: null };
+  h.deps.vialPromptPendingRef = { current: false };
+  h.deps.setContinuationProtocol = () => {}; h.deps.setVialPromptMode = () => {};
+  const requestInsulinSheet = loadFn('screens/TodayScreen.js', 'function requestInsulinSheet(', 'requestInsulinSheet', h.deps);
+  h.deps.presentVialPrompt = loadFn('screens/TodayScreen.js', 'function presentVialPrompt(', 'presentVialPrompt', h.deps);
+  const showVialPromptFor = loadFn('screens/TodayScreen.js', 'function showVialPromptFor(', 'showVialPromptFor', { ...h.deps, vialPromptShownRef: { current: false }, clearTimeout });
+  const openNextQuestion = loadFn('screens/TodayScreen.js', 'async function openNextQuestion(', 'openNextQuestion', h.deps);
+  return { state, requestInsulinSheet, showVialPromptFor, openNextQuestion };
+}
+
+test('4a the Insulin sheet asked by the widget / a notification is kept while a root sheet is wanted, and opens after it is gone', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = todayHarness(); const e = extra(h);
+  const off = sp.watchRootSheetGone(() => e.openNextQuestion(), 900);
+  const root = mount(() => sp.useRootSheetSlot(sheet));
+  e.requestInsulinSheet(7);
+  assert.equal(e.state.insulin, null, 'not over the root sheet');
+  t.mock.timers.tick(5000);
+  assert.equal(e.state.insulin, null);
+  root.unmount();
+  t.mock.timers.tick(900);
+  assert.deepEqual(e.state.insulin, { preselect: 7 });
+  off();
+});
+
+test('4a with nothing open the Insulin sheet opens at once', () => {
+  const h = todayHarness(); const e = extra(h);
+  e.requestInsulinSheet(null);
+  assert.deepEqual(e.state.insulin, { preselect: null });
+});
+
+test('4b the empty-vial prompt\'s timer never opens it over a root sheet on screen; it opens after the sheet is gone', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = todayHarness(); const e = extra(h);
+  const off = sp.watchRootSheetGone(() => e.openNextQuestion(), 900);
+  e.showVialPromptFor({ id: 1 }, 450);
+  const root = mount(() => sp.useRootSheetSlot(sheet)); // the sheet comes up during the 450 ms
+  t.mock.timers.tick(450);
+  assert.equal(e.state.vialShown, 0, 'the timer did not open it');
+  t.mock.timers.tick(5000);
+  assert.equal(e.state.vialShown, 0);
+  root.unmount();
+  t.mock.timers.tick(900);
+  assert.equal(e.state.vialShown, 1);
+  t.mock.timers.tick(5000);
+  assert.equal(e.state.vialShown, 1, 'once');
+  off();
+});
+
+test('4b with no root sheet the vial prompt opens by its timer as before', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = todayHarness(); const e = extra(h);
+  e.showVialPromptFor({ id: 1 }, 450);
+  t.mock.timers.tick(450);
+  assert.equal(e.state.vialShown, 1);
 });

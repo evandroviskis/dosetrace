@@ -218,7 +218,7 @@ test('BK-20: the embedded Log\'s site editor waits while a popup of Today\'s is 
   assert.match(gate, /wait: \(open\) => \{ logPopupWaiterRef\.current = open; \},/);
   assert.match(gate, /opened: \(\) => \{ logPopupOpenRef\.current = true; \},/);
   assert.match(gate, /logPopupOpenRef\.current = false;/);
-  assert.match(gate, /setTimeout\(\(\) => setShowVialPrompt\(true\), 450\)/, 'a deferred vial prompt opens after the editor');
+  assert.match(gate, /setTimeout\(presentVialPrompt, 450\)/, 'a deferred vial prompt opens after the editor');
   assert.match(gate, /setTimeout\(openNextQuestion, 450\)/, 'a waiting question opens after the editor');
   assert.match(code(TODAY, fnDecl(todayAst, 'todayPopupBusy')), /bodyMapOpenRef\.current \|\| vialPromptOpenRef\.current \|\| inactivePromptOpenRef\.current/);
   // The Log: checks the gate BEFORE opening and claims it before its first await.
