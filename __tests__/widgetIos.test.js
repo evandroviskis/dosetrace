@@ -285,7 +285,7 @@ test('small Nivel estimado: the title may take a second line, the curve gives th
 test('Proxima dose: the volume line scales down on one line instead of clipping (small and medium)', () => {
   const v = read('targets/widget/Views.swift');
   const next = v.slice(v.indexOf('struct NextView'), v.indexOf('var done: some View'));
-  const lines = next.split('\n').filter((l) => /MonoText\(text: view\.(volume|detail)/.test(l));
+  const lines = next.split('\n').filter((l) => /MonoText\(text: (view\.(volume|detail)|vol)\b/.test(l));
   assert.ok(lines.length >= 3);
   for (const l of lines) assert.match(l, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
 });

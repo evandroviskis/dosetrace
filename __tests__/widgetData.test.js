@@ -154,6 +154,16 @@ test('WG-12 an insulin next dose: the button only opens the app (never direct), 
   assert.equal(first(s).detail, undefined);
 });
 
+test('WG-12b an insulin next dose with the name on: the name shows once (no detail, no volume), never repeated as a detail', () => {
+  const ins = base({ id: 7, remote_id: 'ins7', name: 'Humalog', is_insulin: 1, insulin_kind: 'rapid', reminder_time: '20:00', dose: null, dose_unit: null, concentration: null });
+  const v = first(mk({ protocols: [ins], now: at(15, 19, 0), showName: true }));
+  assert.equal(v.name, 'Humalog');
+  assert.equal(v.detail, undefined, 'the insulin has no fixed dose: no detail line');
+  assert.equal(v.volume, undefined);
+  const d = first(mk({ protocols: [ins], now: at(15, 19, 0) }));
+  assert.equal(d.detail, undefined, 'discreet: time only');
+});
+
 test('WG-17 Frasco: doses left, a bar, days; "Frasco 1" when discreet, "Frasco" + name when named; no vial: an invitation', () => {
   const recon = base({ type: 'recon', amount: '10', unit: 'mg', water: '2', concentration: null, dose: '0.5', dose_unit: 'mg', interval_days: 3 });
   const vial = { protocol_id: 1, doses_taken: 14, total_doses: 20, active: 1 };

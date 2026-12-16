@@ -179,7 +179,7 @@ struct NextView: View {
         VStack(alignment: .leading, spacing: 3) {
           if let n = view.name {
             Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-            MonoText(text: view.volume ?? view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
+            if let vol = view.volume, !vol.isEmpty { MonoText(text: vol, color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7) }
           } else {
             MonoText(text: view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
           }
@@ -190,7 +190,7 @@ struct NextView: View {
           VStack(alignment: .leading, spacing: 3) {
             if let n = view.name {
               Text(n).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-              MonoText(text: view.volume ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
+              if let vol = view.volume, !vol.isEmpty { MonoText(text: vol, color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7) }
             } else {
               if let w = view.when { Text(w).font(.system(size: 13)).foregroundColor(pal.ink2) }
               MonoText(text: view.detail ?? "", color: pal.ink2).lineLimit(1).minimumScaleFactor(0.7)
