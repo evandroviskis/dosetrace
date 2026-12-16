@@ -1128,6 +1128,8 @@ function AppMain() {
           setLinkFailed('confirm');
           return;
         }
+        // A good link ends the failure an earlier old link left (its sheet must not come back over Today).
+        setLinkFailed((v) => (v === 'confirm' || v === 'reset' ? false : v));
         rememberLink(key);
       }
     };
