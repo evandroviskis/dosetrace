@@ -9,6 +9,7 @@
   <item name="dt_w_level_s_sys" type="layout">@layout/dt_w_level_s</item>
   <item name="dt_w_lock_sys" type="layout">@layout/dt_w_lock</item>
   <item name="dt_w_msg_sys" type="layout">@layout/dt_w_msg</item>
+  <item name="dt_w_msg_s_sys" type="layout">@layout/dt_w_msg_s</item>
   <item name="dt_w_next_m_sys" type="layout">@layout/dt_w_next_m</item>
   <item name="dt_w_next_s_sys" type="layout">@layout/dt_w_next_s</item>
   <item name="dt_w_short_m_sys" type="layout">@layout/dt_w_short_m</item>

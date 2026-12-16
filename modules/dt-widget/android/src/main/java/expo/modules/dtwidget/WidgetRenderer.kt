@@ -203,7 +203,7 @@ internal object WidgetRenderer {
 
   fun neutralViews(c: Context, r: Shown, medium: Boolean): RemoteViews {
     val look = Look(c, r.theme)
-    val rv = look.views(R.layout.dt_w_msg)
+    val rv = look.views(if (medium) R.layout.dt_w_msg else R.layout.dt_w_msg_s)
     look.base(rv)
     rv.setImageViewResource(R.id.lbl_icon, R.drawable.dt_ic_syringe)
     rv.setTextViewText(R.id.lbl, r.neutralTitle)
@@ -215,7 +215,7 @@ internal object WidgetRenderer {
   }
 
   private fun msg(s: Ctx): RemoteViews {
-    val rv = s.rv(R.layout.dt_w_msg)
+    val rv = s.rv(if (s.medium) R.layout.dt_w_msg else R.layout.dt_w_msg_s)
     header(rv, s)
     rv.setTextViewText(R.id.body, s.v.str("body") ?: "")
     s.look.text(rv, "ink", R.id.body)

@@ -133,7 +133,7 @@ test('the renderer reads only fields of the frozen contract (WG-23) and carries 
 test('the layouts use only colour resources (both themes) and RemoteViews-safe views (WG-29, WG-31)', () => {
   const dir = path.join(root, RES, 'layout');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.xml'));
-  assert.deepEqual(files.map((f) => f.replace('.xml', '')).sort(), ['dt_w_done', 'dt_w_level_m', 'dt_w_level_m1', 'dt_w_level_s', 'dt_w_lock', 'dt_w_msg', 'dt_w_next_m', 'dt_w_next_s', 'dt_w_preview', 'dt_w_short_m', 'dt_w_short_s', 'dt_w_today_m', 'dt_w_today_s', 'dt_w_vial_m', 'dt_w_vial_s']);
+  assert.deepEqual(files.map((f) => f.replace('.xml', '')).sort(), ['dt_w_done', 'dt_w_level_m', 'dt_w_level_m1', 'dt_w_level_s', 'dt_w_lock', 'dt_w_msg', 'dt_w_msg_s', 'dt_w_next_m', 'dt_w_next_s', 'dt_w_preview', 'dt_w_short_m', 'dt_w_short_s', 'dt_w_today_m', 'dt_w_today_s', 'dt_w_vial_m', 'dt_w_vial_s']);
   const allowed = new Set(['FrameLayout', 'LinearLayout', 'RelativeLayout', 'TextView', 'ImageView', 'ProgressBar', 'Button', 'ImageButton']);
   const ids = new Set();
   for (const f of files) {
@@ -291,7 +291,7 @@ test('forced theme -> System: System draws with its own layout ids (aliases), so
   // System uses an alias of every layout (same XML, another id), forced themes the layout itself.
   const al = read(`${RES}/values/dt_widget_layouts.xml`);
   const layouts = fs.readdirSync(path.join(root, RES, 'layout')).map((f) => f.replace('.xml', '')).filter((n) => n !== 'dt_w_preview');
-  assert.equal(layouts.length, 14);
+  assert.equal(layouts.length, 15);
   for (const n of layouts) assert.match(al, new RegExp(`<item name="${n}_sys" type="layout">@layout/${n}</item>`), n);
   assert.equal((al.match(/type="layout"/g) || []).length, layouts.length);
   const p = read(`${KT}/WidgetPaint.kt`);
@@ -302,15 +302,29 @@ test('forced theme -> System: System draws with its own layout ids (aliases), so
   const r = read(`${KT}/WidgetRenderer.kt`);
   assert.doesNotMatch(r, /RemoteViews\(c\.packageName/);
   assert.match(r, /fun rv\(layout: Int\) = look\.views\(layout\)/);
-  assert.match(r, /look\.views\(R\.layout\.dt_w_msg\)/);
+  assert.match(r, /look\.views\(if \(medium\) R\.layout\.dt_w_msg else R\.layout\.dt_w_msg_s\)/);
+  assert.match(r, /s\.rv\(if \(s\.medium\) R\.layout\.dt_w_msg else R\.layout\.dt_w_msg_s\)/);
   assert.doesNotMatch(r, /postDelayed|LOOK_SWAP_MS|lastLook/);
   assert.doesNotMatch(read(`${KT}/WidgetStore.kt`), /lastLook|dt_widget_look/);
   // the system palette is never baked at run time: a phone flip with the widget on screen must still repaint by itself
   assert.match(p, /fun text\(rv: RemoteViews, role: String, vararg ids: Int\) \{ if \(forced != 0\)/);
 });
 
+test('the message button is a pill that fits its text in medium and larger widgets; only the small message layout makes it full width, up to 2 lines (approved design)', () => {
+  const btn = (n) => read(`${RES}/layout/${n}.xml`).match(/<FrameLayout android:id="@\+id\/btn"[^>]*>/)[0];
+  assert.match(btn('dt_w_msg'), /android:layout_width="wrap_content"/);
+  assert.match(btn('dt_w_msg'), /android:layout_height="40dp"/);
+  assert.match(read(`${RES}/layout/dt_w_msg.xml`), /android:id="@\+id\/btn_text"[^>]*android:layout_width="wrap_content"[^>]*android:maxLines="1"/);
+  assert.match(btn('dt_w_msg_s'), /android:layout_width="match_parent"/);
+  assert.match(read(`${RES}/layout/dt_w_msg_s.xml`), /android:id="@\+id\/btn_text"[^>]*android:maxLines="2"/);
+  // the provider picks the small one only below the medium breakpoint
+  const r = read(`${KT}/WidgetRenderer.kt`);
+  assert.match(r, /val medium = wDp >= 220/);
+  assert.match(r, /if \(s\.medium\) R\.layout\.dt_w_msg else R\.layout\.dt_w_msg_s/);
+});
+
 test('small (2x2) layouts and the message layout shrink their texts to a legible minimum, never cut them with an ellipsis (narrow phones, ~130 dp)', () => {
-  for (const n of ['dt_w_msg', 'dt_w_next_s', 'dt_w_today_s', 'dt_w_vial_s', 'dt_w_level_s', 'dt_w_short_s']) {
+  for (const n of ['dt_w_msg', 'dt_w_msg_s', 'dt_w_next_s', 'dt_w_today_s', 'dt_w_vial_s', 'dt_w_level_s', 'dt_w_short_s']) {
     const xml = read(`${RES}/layout/${n}.xml`);
     const tags = xml.match(/<TextView [^>]*>/g);
     assert.ok(tags.length > 0, n);

@@ -49,6 +49,7 @@ internal class Look(val c: Context, theme: String) {
     R.layout.dt_w_level_s -> R.layout.dt_w_level_s_sys
     R.layout.dt_w_lock -> R.layout.dt_w_lock_sys
     R.layout.dt_w_msg -> R.layout.dt_w_msg_sys
+    R.layout.dt_w_msg_s -> R.layout.dt_w_msg_s_sys
     R.layout.dt_w_next_m -> R.layout.dt_w_next_m_sys
     R.layout.dt_w_next_s -> R.layout.dt_w_next_s_sys
     R.layout.dt_w_short_m -> R.layout.dt_w_short_m_sys
