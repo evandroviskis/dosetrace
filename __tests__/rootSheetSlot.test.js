@@ -10,6 +10,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { installFakeReact, mount } = require('./helpers/hookRuntime');
+installFakeReact({ os: 'ios' });
 const sp = require('../lib/sheetPresence');
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
@@ -22,9 +24,65 @@ test('rootSlotStep: a wanted root sheet waits while any other sheet is open, the
   assert.deepEqual(sp.rootSlotStep({ wanted: true, granted: true, open: 0 }), { granted: true, arm: false });
 });
 
-test('the settle time covers the native dismissal on iOS', () => {
-  assert.ok(sp.ROOT_SLOT_SETTLE_MS.ios >= 600, 'iOS: the previous sheet is still being dismissed natively for ~0.5 s');
-  assert.ok(sp.ROOT_SLOT_SETTLE_MS.android >= 0);
+const cfg = { title: 'notice' };
+
+test('hook: with one Modal open the slot is never granted, however long it waits', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const modal = sp.markSheet(true);
+  const h = mount(() => sp.useRootSheetSlot(cfg));
+  t.mock.timers.tick(60000);
+  assert.equal(h.value, null);
+  h.unmount(); modal();
+});
+
+test('hook: with no Modal open the slot is granted after 700 ms on iOS, not at 699', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = mount(() => sp.useRootSheetSlot(cfg));
+  t.mock.timers.tick(699);
+  assert.equal(h.value, null);
+  t.mock.timers.tick(1);
+  assert.equal(h.value, cfg);
+  h.unmount();
+});
+
+test('hook: Android settles in 150 ms', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  installFakeReact({ os: 'android' });
+  const h = mount(() => sp.useRootSheetSlot(cfg));
+  t.mock.timers.tick(149);
+  assert.equal(h.value, null);
+  t.mock.timers.tick(1);
+  assert.equal(h.value, cfg);
+  h.unmount();
+  installFakeReact({ os: 'ios' });
+});
+
+test('hook: a Modal that opens and closes in the middle restarts the count', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = mount(() => sp.useRootSheetSlot(cfg));
+  t.mock.timers.tick(400);
+  const modal = sp.markSheet(true); // another sheet comes up
+  t.mock.timers.tick(5000);
+  assert.equal(h.value, null);
+  modal(); // and goes away: the native dismissal needs its own 700 ms
+  t.mock.timers.tick(699);
+  assert.equal(h.value, null);
+  t.mock.timers.tick(1);
+  assert.equal(h.value, cfg);
+  h.unmount();
+});
+
+test('hook: unmounting in the middle never grants', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = mount(() => sp.useRootSheetSlot(cfg));
+  t.mock.timers.tick(500);
+  h.unmount();
+  t.mock.timers.tick(60000);
+  assert.equal(sp.rootSheetBlocking(), false, 'the request was withdrawn');
+  const other = mount(() => sp.useRootSheetSlot({ title: 'next' }));
+  t.mock.timers.tick(700);
+  assert.equal(other.value.title, 'next', 'and the slot was never taken');
+  other.unmount();
 });
 
 test('App: every DTSheet of App.js gets its config through the slot (never straight)', () => {
