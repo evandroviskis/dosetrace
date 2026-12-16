@@ -30,7 +30,7 @@ const hhmm = (ms) => { const d = new Date(ms); return `${pad(d.getHours())}:${pa
 // onSave(ask, { choice, picked }) → true when written (the next question opens); onLater(): "Agora não" or a
 // tap outside — the whole queue closes. toast: { text, action, onPress } — the "Desfazer" bar of the answer just
 // saved, shown over the next question (UP-17).
-export default function UnrecordedSheet({ queue, context = null, vialFor, capacityOf, onSave, onLater, toast = null }) {
+export default function UnrecordedSheet({ queue, context = null, vialFor, capacityOf, onSave, onLater, onShown, toast = null }) {
   const { colors } = useTheme();
   const { t, language, timeFormat } = useLanguage();
   const insets = useSafeAreaInsets();
@@ -103,7 +103,7 @@ export default function UnrecordedSheet({ queue, context = null, vialFor, capaci
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onLater}>
+    <Modal visible transparent animationType="fade" onRequestClose={onLater} onShow={onShown}>
       <Pressable style={s.scrim} onPress={onLater} accessible={false} accessibilityViewIsModal onAccessibilityEscape={onLater}>
         {toast ? (
           <View style={[s.toast, { top: 12 + insets.top }]} accessibilityLiveRegion="polite">

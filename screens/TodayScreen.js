@@ -886,8 +886,8 @@ export default function TodayScreen() {
         try { await AsyncStorage.setItem(unrecKey(user.id), JSON.stringify({ ...(st || {}), checked: dayKey })); } catch { /* per-phone convenience */ }
         return;
       }
-      if (!unrecHostRef.current || !unrecHostRef.current.open(asks)) return;
-      try { await AsyncStorage.setItem(unrecKey(user.id), JSON.stringify(afterShown(st, { dayKey, newestMs }))); } catch { /* per-phone convenience */ }
+      // marked as seen when the sheet APPEARS (its onShow), not now: in the window queue a request can wait and never show
+      if (!unrecHostRef.current || !unrecHostRef.current.open(asks, null, () => noteUnrecorded((cur) => afterShown(cur, { dayKey, newestMs })))) return;
     } catch { /* never blocks Today */ } finally {
       unrecBusyRef.current = false;
     }

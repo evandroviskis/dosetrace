@@ -8,6 +8,7 @@ import DecoratedText from '../../components/DecoratedText';
 import UnrecordedSheet from './UnrecordedSheet';
 import { saveUnrecordedAnswer, undoUnrecordedAnswer } from '../../lib/doseActions';
 import { getActiveVials } from '../../lib/database';
+import { createShownMark } from '../../lib/unrecordedPeriod';
 import { vialCapacity } from '../../lib/supplyLow';
 import { requestSync } from '../../lib/sync';
 import { syncAllNotifications } from '../../lib/notifications';
@@ -32,11 +33,14 @@ const UnrecordedHost = forwardRef(function UnrecordedHost({ onOpenChange, onAnsw
   const finished = useRef([]); // vials an answer finished: their prompt opens after the queue
   const openRef = useRef(false);
   const toastRef = useRef(null); // the undo record while its "Desfazer" bar shows
+  const shownMark = useRef(null); // the caller's "seen" write, done when the sheet appears (never at the request)
+  if (!shownMark.current) shownMark.current = createShownMark((cb) => cb());
 
   useImperativeHandle(ref, () => ({
-    open(asks, ctx = null) {
+    open(asks, ctx = null, onShown = null) {
       if (!asks || !asks.length || openRef.current) return false;
       openRef.current = true;
+      if (onShown) shownMark.current.arm(onShown);
       setContext(ctx);
       setQueue(asks);
       if (onOpenChange) onOpenChange(true);
@@ -48,6 +52,7 @@ const UnrecordedHost = forwardRef(function UnrecordedHost({ onOpenChange, onAnsw
 
   function close() {
     openRef.current = false;
+    shownMark.current.cancel(); // closed before it ever appeared: not seen
     setQueue(null);
     setContext(null);
     if (onOpenChange) onOpenChange(false);
@@ -115,7 +120,7 @@ const UnrecordedHost = forwardRef(function UnrecordedHost({ onOpenChange, onAnsw
     <>
       <UnrecordedSheet queue={queue} context={context} capacityOf={vialCapacity}
         vialFor={(p) => { try { return (getActiveVials(p.user_id) || []).find((v) => v.protocol_id === p.id) || null; } catch { return null; } }}
-        onSave={save} onLater={later} toast={bar} />
+        onSave={save} onLater={later} onShown={() => shownMark.current.shown()} toast={bar} />
       {!queue && bar ? (
         <View style={s.bar} accessibilityLiveRegion="polite">
           <WholeWordText style={s.barText} numberOfLines={2}>{bar.text}</WholeWordText>

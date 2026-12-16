@@ -37,7 +37,7 @@ test('UP-20: Today asks after "Ainda está usando?" (no protocol question left),
   assert.match(sliceBlock(TODAY, 'async function openNextQuestion('), /unrecOpenRef\.current( \|\| insulinPopupRef\.current)?\) return;/);
   const ask = sliceBlock(TODAY, 'async function askUnrecordedToday(');
   assert.match(ask, /todayMayAsk\(st, \{ dayKey, newestMs \}\)/, 'once a day, three "Agora não"');
-  assert.match(ask, /afterShown\(st, \{ dayKey, newestMs \}\)/);
+  assert.match(ask, /afterShown\(cur, \{ dayKey, newestMs \}\)/, "marked when the sheet appears (onShow), see unrecordedShownMark.test.js");
   assert.match(ask, /await unrecordedQueue\(\)/);
   assert.match(TODAY, /onLater=\{\(\) => noteUnrecorded\(afterLater\)\} onAnswered=\{\(\) => noteUnrecorded\(afterAnswered\)\}/);
   // The check itself only runs after the first sync result and Today's first screen (A-122 / A-120).
