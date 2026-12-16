@@ -79,5 +79,5 @@ test('DV-033: an ended protocol with a due dose and no record is in the report, 
   // Without slot information the old rule holds (records only).
   assert.deepEqual(reportProtocols([active, ended], logs, since, NOW).map((p) => p.id), [1]);
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/SettingsScreen.js'), 'utf8');
-  assert.match(src, /const history = getHistoryProtocols\(user\.id\) \|\| \[\];\s*const protocols = reportProtocols\(history, logs, thirtyDaysAgo\.getTime\(\), now\.getTime\(\), slotCounts\(history, logs, thirtyDaysAgo\.getTime\(\), now\.getTime\(\)\)\);/);
+  assert.match(src, /const history = getHistoryProtocols\(user\.id\) \|\| \[\];\s*const protocols = reportableProtocols\(history, logs, thirtyDaysAgo\.getTime\(\), now\.getTime\(\), slotCounts\(history, logs, thirtyDaysAgo\.getTime\(\), now\.getTime\(\)\)\);/);
 });

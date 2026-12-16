@@ -57,7 +57,7 @@ import { loadReferralCode } from '../lib/referralSync';
 import { referralRowSubtitle } from '../lib/referralCard';
 import CompoundPills from '../components/CompoundPills';
 import { toggleKey } from '../lib/trackingTypes';
-import { isEnded, reportProtocols } from '../lib/protocolEnd';
+import { isEnded } from '../lib/protocolEnd';
 import { loggedOnly } from '../lib/declared';
 import { COUNTRIES, countryLabel } from '../lib/countries';
 import { syncAllNotifications, readReminderHealth, registerPushToken, askNotificationPermission, notificationsGranted } from '../lib/notifications';
@@ -78,7 +78,7 @@ import { pluralKey } from '../lib/plural';
 import { PROFILE_ACTIVITY, normalizeActivityLevel, legacyActivity, activitySourceKey } from '../lib/activityLevels';
 import { getCalcInputs } from '../lib/realityCheck';
 import { activityParts } from '../lib/progressFormat';
-import { adherenceStats } from '../lib/adherenceReport';
+import { adherenceStats, reportableProtocols } from '../lib/adherenceReport';
 import { monthStart, slotCounts } from '../lib/adherenceRings';
 import { protocolFrequencyText } from '../lib/schedule';
 import { reportStreakRuns, LOOKBACK_DAYS as STREAK_LOOKBACK_DAYS } from '../lib/doseStreak';
@@ -906,7 +906,7 @@ export default function SettingsScreen({ navigation }) {
       // removes doses from the report; lib/protocolEnd reportProtocols).
       // DV-033: and every ended one with a scheduled dose in the window (the ring counts it too).
       const history = getHistoryProtocols(user.id) || [];
-      const protocols = reportProtocols(history, logs, thirtyDaysAgo.getTime(), now.getTime(), slotCounts(history, logs, thirtyDaysAgo.getTime(), now.getTime()));
+      const protocols = reportableProtocols(history, logs, thirtyDaysAgo.getTime(), now.getTime(), slotCounts(history, logs, thirtyDaysAgo.getTime(), now.getTime()));
       const vials = getLocalVials(user.id) || [];
       // A-181 (founder 2026-10-26, option B): doses the A-177 rule still holds back are not counted as
       // missed yet — the report says so (asterisks, a line, the count per protocol), and every
