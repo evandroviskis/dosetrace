@@ -240,6 +240,13 @@ export default function TodayScreen() {
     return () => { live = false; };
   }, [insulinSheet]);
   const [glucoseOpen, setGlucoseOpen] = useState(false);
+  // A glucose request (widget shortcut or the button) made while another Today question is open waits for it (WG-21).
+  const pendingGlucoseRef = useRef(false);
+  function requestGlucose() {
+    if (glucoseOpen) return;
+    if (todayPopupBusy()) { pendingGlucoseRef.current = true; return; }
+    setGlucoseOpen(true);
+  }
   // The insulin sheets are Today popups: no other Today question opens over one (a second Modal over a presenting
   // or closing one is never shown by iOS yet stays "open", and Today stops answering); they resume when it closes.
   const insulinPopupRef = useRef(false);
@@ -257,10 +264,11 @@ export default function TodayScreen() {
   }, [route.params?.insulinSheet]); // eslint-disable-line react-hooks/exhaustive-deps
   // Widget (WG-21): the glucose shortcut opens the same glucose sheet as the diary button.
   useEffect(() => {
-    if (!route.params?.glucoseSheet) return;
-    setGlucoseOpen(true);
+    // Cold start: wait for the diary unit to be read, or a person who already chose it would be asked again.
+    if (!route.params?.glucoseSheet || !glucoseUnitReady) return;
+    requestGlucose();
     navigation.setParams({ glucoseSheet: undefined });
-  }, [route.params?.glucoseSheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [route.params?.glucoseSheet, glucoseUnitReady]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const f = route.params?.focusDose;
     if (!f) return;
@@ -324,6 +332,8 @@ export default function TodayScreen() {
   // Insulin diary: the active insulin rows, kept OUT of protocols (rings, cards, streaks, early dose, alerts).
   const [insulins, setInsulins] = useState([]);
   const [glucoseUnit, setGlucoseUnit] = useState(null); // DI-37: null until the person chooses it
+  // True once the unit was read from storage: a null before that is "not loaded yet", not "never chosen" (WG-21 cold start).
+  const [glucoseUnitReady, setGlucoseUnitReady] = useState(false);
   const [vials, setVials] = useState({}); // keyed by protocol_id
   const [takenCounts, setTakenCounts] = useState({}); // { protocol_id: count } — outcome 'Taken' only
   const [skippedCounts, setSkippedCounts] = useState({}); // { protocol_id: count } — outcome 'Skipped' only
@@ -1030,7 +1040,7 @@ export default function TodayScreen() {
     // DI-22: an insulin never enters Today's dose machinery; it has its own block (insulinEl).
     setProtocols((data || []).filter((p) => !isInsulinProtocol(p)));
     setInsulins((data || []).filter(isInsulinProtocol));
-    readGlucoseUnit().then((g) => setGlucoseUnit(g.unit)).catch(() => {});
+    readGlucoseUnit().then((g) => { setGlucoseUnit(g.unit); setGlucoseUnitReady(true); }).catch(() => { setGlucoseUnitReady(true); });
 
     // Fetch active vials and key them by protocol_id (newest first so latest vial wins)
     const vialData = getActiveVials(user.id);
@@ -1417,6 +1427,7 @@ export default function TodayScreen() {
     // site editor; the question waits and opens when that editor closes.
     if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (it closes, then the question opens)
     if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
+    if (pendingGlucoseRef.current) { pendingGlucoseRef.current = false; setGlucoseOpen(true); return; }
     const q = siteQueueRef.current.shift();
     // No site question waits: the embedded Log's editor, else the next protocol question (A-121
     // SG-22 / SG-29: one at a time, after any other popup has closed; the check guards itself).
@@ -2923,7 +2934,7 @@ export default function TodayScreen() {
     <View style={s.block}>
       <View style={s.lab}>
         <WholeWordText style={s.sectionTitle}>{t('ins_group_title')}</WholeWordText>
-        <TouchableOpacity style={s.insGlucoseBtn} onPress={() => setGlucoseOpen(true)} accessibilityRole="button" accessibilityLabel={t('ins_today_glucose_btn')}>
+        <TouchableOpacity style={s.insGlucoseBtn} onPress={requestGlucose} accessibilityRole="button" accessibilityLabel={t('ins_today_glucose_btn')}>
           <FeatureIcon name="droplet" size={14} color={colors.ink} />
           <WholeWordText style={s.insGlucoseText}>{t('ins_today_glucose_btn')}</WholeWordText>
         </TouchableOpacity>

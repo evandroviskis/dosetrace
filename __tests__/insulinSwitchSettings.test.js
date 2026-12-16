@@ -30,5 +30,5 @@ test('DI-17 / DI-37: Ajustes holds the glucose unit (mg/dL or mmol/L), durable p
   assert.match(read('screens/SettingsScreen.js'), /<GlucoseUnitRow s=\{s\} colors=\{colors\} t=\{t\}/);
   assert.match(read('lib/glucoseUnit.js'), /META_UNIT = 'glucose_unit'/, 'the same account key as before');
   const today = read('screens/TodayScreen.js');
-  assert.match(today, /readGlucoseUnit\(\)\.then\(\(g\) => setGlucoseUnit\(g\.unit\)\)/, 'Today stamps the chosen unit on new readings (null while nothing is chosen)');
+  assert.match(today, /readGlucoseUnit\(\)\.then\(\(g\) => \{ setGlucoseUnit\(g\.unit\);/, 'Today stamps the chosen unit on new readings (null while nothing is chosen)');
 });

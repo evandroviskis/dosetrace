@@ -115,3 +115,27 @@ test('a link whose answer was a soft failure (nothing, blocked, refused) is not 
   assert.equal((await h.handleWidgetUrl(url)).result, 'done', 'a real answer is still remembered');
   assert.equal(n, 4);
 });
+
+test('WG-21 cold start: an opening link (glucose, food, today...) whose guard is not ready yet is retried, never dropped on Today', async () => {
+  let calls = 0;
+  const h = makeWidgetHandlers({
+    parseWidgetUrl: (u) => ({ name: 'glucose', params: {} }),
+    handleWidgetAction: async () => { calls++; return calls < 3 ? { result: 'blocked' } : { result: 'open', target: { screen: 'Today' } }; },
+    drainWidgetQueue: async () => [], buildDeps: () => ({}), platform: 'android', afterRun: () => {}, now: () => 1, sleep: async () => {},
+  });
+  const r = await h.handleWidgetUrl('dosetrace://widget/glucose');
+  assert.equal(r.result, 'open');
+  assert.equal(calls, 3);
+});
+
+test('WG-21: a link that stays blocked (signed out) gives up after a few tries', async () => {
+  let calls = 0;
+  const h = makeWidgetHandlers({
+    parseWidgetUrl: () => ({ name: 'glucose', params: {} }),
+    handleWidgetAction: async () => { calls++; return { result: 'blocked' }; },
+    drainWidgetQueue: async () => [], buildDeps: () => ({}), platform: 'android', afterRun: () => {}, now: () => 1, sleep: async () => {},
+  });
+  const r = await h.handleWidgetUrl('dosetrace://widget/glucose');
+  assert.equal(r.result, 'blocked');
+  assert.ok(calls > 1 && calls <= 12);
+});
