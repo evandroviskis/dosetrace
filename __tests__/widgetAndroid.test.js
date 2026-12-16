@@ -323,13 +323,17 @@ test('the message button is a pill that fits its text in medium and larger widge
   assert.match(r, /if \(s\.medium\) R\.layout\.dt_w_msg else R\.layout\.dt_w_msg_s/);
 });
 
-test('small (2x2) layouts and the message layout shrink their texts to a legible minimum, never cut them with an ellipsis (narrow phones, ~130 dp)', () => {
+const WRAP_OK = new Set(['dt_w_msg:btn_text', 'dt_w_vial_s:remaining', 'dt_w_level_s:chip']);
+test('small (2x2) layouts and the message layout shrink their texts first (autoSize, legible minimum) and keep the ellipsis only for what does not fit even at the minimum (and Android 7, with no autoSize); no autoSize field has a wrap_content width', () => {
   for (const n of ['dt_w_msg', 'dt_w_msg_s', 'dt_w_next_s', 'dt_w_today_s', 'dt_w_vial_s', 'dt_w_level_s', 'dt_w_short_s']) {
     const xml = read(`${RES}/layout/${n}.xml`);
     const tags = xml.match(/<TextView [^>]*>/g);
     assert.ok(tags.length > 0, n);
     for (const t of tags) {
-      assert.doesNotMatch(t, /ellipsize/, `${n}: ${t.slice(0, 60)} cuts with an ellipsis`);
+      assert.match(t, /android:ellipsize="end"/, `${n}: ${t.slice(0, 60)} needs the ellipsis next to autoSize`);
+      const id = t.match(/@\+id\/(\w+)/)[1];
+      // wrap_content stays only where the shape hugs the text (the message pill, the chip) or the next sibling takes the rest of the row (vial number)
+      if (!WRAP_OK.has(`${n}:${id}`)) assert.doesNotMatch(t, /android:layout_width="wrap_content"/, `${n}:${id} autoSize needs a bounded width`);
       assert.match(t, /android:autoSizeTextType="uniform"/, `${n}: ${t.slice(0, 60)}`);
       const max = parseFloat(t.match(/autoSizeMaxTextSize="([\d.]+)sp"/)[1]);
       const min = parseFloat(t.match(/autoSizeMinTextSize="([\d.]+)sp"/)[1]);
