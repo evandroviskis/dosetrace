@@ -26,6 +26,7 @@ import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import { createSheetDraft } from '../../lib/sheetDraft';
+import { openPicker } from '../../lib/pickerGate';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
@@ -82,7 +83,7 @@ function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, s
       <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
         <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
       </TouchableOpacity>
-      <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => setOpen(true)} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
+      <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => openPicker(!!open, () => setOpen(true))} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
         <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{isNow ? t('ins_other_time') : formatTime(hhmmOf(whenMs), language, timeFormat)}</WholeWordText>
       </TouchableOpacity>
     </View>

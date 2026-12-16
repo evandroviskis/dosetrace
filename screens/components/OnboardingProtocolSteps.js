@@ -12,6 +12,7 @@ import DecoratedText from '../../components/DecoratedText';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming, useReducedMotion, withDelay } from 'react-native-reanimated';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
+import { openPicker } from '../../lib/pickerGate';
 import FeatureIcon from '../../components/FeatureIcon';
 import CheckMark from '../../components/CheckMark';
 import SegmentedBar from '../../components/SegmentedBar';
@@ -334,7 +335,7 @@ function FrequencyStep({ s, c, p, patch, t, language, timeFormat }) {
       <View style={s.gap8}>
         <WholeWordText style={s.fieldHead}>{t('ob_freq_time')}</WholeWordText>
         {/* Her own time: never a default (founder 2026-11-04, MF-*); the wheel opens at 12:00. */}
-        <TouchableOpacity style={s.timeCard} onPress={() => { setMotion(WHEEL_IDLE); setTimeOpen(true); }} accessibilityRole="button" accessibilityLabel={t('ob_freq_time')}>
+        <TouchableOpacity style={s.timeCard} onPress={() => openPicker(timeOpen, () => { setMotion(WHEEL_IDLE); setTimeOpen(true); })} accessibilityRole="button" accessibilityLabel={t('ob_freq_time')}>
           <FeatureIcon name="clock" size={24} color={c.ink2} />
           <WholeWordText style={[s.timeText, !p.time && s.timeEmpty]}>{p.time ? formatTime(p.time, language, timeFormat) : t('protocols_time_missing_title')}</WholeWordText>
         </TouchableOpacity>
@@ -400,7 +401,7 @@ function StartStep({ s, c, p, patch, t, language }) {
       {p.startMode === 'started' || p.startMode === 'later' ? (
         <View style={s.gap8}>
           <WholeWordText style={s.fieldHead}>{t(p.startMode === 'started' ? 'ob_start_when_started' : 'ob_start_when_later')}</WholeWordText>
-          <TouchableOpacity style={s.timeCard} onPress={() => setDateOpen(true)} accessibilityRole="button">
+          <TouchableOpacity style={s.timeCard} onPress={() => openPicker(dateOpen, () => setDateOpen(true))} accessibilityRole="button">
             <FeatureIcon name="calendar" size={24} color={c.ink2} />
             <WholeWordText style={s.timeText}>{formatDate(iso, language, 'dayMonthYear')}</WholeWordText>
           </TouchableOpacity>

@@ -29,6 +29,7 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { numbersWeight, afterWeighInDelete } from '../../lib/numbersWeight';
+import { openPicker } from '../../lib/pickerGate';
 import { weightTrend } from '../../lib/weightTrend';
 import { bodyComposition, measuredBurn, resultMathPatch, resultMath } from '../../lib/bodyFatBurn';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
@@ -2195,7 +2196,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         <WholeWordText style={s.sec2}>{t('cal_tgt_backfill_hint')}</WholeWordText>
         <View style={s.fld}>
           <WholeWordText style={s.fieldLab}>{t('cal_tgt_backfill_date')}</WholeWordText>
-          <TouchableOpacity style={s.datebtn} onPress={() => setShowBfDatePicker(true)} activeOpacity={0.7} accessibilityRole="button">
+          <TouchableOpacity style={s.datebtn} onPress={() => openPicker(showBfDatePicker, () => setShowBfDatePicker(true))} activeOpacity={0.7} accessibilityRole="button">
             <WholeWordText style={s.body}>{fmtLong(bfDate)}</WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>
@@ -2257,7 +2258,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
         {tgtLow ? <WholeWordText style={s.tnote}>{healthyText('cal_tgt_below_range')}</WholeWordText> : null}
         <View style={s.fld}>
           <WholeWordText style={s.fieldLab}>{t('cal_tgt_date')}</WholeWordText>
-          <TouchableOpacity style={s.datebtn} onPress={() => setShowTgtDatePicker(true)} activeOpacity={0.7} accessibilityRole="button">
+          <TouchableOpacity style={s.datebtn} onPress={() => openPicker(showTgtDatePicker, () => setShowTgtDatePicker(true))} activeOpacity={0.7} accessibilityRole="button">
             <WholeWordText style={s.body}>{tgtDate ? fmtLong(tgtDate) : t('cal_tgt_no_date')}</WholeWordText>
             <FeatureIcon name="calendar" size={20} color={colors.ink2} />
           </TouchableOpacity>

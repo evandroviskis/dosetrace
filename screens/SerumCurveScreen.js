@@ -11,6 +11,7 @@ import {
 import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
 import { axisLabels } from '../lib/curveAxis';
+import { openPicker } from '../lib/pickerGate';
 import { useWindowSize } from '../lib/windowSize';
 import GradSwitch from '../components/GradSwitch';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -1406,7 +1407,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                     </TouchableOpacity>
                   );
                 })}
-                <TouchableOpacity style={[s.pill, customDate && s.pillOn]} onPress={() => setShowReadoutPicker(true)} accessibilityRole="button" accessibilityState={{ selected: customDate }}>
+                <TouchableOpacity style={[s.pill, customDate && s.pillOn]} onPress={() => openPicker(showReadoutPicker, () => setShowReadoutPicker(true))} accessibilityRole="button" accessibilityState={{ selected: customDate }}>
                   <WholeWordText style={[s.pillText, customDate && s.pillTextOn]}>{customDate ? dateLong(readoutDate) : t('curve_other_date')}</WholeWordText>
                 </TouchableOpacity>
               </View>

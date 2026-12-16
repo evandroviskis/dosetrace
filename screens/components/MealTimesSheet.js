@@ -10,6 +10,7 @@ import DecoratedText from '../../components/DecoratedText';
 import Modal from '../../components/PresenceModal';
 import { useFocusEffect } from '@react-navigation/native';
 import { supabase, getCachedUser } from '../../lib/supabase';
+import { openPicker } from '../../lib/pickerGate';
 import { friendlyError } from '../../lib/friendlyError';
 import { errorSheet } from '../../lib/errorSheet';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -125,7 +126,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
                 {custom.map((m, i) => (
                   <View key={`${m.at}-${i}`} style={s.tm}>
                     <WholeWordText style={s.tmLabel}>{label(m)}</WholeWordText>
-                    <TouchableOpacity onPress={() => setEditing(i)} style={s.tmTimeHit} accessibilityRole="button" accessibilityLabel={`${label(m)} ${time(m.at)}`}>
+                    <TouchableOpacity onPress={() => openPicker(editing != null, () => setEditing(i))} style={s.tmTimeHit} accessibilityRole="button" accessibilityLabel={`${label(m)} ${time(m.at)}`}>
                       <WholeWordText style={s.tmTime}>{time(m.at)}</WholeWordText>
                     </TouchableOpacity>
                     {custom.length > 1 ? (

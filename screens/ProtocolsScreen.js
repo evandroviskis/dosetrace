@@ -1,5 +1,6 @@
 import { forwardRef, useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { coalesceReload } from '../lib/coalesceReload';
+import { openPicker } from '../lib/pickerGate';
 import {
   View,
   Text,
@@ -4330,7 +4331,7 @@ export default function ProtocolsScreen() {
                 {isStartOn(0) && dosesPerDay > 1 && <InfoBox s={s} text={t('protocols_first_dose_hint')} />}
 
                 <Fld s={s} label={t('protocols_start_date')}>
-                  <TouchableOpacity style={s.pickbtn} onPress={() => setShowStartPicker(v => !v)} accessibilityRole="button">
+                  <TouchableOpacity style={s.pickbtn} onPress={() => openPicker(showStartPicker, () => setShowStartPicker(true))} accessibilityRole="button">
                     <FeatureIcon name="calendar" size={18} color={colors.ink} />
                     <WholeWordText style={s.pickText}>{formatStartDate(startDate)}</WholeWordText>
                   </TouchableOpacity>
@@ -4402,7 +4403,7 @@ export default function ProtocolsScreen() {
                 <Fld s={s} label={t('protocols_what_time')}>
                   <View style={s.pickCol}>
                     {reminderTimes.map((rt, idx) => (
-                      <TouchableOpacity key={idx} style={s.pickbtn} onPress={() => openTimePicker(idx)} accessibilityRole="button" accessibilityLabel={timeRowLabel(rt, idx, reminderTimes.length, t, formatTimeAMPM)}>
+                      <TouchableOpacity key={idx} style={s.pickbtn} onPress={() => openPicker(showTimePicker, () => openTimePicker(idx))} accessibilityRole="button" accessibilityLabel={timeRowLabel(rt, idx, reminderTimes.length, t, formatTimeAMPM)}>
                         <FeatureIcon name="clock" size={18} color={colors.ink} />
                         {reminderTimes.length > 1 && (
                           <WholeWordText style={s.pickTextC2}>{t('protocols_dose_label')} {idx + 1}</WholeWordText>

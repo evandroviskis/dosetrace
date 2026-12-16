@@ -23,6 +23,7 @@ import { markedInsulins, pickerState, defaultLine, insulinRows, INSULIN_KINDS_PI
 import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNoticeRuntime';
 import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import { createSheetDraft } from '../../lib/sheetDraft';
+import { openPicker } from '../../lib/pickerGate';
 
 const ORDER = INSULIN_PICKER.map((e) => e.id);
 const EMPTY_OTHER = { on: false, name: '', kind: null };
@@ -248,7 +249,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
                     {showsTime(x) && x.kind && (
                       <>
                         <WholeWordText style={s.fieldLabel}>{t('ins_sched_time_label')}</WholeWordText>
-                        <TouchableOpacity style={s.timeField} onPress={() => setTimeFor(x.key)} accessibilityRole="button" accessibilityLabel={t('ins_sched_time_label')}>
+                        <TouchableOpacity style={s.timeField} onPress={() => openPicker(!!timeFor, () => setTimeFor(x.key))} accessibilityRole="button" accessibilityLabel={t('ins_sched_time_label')}>
                           <Text style={[s.timeText, !line.time && s.timePh]}>{line.time ? timeText(line.time) : '—'}</Text>
                         </TouchableOpacity>
                         {line.time ? (

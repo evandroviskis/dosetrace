@@ -19,6 +19,7 @@ import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
 import { createSheetDraft } from '../../lib/sheetDraft';
+import { openPicker } from '../../lib/pickerGate';
 
 // The local "HH:MM" of a moment, for formatTime.
 const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -97,10 +98,10 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
           </View>
         ) : (
           <View style={s.pickRow}>
-            <TouchableOpacity style={[s.field, s.flex]} onPress={() => setAndroidPicker('date')} accessibilityRole="button">
+            <TouchableOpacity style={[s.field, s.flex]} onPress={() => openPicker(!!androidPicker, () => setAndroidPicker('date'))} accessibilityRole="button">
               <WholeWordText style={s.fieldText}>{formatDate(new Date(at), language, 'dayMonth')}</WholeWordText>
             </TouchableOpacity>
-            <TouchableOpacity style={s.field} onPress={() => setAndroidPicker('time')} accessibilityRole="button">
+            <TouchableOpacity style={s.field} onPress={() => openPicker(!!androidPicker, () => setAndroidPicker('time'))} accessibilityRole="button">
               <WholeWordText style={s.fieldText}>{formatTime(hhmm(at), language, timeFormat)}</WholeWordText>
             </TouchableOpacity>
             {androidPicker && (
