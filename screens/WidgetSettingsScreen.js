@@ -5,7 +5,7 @@
 // mark and, once chosen, the notice that says it follows the person's saved selection in Dose no corpo
 // (PLACEHOLDER copy: the final wording and layout go to the founder as a drawing first). Theme tokens only.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import Svg, { Path } from 'react-native-svg';
@@ -29,6 +29,9 @@ const KINDS = [
   { id: 'level', icon: 'curve', title: 'widget_title_level_pick', desc: 'widget_kind_level_desc', premium: true },
   { id: 'shortcuts', icon: 'food', title: 'widget_title_shortcuts', desc: 'widget_kind_shortcuts_desc' },
 ];
+
+// iOS 16.x holds one tap target in the small widget, so Atalhos is only offered in the medium size there.
+const ios16 = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) < 17;
 
 export default function WidgetSettingsScreen({ navigation }) {
   const { t } = useLanguage();
@@ -109,6 +112,7 @@ export default function WidgetSettingsScreen({ navigation }) {
                     ) : null}
                   </View>
                   <WholeWordText style={s.ds}>{t(k.desc)}</WholeWordText>
+                  {k.id === 'shortcuts' && ios16 ? <WholeWordText style={s.ds}>{t('widget_shortcuts_medium_note')}</WholeWordText> : null}
                 </View>
               </View>
               <View style={[s.rad, kind === k.id && s.radOn]}>{kind === k.id ? <FeatureIcon name="check" size={13} color={colors.onInk} /> : null}</View>

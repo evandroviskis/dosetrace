@@ -309,3 +309,35 @@ test('WG-21 Atalhos small: both buttons as Links on iOS 17+, the single food til
   assert.match(small, /#available\(iOS 17\.0, \*\)[\s\S]*else[\s\S]*buttons\.first/, 'iOS 16: the first tile only, as before');
   assert.match(v, /case "shortcuts": s = u\("food"\)/, 'the body tap stays the food log (iOS 16 and the gaps between tiles)');
 });
+
+// Founder decision (panel b4b0955b, option C): on iOS 16.x the Atalhos widget is NOT offered in the small size. The widget is
+// one kind chosen in Ajustes > Widget, so on iOS 16.x a small Atalhos shows the existing neutral state with the text
+// "Atalhos no tamanho medio" (6 languages) and the tap opens the app; no shortcut button in the small. iOS 17+ unchanged.
+test('Atalhos small on iOS 16.x: the neutral state with the medium-size text, the tap opens the app', () => {
+  const v = read('targets/widget/Views.swift');
+  assert.match(v, /shortcutsSmallUnsupported\(content, family: family\)/, 'the body decides by iOS version and family');
+  assert.match(v, /NeutralView\(title: content\.neutralTitle, body: NeutralStrings\.forPreferredLanguages\(\)\.shortcutsMedium/);
+  assert.match(v, /shortcutsSmallUnsupported/);
+  assert.match(v, /static func tapURL\(_ c: WidgetContent, family: WidgetFamily/);
+  const sc = v.slice(v.indexOf('struct ShortcutsView'), v.indexOf('// MARK: lock screen'));
+  assert.match(sc, /#available\(iOS 17\.0, \*\)[\s\S]*ForEach/, 'iOS 17+: both buttons, unchanged (WG-21)');
+});
+
+test('widget_shortcuts_medium_only exists in all 6 languages and reaches NeutralStrings.swift', () => {
+  const { load } = require('./helpers/translations');
+  const { translations } = load();
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
+    assert.ok(translations[l].widget_shortcuts_medium_only && translations[l].widget_shortcuts_medium_note, l);
+  }
+  assert.equal(translations.pt.widget_shortcuts_medium_only, 'Atalhos no tamanho médio');
+  assert.equal(translations.pt.widget_shortcuts_medium_note, 'Só no tamanho médio');
+  const swift = read('targets/widget/NeutralStrings.swift');
+  assert.match(swift, /shortcutsMedium/);
+  assert.match(swift, /Atalhos no tamanho médio/);
+});
+
+test('Ajustes > Widget: Atalhos gets the note "Só no tamanho médio" only on iOS 16.x, with the existing description style', () => {
+  const s = read('screens/WidgetSettingsScreen.js');
+  assert.match(s, /Platform\.OS === 'ios' && parseInt\(String\(Platform\.Version\), 10\) < 17/);
+  assert.match(s, /k\.id === 'shortcuts' && ios16[\s\S]{0,200}style=\{s\.ds\}>\{t\('widget_shortcuts_medium_note'\)/);
+});

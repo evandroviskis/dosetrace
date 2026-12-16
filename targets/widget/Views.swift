@@ -26,7 +26,10 @@ struct DoseWidgetView: View {
     case .accessoryRectangular: LockRectangular(content: content)
     default:
       Group {
-        if let view = content.entry?.view {
+        if Self.shortcutsSmallUnsupported(content, family: family) {
+          // iOS 16.x holds one tap target in the small size, so Atalhos is not offered there (founder, panel b4b0955b, option C).
+          NeutralView(title: content.neutralTitle, body: NeutralStrings.forPreferredLanguages().shortcutsMedium, pal: pal)
+        } else if let view = content.entry?.view {
           switch content.kind {
           case "today": TodayView(view: view, pal: pal, family: family)
           case "vial": VialView(view: view, pal: pal, family: family)
@@ -42,13 +45,20 @@ struct DoseWidgetView: View {
       .foregroundColor(pal.ink)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .widgetBackground(pal.raised)
-      .widgetURL(Self.tapURL(content))
+      .widgetURL(Self.tapURL(content, family: family))
     }
   }
 
   // The body tap (WG-34): Today (the vial screen for Frasco), the Premium offer for the invitation, the food log for
   // Atalhos on the small size, and the app when the widget is neutral.
-  static func tapURL(_ c: WidgetContent) -> URL? {
+  // Atalhos chosen but the widget is small on iOS 16.x: the neutral state with the "medium size" text.
+  static func shortcutsSmallUnsupported(_ c: WidgetContent, family: WidgetFamily) -> Bool {
+    guard c.kind == "shortcuts", family == .systemSmall else { return false }
+    if #available(iOS 17.0, *) { return false } else { return true }
+  }
+
+  static func tapURL(_ c: WidgetContent, family: WidgetFamily = .systemMedium) -> URL? {
+    if shortcutsSmallUnsupported(c, family: family) { return URL(string: "dosetrace://widget/today") }
     let a = c.entry?.actions
     func u(_ n: String) -> String? { a?[n]?.url }
     var s: String?
