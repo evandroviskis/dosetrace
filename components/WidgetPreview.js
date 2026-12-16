@@ -38,7 +38,7 @@ export default function WidgetPreview({ snapshot }) {
   const label = (
     <View style={s.lbl}>
       <FeatureIcon name={ICON[v.icon] || 'syringe'} size={14} color={colors.ink2} />
-      <Text style={s.lblText} numberOfLines={1}>{v.title}</Text>
+      <Text style={s.lblText} numberOfLines={2}>{v.title}</Text>
     </View>
   );
   let body = null;

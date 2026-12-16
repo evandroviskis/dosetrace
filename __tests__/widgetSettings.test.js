@@ -84,3 +84,7 @@ test('the Nivel notice carries the approved wording (founder 2026-12-15, panel 8
   }
   assert.strictEqual(translations.pt.widget_level_notice, 'O widget mostra os compostos que você escolheu por último em Dose no corpo. O tamanho pequeno mostra 1 composto; o médio, até 3. Para mudar, escolha os compostos nessa curva.');
 });
+
+test('the preview tile title may take two lines so Estimated level is not clipped to an ellipsis (iPhone pass 2026-12-16)', () => {
+  assert.match(read('components/WidgetPreview.js'), /<Text style=\{s\.lblText\} numberOfLines=\{2\}>\{v\.title\}<\/Text>/);
+});
