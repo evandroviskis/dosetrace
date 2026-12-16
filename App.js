@@ -521,7 +521,7 @@ function ThemedRoot({ session, navigationRef, onNavReady, recovery, onRecoveryDo
     if (!nav || !values) return;
     nav.navigate('Main', { screen: 'MainTabs', params: { screen: 'Settings', params: { search: { target: 'profile', values, n: Date.now() } } } });
   };
-  const droppedSheet = droppedEdit.values && onMain && !deviceSheet && !linkSheet && !accountSheet && !upd.invite
+  const droppedSheet = droppedEdit.values && onMain && !deviceSheet && !linkSheet && !accountSheet && !obSheet && !upd.invite
     ? errorSheet(t, 'profileEdit', t('profile_edit_refused_body'), {
       buttons: [
         { label: t('profile_edit_refused_later'), kind: 'secondary' },

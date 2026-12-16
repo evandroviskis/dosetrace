@@ -307,7 +307,7 @@ test('PS-26 (notice): the line in 6 languages (pt formal, the founder\'s words),
   assert.equal(cfg.title, 'Não foi possível salvar a alteração do seu perfil');
   const app = read('App.js');
   assert.match(app, /const droppedEdit = useDroppedProfileEdit\(session && session\.user \? session\.user\.id : null\);/);
-  assert.match(app, /const droppedSheet = droppedEdit\.values && onMain && !deviceSheet && !linkSheet && !accountSheet && !upd\.invite\s*\n?\s*\? errorSheet\(t, 'profileEdit', t\('profile_edit_refused_body'\), \{[\s\S]*?label: t\('profile_edit_refused_later'\), kind: 'secondary'[\s\S]*?label: t\('profile_edit_title'\), kind: 'primary', onPress: \(\) => openEditProfileWith\(droppedEdit\.values\)/);
+  assert.match(app, /const droppedSheet = droppedEdit\.values && onMain && !deviceSheet && !linkSheet && !accountSheet && !obSheet && !upd\.invite\s*\n?\s*\? errorSheet\(t, 'profileEdit', t\('profile_edit_refused_body'\), \{[\s\S]*?label: t\('profile_edit_refused_later'\), kind: 'secondary'[\s\S]*?label: t\('profile_edit_title'\), kind: 'primary', onPress: \(\) => openEditProfileWith\(droppedEdit\.values\)/);
   assert.match(app, /<DTSheet config=\{droppedSheet\} onClose=\{droppedEdit\.forget\} \/>/);
   assert.match(app, /nav\.navigate\('Main', \{ screen: 'MainTabs', params: \{ screen: 'Settings', params: \{ search: \{ target: 'profile', values, n: Date\.now\(\) \} \} \} \}\)/);
   const prof = read('lib/profile.js');
