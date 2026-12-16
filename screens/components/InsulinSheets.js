@@ -370,7 +370,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
 
 // One diary row, edited (DI-26): what was stored, typed back. Units of each dose (never suggested or limited),
 // glucose, meal and note. onSave(edits) → Promise<boolean>; a failed save keeps the sheet open and says so.
-export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
+export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUnit, onUnitChosen, siteLogs = [], onSave, onClose }) {
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft), only for the same row.
@@ -389,7 +389,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
   useEffect(() => {
     if (!visible || !row) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const late = editKept.takeIfNotTaken(); // the screen was rebuilt while this sheet waited closed for the rows
+    const late = lateRestore ? editKept.takeIfNotTaken() : null; // the screen was rebuilt while this sheet waited closed for the rows
     if (late && late.rowKey === row.key) { setDraft(late.draft); setActive(late.active); setInitial(late.initial); return; }
     setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);

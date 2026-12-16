@@ -152,7 +152,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
       <DTActionSheet config={pick} onClose={() => setPick(null)} />
       <DTSheet config={confirm} onClose={() => setConfirm(null)} />
       <GlucoseUnitQuestion visible={askUnit} onChosen={() => { setUnitClosed(true); diary.reload(); }} onSkip={() => { setUnitClosed(true); diary.reload(); }} onClose={() => setUnitClosed(true)} />
-      <InsulinEditSheet visible={!!editing && (!restoredEdit.current || (diary.ready && restorableDiaryRow(editing, diary.rows) != null))} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
+      <InsulinEditSheet lateRestore={restoredEdit.current} visible={!!editing && (!restoredEdit.current || (diary.ready && restorableDiaryRow(editing, diary.rows) != null))} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
     </ScrollView>
   );
 }

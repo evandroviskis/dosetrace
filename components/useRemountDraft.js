@@ -11,7 +11,7 @@ export default function useRemountDraft(key) {
   const size = useWindowSize();
   const sizeRef = useRef(size);
   sizeRef.current = size;
-  const [draft] = useState(() => createSheetDraft(key, { now: nowMs(), size }));
+  const [draft] = useState(() => createSheetDraft(key, { now: nowMs(), size, getSize: () => sizeRef.current }));
   useEffect(() => () => draft.unmounted(nowMs(), sizeRef.current), [draft]);
   return draft;
 }

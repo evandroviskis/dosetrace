@@ -8,7 +8,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { makeDb, makeCloud, seedLocalProtocol } = require('./helpers/syncHarness');
 const { pushPending, pullChanges } = require('../lib/syncCore');
-const { upgradeInsulinColumns } = require('../lib/schema');
+const { upgradeInsulinColumns, upgradeCopperColumns } = require('../lib/schema');
 
 const USER = 'user-A';
 const meta = (db, k) => db.getFirstSync('SELECT value FROM local_meta WHERE key = ?', [k]);
@@ -58,4 +58,39 @@ test('a pending local edit is not overwritten by the rewind pull', async () => {
   db.runSync("UPDATE protocols SET name = 'Lantus (meu)', sync_status = 'pending' WHERE id = ?", [pid]);
   await pullChanges(db, cloud, USER);
   assert.equal(db.getFirstSync('SELECT name FROM protocols WHERE id = ?', [pid]).name, 'Lantus (meu)');
+});
+
+test('the push before the first full pull does not erase the insulin mark in the cloud', async () => {
+  const { cloud, db, pid } = await oldPhoneWithInsulinInCloud();
+  upgradeInsulinColumns(db);
+  db.runSync("UPDATE protocols SET name = 'Lantus (meu)', sync_status = 'pending' WHERE id = ?", [pid]);
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  assert.equal(remote.is_insulin, 1, 'the cloud keeps its mark');
+  assert.equal(remote.insulin_kind, 'basal');
+  assert.equal(remote.name, 'Lantus (meu)', 'the edit went up');
+  await pullChanges(db, cloud, USER);
+  const row = db.getFirstSync('SELECT name, is_insulin, insulin_kind FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.is_insulin, 1);
+  assert.equal(row.name, 'Lantus (meu)');
+});
+
+test('copper columns: an update over an older build rewinds once and the push does not erase the cloud copper', async () => {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'GHK-Cu' });
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  remote.copper_form = 'acetate'; remote.ghk_cu_mg = 50;
+  for (const c of ['copper_form', 'ghk_cu_mg']) db.execSync(`ALTER TABLE protocols DROP COLUMN ${c};`);
+  upgradeCopperColumns(db);
+  assert.equal(meta(db, 'pull_rewind:protocols').value, 'pending');
+  db.runSync("UPDATE protocols SET name = 'GHK-Cu (meu)', sync_status = 'pending' WHERE id = ?", [pid]);
+  await pushPending(db, cloud, USER);
+  assert.equal(remote.copper_form, 'acetate');
+  assert.equal(remote.ghk_cu_mg, 50);
+  await pullChanges(db, cloud, USER);
+  const row = db.getFirstSync('SELECT name, copper_form, ghk_cu_mg FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.copper_form, 'acetate');
+  assert.equal(row.ghk_cu_mg, 50);
+  assert.equal(row.name, 'GHK-Cu (meu)');
 });

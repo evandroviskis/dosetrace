@@ -250,6 +250,7 @@ test('T3: a remount of the whole screen takes the typed text when the sheet firs
   const first = createSheetDraft('t3k', { now: 1000, size: SIZE_A });
   first.sync(true); first.keep({ rowKey: 'd1', text: 'typed' }, true);
   first.unmounted(1000, SIZE_A);
+  withClock(1300);
   const second = createSheetDraft('t3k', { now: 1200, size: SIZE_A }); // mounted closed: no take at mount
   assert.deepEqual(second.takeIfNotTaken(), { rowKey: 'd1', text: 'typed' });
   assert.equal(second.takeIfNotTaken(), null, 'only once');
@@ -260,4 +261,25 @@ test('R1 (run): the kept diary row is returned as the same object, never a copy'
   assert.equal(restorableDiaryRow(row, [{ ...row }]), row);
   assert.equal(restorableDiaryRow(row, [{ ...row, note: 'y' }]), null);
   assert.equal(restorableDiaryRow(row, []), null);
+});
+
+// A simulated monotonic clock: lib/monoClock reads global.performance.now.
+function withClock(ms) { Object.defineProperty(global.performance, 'now', { value: () => ms, configurable: true, writable: true }); }
+
+test('T4: a sheet that mounted closed does not take a draft that was discarded minutes ago', () => {
+  clearAllDrafts();
+  const first = createSheetDraft('t4k', { now: 1000, size: SIZE_A });
+  first.sync(true); first.keep({ rowKey: 'd1', text: 'old' }, true);
+  first.unmounted(1000, SIZE_A);
+  const second = createSheetDraft('t4k', { now: 1200, size: SIZE_A, getSize: () => SIZE_A });
+  withClock(61200); // a minute later, the next tap on Edit
+  assert.equal(second.takeIfNotTaken(), null);
+});
+
+test('T4: takeIfNotTaken is called only under lateRestore', () => {
+  const fs = require('fs');
+  const sheets = fs.readFileSync(require('path').join(__dirname, '../screens/components/InsulinSheets.js'), 'utf8');
+  const sec = fs.readFileSync(require('path').join(__dirname, '../screens/components/InsulinDiarySection.js'), 'utf8');
+  assert.ok(/lateRestore \? editKept\.takeIfNotTaken\(\) : null/.test(sheets));
+  assert.ok(/lateRestore=\{restoredEdit\.current\}/.test(sec));
 });
