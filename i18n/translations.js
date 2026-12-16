@@ -63,7 +63,7 @@ export const translations = {
     widget_vial_days_other: "runs out in {n} days",
     widget_vial_none: "Add a vial in the app",
     widget_level_chip: "Estimate",
-    widget_level_caption: "in the body, according to the model",
+    widget_level_caption: "in the body, per the model",
     widget_level_footnote: "Value estimated from your doses. Not a lab test.",
     widget_level_footnote_short: "Not a lab test",
     widget_level_premium_body: "The estimated level is part of Premium",

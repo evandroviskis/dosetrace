@@ -275,3 +275,9 @@ test('Proxima dose: the volume line scales down on one line instead of clipping 
   assert.ok(lines.length >= 3);
   for (const l of lines) assert.match(l, /\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)/);
 });
+
+test('the small Nivel estimado caption fits the iPhone SE in every language: en is no longer than pt (26 characters)', () => {
+  const { translations } = require('./helpers/translations').load();
+  assert.ok(translations.en.widget_level_caption.length <= translations.pt.widget_level_caption.length);
+  assert.ok(translations.en.widget_level_caption.length <= 26);
+});
