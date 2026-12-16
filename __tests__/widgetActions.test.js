@@ -332,12 +332,13 @@ test('a drain whose dependencies throw leaves the item queued (done() is not cal
   w.mayShow = async () => { throw new Error('db locked'); };
   out = await drainWidgetQueue(w);
   assert.deepEqual(w.calls.done, [], 'a thrown dependency: the item stays queued');
-  // open (re-decided at the tap time): the app has to open; the item stays so the widget shows busyText
+  // open (re-decided at the tap time): nothing is written and it is NOT kept (a kept one could write hours later, alone)
   w.mayShow = async () => true;
   w.native = { readQueue: () => [item('t2', { tapMs: at(17, 0) })], done: (id, o) => w.calls.done.push([id, o]) }; // 3 h early
   out = await drainWidgetQueue(w);
   assert.equal(out[0].result, 'open');
-  assert.deepEqual(w.calls.done, [], 'open: kept marked');
+  assert.deepEqual(w.calls.done, [['t2', 'open']], 'open: removed, never kept');
+  w.calls.done.length = 0;
   // final answers are removed
   w.native = { readQueue: () => [item('t3', { secret: 'bad' }), item('t4')], done: (id, o) => w.calls.done.push([id, o]) };
   out = await drainWidgetQueue(w);
@@ -428,4 +429,17 @@ test('the queue keeps a tap time: an Android queued injectable open is not re-ti
 test('WG-11 Today uses the link tap time as the dose time for a widget take (focusDose.tapMs reaches handleTake)', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'screens', 'TodayScreen.js'), 'utf8');
   assert.match(src, /handleTake\(focusCard, null, 0, \{ slot: cp\.next, \.\.\.\(Number\.isFinite\(notifFocus\.tapMs\) \? \{ tapMs: notifFocus\.tapMs \} : \{\}\) \}\)/);
+});
+
+test('an item that came back "open" is not kept: once the slot is no longer shared, a later drain writes nothing', async () => {
+  const w = world({ os: 'android', sharesSlot: () => true });
+  const queue = [{ id: 'q1', action: 'conclude', pid: 'rid-2', day: DAY, ti: 0, slot: at(20), undoGen: 0, tapMs: at(19, 58), owner: ownerTag('u1'), secret: 'sec' }];
+  w.native = { readQueue: () => queue.slice(), done: (id, o) => { w.calls.done.push([id, o]); const i = queue.findIndex((q) => q.id === id); if (i >= 0) queue.splice(i, 1); } };
+  const first = await drainWidgetQueue(w);
+  assert.equal(first[0].result, 'open');
+  assert.equal(first[0].kept, false);
+  w.sharesSlot = () => false;
+  const second = await drainWidgetQueue(w);
+  assert.deepEqual(second, []);
+  assert.equal(w.calls.conclude.length, 0, 'nothing was written, then or later');
 });
