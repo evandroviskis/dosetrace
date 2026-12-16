@@ -323,6 +323,16 @@ test('the message button is a pill that fits its text in medium and larger widge
   assert.match(r, /if \(s\.medium\) R\.layout\.dt_w_msg else R\.layout\.dt_w_msg_s/);
 });
 
+test('the small message widget header (lbl) may take up to 2 lines and keeps autoSize, so the German "Geschaetzter Spiegel" is not cut with an ellipsis (same as the iPhone small title)', () => {
+  const xml = read(`${RES}/layout/dt_w_msg_s.xml`);
+  const lbl = xml.match(/<TextView android:id="@\+id\/lbl"[^>]*>/)[0];
+  assert.match(lbl, /android:maxLines="2"/);
+  assert.match(lbl, /android:autoSizeTextType="uniform"/);
+  assert.match(lbl, /android:layout_width="0dp"/);
+  // the medium message layout keeps its single-line header
+  assert.match(read(`${RES}/layout/dt_w_msg.xml`).match(/<TextView android:id="@\+id\/lbl"[^>]*>/)[0], /android:maxLines="1"/);
+});
+
 const WRAP_OK = new Set(['dt_w_msg:btn_text', 'dt_w_vial_s:remaining', 'dt_w_level_s:chip']);
 test('small (2x2) layouts and the message layout shrink their texts first (autoSize, legible minimum) and keep the ellipsis only for what does not fit even at the minimum (and Android 7, with no autoSize); no autoSize field has a wrap_content width', () => {
   for (const n of ['dt_w_msg', 'dt_w_msg_s', 'dt_w_next_s', 'dt_w_today_s', 'dt_w_vial_s', 'dt_w_level_s', 'dt_w_short_s']) {
