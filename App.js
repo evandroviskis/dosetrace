@@ -1114,7 +1114,11 @@ function AppMain() {
         // D-1: "E-mail confirmado" is said by the sign-in's device check (onSignedIn), only when it let the
         // account in on this phone — never over screen 4 or after its "Sair deste celular".
         confirmNotice.current.opened();
+        // A-119 DL-102 / AD-77: a link sign-in on a phone with no session is the person's own sign-in: it takes the
+        // account back, also on a phone the server marked as replaced.
+        beginExplicitSignIn();
         const { ok, error } = await exchangeAuthCodeFromUrl(u);
+        endExplicitSignIn(); // exchangeAuthCodeFromUrl never throws; the flag also expires by itself
         if (cancelled) return;
         if (!ok) {
           confirmNotice.current.failed();
