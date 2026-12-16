@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const { parse } = require('@babel/parser');
 const { read } = require('./helpers/extractFn');
 const { runSignOut } = require('../lib/settingsSignOut');
+const { confirmLinkSignIn } = require('../lib/confirmLinkSignIn');
 const { signInDeviceStep } = require('../lib/signInDevice');
 const { rootSheetConfig, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } = require('../lib/rootSheet');
 
@@ -142,6 +143,8 @@ function makeWorld(opts = {}) {
     seenLinks: { current: new Set() },
     AsyncStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
     currentSession: async () => state.session,
+    readSession: async () => ({ session: state.session, error: null }),
+    confirmLinkSignIn, // the real one (lib/confirmLinkSignIn)
     exchangeAuthCodeFromUrl: async () => {
       if (opts.linkFails) return { ok: false, error: { message: 'expired' } };
       world.listener('SIGNED_IN', { user: { id: 'u1', email: 'qa@example.test' } });

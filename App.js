@@ -24,6 +24,7 @@ import { clearAccountKeys } from './lib/accountKeys';
 import AccountLanguageSync from './components/AccountLanguageSync';
 import { UNSENT_TABLES, getUnsentChanges } from './lib/syncCore';
 import { setSignInHandler, noteSignedIn } from './lib/signInWork';
+import { confirmLinkSignIn } from './lib/confirmLinkSignIn';
 import { consumeExplicitSignIn, beginExplicitSignIn, endExplicitSignIn } from './lib/explicitSignIn';
 import { deviceFlow, deviceGate, subscribeDevice, readDeviceState, continueAfterVerdict, checkAccountGoneFor } from './lib/deviceRuntime';
 import { noticeSheet, verdictSheet, askSheet, signOutSheet } from './lib/deviceCopy';
@@ -1038,7 +1039,9 @@ function AppMain() {
   // user dead-ends on the marketing site.
   useEffect(() => {
     let cancelled = false;
-    const currentSession = () => supabase.auth.getSession().then(({ data }) => (data && data.session) || null).catch(() => null);
+    // readSession keeps the read error (a failed read is not "no session": lib/confirmLinkSignIn).
+    const readSession = () => supabase.auth.getSession().then(({ data, error }) => ({ session: (data && data.session) || null, error: error || null })).catch((e) => ({ session: null, error: e || true }));
+    const currentSession = () => readSession().then((r) => r.session);
     // The link's account vs the one signed in: same / nobody → the reset screen; another
     // account → ask first (PA-75).
     const routeRecovery = async (pending) => {
@@ -1071,8 +1074,8 @@ function AppMain() {
       if (handled.includes(key)) return;
       const rememberLink = (k) => { AsyncStorage.setItem('dosetrace_links_handled', JSON.stringify([...handled, k].slice(-20))).catch(() => {}); };
       const forgetInMemory = () => { seenLinks.current.delete(key); };
-      const cur = await currentSession();
-      const hasSession = !!cur?.user;
+      const sessionResult = await readSession();
+      const hasSession = !!sessionResult.session?.user;
       if (cancelled) return;
       if (isReset) {
         const r = await openRecoveryLink(u);
@@ -1115,10 +1118,9 @@ function AppMain() {
         // account in on this phone — never over screen 4 or after its "Sair deste celular".
         confirmNotice.current.opened();
         // A-119 DL-102 / AD-77: a link sign-in on a phone with no session is the person's own sign-in: it takes the
-        // account back, also on a phone the server marked as replaced.
-        beginExplicitSignIn();
-        const { ok, error } = await exchangeAuthCodeFromUrl(u);
-        endExplicitSignIn(); // exchangeAuthCodeFromUrl never throws; the flag also expires by itself
+        // account back, also on a phone the server marked as replaced. Armed (and always ended) by
+        // lib/confirmLinkSignIn, and only when the session read finished without error.
+        const { ok, error } = await confirmLinkSignIn({ url: u, sessionResult, exchange: exchangeAuthCodeFromUrl });
         if (cancelled) return;
         if (!ok) {
           confirmNotice.current.failed();
