@@ -29,7 +29,15 @@ import { deviceFlow, deviceGate, subscribeDevice, readDeviceState, continueAfter
 import { noticeSheet, verdictSheet, askSheet, signOutSheet } from './lib/deviceCopy';
 import { UpdateInviteSheet, UpdateRequiredScreen, UpdateReadyBar } from './components/UpdateNotice';
 import { useUpdateNotice } from './components/useUpdateNotice';
-import { setRootSheetPending } from './lib/sheetPresence';
+import { setRootSheetPending, useRootSheetSlot } from './lib/sheetPresence';
+
+// Frozen app after a takeover (iPhone Duo 2026-12-16, __tests__/rootSheetSlot): a root sheet that mounted over another
+// open (or still dismissing) sheet stayed invisible and swallowed every touch. Every DTSheet of App.js (the root sheets:
+// device, link, account, onboarding, dropped) only presents when no other sheet is open and the last one is fully gone
+// (lib/sheetPresence useRootSheetSlot); until then it waits, hidden and harmless.
+function DTSheet({ config, onClose }) {
+  return <BaseDTSheet config={useRootSheetSlot(config)} onClose={onClose} />;
+}
 import { isUpdateTap } from './lib/updateRules';
 import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
@@ -168,7 +176,7 @@ import AgeConfirmScreen from './screens/AgeConfirmScreen';
 import { needsAdultConfirmation } from './lib/adultGate';
 import { usePendingGate, useGateToast, withPendingAnswer, startPendingGateFlush, flushPendingGate } from './lib/pendingGateStore';
 import { SheetToast } from './screens/components/BodySheets';
-import { DTSheet } from './screens/components/ProtocolParts';
+import { DTSheet as BaseDTSheet } from './screens/components/ProtocolParts';
 import SerumCurveScreen from './screens/SerumCurveScreen';
 import ProgressScreen from './screens/ProgressScreen';
 import AppSearchScreen from './screens/AppSearchScreen';

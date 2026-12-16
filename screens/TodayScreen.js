@@ -28,6 +28,7 @@ import { useFocusEffect, useNavigation, useRoute, useIsFocused } from '@react-na
 import useClock from '../components/useClock';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { orphanedPendingCount, discardOrphaned } from '../lib/accountActions';
+import { rootSheetPending, onSheetsChange } from '../lib/sheetPresence';
 import { shouldPromptOrphans, orphanPromptKey, orphanedSheet } from '../lib/orphanedPending';
 import { getCachedUser } from '../lib/supabase';
 import { profileUser } from '../lib/pendingGateStore';
@@ -638,6 +639,20 @@ export default function TodayScreen() {
       };
     }, [])
   );
+  // Frozen app after a takeover (__tests__/rootSheetSlot): Today's questions never open over a root sheet (the takeover
+  // notice, a device sheet) — two iOS Modals at once leave one invisible and touch-blocking. They wait (todayPopupBusy)
+  // and ask again once the root sheet is gone and its native dismissal has ended.
+  const openNextRef = useRef(null);
+  useEffect(() => {
+    let was = rootSheetPending();
+    let timer = null;
+    const off = onSheetsChange(() => {
+      const now = rootSheetPending();
+      if (was && !now) { if (timer) clearTimeout(timer); timer = setTimeout(() => openNextRef.current && openNextRef.current(), 900); }
+      was = now;
+    });
+    return () => { off(); if (timer) clearTimeout(timer); };
+  }, []);
 
   // F6 (Today v2.1): a new local day re-dates Today — on return to the foreground (any layout)
   // and at midnight while it is open: the date, doses, Pending from yesterday, the Missed scan
@@ -831,6 +846,7 @@ export default function TodayScreen() {
       // BK-20: nor over the embedded Dose log's site editor; DV-202: nor over any other Today popup.
       if (bodyMapOpenRef.current || siteQueueRef.current.length || logPopupOpenRef.current
         || vialPromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
+      if (rootSheetPending()) return; // a root sheet (takeover notice, device sheet) is pending: the retry comes when it is gone
       if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (asked on a later open)
       if (inactivePromptOpenRef.current) return;
       inactivePromptOpenRef.current = true;
@@ -1399,7 +1415,7 @@ export default function TodayScreen() {
 
   // A popup of Today's own is open (or the vial prompt is about to open).
   function todayPopupBusy() {
-    return teamSheetOpenRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current;
+    return rootSheetPending() || teamSheetOpenRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current;
   }
 
   // A-163 TM-13/TM-15: what the team message sheet waits for — any of Today's popups, a site
@@ -1423,9 +1439,11 @@ export default function TodayScreen() {
     if (!open) setTimeout(openNextQuestion, 450); // a question / the Log editor that waited for it
   }
 
+  openNextRef.current = openNextQuestion;
   async function openNextQuestion() {
     // BK-20: one popup at a time across both pages — also not over the embedded Dose log's
     // site editor; the question waits and opens when that editor closes.
+    if (rootSheetPending()) return; // a root sheet (takeover notice, device sheet) is pending: the retry comes when it is gone
     if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (it closes, then the question opens)
     if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
     if (pendingGlucoseRef.current) { pendingGlucoseRef.current = false; setGlucoseOpen(true); return; }

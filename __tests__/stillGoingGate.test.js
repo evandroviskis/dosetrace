@@ -132,6 +132,7 @@ function makeToday({ sync, logs, firstShown }) {
   };
   const firstShownRef = { current: firstShown || { p: Promise.resolve() } };
   const checkTreatmentStillActive = loadFn('screens/TodayScreen.js', 'async function checkTreatmentStillActive(', 'checkTreatmentStillActive', {
+    rootSheetPending: () => false, // no root sheet (takeover notice) pending in these cases
     getCachedUser: async () => ({ id: 'u1' }),
     getActiveProtocols: () => [goli],
     // A-121: the logs of every outcome (the course-end question counts Taken / Skipped), decided by
