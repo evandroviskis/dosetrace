@@ -301,3 +301,23 @@ test('every edge sheet style spreads EDGE_BLEED (the surface covers the last pix
   }
   assert.deepEqual(bad, []);
 });
+
+// iPhone Duo closed, 2026-12-16: the status column (time, Wi-Fi) sits on the screen's right side and covered the right
+// corner of every edge-to-edge sheet and window (the Glucose sheet lost its close button, the unrecorded-doses question
+// lost its title). A Modal is its own root, so PresenceModal (the one Modal every window uses) keeps its content inside the
+// side safe area. Android and a normal iPhone in portrait report 0 on both sides: nothing changes there.
+test('sheetSidePad: the side safe area becomes left / right padding, 0 stays 0', () => {
+  const { sheetSidePad } = require('../lib/sheetInset');
+  assert.deepEqual(sheetSidePad(0, 0), { paddingLeft: 0, paddingRight: 0 });
+  assert.deepEqual(sheetSidePad(undefined, undefined), { paddingLeft: 0, paddingRight: 0 });
+  assert.deepEqual(sheetSidePad(0, 52.4), { paddingLeft: 0, paddingRight: 52.4 });
+  assert.deepEqual(sheetSidePad(47, 0), { paddingLeft: 47, paddingRight: 0 });
+  assert.deepEqual(sheetSidePad(-3, 5), { paddingLeft: 0, paddingRight: 5 });
+});
+
+test('PresenceModal keeps every window inside the side safe area (insets.left / insets.right)', () => {
+  const pm = read('components/PresenceModal.js');
+  assert.match(pm, /useSafeAreaInsets\(\)/);
+  assert.match(pm, /sheetSidePad\(insets\.left, insets\.right\)/);
+  assert.match(pm, /<View style=\{\[s\.fill, side\]\} \{\.\.\.tapAwayProps\}>/);
+});

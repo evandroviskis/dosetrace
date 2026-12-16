@@ -16,6 +16,8 @@ import { reapplyNavigationIcons, pinNavigationIconsLight } from '../modules/dt-e
 import { onSheetShown } from '../lib/navBarIcons';
 import { useSheetPresence } from '../lib/sheetPresence';
 import { sheetMotion } from '../lib/sheetMotion';
+import { sheetSidePad } from '../lib/sheetInset';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWindowSize } from '../lib/windowSize';
 import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 
@@ -32,6 +34,9 @@ export default function Modal({ children, navIcons, ...props }) {
   useSheetPresence(shown);
   useReleaseFieldBehind(shown);
   const { height } = useWindowSize();
+  const insets = useSafeAreaInsets();
+  // iPhone Duo closed: the status column on the side must not cover the sheet's corner (0 on Android / a normal phone).
+  const side = sheetSidePad(insets.left, insets.right);
   const motion = sheetMotion(props.animationType, props.transparent);
   const [mounted, setMounted] = useState(shown);
   const p = useRef(new Animated.Value(motion.kind === 'none' ? 1 : 0)).current;
@@ -87,7 +92,7 @@ export default function Modal({ children, navIcons, ...props }) {
   return (
     <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={fireDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[s.fill, anim]} pointerEvents={shown ? 'auto' : 'none'}>
-        <View style={s.fill} {...tapAwayProps}>{shown ? children : frozen.current}</View>
+        <View style={[s.fill, side]} {...tapAwayProps}>{shown ? children : frozen.current}</View>
       </Animated.View>
     </RNModal>
   );
