@@ -9,6 +9,7 @@ const { installFakeReact, mount } = require('./helpers/hookRuntime');
 const { loadFn } = require('./helpers/extractFn');
 installFakeReact({ os: 'ios' });
 const sp = require('../lib/sheetPresence');
+const { createPendingSheets } = require('../lib/pendingSheet');
 
 const sheet = { title: 'x' };
 function todayHarness() {
@@ -19,7 +20,7 @@ function todayHarness() {
     rootSheetBlocking: sp.rootSheetBlocking,
     teamSheetOpenRef: r('team'), bodyMapOpenRef: r('body'), vialPromptOpenRef: r('vial'), inactivePromptOpenRef: r('inactive'),
     skipSheetOpenRef: r('skip'), todaySheetOpenRef: r('today'), unrecOpenRef: r('unrec'), insulinPopupRef: r('ins'),
-    logPopupOpenRef: r('log'), vialDeferredRef: r('vialDeferred'), pendingInsulinRef: { current: null }, presentVialPrompt: () => {}, setInsulinSheet: () => {}, focusedRef: { current: true }, pendingGlucoseRef: { current: false },
+    logPopupOpenRef: r('log'), vialDeferredRef: r('vialDeferred'), pendingSheetsRef: { current: createPendingSheets() }, presentVialPrompt: () => {}, setInsulinSheet: () => {}, focusedRef: { current: true },
     get glucoseOpen() { return state.glucoseOpen; },
     setGlucoseOpen: (v) => { state.glucoseOpen = v; if (v) state.glucoseOpens += 1; },
   };
@@ -45,7 +46,7 @@ test('1 a device sheet whose action is pending (deviceHeld) still blocks Today',
   const h = todayHarness();
   h.requestGlucose();
   assert.equal(h.state.glucoseOpens, 0);
-  assert.equal(h.deps.pendingGlucoseRef.current, true);
+  assert.deepEqual(h.deps.pendingSheetsRef.current.take(), { kind: 'glucose' });
   sp.setRootDeviceHeld(false);
 });
 
@@ -92,7 +93,6 @@ test('2 obSheet / droppedSheet (DTSheet too) on screen: Today waits; after it cl
 // ── fix 4: the openings that had no guard ───────────────────────────────────────────────────────────────────
 function extra(h) {
   const state = { insulin: null, vialShown: 0 };
-  h.deps.pendingInsulinRef = { current: null };
   h.deps.insulinSheet = null;
   h.deps.setInsulinSheet = (v) => { state.insulin = v; };
   h.deps.setShowVialPrompt = (v) => { if (v) state.vialShown += 1; };

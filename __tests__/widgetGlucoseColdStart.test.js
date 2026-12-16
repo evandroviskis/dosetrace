@@ -19,15 +19,15 @@ test('WG-21: the glucose shortcut waits for the diary unit to be read before ope
 });
 
 test('WG-21: a glucose request made while another Today question is open is kept and opens when it closes; the button never locks', () => {
-  assert.match(src, /const pendingGlucoseRef = useRef\(false\)/);
-  assert.match(src, /function requestGlucose\(\) \{\s*if \(glucoseOpen\) return;\s*if \(todayPopupBusy\(\)\) \{ pendingGlucoseRef\.current = true; return; \}\s*setGlucoseOpen\(true\);/);
+  assert.match(src, /const pendingSheetsRef = useRef\(null\)/);
+  assert.match(src, /function requestGlucose\(\) \{[\s\S]*?requestGlucose\(todayPopupBusy\(\)\) === 'held'\) return;\s*setGlucoseOpen\(true\);/);
   // the shortcut and the diary button both go through it
   assert.match(src, /onPress=\{requestGlucose\}/);
   const i = src.indexOf('if (!route.params?.glucoseSheet');
   assert.match(src.slice(i, src.indexOf('eslint-disable-line', i)), /requestGlucose\(\)/);
   // opens from openNextQuestion once nothing else is open
   const j = src.indexOf('async function openNextQuestion()');
-  assert.match(src.slice(j, j + 1500), /if \(pendingGlucoseRef\.current\) \{ pendingGlucoseRef\.current = false; setGlucoseOpen\(true\); return; \}/);
+  assert.match(src.slice(j, j + 1800), /const kept = pendingSheetsRef\.current\.take\(\);\s*if \(kept && kept\.kind === 'glucose'\) \{ setGlucoseOpen\(true\); return; \}/);
 });
 
 // Found on dt1 (2026-12-16): app closed, "Registrar glicemia" opened Today without the sheet. The unit read waited for

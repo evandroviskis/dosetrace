@@ -13,6 +13,7 @@ import Modal from '../components/PresenceModal';
 import { readCheckNow } from '../lib/realityCheckNow';
 import { loadAlertInputs } from '../lib/todayAlertsLoad';
 import { whenAllSettled, deferred } from '../lib/firstLoad';
+import { createPendingSheets } from '../lib/pendingSheet';
 import { sectionsReady, skeletonPlan, layoutFromMeasure } from '../lib/todaySkeleton';
 import { cachedTodayLayout, saveTodayLayout, loadTodayLayout } from '../lib/todayLayoutStore';
 import { SkeletonBlock, TODAY_HEADER } from './components/TodaySkeleton';
@@ -242,10 +243,11 @@ export default function TodayScreen() {
   }, [insulinSheet]);
   const [glucoseOpen, setGlucoseOpen] = useState(false);
   // A glucose request (widget shortcut or the button) made while another Today question is open waits for it (WG-21).
-  const pendingGlucoseRef = useRef(false);
+  const pendingSheetsRef = useRef(null);
+  if (!pendingSheetsRef.current) pendingSheetsRef.current = createPendingSheets();
   function requestGlucose() {
-    if (glucoseOpen) return;
-    if (todayPopupBusy()) { pendingGlucoseRef.current = true; return; }
+    if (glucoseOpen) { pendingSheetsRef.current.requestGlucose(false); return; }
+    if (pendingSheetsRef.current.requestGlucose(todayPopupBusy()) === 'held') return;
     setGlucoseOpen(true);
   }
   // The insulin sheets are Today popups: no other Today question opens over one (a second Modal over a presenting
@@ -259,9 +261,8 @@ export default function TodayScreen() {
   }, [insulinSheet, glucoseOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // The Insulin sheet from the widget / a notification: like the glucose one, kept while another popup or a root sheet is
   // up (it opens from openNextQuestion when they are gone); one already open just takes the new preselection.
-  const pendingInsulinRef = useRef(null);
   function requestInsulinSheet(preselect) {
-    if (!insulinSheet && todayPopupBusy()) { pendingInsulinRef.current = { preselect }; return; }
+    if (pendingSheetsRef.current.requestInsulin(!insulinSheet && todayPopupBusy(), { preselect }) === 'held') return;
     setInsulinSheet({ preselect });
   }
   useEffect(() => {
@@ -643,6 +644,7 @@ export default function TodayScreen() {
         pendingFxRef.current.clear();
         siteQueueRef.current = [];
         logPopupWaiterRef.current = null; // the embedded Log is gone with Today
+        pendingSheetsRef.current.clear(); // a glucose / insulin request that waited must not open later, on its own
       };
     }, [])
   );
@@ -1445,8 +1447,9 @@ export default function TodayScreen() {
     if (teamSheetOpenRef.current) return; // A-163: nor over the team message sheet (it closes, then the question opens)
     if (vialDeferredRef.current && !logPopupOpenRef.current) { vialDeferredRef.current = false; presentVialPrompt(); return; } // the vial prompt that waited for a root sheet
     if (!focusedRef.current || bodyMapOpenRef.current || vialPromptOpenRef.current || inactivePromptOpenRef.current || logPopupOpenRef.current || skipSheetOpenRef.current || todaySheetOpenRef.current || unrecOpenRef.current || insulinPopupRef.current) return;
-    if (pendingGlucoseRef.current) { pendingGlucoseRef.current = false; setGlucoseOpen(true); return; }
-    if (pendingInsulinRef.current) { const p = pendingInsulinRef.current; pendingInsulinRef.current = null; setInsulinSheet(p); return; }
+    const kept = pendingSheetsRef.current.take();
+    if (kept && kept.kind === 'glucose') { setGlucoseOpen(true); return; }
+    if (kept && kept.kind === 'insulin') { setInsulinSheet(kept.value); return; }
     const q = siteQueueRef.current.shift();
     // No site question waits: the embedded Log's editor, else the next protocol question (A-121
     // SG-22 / SG-29: one at a time, after any other popup has closed; the check guards itself).
