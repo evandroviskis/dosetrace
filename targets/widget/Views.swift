@@ -502,7 +502,7 @@ struct ShortcutsView: View {
     .foregroundColor(pal.ink)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(RoundedRectangle(cornerRadius: 16).fill(pal.well))
-    if family != .systemSmall, let u = actionURL(actions, b.action), let url = URL(string: u) {
+    if let u = actionURL(actions, b.action), let url = URL(string: u) {
       Link(destination: url) { content }
     } else {
       content
@@ -512,8 +512,13 @@ struct ShortcutsView: View {
   var body: some View {
     let buttons = view.buttons ?? []
     if family == .systemSmall {
-      // One tap target on the small size (widgetURL): the food log. The glucose tile is on the medium size.
-      if let first = buttons.first { tile(first) }
+      // WG-21: iOS 17+ lets the small widget hold several Link targets: both buttons, each to its own screen. iOS 16.x has
+      // only the widgetURL (the food log), so it keeps one tile and invents nothing.
+      if #available(iOS 17.0, *) {
+        VStack(spacing: 8) { ForEach(Array(buttons.enumerated()), id: \.offset) { _, b in tile(b) } }
+      } else {
+        if let first = buttons.first { tile(first) }
+      }
     } else {
       HStack(spacing: 10) { ForEach(Array(buttons.enumerated()), id: \.offset) { _, b in tile(b) } }
     }

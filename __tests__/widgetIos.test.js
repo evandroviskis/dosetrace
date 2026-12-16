@@ -295,3 +295,17 @@ test('the small Nivel estimado caption fits the iPhone SE in every language: en 
   assert.ok(translations.en.widget_level_caption.length <= translations.pt.widget_level_caption.length);
   assert.ok(translations.en.widget_level_caption.length <= 26);
 });
+
+// WG-21 (docs/specs/widget.md, signed): Atalhos small has the same two buttons as the medium. iOS 17+ lets a small widget hold
+// several Link targets, so the small shows each button as its own Link (food log / glucose sheet, the same dosetrace://widget
+// URLs the Concluir pill uses); iOS 16.x keeps its single widgetURL tap (the food log) and one tile, nothing invented.
+test('WG-21 Atalhos small: both buttons as Links on iOS 17+, the single food tile on iOS 16', () => {
+  const v = read('targets/widget/Views.swift');
+  const sc = v.slice(v.indexOf('struct ShortcutsView'), v.indexOf('// MARK: lock screen'));
+  assert.match(sc, /if #available\(iOS 17\.0, \*\)/);
+  assert.doesNotMatch(sc, /family != \.systemSmall, let u = actionURL/, 'the small tile is a Link too');
+  assert.match(sc, /ForEach\(Array\(buttons\.enumerated\(\)\)/);
+  const small = sc.slice(sc.indexOf('if family == .systemSmall'));
+  assert.match(small, /#available\(iOS 17\.0, \*\)[\s\S]*else[\s\S]*buttons\.first/, 'iOS 16: the first tile only, as before');
+  assert.match(v, /case "shortcuts": s = u\("food"\)/, 'the body tap stays the food log (iOS 16 and the gaps between tiles)');
+});
