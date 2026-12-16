@@ -237,13 +237,13 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const [tgtWeight, setTgtWeight] = useState(() => (tgtDraft && tgtDraft.weight) || '');     // display units
   const [tgtBF, setTgtBF] = useState(() => (tgtDraft && tgtDraft.bf) || '');             // %
   const [tgtDate, setTgtDate] = useState(() => (tgtDraft && tgtDraft.date) || null);       // ISO 'YYYY-MM-DD' | null
-  const [showTgtDatePicker, setShowTgtDatePicker] = useKeptState('calc:tgtDatePicker', false); // kept across a fold / unfold remount
+  const [showTgtDatePicker, setShowTgtDatePicker] = useState(false); // the date picked is kept by its own draft; the open dialog is not
   // Backfill a past weigh-in (seeds the measured rate sooner).
   const [bfOpen, setBfOpen] = useState(() => !!(bfDraft && bfDraft.open));
   const [bfDate, setBfDate] = useState(() => (bfDraft && bfDraft.date) || todayISO());
   const [bfWeight, setBfWeight] = useState(() => (bfDraft && bfDraft.weight) || '');
   const [bfBodyFat, setBfBodyFat] = useState(() => (bfDraft && bfDraft.bf) || '');
-  const [showBfDatePicker, setShowBfDatePicker] = useKeptState('calc:bfDatePicker', false); // kept across a fold / unfold remount
+  const [showBfDatePicker, setShowBfDatePicker] = useState(false); // the date picked is kept by its own draft; the open dialog is not
   const [bfMsg, setBfMsg] = useState(false);
 
   const loadedRef = useRef(false);

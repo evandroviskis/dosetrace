@@ -22,7 +22,7 @@ import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { useSheetGap } from '../../components/useSheetInset';
 import useChosenInView from '../../components/useChosenInView';
 import { pluralKey } from '../../lib/plural';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { dosesPerVial } from '../../lib/doseMath';
 import { formatDate } from '../../lib/localeFormat';
 import { vialPromptKeys, vialPromptBack, oldVialNote } from '../../lib/newVial';
@@ -209,7 +209,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const vialKb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const [kept] = useState(() => createSheetDraft('vial:new'));
+  const kept = useRemountDraft('vial:new');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
   const [newVialMonth, setNewVialMonth] = useState(k0 ? k0.month : new Date().getMonth());
@@ -229,7 +229,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
     setConfirmEnd(false);
   }, [visible]);
   useEffect(() => {
-    if (!visible) { kept.clear(); return; }
+    if (!kept.sync(visible)) return;
     const td = new Date();
     const typed = newVialMonth !== td.getMonth() || newVialDay !== String(td.getDate()) || expMonth != null || expYear != null;
     kept.keep({ month: newVialMonth, day: newVialDay, expMonth, expYear }, typed);
@@ -329,7 +329,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   const sheetGap = useSheetGap(16); // keyboard closed: clear the system bottom bar (Android)
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const [kept] = useState(() => createSheetDraft('vial:edit'));
+  const kept = useRemountDraft('vial:edit');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
   const [month, setMonth] = useState(k0 ? k0.month : null);
@@ -348,7 +348,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
     setExpMonth(v.expMonth); setExpYear(v.expYear); setCapacity(v.capacity);
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!visible) { kept.clear(); return; }
+    if (!kept.sync(visible)) return;
     if (!protocol) return;
     const v = editVialStart(protocol, vial);
     const typed = month !== v.month || day !== v.day || validDays !== v.validDays || dosesUsed !== v.dosesUsed || expMonth !== v.expMonth || expYear !== v.expYear;

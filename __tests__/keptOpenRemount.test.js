@@ -99,7 +99,7 @@ test('the meals window: the open choice and the unsaved plan and times come back
 test('MealTimesSheet and its row use the kept open choice and the sheet draft', () => {
   const src = read('screens/components/MealTimesSheet.js');
   assert.ok(/\[open, setOpen\] = useKeptState\('meals:row:open'/.test(src));
-  assert.ok(src.includes("createSheetDraft('meals:sheet')"));
+  assert.ok(src.includes("useRemountDraft('meals:sheet')"));
   assert.ok(/useState\(k0 \? k0\.plan/.test(src), 'the plan starts from the kept draft');
   assert.ok(/restored\.current/.test(src), 'a restored sheet does not overwrite the draft with the saved choice');
   assert.ok(/\[mealsOpen, setMealsOpen\] = useKeptState/.test(read('screens/components/CalculatorSection.js')));
@@ -122,8 +122,8 @@ test('the Curve date choice and its dialog survive a remount; picking the same d
 test('Curve and calculator date dialogs use the kept open choice', () => {
   const curve = read('screens/SerumCurveScreen.js');
   assert.ok(/\[readoutDate, setReadoutDate\] = useKeptState\('curve:readoutDate'/.test(curve));
-  assert.ok(/\[showReadoutPicker, setShowReadoutPicker\] = useKeptState\(/.test(curve));
+  assert.ok(/\[showReadoutPicker, setShowReadoutPicker\] = useState\(false\)/.test(curve), 'the open dialog is not kept');
   const calc = read('screens/components/CalculatorSection.js');
-  assert.ok(/\[showTgtDatePicker, setShowTgtDatePicker\] = useKeptState\(/.test(calc));
-  assert.ok(/\[showBfDatePicker, setShowBfDatePicker\] = useKeptState\(/.test(calc));
+  assert.ok(/\[showTgtDatePicker, setShowTgtDatePicker\] = useState\(false\)/.test(calc));
+  assert.ok(/\[showBfDatePicker, setShowBfDatePicker\] = useState\(false\)/.test(calc));
 });

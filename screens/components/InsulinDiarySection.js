@@ -4,8 +4,9 @@
 // and weight: no colour, no mark, no summary. The fixed notice is always at the foot. A tap on a row opens
 // "Editar / Apagar"; Apagar first asks in a DoseTrace sheet that lists what goes. Theme tokens only; no emoji, and
 // no analytics event anywhere in this diary (health privacy).
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import useKeptState from '../../components/useKeptState';
+import { restorableDiaryRow } from '../../lib/keptRestore';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
@@ -36,6 +37,13 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const [pick, setPick] = useState(null);     // the row whose Editar / Apagar choice is open
   const [confirm, setConfirm] = useState(null); // DTSheet config of the delete question
   const [editing, setEditing] = useKeptState('insulinDiary:editing', null); // the row in the edit sheet; kept across a fold / unfold remount (lib/keptState)
+  // A row kept open across a fold is checked once the rows are loaded: gone or changed meanwhile, it is dropped (lib/keptRestore).
+  const restoredEdit = useRef(editing != null);
+  useEffect(() => {
+    if (!restoredEdit.current || !diary.ready) return;
+    restoredEdit.current = false;
+    setEditing(restorableDiaryRow(editing, diary.rows));
+  }, [diary.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const [toast, setToast] = useState(null);
   // DI-37: the first time the diary opens, ask the glucose unit (nothing preselected); "Ainda não vou registrar
   // glicemia" stores that and the question then waits for the first glucose entry. Leaving it with the back

@@ -18,7 +18,7 @@ import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
 import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from '../../lib/doseEdit';
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
 
 // The local "HH:MM" of a moment, for formatTime.
@@ -31,7 +31,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   const insets = useSafeAreaInsets();
   const s = styles(colors);
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft), for the same log and mode.
-  const [kept] = useState(() => createSheetDraft('doseEdit'));
+  const kept = useRemountDraft('doseEdit');
   const [k0] = useState(() => { const k = edit ? kept.take() : null; return k && k.logId === edit.log.id && k.mode === edit.mode ? k : null; });
   const restored = useRef(!!k0);
   const [at, setAt] = useState(k0 ? k0.at : Date.now());
@@ -49,7 +49,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
     setAndroidPicker(null);
   }, [edit, language]);
   useEffect(() => {
-    if (!edit) { kept.clear(); return; }
+    if (!kept.sync(!!edit)) return;
     const first = Date.parse(edit.log.logged_at);
     const startText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
     const changed = edit.mode === 'time' ? at !== (Number.isFinite(first) ? first : at) : text !== startText;

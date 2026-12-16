@@ -34,10 +34,10 @@ const SHEETS = [
 for (const [file, decl, key] of SHEETS) {
   test(`${decl.replace(/^export (default )?function /, '')} keeps what was typed across a remount while open`, () => {
     const src = body(read(file), decl);
-    assert.ok(src.includes(`createSheetDraft('${key}`) || src.includes(`createSheetDraft(\`${key}`), `has its draft (${key})`);
+    assert.ok(src.includes(`useRemountDraft('${key}`) || src.includes(`useRemountDraft(\`${key}`), `has its draft (${key})`);
     assert.ok(/\.take\(\)/.test(src), 'takes the draft back when it mounts open');
     assert.ok(/\.keep\(/.test(src), 'keeps what is typed');
-    assert.ok(/\.clear\(\)/.test(src), 'clears it when the sheet closes');
+    assert.ok(/\.sync\(/.test(src), 'clears it when the sheet closes (only the instance that saw it open)');
     assert.ok(/restored\.current/.test(src), 'the open effect does not reset a restored sheet');
   });
 }

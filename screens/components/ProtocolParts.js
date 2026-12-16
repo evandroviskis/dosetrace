@@ -18,7 +18,7 @@ import { localISO } from '../../lib/localDate';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { pickerButtons } from '../../lib/timeFormat';
 import { useReleaseFieldBehind } from '../../components/tapAwayKeyboard';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import WholeWordText from '../../components/WholeWordText';
 
 // A button's action runs only after the sheet is gone: presenting the camera, the
@@ -84,7 +84,7 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
   const after = useAfterDismiss(open);
   // The field's text, reset to its default each time a config with a field is shown. A remount while the sheet is
   // open (fold / unfold) takes back what was typed (lib/sheetDraft), for the same sheet (its title).
-  const [kept] = useState(() => createSheetDraft('dtSheet:input'));
+  const kept = useRemountDraft('dtSheet:input');
   const [k0] = useState(() => { const k = config && config.input ? kept.take() : null; return k && k.title === config.title ? k : null; });
   const restored = useRef(!!k0);
   const [inputValue, setInputValue] = useState(k0 ? k0.text : '');
@@ -93,7 +93,7 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
     if (config && config.input) setInputValue(config.input.defaultValue || '');
   }, [config]);
   useEffect(() => {
-    if (!config || !config.input) { kept.clear(); return; }
+    if (!kept.sync(!!(config && config.input))) return;
     kept.keep({ title: config.title, text: inputValue }, inputValue !== (config.input.defaultValue || ''));
   }, [config, inputValue]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!shown) return null;

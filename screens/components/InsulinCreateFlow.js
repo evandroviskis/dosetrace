@@ -23,6 +23,7 @@ import { markedInsulins, pickerState, defaultLine, insulinRows, INSULIN_KINDS_PI
 import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNoticeRuntime';
 import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
 
 const ORDER = INSULIN_PICKER.map((e) => e.id);
@@ -35,7 +36,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
   const s = useMemo(() => styles(c), [c]);
   // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
   // The window is not mounted while closed, so the screen clears the draft when it opens and closes it (clearInsulinCreateDraft).
-  const [kept] = useState(() => createSheetDraft('insulinCreate'));
+  const kept = useRemountDraft('insulinCreate');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
   const [step, setStep] = useState(k0 ? k0.step : null); // 'notice' | 'pick' | 'schedule'
@@ -64,7 +65,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     return () => { alive = false; };
   }, [visible, start]);
   useEffect(() => {
-    if (!visible) { kept.clear(); return; }
+    if (!kept.sync(visible)) return;
     kept.keep({ step, query, picked: Array.from(picked), other, lines, mode, fromStart }, step != null);
   }, [visible, step, query, picked, other, lines, mode, fromStart]); // eslint-disable-line react-hooks/exhaustive-deps
 

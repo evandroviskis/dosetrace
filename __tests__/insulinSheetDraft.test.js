@@ -38,9 +38,9 @@ test('the two sheets keep and restore the draft across a remount', () => {
   for (const [name, key] of [['InsulinDoseSheet', 'insulinDiary:dose'], ['GlucoseSheet', 'insulinDiary:glucose']]) {
     const i = src.indexOf(`export function ${name}`);
     const body = src.slice(i, src.indexOf('\nexport function', i + 10) > 0 ? src.indexOf('\nexport function', i + 10) : undefined);
-    assert.ok(body.includes(`createSheetDraft('${key}')`), `${name} has its draft`);
+    assert.ok(body.includes(`useRemountDraft('${key}')`), `${name} has its draft`);
     assert.ok(/\.take\(\)/.test(body), `${name} takes the draft back when it mounts open`);
     assert.ok(/\.keep\(/.test(body), `${name} keeps what is typed`);
-    assert.ok(/\.clear\(\)/.test(body), `${name} clears it when the sheet closes`);
+    assert.ok(/\.sync\(/.test(body), `${name} clears it when the sheet closes`);
   }
 });

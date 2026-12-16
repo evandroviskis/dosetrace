@@ -25,7 +25,7 @@ import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat'
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
@@ -143,7 +143,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const [doseDraft] = useState(() => createSheetDraft('insulinDiary:dose'));
+  const doseDraft = useRemountDraft('insulinDiary:dose');
   const [d0] = useState(() => (visible ? doseDraft.take() : null));
   const restored = useRef(!!d0);
   const [on, setOn] = useState(d0 ? d0.on : {});
@@ -175,7 +175,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     setNowMs(Date.now());
   }, [visible, preselect]);
   useEffect(() => {
-    if (!visible) { doseDraft.clear(); return; }
+    if (!doseDraft.sync(visible)) return;
     doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites }, hasTypedInput({ units, glucose, note, meal, sites }));
   }, [visible, on, units, glucose, meal, note, active, whenMs, sites]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -308,7 +308,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const [glucoseDraft] = useState(() => createSheetDraft('insulinDiary:glucose'));
+  const glucoseDraft = useRemountDraft('insulinDiary:glucose');
   const [g0] = useState(() => (visible ? glucoseDraft.take() : null));
   const restored = useRef(!!g0);
   const [value, setValue] = useState(g0 ? g0.value : '');
@@ -321,7 +321,7 @@ export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClo
   const [discardGlucose, setDiscardGlucose] = useState(null);
   const tryCloseGlucose = () => (hasTypedInput({ glucose: value, note }) ? setDiscardGlucose(discardConfig(t, onClose)) : onClose && onClose());
   useEffect(() => {
-    if (!visible) { glucoseDraft.clear(); return; }
+    if (!glucoseDraft.sync(visible)) return;
     glucoseDraft.keep({ value, note, whenMs }, hasTypedInput({ glucose: value, note }));
   }, [visible, value, note, whenMs]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (visible) { if (restored.current) { restored.current = false; return; } if (gu.needsUnit) gu.ask(); setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
@@ -374,7 +374,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
   const { t, language, timeFormat } = useLanguage();
   const { c, s, edgePad, kb } = useSheet(visible);
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft), only for the same row.
-  const [editKept] = useState(() => createSheetDraft('insulinDiary:edit'));
+  const editKept = useRemountDraft('insulinDiary:edit');
   const [e0] = useState(() => { const k = visible && row ? editKept.take() : null; return k && k.rowKey === row.key ? k : null; });
   const restored = useRef(!!e0);
   const [draft, setDraft] = useState(e0 ? e0.draft : null);
@@ -397,7 +397,7 @@ export function InsulinEditSheet({ visible, row, glucoseUnit, onUnitChosen, site
     setSaving(false); setFailed(false);
   }, [visible, row]);
   useEffect(() => {
-    if (!visible || !row) { editKept.clear(); return; }
+    if (!editKept.sync(!!(visible && row))) return;
     if (draft && initial) editKept.keep({ rowKey: row.key, draft, active, initial }, JSON.stringify(draft) !== JSON.stringify(initial));
   }, [visible, row, draft, active, initial]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!row || !draft) return null;

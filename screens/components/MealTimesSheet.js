@@ -24,7 +24,7 @@ import { useSheetGap } from '../../components/useSheetInset';
 import RowChevron from '../../components/RowChevron';
 import FeatureIcon from '../../components/FeatureIcon';
 import useKeptState from '../../components/useKeptState';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { DTSheet, DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -44,7 +44,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
   const gap = useSheetGap(30);
   // A remount while the sheet is open (fold / unfold on Android) takes back the plan and times chosen so far
   // (lib/sheetDraft); a fresh open starts from the saved choice.
-  const [kept] = useState(() => createSheetDraft('meals:sheet'));
+  const kept = useRemountDraft('meals:sheet');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
   const [plan, setPlan] = useState(k0 ? k0.plan : 'three');
@@ -54,7 +54,7 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
   const [editing, setEditing] = useState(k0 ? k0.editing : null); // index of the custom time being changed
 
   useEffect(() => {
-    if (!visible) { kept.clear(); return; }
+    if (!kept.sync(visible)) return;
     kept.keep({ plan, custom, editing }, true);
   }, [visible, plan, custom, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 

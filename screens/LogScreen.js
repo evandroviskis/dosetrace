@@ -26,7 +26,7 @@ import { cardTexts } from '../lib/unrecordedText';
 import { getCachedUser } from '../lib/supabase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { protocolDisplayName } from '../lib/protocolName';
-import { getAllLogs, getLogsSince, getTodayLogs, updateDoseLog, deleteDoseLog, updateVial, updateProtocol, getProtocolById, getVialsForProtocol, setDoseObservation, readInsulinDiary } from '../lib/database';
+import { getAllLogs, getLogsSince, getTodayLogs, updateDoseLog, deleteDoseLog, updateVial, updateProtocol, getProtocolById, getVialsForProtocol, getDoseLogForRestore, setDoseObservation, readInsulinDiary } from '../lib/database';
 import { scanMissedDoses, recordDoseTaken, unsyncedState, unrecordedQueue } from '../lib/doseActions';
 import { requestVialPrompt } from '../lib/vialPromptRequests';
 import { requestSync, forceSync, addSyncListener } from '../lib/sync';
@@ -50,6 +50,7 @@ import SegmentedBar from '../components/SegmentedBar';
 import FeatureExplainerGate from '../components/FeatureExplainerGate';
 import RowChevron from '../components/RowChevron';
 import DoseEditSheet from './components/DoseEditSheet';
+import { restorableDoseSheet, restoreDecision } from '../lib/keptRestore';
 import { canEditTime, canEditDose, unitForDoseEdit, vialAfterOneDoseEdit, timeEditFields } from '../lib/doseEdit';
 import { formatNumber } from '../lib/localeFormat';
 import { DTSheet } from './components/ProtocolParts';
@@ -147,13 +148,13 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   // The dose sheet (founder 2026-10-02, option A): a tapped Taken / Skipped row. deleteAsk:
   // the "Delete this dose?" confirm (DTSheet config inputs) for that row.
   // Fold / unfold builds this screen again (Today's page <-> its own screen): the open sheet and the editor are kept (lib/keptState).
-  const [doseSheet, setDoseSheet] = useKeptState('log:doseSheet', null);
+  const [doseSheet, setDoseSheet] = useKeptState('log:doseSheet', null, (k) => restorableDoseSheet(k, getDoseLogForRestore(k && k.id)));
   // DO-20: the sheet's protocol, read fresh when it opens (its "Repetir nas próximas doses").
   const [sheetProtocol, setSheetProtocol] = useState(null);
   const sheetRef = useRef(null); // the open sheet's row, for the saves that run outside a render
   sheetRef.current = doseSheet;
   const backOnClose = useRef(false); // opened from Today's row on the phone: closing goes back there
-  const [doseEdit, setDoseEdit] = useKeptState('log:doseEdit', null); // AD-95 / F2: { mode: 'time' | 'dose', log, name }
+  const [doseEdit, setDoseEdit] = useKeptState('log:doseEdit', null, (k) => restorableDoseSheet(k, getDoseLogForRestore(k && k.log && k.log.id))); // AD-95 / F2: { mode: 'time' | 'dose', log, name }
   const [deleteAsk, setDeleteAsk] = useState(null);
   // DoseTrace sheets instead of native alerts (M4): `logSheet` on the screen (the Missed
   // choice, errors); `siteSheet` presented from inside the site picker.
@@ -384,6 +385,8 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
   const restoredRef = useRef(false);
   useEffect(() => {
     if (!doseSheet && !doseEdit) return;
+    // Another popup already holds Today's queue: the restored window is dropped, never shown on top of it.
+    if (restoreDecision(gateRef.current) === 'discard') { setDoseSheet(null); setDoseEdit(null); return; }
     restoredRef.current = true;
     if (gateRef.current) { gateRef.current.opened(); editorOpenRef.current = true; }
     if (doseSheet && doseSheet.protocol_id != null) { try { setSheetProtocol(getProtocolById(doseSheet.protocol_id)); } catch { /* the switch shows the old state */ } }

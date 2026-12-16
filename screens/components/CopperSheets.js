@@ -12,7 +12,7 @@ import useSheetKeyboard from '../../components/useSheetKeyboard';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { inputNumber } from '../../lib/localeFormat';
-import { createSheetDraft } from '../../lib/sheetDraft';
+import useRemountDraft from '../../components/useRemountDraft';
 import { formOptions, parseGhkAmount, mgText } from '../../lib/copperCycle';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -65,7 +65,7 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible);
   const gap = kb.lift ? kb.lift.bottom : restGap;
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const [kept] = useState(() => createSheetDraft('copper:ghk'));
+  const kept = useRemountDraft('copper:ghk');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
   const [text, setText] = useState(k0 ? k0.text : '');
@@ -77,7 +77,7 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
     setError(null);
   }, [visible, current, language]);
   useEffect(() => {
-    if (!visible) { kept.clear(); return; }
+    if (!kept.sync(visible)) return;
     kept.keep({ text }, text !== (current != null ? inputNumber(current, language) : ''));
   }, [visible, text]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = totalMg != null ? mgText(totalMg, language) : '';
