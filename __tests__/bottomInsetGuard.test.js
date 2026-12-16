@@ -23,7 +23,9 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const APP_FILES = [...jsFiles('screens'), ...jsFiles('components'), 'App.js'];
 
 // A Modal that is allowed to clear no bottom inset itself, with the reason. Should stay empty.
-const ALLOW = {};
+const ALLOW = {
+  'components/HowtoPlayer.js': 'the Modal is the always-mounted shell (visible follows the video); its body, PlayerBody, pads the bottom with insets.bottom',
+};
 
 const CLEARS = /useSheetGap\(|useSheetGapFooter\(|useSheetGapAbove\(|useSheetEdgePad\(|insets\.bottom|footerBottomPad/;
 

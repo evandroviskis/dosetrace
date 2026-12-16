@@ -214,15 +214,15 @@ export default function FAQScreen({ navigation, route }) {
 
       {/* HV-3 / HV-4: the player over the FAQ; closing it leaves the question open where it was and the
           screen reader back on the video row (HV-2). */}
-      {playing ? (
-        <HowtoPlayer
-          video={playing.video}
-          title={playing.q}
-          onClose={closePlayer}
-          onFinished={() => { Analytics.howtoVideoFinished(eventProps(playing.id, playing.video)); closePlayer(); }}
-          onFailed={() => { markOffline(); closePlayer(); }}
-        />
-      ) : null}
+      {/* Always mounted (visible follows playing): a Modal that is unmounted while on screen leaves its native window
+          leaving with no one to report it (lib/sheetPresence), so the player keeps its window until it has closed. */}
+      <HowtoPlayer
+        video={playing ? playing.video : null}
+        title={playing ? playing.q : ''}
+        onClose={closePlayer}
+        onFinished={() => { Analytics.howtoVideoFinished(eventProps(playing.id, playing.video)); closePlayer(); }}
+        onFailed={() => { markOffline(); closePlayer(); }}
+      />
     </SafeAreaView>
   );
 }

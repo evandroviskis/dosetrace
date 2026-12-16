@@ -18,7 +18,17 @@ import FeatureIcon from './FeatureIcon';
 
 import WholeWordText from './WholeWordText';
 
+// The window is always mounted by its screen and visible follows the video: the player's own content (the native video
+// player and its listeners) exists only while a video is playing, and is frozen by PresenceModal during the exit.
 export default function HowtoPlayer({ video, title, onClose, onFinished, onFailed }) {
+  return (
+    <Modal visible={!!video} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent navIcons="light">
+      {video ? <PlayerBody video={video} title={title} onClose={onClose} onFinished={onFinished} onFailed={onFailed} /> : null}
+    </Modal>
+  );
+}
+
+function PlayerBody({ video, title, onClose, onFinished, onFailed }) {
   const { useVideoPlayer, VideoView } = require('expo-video'); // only rendered when the module exists (lib/howtoRuntime)
   const { colors } = useTheme();
   const p = colors.player;
@@ -82,7 +92,7 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
   const pct = total > 0 ? Math.min(1, Math.max(0, time / total)) : 0;
 
   return (
-    <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent navIcons="light">
+    <>
       <StatusBar style="light" />
       <View style={[s.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]} onTouchStart={touchStart} onTouchEnd={touchEnd} onTouchCancel={touchCancel}>
         <View style={s.top}>
@@ -126,7 +136,7 @@ export default function HowtoPlayer({ video, title, onClose, onFinished, onFaile
           <WholeWordText style={s.foot}>{t('howto_example')}</WholeWordText>
         </View>
       </View>
-    </Modal>
+    </>
   );
 }
 

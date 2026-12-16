@@ -127,7 +127,7 @@ test('PIN (React component): every sheet runs onSheetShown with its navIcons pro
 
 test('PIN (React component): the full-screen video sheet (black surface in both themes) keeps light icons', () => {
   const h = read('components/HowtoPlayer.js');
-  assert.match(h, /<Modal visible animationType="fade"[^>]*navIcons="light"/);
+  assert.match(h, /<Modal visible=\{!!video\} animationType="fade"[^>]*navIcons="light"/);
 });
 
 test('PIN (Kotlin): the native module applies the style to the activity window and its own windows only, one writer', () => {
