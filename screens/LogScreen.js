@@ -14,6 +14,7 @@ import {
   AppState,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
+import useKeptState from '../components/useKeptState';
 import { useWindowSize } from '../lib/windowSize';
 import useKeyboardLift from '../components/useKeyboardLift';
 import Modal from '../components/PresenceModal';
@@ -145,13 +146,14 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
 
   // The dose sheet (founder 2026-10-02, option A): a tapped Taken / Skipped row. deleteAsk:
   // the "Delete this dose?" confirm (DTSheet config inputs) for that row.
-  const [doseSheet, setDoseSheet] = useState(null);
+  // Fold / unfold builds this screen again (Today's page <-> its own screen): the open sheet and the editor are kept (lib/keptState).
+  const [doseSheet, setDoseSheet] = useKeptState('log:doseSheet', null);
   // DO-20: the sheet's protocol, read fresh when it opens (its "Repetir nas próximas doses").
   const [sheetProtocol, setSheetProtocol] = useState(null);
   const sheetRef = useRef(null); // the open sheet's row, for the saves that run outside a render
   sheetRef.current = doseSheet;
   const backOnClose = useRef(false); // opened from Today's row on the phone: closing goes back there
-  const [doseEdit, setDoseEdit] = useState(null); // AD-95 / F2: { mode: 'time' | 'dose', log, name }
+  const [doseEdit, setDoseEdit] = useKeptState('log:doseEdit', null); // AD-95 / F2: { mode: 'time' | 'dose', log, name }
   const [deleteAsk, setDeleteAsk] = useState(null);
   // DoseTrace sheets instead of native alerts (M4): `logSheet` on the screen (the Missed
   // choice, errors); `siteSheet` presented from inside the site picker.
@@ -377,6 +379,15 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
     editorOpenRef.current = false;
     if (gateRef.current) gateRef.current.closed();
   }
+  // A mount that finds the sheet or the editor kept open (fold / unfold built this screen again) gives the sheet its
+  // protocol back and takes its place in Today's popup queue (the gate flag is a plain boolean: asking twice is safe).
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!doseSheet && !doseEdit) return;
+    restoredRef.current = true;
+    if (gateRef.current) { gateRef.current.opened(); editorOpenRef.current = true; }
+    if (doseSheet && doseSheet.protocol_id != null) { try { setSheetProtocol(getProtocolById(doseSheet.protocol_id)); } catch { /* the switch shows the old state */ } }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Leaving the right page with the editor open (another item picked, folded) frees Today's queue.
   useEffect(() => () => {
     if (gateRef.current) gateRef.current.wait(null); // a waiting editor of this page is dropped

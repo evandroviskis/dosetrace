@@ -5,6 +5,7 @@
 // "Editar / Apagar"; Apagar first asks in a DoseTrace sheet that lists what goes. Theme tokens only; no emoji, and
 // no analytics event anywhere in this diary (health privacy).
 import { useMemo, useState } from 'react';
+import useKeptState from '../../components/useKeptState';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
@@ -34,7 +35,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const s = useMemo(() => makeStyles(c), [c]);
   const [pick, setPick] = useState(null);     // the row whose Editar / Apagar choice is open
   const [confirm, setConfirm] = useState(null); // DTSheet config of the delete question
-  const [editing, setEditing] = useState(null); // the row in the edit sheet
+  const [editing, setEditing] = useKeptState('insulinDiary:editing', null); // the row in the edit sheet; kept across a fold / unfold remount (lib/keptState)
   const [toast, setToast] = useState(null);
   // DI-37: the first time the diary opens, ask the glucose unit (nothing preselected); "Ainda não vou registrar
   // glicemia" stores that and the question then waits for the first glucose entry. Leaving it with the back

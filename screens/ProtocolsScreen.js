@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
+import useKeptState from '../components/useKeptState';
 import Modal from '../components/PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
 import { useSheetGap } from '../components/useSheetInset';
@@ -395,7 +396,7 @@ function RowsBlock({ s, title, rows, style }) {
 // onSave(id, fields): writes copper_form / ghk_cu_mg on the protocol. Nothing on any other protocol.
 function CopperSection({ p, logs, ended, name, onSave, t, s }) {
   const { language } = useLanguage();
-  const [sheet, setSheet] = useState(null); // 'form' | 'ghk' | null
+  const [sheet, setSheet] = useKeptState(`copper:sheet:${p.id}`, null); // 'form' | 'ghk' | null; kept across a fold / unfold remount (lib/keptState)
   const model = copperCycle(p, logs);
   if (!model) return null;
   const v = copperView(model, p, { t, language, ended, name });
