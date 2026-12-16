@@ -157,6 +157,7 @@
       "./plugins/withoutIosBackgroundFetch",
       "./plugins/withFoldConfigChanges",
       "./plugins/withNavBarContrastOff",
+      "./plugins/withMainActivityNewIntent",
       [
         "expo-splash-screen",
         {
