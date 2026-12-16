@@ -153,11 +153,9 @@ async function syncedWithCloudValues() {
   db.runSync("UPDATE protocols SET is_insulin = 1, insulin_kind = 'basal', insulin_no_reminder = 1, copper_form = 'bis', ghk_cu_mg = 40 WHERE id = ?", [pid]);
   return { cloud, db, pid, remote };
 }
-const edit = (db, pid, fields) => {
-  const marks = changeMarks(fields, '2026-12-16T10:00:00.000Z', db.getFirstSync('SELECT insulin_changed, copper_changed FROM protocols WHERE id = ?', [pid]));
-  const sets = Object.keys({ ...fields, ...marks }).map((k) => `${k} = ?`).join(', ');
-  db.runSync(`UPDATE protocols SET ${sets}, updated_at = ?, sync_status = 'pending' WHERE id = ?`, [...Object.values({ ...fields, ...marks }), '2026-12-16T10:00:00.000Z', pid]);
-};
+// The real updateProtocol (cut out of lib/database.js), not a copy: it writes the fields and the marks.
+const { loadFn } = require('./helpers/extractFn');
+const edit = (db, pid, fields) => loadFn('lib/database.js', 'export function updateProtocol(', 'updateProtocol', { getDB: () => db })(pid, fields);
 
 test('H2 (i): turning the insulin on and then off before the first full pull reaches the cloud as NULL', async () => {
   const { cloud, db, pid } = await syncedWithCloudValues();
@@ -235,4 +233,59 @@ test('H2: upgrade adds the mark columns without asking for a rewind; pending row
   const r = db.getFirstSync("SELECT insulin_changed, copper_changed FROM protocols WHERE remote_id = 'r1'");
   assert.equal(r.insulin_changed, 'is_insulin,insulin_kind,insulin_no_reminder');
   assert.equal(r.copper_changed, 'copper_form,ghk_cu_mg');
+});
+
+// ── Round 2026-12-16 (senior review of 922fd419, items 2 to 4) ──
+const dropMarkColumns = (db) => { for (const c of ['insulin_changed', 'copper_changed']) db.execSync(`ALTER TABLE protocols DROP COLUMN ${c};`); };
+
+test('R2a: updateProtocol still saves when the marks cannot be read (database without the mark columns)', () => {
+  const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'X' });
+  dropMarkColumns(db);
+  edit(db, pid, { is_insulin: 1, insulin_kind: 'rapid' });
+  const row = db.getFirstSync('SELECT is_insulin, insulin_kind, sync_status FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.is_insulin, 1);
+  assert.equal(row.insulin_kind, 'rapid');
+  assert.equal(row.sync_status, 'pending');
+});
+
+test('R2b: the settle after a push does not throw without the mark columns (insert and update paths), and still clears ends_on_changed', async () => {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'X' });
+  dropMarkColumns(db);
+  db.runSync("UPDATE protocols SET ends_on_changed = '1' WHERE id = ?", [pid]);
+  await pushPending(db, cloud, USER); // insert path
+  let row = db.getFirstSync('SELECT sync_status, ends_on_changed FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.sync_status, 'synced');
+  assert.equal(row.ends_on_changed, null, 'insert path');
+  db.runSync("UPDATE protocols SET name = 'Y', ends_on_changed = '1', sync_status = 'pending', updated_at = '2999-01-01T00:00:00.000Z' WHERE id = ?", [pid]);
+  await pushPending(db, cloud, USER); // update path
+  row = db.getFirstSync('SELECT sync_status, ends_on_changed FROM protocols WHERE id = ?', [pid]);
+  assert.equal(row.sync_status, 'synced');
+  assert.equal(row.ends_on_changed, null, 'update path');
+});
+
+test('R3: marked() without a listed field of the group is false (no legacy whole-group mark)', () => {
+  const { marked, INSULIN_FIELDS } = require('../lib/insulinMarks');
+  assert.equal(marked('is_insulin', 'is_insulin', INSULIN_FIELDS), true);
+  assert.equal(marked('is_insulin', 'insulin_kind', INSULIN_FIELDS), false);
+  assert.equal(marked('ghk_cu_mg', 'is_insulin', INSULIN_FIELDS), false, 'a mark of another group lists no field of this one');
+  assert.equal(marked(null, 'is_insulin', INSULIN_FIELDS), false);
+});
+
+test('R4: the resend of optional_pending maps the columns like the ordinary push (normalized), even without marks', async () => {
+  const cloud = makeCloud(); const db = makeDb();
+  const pid = seedLocalProtocol(db, USER, { name: 'GHK-Cu' });
+  await pushPending(db, cloud, USER);
+  db.runSync("UPDATE protocols SET ghk_cu_mg = '25', copper_form = 'bis', insulin_kind = 'basal', is_insulin = 0, optional_pending = 'ghk_cu_mg', sync_status = 'synced', copper_changed = NULL WHERE id = ?", [pid]);
+  await pushPending(db, cloud, USER);
+  const remote = cloud.rows('protocols', USER)[0];
+  assert.strictEqual(remote.ghk_cu_mg, 25, 'the amount goes as a number, not the stored text');
+  assert.equal(db.getFirstSync('SELECT optional_pending FROM protocols WHERE id = ?', [pid]).optional_pending, null);
+});
+
+test('R4: the optional_pending resend asks the mapper for the whole row (no column lost to a missing mark)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../lib/syncCore.js'), 'utf8');
+  const at = src.indexOf('async function resendOptional');
+  assert.ok(/toCloudPayload\(table, row, \{ status: true \}\)/.test(src.slice(at, at + 4000)));
 });
