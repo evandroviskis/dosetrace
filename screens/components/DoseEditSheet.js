@@ -15,7 +15,7 @@ import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
-import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit } from '../../lib/doseEdit';
+import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit, initialEditState, editChanged } from '../../lib/doseEdit';
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
 import useRemountDraft from '../../components/useRemountDraft';
@@ -34,8 +34,11 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   const kept = useRemountDraft('doseEdit');
   const [k0] = useState(() => { const k = edit ? kept.take() : null; return k && k.logId === edit.log.id && k.mode === edit.mode ? k : null; });
   const restored = useRef(!!k0);
-  const [at, setAt] = useState(k0 ? k0.at : Date.now());
-  const [text, setText] = useState(k0 ? k0.text : '');
+  // Starts as the dose itself (never "now"): see lib/doseEdit initialEditState.
+  const startText = edit && edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
+  const [start0] = useState(() => initialEditState(edit, k0, startText, Date.now()));
+  const [at, setAt] = useState(start0.at);
+  const [text, setText] = useState(start0.text);
   const [error, setError] = useState(null);
   const [androidPicker, setAndroidPicker] = useState(null); // 'date' | 'time' | null
 
@@ -50,9 +53,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   }, [edit, language]);
   useEffect(() => {
     if (!kept.sync(!!edit)) return;
-    const first = Date.parse(edit.log.logged_at);
-    const startText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
-    const changed = edit.mode === 'time' ? at !== (Number.isFinite(first) ? first : at) : text !== startText;
+    const changed = editChanged(edit, at, text, startText);
     kept.keep({ logId: edit.log.id, mode: edit.mode, at, text }, changed);
   }, [edit, at, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
