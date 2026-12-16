@@ -522,12 +522,10 @@ struct ShortcutsView: View {
   var body: some View {
     let buttons = view.buttons ?? []
     if family == .systemSmall {
-      // WG-21: iOS 17+ lets the small widget hold several Link targets: both buttons, each to its own screen. iOS 16.x has
-      // only the widgetURL (the food log), so it keeps one tile and invents nothing.
+      // WG-21: iOS 17+ lets the small widget hold several Link targets: both buttons, each to its own screen. On iOS 16.x
+      // the small size is not offered for Atalhos (the neutral state shows instead), so there is no branch for it.
       if #available(iOS 17.0, *) {
         VStack(spacing: 8) { ForEach(Array(buttons.enumerated()), id: \.offset) { _, b in tile(b) } }
-      } else {
-        if let first = buttons.first { tile(first) }
       }
     } else {
       HStack(spacing: 10) { ForEach(Array(buttons.enumerated()), id: \.offset) { _, b in tile(b) } }
