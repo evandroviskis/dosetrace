@@ -1668,6 +1668,7 @@ export default function TodayScreen() {
   }
   const logPopupGate = {
     busy: () => todayPopupBusy() || siteQueueRef.current.length > 0,
+    showing: () => todayPopupBusy(), // a popup really on screen (the queue itself is not one): the restored Dose log window's check
     wait: (open) => { logPopupWaiterRef.current = open; },
     opened: () => { logPopupOpenRef.current = true; },
     closed: () => {

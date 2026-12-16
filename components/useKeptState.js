@@ -4,6 +4,7 @@
 // that mounts hours later starts from `initial`. validate(kept) may return null to drop a window whose row is gone.
 import { useState, useRef, useEffect } from 'react';
 import { readKept, holdKept, releaseKept, makeKeptSetter } from '../lib/keptState';
+import { nowMs } from '../lib/monoClock';
 import { useWindowSize } from '../lib/windowSize';
 
 export default function useKeptState(key, initial = null, validate = null) {
@@ -16,7 +17,7 @@ export default function useKeptState(key, initial = null, validate = null) {
   useEffect(() => {
     alive.current = true;
     holdKept(key);
-    return () => { alive.current = false; releaseKept(key, Date.now(), sizeRef.current); };
+    return () => { alive.current = false; releaseKept(key, nowMs(), sizeRef.current); };
   }, [key]);
   const setRef = useRef(null);
   if (!setRef.current || setRef.current.key !== key) {

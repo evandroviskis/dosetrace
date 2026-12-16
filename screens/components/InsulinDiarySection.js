@@ -36,13 +36,13 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const s = useMemo(() => makeStyles(c), [c]);
   const [pick, setPick] = useState(null);     // the row whose Editar / Apagar choice is open
   const [confirm, setConfirm] = useState(null); // DTSheet config of the delete question
-  const [editing, setEditing] = useKeptState('insulinDiary:editing', null); // the row in the edit sheet; kept across a fold / unfold remount (lib/keptState)
+  const [editing, setEditing] = useKeptState('insulinDiary:editing', null, diary.ready ? (k) => restorableDiaryRow(k, diary.rows) : null); // the row in the edit sheet; kept across a fold / unfold remount (lib/keptState)
   // A row kept open across a fold is checked once the rows are loaded: gone or changed meanwhile, it is dropped (lib/keptRestore).
   const restoredEdit = useRef(editing != null);
   useEffect(() => {
     if (!restoredEdit.current || !diary.ready) return;
     restoredEdit.current = false;
-    setEditing(restorableDiaryRow(editing, diary.rows));
+    if (!restorableDiaryRow(editing, diary.rows)) setEditing(null); // only ever to drop it: a valid row is left as kept
   }, [diary.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const [toast, setToast] = useState(null);
   // DI-37: the first time the diary opens, ask the glucose unit (nothing preselected); "Ainda não vou registrar
@@ -152,7 +152,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
       <DTActionSheet config={pick} onClose={() => setPick(null)} />
       <DTSheet config={confirm} onClose={() => setConfirm(null)} />
       <GlucoseUnitQuestion visible={askUnit} onChosen={() => { setUnitClosed(true); diary.reload(); }} onSkip={() => { setUnitClosed(true); diary.reload(); }} onClose={() => setUnitClosed(true)} />
-      <InsulinEditSheet visible={!!editing} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
+      <InsulinEditSheet visible={!!editing && (!restoredEdit.current || diary.ready)} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
     </ScrollView>
   );
 }

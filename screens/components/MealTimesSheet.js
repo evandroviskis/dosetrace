@@ -196,7 +196,7 @@ export function MealTimesRow({ onChange, variant = 'card' }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   const [choice, setChoice] = useState(null);
-  const [open, setOpen] = useKeptState('meals:row:open', false); // kept across a fold / unfold remount (lib/keptState)
+  const [open, setOpen] = useKeptState(`meals:row:open:${variant}`, false); // one key per owner (Settings / the food card); kept across a fold / unfold remount (lib/keptState)
   const changed = useRef(onChange); // a parent's inline callback never re-runs the read
   changed.current = onChange;
   const tell = (n) => { if (changed.current) changed.current(n); };

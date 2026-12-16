@@ -98,7 +98,7 @@ test('the meals window: the open choice and the unsaved plan and times come back
 
 test('MealTimesSheet and its row use the kept open choice and the sheet draft', () => {
   const src = read('screens/components/MealTimesSheet.js');
-  assert.ok(/\[open, setOpen\] = useKeptState\('meals:row:open'/.test(src));
+  assert.ok(/\[open, setOpen\] = useKeptState\(`meals:row:open:\$\{variant\}`/.test(src));
   assert.ok(src.includes("useRemountDraft('meals:sheet')"));
   assert.ok(/useState\(k0 \? k0\.plan/.test(src), 'the plan starts from the kept draft');
   assert.ok(/restored\.current/.test(src), 'a restored sheet does not overwrite the draft with the saved choice');

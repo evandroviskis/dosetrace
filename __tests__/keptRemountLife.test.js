@@ -53,6 +53,7 @@ test('1b: the restored dose row is dropped when deleted or changed, kept when id
   assert.equal(restorableDoseSheet(kept, { ...kept, dose_amount: 6 }), null, 'dose changed');
   assert.equal(restorableDoseSheet(kept, { ...kept, logged_at: '2026-12-16T11:00:00.000Z' }), null, 'time changed');
   assert.equal(restorableDoseSheet(kept, { ...kept, dose_amount: '5' }), kept, 'same dose stored as text');
+  assert.equal(restorableDoseSheet(kept, { ...kept, logged_at: '2026-12-16T10:00:00Z' }), kept, 'same instant, written another way');
   const edit = { mode: 'dose', log: kept, name: 'X' };
   assert.equal(restorableDoseSheet(edit, { ...kept }), edit, 'the editor holds the row in .log');
   assert.equal(restorableDoseSheet(edit, null), null);
@@ -63,7 +64,8 @@ test('1c: the diary edit restores only a row that still exists unchanged', () =>
   assert.equal(restorableDiaryRow(row, []), null, 'row deleted');
   assert.equal(restorableDiaryRow(row, [{ ...row, doses: [{ id: 3, protocolId: 1, units: 9, unit: 'U' }] }]), null, 'dose edited');
   const same = { ...row };
-  assert.equal(restorableDiaryRow(row, [same]), same);
+  assert.equal(restorableDiaryRow(row, [same]), row, 'the kept row itself comes back (same identity: the sheet does not redraw)');
+  assert.equal(restorableDiaryRow(row, [{ ...row, doses: [{ id: 3, protocolId: 1, units: 8, unit: 'U', site: 'abdomen' }] }]), null, 'site edited');
 });
 
 // 2: several instances share a key.
@@ -101,8 +103,8 @@ test('2: a sheet draft too is dropped when its instance went away long ago', () 
 
 // 3
 test('3: a restored window is dropped when Today\'s queue is busy', () => {
-  assert.equal(restoreDecision({ busy: () => true }), 'discard');
-  assert.equal(restoreDecision({ busy: () => false }), 'restore');
+  assert.equal(restoreDecision({ showing: () => true, busy: () => false }), 'discard');
+  assert.equal(restoreDecision({ showing: () => false, busy: () => true }), 'restore', 'a queued site question is not a popup on screen');
   assert.equal(restoreDecision(null), 'restore', 'a screen of its own has no queue');
 });
 
@@ -139,4 +141,86 @@ test('account data never reaches the next account: sign-out clears the stamps wi
   holdKept('k'); writeKept('k', 'v'); releaseKept('k', 1, SIZE_A);
   clearAllDrafts();
   assert.equal(readKept('k', null, { now: 2, size: SIZE_A }), null);
+});
+
+// ---- Re-review 2026-12-16 ----
+const fs = require('node:fs');
+const path = require('node:path');
+const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+
+test('R1: the diary edit sheet never re-draws its draft: the kept row, not a new object, and no setEditing with a valid row', () => {
+  const sec = src('screens/components/InsulinDiarySection.js');
+  assert.ok(!/setEditing\(\s*restorableDiaryRow/.test(sec), 'setEditing is only called to discard');
+  assert.ok(/restorableDiaryRow\(editing, diary\.rows\)\)\s*setEditing\(null\)/.test(sec));
+  assert.ok(/!restoredEdit\.current \|\| diary\.ready/.test(sec), 'the sheet waits for the rows before it draws');
+  assert.ok(/useKeptState\('insulinDiary:editing', null, diary\.ready/.test(sec), 'validated before the first draw when the rows are ready');
+});
+
+test('R2: a window kept hours ago at another size, or with the clock set back, is not taken back', () => {
+  clearAllDrafts();
+  holdKept('r2k'); writeKept('r2k', 'v'); releaseKept('r2k', 1000, SIZE_A);
+  assert.equal(readKept('r2k', null, { now: 1000 + 3 * 3600 * 1000, size: SIZE_B }), null, '3 h later, other size');
+  clearAllDrafts();
+  holdKept('r2k'); writeKept('r2k', 'v'); releaseKept('r2k', 100000, SIZE_A);
+  assert.equal(readKept('r2k', null, { now: 50000, size: SIZE_B }), null, 'clock set back');
+  clearAllDrafts();
+  holdKept('r2k'); writeKept('r2k', 'v'); releaseKept('r2k', 1000, SIZE_A);
+  assert.equal(readKept('r2k', null, { now: 10000, size: SIZE_B }), 'v', '9 s, other size: still the fold');
+});
+
+test('R2: stamps and reads use the monotonic clock', () => {
+  for (const f of ['components/useKeptState.js', 'components/useRemountDraft.js', 'lib/sheetDraft.js', 'lib/keptState.js']) {
+    assert.ok(!/Date\.now\(\)/.test(src(f)), f + ' has no Date.now');
+    assert.ok(/nowMs/.test(src(f)), f + ' uses nowMs');
+  }
+  const { nowMs } = require('../lib/monoClock');
+  assert.ok(nowMs() <= nowMs() + 0 && typeof nowMs() === 'number');
+});
+
+test('R3: the busy queue does not discard the editor that is the queue; the decision is made before the first draw', () => {
+  assert.equal(restoreDecision({ showing: () => false, busy: () => true }), 'restore');
+  const log = src('screens/LogScreen.js');
+  assert.ok(!/useEffect\(\(\) => \{[^]{0,200}restoreDecision/.test(log), 'no discard in an effect');
+  assert.ok(/restoreDecision\(embedded && popupGate \? popupGate : null\)/.test(log), 'the decision is in the validate, from the props (the const gate is declared further down)');
+  const today = src('screens/TodayScreen.js');
+  assert.ok(/showing: \(\) => todayPopupBusy\(\)/.test(today));
+  const fn = today.slice(today.indexOf('function todayPopupBusy'), today.indexOf('function todayPopupBusy') + 500);
+  assert.ok(!fn.includes('logPopupOpenRef'), 'showing never reads the log popup flag');
+});
+
+test('R4: no key is held by two live owners at once', () => {
+  const row = src('screens/components/MealTimesSheet.js');
+  assert.ok(/useKeptState\(`meals:row:open:\$\{variant\}`/.test(row), 'one key per variant');
+  assert.ok(/variant = 'card'/.test(row));
+  const nut = src('screens/components/NutritionLogger.js');
+  assert.ok(!/MealTimesRow variant="settings"/.test(nut));
+  const keys = [];
+  const walk = (d) => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).forEach((e) => {
+    const rel = d + '/' + e.name;
+    if (e.isDirectory()) { if (!/node_modules|\.claude|android|ios|__tests__/.test(e.name)) walk(rel); return; }
+    if (!/\.js$/.test(e.name)) return;
+    const t = src(rel);
+    for (const m of t.matchAll(/useKeptState\((['`])([^'`$]+)\1/g)) keys.push(m[2]);
+  });
+  ['screens', 'components'].forEach(walk);
+  assert.equal(new Set(keys).size, keys.length, 'static keys are unique: ' + keys.join(','));
+});
+
+test('R5: the diary signature sees the injection site', () => {
+  const row = { key: 'd3', atMs: 100, glucose: null, unit: null, meal: null, note: null, doses: [{ id: 3, protocolId: 1, units: 8, unit: 'U', site: 'a' }] };
+  assert.equal(restorableDiaryRow(row, [{ ...row, doses: [{ ...row.doses[0], site: 'b' }] }]), null);
+});
+
+test('R6: a failing database wipe still empties the drafts, then throws', () => {
+  const { wipeNowWithFallback } = require('../lib/signedOut');
+  clearAllDrafts();
+  setDraft('protocolNote:1', { text: 'a', base: '' });
+  assert.throws(() => wipeNowWithFallback({ clearLocalDatabase: () => { throw new Error('db'); }, clearAllDrafts }), /db/);
+  assert.equal(getDraft('protocolNote:1'), undefined);
+});
+
+test('R7: getDoseLogForRestore also filters by the local data owner', () => {
+  const db = src('lib/database.js');
+  const fn = db.slice(db.indexOf('export function getDoseLogForRestore'), db.indexOf('export function getDoseLogForRestore') + 900);
+  assert.ok(/getLocalDataUserId\(\)/.test(fn) && /user_id = \?/.test(fn));
 });
