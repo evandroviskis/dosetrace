@@ -308,3 +308,19 @@ test('forced theme -> System: System draws with its own layout ids (aliases), so
   // the system palette is never baked at run time: a phone flip with the widget on screen must still repaint by itself
   assert.match(p, /fun text\(rv: RemoteViews, role: String, vararg ids: Int\) \{ if \(forced != 0\)/);
 });
+
+test('small (2x2) layouts and the message layout shrink their texts to a legible minimum, never cut them with an ellipsis (narrow phones, ~130 dp)', () => {
+  for (const n of ['dt_w_msg', 'dt_w_next_s', 'dt_w_today_s', 'dt_w_vial_s', 'dt_w_level_s', 'dt_w_short_s']) {
+    const xml = read(`${RES}/layout/${n}.xml`);
+    const tags = xml.match(/<TextView [^>]*>/g);
+    assert.ok(tags.length > 0, n);
+    for (const t of tags) {
+      assert.doesNotMatch(t, /ellipsize/, `${n}: ${t.slice(0, 60)} cuts with an ellipsis`);
+      assert.match(t, /android:autoSizeTextType="uniform"/, `${n}: ${t.slice(0, 60)}`);
+      const max = parseFloat(t.match(/autoSizeMaxTextSize="([\d.]+)sp"/)[1]);
+      const min = parseFloat(t.match(/autoSizeMinTextSize="([\d.]+)sp"/)[1]);
+      assert.equal(max, parseFloat(t.match(/android:textSize="([\d.]+)sp"/)[1]), `${n}: max = the approved size`);
+      assert.ok(min >= 9 || min === max, `${n}: min ${min}sp is not legible`);
+    }
+  }
+});
