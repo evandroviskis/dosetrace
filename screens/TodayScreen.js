@@ -262,6 +262,8 @@ export default function TodayScreen() {
     setInsulinSheet({ preselect: f.protocolId != null ? f.protocolId : null });
     navigation.setParams({ insulinSheet: undefined });
   }, [route.params?.insulinSheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Declared before the effect below: its dependency list reads it at every render.
+  const [glucoseUnitReady, setGlucoseUnitReady] = useState(false);
   // Widget (WG-21): the glucose shortcut opens the same glucose sheet as the diary button.
   useEffect(() => {
     // Cold start: wait for the diary unit to be read, or a person who already chose it would be asked again.
@@ -333,7 +335,6 @@ export default function TodayScreen() {
   const [insulins, setInsulins] = useState([]);
   const [glucoseUnit, setGlucoseUnit] = useState(null); // DI-37: null until the person chooses it
   // True once the unit was read from storage: a null before that is "not loaded yet", not "never chosen" (WG-21 cold start).
-  const [glucoseUnitReady, setGlucoseUnitReady] = useState(false);
   const [vials, setVials] = useState({}); // keyed by protocol_id
   const [takenCounts, setTakenCounts] = useState({}); // { protocol_id: count } — outcome 'Taken' only
   const [skippedCounts, setSkippedCounts] = useState({}); // { protocol_id: count } — outcome 'Skipped' only

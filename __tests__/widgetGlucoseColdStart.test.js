@@ -29,3 +29,28 @@ test('WG-21: a glucose request made while another Today question is open is kept
   const j = src.indexOf('async function openNextQuestion()');
   assert.match(src.slice(j, j + 1500), /if \(pendingGlucoseRef\.current\) \{ pendingGlucoseRef\.current = false; setGlucoseOpen\(true\); return; \}/);
 });
+
+// Found on dt1 (2026-12-16): app closed, "Registrar glicemia" opened Today without the sheet. The unit read waited for
+// the retry of an unsent account write (supabase updateUser), which does not answer on a cold start, so the shortcut
+// waited for a unit that never came. The read answers from storage and the session; the retry runs on the side.
+test('WG-21: reading the glucose unit never waits for the account write retry', async () => {
+  const { createGlucoseUnitStore, LOCAL_KEY } = require('../lib/glucoseUnit');
+  const mem = { [LOCAL_KEY]: JSON.stringify({ userId: 'u1', unit: 'mg/dL', sent: false }) };
+  const storage = { getItem: async (k) => mem[k] ?? null, setItem: async (k, v) => { mem[k] = v; } };
+  const store = createGlucoseUnitStore({ storage, writeMeta: () => new Promise(() => {}) }); // never answers
+  const r = await Promise.race([
+    store.readNow({ userId: 'u1', meta: {} }),
+    new Promise((res) => setTimeout(() => res('hung'), 500)),
+  ]);
+  assert.deepEqual(r, { unit: 'mg/dL', skipped: false });
+});
+
+// The real cause (dt1, 2026-12-16): glucoseUnitReady was declared BELOW the effect that lists it in its dependencies.
+// The compiled bundle (const -> var) read it as undefined at every render, so the dependency never changed and the
+// shortcut's effect did not run again when the unit was read: the sheet only opened if the link arrived after the read.
+test('WG-21: glucoseUnitReady is declared before the effect that depends on it', () => {
+  const decl = src.indexOf('const [glucoseUnitReady, setGlucoseUnitReady] = useState(false)');
+  const eff = src.indexOf('if (!route.params?.glucoseSheet');
+  assert.ok(decl > 0 && eff > 0);
+  assert.ok(decl < eff, 'declared above the effect');
+});
