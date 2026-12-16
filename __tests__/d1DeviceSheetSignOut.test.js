@@ -111,6 +111,8 @@ function makeWorld(opts = {}) {
     switchGuard: { current: { run: (f) => Promise.resolve().then(f) } },
     confirmNotice: { current: createConfirmNotice() },
     reloadDevice: () => {},
+    readDeviceState: async () => state.device,
+    releaseAfterReload: ({ setHeld }) => setHeld(false),
     setTimeout: (fn) => { timers.push(fn); return timers.length; },
     // The sign-out: auth-js fires SIGNED_OUT; the intended wipe forgets the device state (A-119 clearOnSignOut).
     signOutIntended: async ({ force = false } = {}) => {

@@ -42,7 +42,7 @@ import { requestForcedInvite } from './lib/updateRuntime';
 import { markCurveNoticeSince } from './lib/curveNoticeRuntime';
 import { runSignOut } from './lib/settingsSignOut';
 import { signInDeviceStep, startupDeviceStep } from './lib/signInDevice';
-import { rootSheetConfig, rootSheetPendingNow, useHereNoticeHold, takeoverHoldWanted, NOTICE_HOLD_CAP_MS, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
+import { releaseAfterReload, rootSheetConfig, rootSheetPendingNow, useHereNoticeHold, takeoverHoldWanted, NOTICE_HOLD_CAP_MS, deviceSheetClose, createConfirmNotice, forcedSignOutCeiling, FORCED_SIGNOUT_CEILING_MS } from './lib/rootSheet';
 import { singleRun } from './lib/singleRun';
 import { introOfferOpen } from './lib/offerEligibility';
 import { createBusyGuard } from './lib/busyGuard';
@@ -744,7 +744,7 @@ function AppMain() {
   if (!switchGuard.current) switchGuard.current = createBusyGuard();
   const reloadDevice = useCallback(() => { readDeviceState().then(setDevice).catch(() => {}); }, []);
   // D-1: a device sheet's action ended — the root sheet slot is free again (lib/rootSheet).
-  const releaseDeviceSlot = () => { setDeviceHeld(false); reloadDevice(); };
+  const releaseDeviceSlot = () => { releaseAfterReload({ read: readDeviceState, setDevice, setHeld: setDeviceHeld }); };
   // Gate B (0897a895): "Sign out anyway" holds that slot while it runs; one that never ends frees it after
   // FORCED_SIGNOUT_CEILING_MS and says "Couldn't sign out"; a late success takes that back (lib/rootSheet).
   const forcedSignOut = (run) => {
@@ -1569,11 +1569,11 @@ function AppMain() {
               onVerdictContinue={() => {
                 // Screen 2 / account deleted: wipe and sign out like an intentional sign-out; on a
                 // failure the screen comes back (the verdict stays until it worked).
-                continueAfterVerdict().then((r) => { if (r && r.failed) setLinkFailed('signout_failed'); }).catch(() => {}).finally(() => { setDeviceHeld(false); reloadDevice(); });
+                continueAfterVerdict().then((r) => { if (r && r.failed) setLinkFailed('signout_failed'); }).catch(() => {}).finally(() => releaseDeviceSlot());
               }}
               onVerdictRetry={() => {
                 // The count could not be read: try again (no wipe until it is read; Gate B round 2).
-                deviceFlow().refreshVerdict().catch(() => {}).finally(() => { setDeviceHeld(false); reloadDevice(); });
+                deviceFlow().refreshVerdict().catch(() => {}).finally(() => releaseDeviceSlot());
               }}
               onUseHere={() => {
                 const uid = session && session.user && session.user.id;
@@ -1593,7 +1593,7 @@ function AppMain() {
                     }
                   })
                   .catch(() => { setNoticeHold(false); })
-                  .finally(() => { setDeviceHeld(false); reloadDevice(); });
+                  .finally(() => releaseDeviceSlot());
               }}
               onAskSignOut={() => {
                 // Screen 4 "Sign out of this phone" (Gate B H1): the deliberate sign-out with its count —
@@ -1606,9 +1606,9 @@ function AppMain() {
                   onBlocked: (r, anyway) => setSwitchSignOut({ r, onAnyway: () => { forcedSignOut(anyway); }, onStay: releaseDeviceSlot }),
                 })
                   .catch(() => setLinkFailed('signout_failed'))
-                  .finally(() => { setDeviceHeld(false); reloadDevice(); });
+                  .finally(() => releaseDeviceSlot());
               }}
-              onNoticeSeen={() => { deviceFlow().dismissNotice().catch(() => {}).finally(() => { setDeviceHeld(false); reloadDevice(); }); }}
+              onNoticeSeen={() => { deviceFlow().dismissNotice().catch(() => {}).finally(() => releaseDeviceSlot()); }}
               justConfirmed={justConfirmed}
               onConfirmedShown={() => setJustConfirmed(false)}
               seenOnboarding={seenOnboarding}

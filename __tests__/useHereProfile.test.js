@@ -63,6 +63,7 @@ function deps(B, st, held) {
     syncAllNotifications: async () => {},
     registerPushToken: async () => {},
     reloadDevice: () => {},
+    releaseDeviceSlot: () => held.push(false),
     applyPendingProfile: st.apply,
     supabase: st.supabase,
   };
