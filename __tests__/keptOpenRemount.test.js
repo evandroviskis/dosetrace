@@ -104,3 +104,26 @@ test('MealTimesSheet and its row use the kept open choice and the sheet draft', 
   assert.ok(/restored\.current/.test(src), 'a restored sheet does not overwrite the draft with the saved choice');
   assert.ok(/\[mealsOpen, setMealsOpen\] = useKeptState/.test(read('screens/components/CalculatorSection.js')));
 });
+
+// The Curve "Other date" and the calculator date dialogs (2026-12-16, fold7: the Android date dialog closed and the
+// chosen date was forgotten when the layout changed).
+test('the Curve date choice and its dialog survive a remount; picking the same day again clears it', () => {
+  clearAllDrafts();
+  assert.equal(readKept('curve:readoutDate', null), null);
+  writeKept('curve:readoutDate', nextKept(readKept('curve:readoutDate', null), (prev) => (prev === '2026-12-10' ? null : '2026-12-10')));
+  writeKept('curve:readoutPicker', true);
+  assert.equal(readKept('curve:readoutDate', null), '2026-12-10');
+  assert.equal(readKept('curve:readoutPicker', false), true);
+  writeKept('curve:readoutDate', nextKept(readKept('curve:readoutDate', null), (prev) => (prev === '2026-12-10' ? null : '2026-12-10')));
+  assert.equal(readKept('curve:readoutDate', null), null);
+  clearAllDrafts();
+});
+
+test('Curve and calculator date dialogs use the kept open choice', () => {
+  const curve = read('screens/SerumCurveScreen.js');
+  assert.ok(/\[readoutDate, setReadoutDate\] = useKeptState\('curve:readoutDate'/.test(curve));
+  assert.ok(/\[showReadoutPicker, setShowReadoutPicker\] = useKeptState\(/.test(curve));
+  const calc = read('screens/components/CalculatorSection.js');
+  assert.ok(/\[showTgtDatePicker, setShowTgtDatePicker\] = useKeptState\(/.test(calc));
+  assert.ok(/\[showBfDatePicker, setShowBfDatePicker\] = useKeptState\(/.test(calc));
+});

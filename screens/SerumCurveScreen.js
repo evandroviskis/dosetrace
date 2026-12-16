@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import useKeptState from '../components/useKeptState';
 import {
   View,
   Text,
@@ -347,8 +348,8 @@ export default function SerumCurveScreen({ embedded = false }) {
   const [showCombined, setShowCombined] = useState(true);
   const [futureDays, setFutureDays] = useState(7);   // projection horizon
   // Readout: estimate levels on a chosen date, e.g. a blood-draw date.
-  const [readoutDate, setReadoutDate] = useState(null); // ISO 'YYYY-MM-DD'; null = today
-  const [showReadoutPicker, setShowReadoutPicker] = useState(false);
+  const [readoutDate, setReadoutDate] = useKeptState('curve:readoutDate', null); // ISO 'YYYY-MM-DD'; null = today; kept across a fold / unfold remount (lib/keptState)
+  const [showReadoutPicker, setShowReadoutPicker] = useKeptState('curve:readoutPicker', false); // the date dialog stays open across a remount
   const [labDates, setLabDates] = useState([]);         // distinct blood-exam dates
   const [doseLogs, setDoseLogs] = useState([]);         // DV-072 C: Dose log rows, for the hollow ticks only
   // AD-96 B copy, option B (founder 2026-10-26): the one-time notice card, until "Got it".
