@@ -404,6 +404,7 @@ function CopperSection({ p, logs, ended, name, onSave, t, s }) {
   const rows = v.rows.map((r) => (r.tap ? { label: r.label, value: r.value, muted: r.muted, onPress: open(r.tap) } : r));
   const save = (fields) => { setSheet(null); if (onSave) onSave(p.id, fields); };
   return (
+    <>
     <CollapsibleSection style={s.blkNext} title={v.title} summary={v.summary}>
       <RowsBlock s={s} rows={rows} style={s.blkD} />
       {v.ask ? (
@@ -423,9 +424,11 @@ function CopperSection({ p, logs, ended, name, onSave, t, s }) {
           <WholeWordText style={s.copperWhyText}>{v.closing}</WholeWordText>
         </View>
       )}
-      <CopperFormSheet visible={sheet === 'form'} current={p.copper_form || null} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
-      <GhkAmountSheet visible={sheet === 'ghk'} name={name} totalMg={model.totalMg} current={model.vialGhkMg} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
     </CollapsibleSection>
+    {/* Outside the closed section: a window kept open across a fold / unfold shows even while the section is collapsed. */}
+    <CopperFormSheet visible={sheet === 'form'} current={p.copper_form || null} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
+    <GhkAmountSheet visible={sheet === 'ghk'} name={name} totalMg={model.totalMg} current={model.vialGhkMg} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
+    </>
   );
 }
 

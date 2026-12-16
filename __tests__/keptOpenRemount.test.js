@@ -64,3 +64,14 @@ test('the Dose log gives a restored sheet back its protocol and its place in Tod
   const src = read('screens/LogScreen.js');
   assert.ok(/restoreKeptSheet|restoredRef/.test(src), 'a mount that finds the sheet open restores its protocol and holds the popup gate');
 });
+
+test('the Copper windows are drawn outside the collapsed section, so a kept one shows even while the section is closed', () => {
+  const src = read('screens/ProtocolsScreen.js');
+  const i = src.indexOf('function CopperSection');
+  const end = src.indexOf('\n}\n', i);
+  const body = src.slice(i, end);
+  const closeAt = body.indexOf('</CollapsibleSection>');
+  assert.ok(closeAt > 0, 'the section exists');
+  assert.ok(body.indexOf('<CopperFormSheet') > closeAt, 'form window after the section closes');
+  assert.ok(body.indexOf('<GhkAmountSheet') > closeAt, 'GHK window after the section closes');
+});
