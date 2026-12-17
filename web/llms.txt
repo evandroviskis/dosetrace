@@ -11,6 +11,8 @@ DoseTrace is for a person's own records. It is not for a healthcare professional
 - Vial tracking, with an alert when about 7 days of use are left
 - Lab results stored by marker, with a chart over time and no interpretation
 - Weigh-ins and a food log
+- Measurements diary: insulin, blood glucose, blood pressure and other measures you name
+- Home-screen widget
 - An estimated accumulation curve from logged doses
 - A 30-day adherence report
 - Six languages: English, Spanish, Portuguese, French, German, and Italian
