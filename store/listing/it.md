@@ -1,11 +1,11 @@
 ---
 apple_name: "DoseTrace: diario di salute"
-apple_subtitle: "Registro iniezioni e dosi"
-apple_keywords: "peptide,TRT,GLP-1,flacone,ricostituzione,siringa,unità,UI,mg,ml,analisi,sangue,laboratorio,vaccino"
+apple_subtitle: "Registro dosi e glicemia"
+apple_keywords: "diario,insulina,peptide,TRT,GLP-1,flacone,penna,siringa,unità,UI,ricostituzione,widget,analisi"
 apple_promo: "Un diario delle dosi, non un manuale. Inserisci dose e flacone: vedi le unità sulla siringa, registra ogni iniezione, conserva i tuoi esami. Non consiglia mai una dose."
 apple_terms: "DoseTrace Premium è disponibile come abbonamento a rinnovo automatico (mensile o annuale) o come acquisto unico a vita. Il pagamento viene addebitato sul tuo ID Apple alla conferma dell'acquisto. L'abbonamento si rinnova automaticamente, a meno che il rinnovo automatico non venga disattivato almeno 24 ore prima della fine del periodo in corso. Puoi gestirlo o annullarlo quando vuoi nelle impostazioni del tuo ID Apple.\n\nTermini di utilizzo (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 play_title: "DoseTrace: diario di salute"
-play_short: "Registro di iniezioni e dosi, unità sulla siringa, esami. Non consiglia dosi."
+play_short: "Registra dosi, insulina e glicemia. Unità sulla siringa e widget."
 ---
 Registro di iniezioni e dosi per tutto ciò che prendi: farmaci, iniettabili, vitamine e integratori.
 

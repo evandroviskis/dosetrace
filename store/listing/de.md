@@ -1,11 +1,11 @@
 ---
 apple_name: "DoseTrace: Gesundheitstagebuch"
-apple_subtitle: "Injektionen & Dosen im Blick"
-apple_keywords: "Peptid,TRT,GLP-1,Fläschchen,Vial,Rekonstitution,Spritze,Einheiten,IE,mg,ml,Blutwerte,Labor,Impfung"
+apple_subtitle: "Dosen- & Blutzucker-Tagebuch"
+apple_keywords: "Insulin,Peptid,TRT,GLP-1,Fläschchen,Vial,Pen,Spritze,Einheiten,IE,Rekonstitution,Widget,Laborwerte"
 apple_promo: "Ein Dosis-Tagebuch, kein Handbuch. Dosis und Fläschchen eingeben: Einheiten auf der Spritze sehen, jede Injektion festhalten, Laborwerte behalten. Empfiehlt keine Dosis."
 apple_terms: "DoseTrace Premium gibt es als automatisch verlängertes Abo (monatlich oder jährlich) oder als einmaligen Kauf auf Lebenszeit. Die Zahlung wird bei Bestätigung des Kaufs über deine Apple-ID abgerechnet. Das Abo verlängert sich automatisch, wenn die automatische Verlängerung nicht mindestens 24 Stunden vor Ende des aktuellen Zeitraums deaktiviert wird. Du kannst es jederzeit in den Einstellungen deiner Apple-ID verwalten oder kündigen.\n\nNutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 play_title: "DoseTrace: Gesundheitstagebuch"
-play_short: "Injektionen & Dosen im Blick, Einheiten auf der Spritze. Empfiehlt keine Dosis."
+play_short: "Dosen, Insulin & Blutzucker erfassen. Einheiten auf der Spritze, Widget."
 ---
 Injektions- und Dosis-Tagebuch für alles, was du nimmst: Medikamente, Injektionen, Vitamine und Nahrungsergänzung.
 

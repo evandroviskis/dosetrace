@@ -1,11 +1,11 @@
 ---
 apple_name: "DoseTrace: Health Journal"
-apple_subtitle: "Injection tracker & dose log"
-apple_keywords: "peptide,TRT,GLP-1,vial,reconstitution,syringe,units,mg,ml,math,bloodwork,lab,results,vaccine,shot"
+apple_subtitle: "Dose, insulin & glucose log"
+apple_keywords: "diary,peptide,TRT,GLP-1,vial,pen,syringe,units,reconstitution,widget,bloodwork,lab,vaccine,shot,mg"
 apple_promo: "A dose journal, not a manual. Enter your dose and your vial: see the units on the syringe, log every shot, get vial alerts, keep your labs. Never recommends a dose."
 apple_terms: "DoseTrace Premium is available as an auto-renewing subscription (monthly or yearly) or as a one-time lifetime purchase. Payment is charged to your Apple ID at confirmation of purchase. A subscription renews automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Manage or cancel it anytime in your Apple ID account settings.\n\nTerms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 play_title: "DoseTrace: Health Journal"
-play_short: "Injection tracker & dose log, syringe units, labs. Never recommends a dose."
+play_short: "Log doses, insulin & glucose. Syringe units and a home-screen widget."
 ---
 Injection tracker and dose log for whatever you take: medications, injectables, vitamins and supplements.
 
