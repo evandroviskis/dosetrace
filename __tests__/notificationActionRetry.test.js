@@ -66,6 +66,8 @@ function loadModule(over = {}, shared = {}) {
     require: (m) => {
       if (m === 'expo-notifications') return N;
       if (m === 'expo-task-manager') return { isTaskDefined: () => false, defineTask: (_n, fn) => { taskFn = fn; } };
+      if (m === './widgetRuntime' && shared.widget) return shared.widget();
+      if (m === './widgetRuntime') return { refreshWidgetNow: async () => { log.push(['widgetRefresh', background]); } };
       if (m === '../i18n/translations') return { translations: { en: { notif_taken_nothing_title: 'Nothing new logged', notif_taken_nothing_body: 'x' } } };
       throw new Error('unexpected require ' + m);
     },
@@ -306,4 +308,32 @@ test('Gate B 7: the notification module resets background mode when the app beco
   const m = loadModule();
   m.appChange('active');
   assert.ok(m.log.some((e) => e[0] === 'bgReset'));
+});
+
+test('review 1.3.3: a dose taken from a notification with the app closed refreshes the Android widget in the task itself, after the write', async () => {
+  const m = loadModule();
+  await m.task()({ data: response() });
+  const names = m.log.map((e) => e[0]);
+  assert.ok(names.includes('widgetRefresh'), 'the widget is refreshed directly (no listener exists without the app)');
+  assert.ok(names.indexOf('widgetRefresh') > names.indexOf('write'), 'after the dose is written');
+  assert.equal(m.log.filter((e) => e[0] === 'widgetRefresh').length, 1);
+});
+
+test('review 1.3.3: a widget refresh that throws or is missing never fails the notification action', async () => {
+  const m = loadModule({}, { widget: () => ({ refreshWidgetNow: async () => { throw new Error('native down'); } }) });
+  await m.task()({ data: response() });
+  assert.equal(handled(m).length, 1, 'the tap is still claimed');
+  assert.ok(m.log.some((e) => e[0] === 'dismiss'), 'and the banner cleared');
+  const gone = loadModule({}, { widget: () => { throw new Error('no module'); } });
+  await gone.task()({ data: response() });
+  assert.equal(handled(gone).length, 1);
+});
+
+test('review 1.3.3: a tap with nothing logged does not touch the widget; iPhone never refreshes it from here', async () => {
+  const none = loadModule({ recordDoseTaken: () => null });
+  await none.task()({ data: response() });
+  assert.ok(!none.log.some((e) => e[0] === 'widgetRefresh'));
+  const ios = loadModule({ Platform: { OS: 'ios' } });
+  await ios.handleNotificationResponse(response());
+  assert.ok(!ios.log.some((e) => e[0] === 'widgetRefresh'));
 });
