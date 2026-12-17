@@ -186,7 +186,7 @@ test('the gallery picker has a preview of the real layout (API 31+) and a pictur
   const lay = read(`${RES}/layout/dt_w_preview.xml`);
   assert.doesNotMatch(lay, /android:text="[^@0-9]/);
   assert.match(lay, /android:text="@string\/dt_widget_preview_title"/);
-  assert.ok(fs.existsSync(path.join(root, RES, 'drawable/dt_preview.xml')));
+  assert.ok(fs.existsSync(path.join(root, RES, 'drawable-nodpi/dt_preview.png')));
   const { translations } = require('./helpers/translations').load();
   for (const l of LANGS) assert.ok(translations[l].widget_title_next && translations[l].widget_on_syringe, l);
 });
@@ -366,4 +366,19 @@ test('an "open" decided by the drain opens the app at the tap link, once: the it
   assert.match(rec, /put\("url"/); // the tap carries the link the app opens on 'open'
   assert.match(read(`${KTD}/WidgetRenderer.kt`), /putExtra\("url"/);
   assert.doesNotMatch(rec, /startActivity/); // still never from the receiver
+});
+
+// Found on the API 28 and API 30 emulators 2026-12-17: the picker showed an empty circle for the widget. Android 11 and
+// older ignore previewLayout and draw previewImage; a layer-list with a white vector syringe is not drawn by their
+// launcher. The picture must be a real raster file (PNG), light and dark, with the right PNG signature.
+test('previewImage is a raster PNG that exists in drawable-nodpi and drawable-night-nodpi (picker on Android 11 and older)', () => {
+  const info = read(`${RES}/xml/dt_widget_info.xml`);
+  assert.match(info, /android:previewImage="@drawable\/dt_preview"/);
+  assert.ok(!fs.existsSync(path.join(root, RES, 'drawable/dt_preview.xml')), 'no XML drawable named dt_preview');
+  for (const d of ['drawable-nodpi', 'drawable-night-nodpi']) {
+    const buf = fs.readFileSync(path.join(root, RES, d, 'dt_preview.png'));
+    assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', d);
+    assert.ok(buf.length > 2000, `${d} is a real picture`);
+    assert.equal(buf.readUInt32BE(16), buf.readUInt32BE(20), `${d} is square`);
+  }
 });
