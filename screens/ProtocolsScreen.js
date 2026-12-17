@@ -49,6 +49,7 @@ import { afterProtocolChange, cancelDoseReminder, dismissDeliveredDoseReminders 
 import { formatTime, pickerButtons, pickerIs24Hour } from '../lib/timeFormat';
 import { formatDate, decimalText, inputNumber, MONTHS_SHORT, unitText } from '../lib/localeFormat';
 import { protocolDisplayName } from '../lib/protocolName';
+import { offersUseInDiary, useInDiaryFields } from '../lib/measurements';
 import { readPieces, readScale, READ } from '../lib/readPieces';
 import useKeyboardLift from '../components/useKeyboardLift';
 import useSheetKeyboard from '../components/useSheetKeyboard';
@@ -883,7 +884,7 @@ export function noteDraftKey(id) {
 // protocol with no mixed vial) leaves out the syringe and the vial block (FR-3, lib/supplyNotice.js).
 // A-121 (option A, docs/design/a121-telas/4-*): onEndDate(p) — the "Termina em" row under Schedule & reminders on
 // every ACTIVE protocol (the planned end in the app language's format, or "Sem data"); null = no row.
-export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, onRefill, onRefillVial, onEditVial, onZoom, draft, onDraft, t, withoutVial = false, notice = null, onNoteFocus = null, onEndDate = null, onEndProtocol = null, onBlockY = null, onRestart = null, copperLogs = null, onCopperSave = null, onInsulinSwitch = null }) {
+export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, onRefill, onRefillVial, onEditVial, onZoom, draft, onDraft, t, withoutVial = false, notice = null, onNoteFocus = null, onEndDate = null, onEndProtocol = null, onBlockY = null, onRestart = null, copperLogs = null, onCopperSave = null, onInsulinSwitch = null, onUseInDiary = null }) {
   const { colors: c } = useTheme();
   const { language, timeFormat } = useLanguage();
   const s = useMemo(() => makeStyles(c), [c]);
@@ -1015,6 +1016,17 @@ export function ProtocolDetail({ p, vial, openEdit, deleteProtocol, onSaveNote, 
             <WholeWordText style={s.insSwitchSub}>{t('ins_switch_sub')}</WholeWordText>
           </View>
           <GradSwitch value={isInsulinProtocol(p)} onValueChange={(v) => onInsulinSwitch(p, v)} accessibilityLabel={t('ins_switch_label')} />
+        </View>
+      ) : null}
+      {/* DM-16 (picture 2 of docs/design/diario-medicoes.html): a common protocol named like an insulin offers the diary; the
+          button asks first (onUseInDiary), the protocol stays as it is until the person confirms. */}
+      {onUseInDiary && !ended && offersUseInDiary(p) ? (
+        <View style={[s.blkD, s.useDiary]}>
+          <WholeWordText style={s.insSwitchLabel}>{t('meas_use_title')}</WholeWordText>
+          <WholeWordText style={s.insSwitchSub}>{t('meas_use_body')}</WholeWordText>
+          <TouchableOpacity style={s.btnPrimary} onPress={() => onUseInDiary(p)} accessibilityRole="button">
+            <WholeWordText style={s.btnPrimaryText}>{t('meas_use_btn')}</WholeWordText>
+          </TouchableOpacity>
         </View>
       ) : null}
       <RowsBlock s={s} title={t('protocols_step_schedule')} rows={scheduleRows} style={vialShown ? [s.blkD, s.blkNext] : s.blkD} />
@@ -2658,6 +2670,18 @@ export default function ProtocolsScreen() {
     requestSync();
     fetchProtocols();
   }
+  // DM-17, DM-18: "Usar no diário" on a common protocol named like an insulin. The confirmation says what changes; only the
+  // mode is written (is_insulin + kind): the doses already logged, the reminders and the notes stay as they are.
+  function useInDiary(p) {
+    setScreenSheet({
+      title: t('meas_use_confirm_title'),
+      body: t('meas_use_confirm_body').replace('{name}', protocolDisplayName(p, t)),
+      buttons: [
+        { label: t('meas_use_btn'), kind: 'primary', onPress: () => writeInsulinMode(p, useInDiaryFields(p)) },
+        { label: t('cancel'), kind: 'secondary' },
+      ],
+    });
+  }
   async function switchInsulin(p, on) {
     if (!on) {
       // Off frees the row as a normal protocol: the free-plan gate of a new protocol applies. Declined, the
@@ -3291,6 +3315,7 @@ export default function ProtocolsScreen() {
       onNoteFocus={detailLift.liftField}
       copperLogs={getProtocolTakenLogs(p.id)} onCopperSave={saveCopper}
       onInsulinSwitch={switchInsulin}
+      onUseInDiary={useInDiary}
       t={t}
     />
   );
@@ -4918,6 +4943,7 @@ const protocolsGraduated = (c) => ({
   insPgEnd: { flex: 1, fontSize: 16, fontWeight: '600', color: c.risk },
   insGroupAdd: { fontSize: 15, fontWeight: '600', color: c.ink },
   insQ: { gap: 8, marginTop: 6, paddingHorizontal: 4 },
+  useDiary: { gap: 8 },
   insSwitchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   insSwitchText: { flex: 1, gap: 2 },
   insSwitchLabel: { fontSize: 16, fontWeight: '600', color: c.ink },

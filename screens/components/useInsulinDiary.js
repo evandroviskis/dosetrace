@@ -7,12 +7,13 @@ import { getCachedUser } from '../../lib/supabase';
 import { getHistoryProtocols, getProtocolById, readInsulinDiary } from '../../lib/database';
 import { addSyncListener } from '../../lib/sync';
 import { diaryRows, glucoseUnitOf } from '../../lib/insulinDiary';
+import { remedyNameOf } from '../../lib/measurements';
 import { readGlucoseUnit } from '../../lib/glucoseUnitRuntime';
 import { isInsulinProtocol } from '../../lib/insulinFlag';
 import { protocolDisplayName } from '../../lib/protocolName';
 import { useLanguage } from '../../i18n/LanguageContext';
 
-const EMPTY = { ready: false, protocols: [], rows: [], glucoseUnit: 'mg/dL', unit: null, skipped: false, unitReady: false };
+const EMPTY = { ready: false, protocols: [], remedies: [], hasInsulin: false, rows: [], glucoseUnit: 'mg/dL', unit: null, skipped: false, unitReady: false };
 
 export default function useInsulinDiary() {
   const { t } = useLanguage();
@@ -26,7 +27,9 @@ export default function useInsulinDiary() {
     try {
       const user = await getCachedUser();
       if (!user || !user.id) { if (alive.current) setState({ ...EMPTY, ready: true }); return; }
-      const protocols = (getHistoryProtocols(user.id) || []).filter(isInsulinProtocol);
+      const history = getHistoryProtocols(user.id) || [];
+      const protocols = history.filter(isInsulinProtocol);
+      const display = (p) => protocolDisplayName(p, tRef.current);
       const { doses, entries } = readInsulinDiary(user.id);
       const names = new Map(protocols.map((p) => [p.id, protocolDisplayName(p, tRef.current)]));
       const nameOf = (id) => {
@@ -36,10 +39,10 @@ export default function useInsulinDiary() {
         names.set(id, name);
         return name;
       };
-      const rows = diaryRows({ doses, entries, nameOf });
+      const rows = diaryRows({ doses, entries, nameOf, remedyOf: (ref) => remedyNameOf(ref, history.filter((p) => p.active !== 0 && p.active !== false), display) });
       // DI-37: the unit is the person's choice (null until made); glucoseUnit is only the fallback for a list's own rows.
       const gu = await readGlucoseUnit();
-      if (alive.current) setState({ ready: true, protocols, rows, glucoseUnit: glucoseUnitOf(gu.unit), unit: gu.unit, skipped: gu.skipped, unitReady: true });
+      if (alive.current) setState({ ready: true, protocols, remedies: history, hasInsulin: protocols.length > 0, rows, glucoseUnit: glucoseUnitOf(gu.unit), unit: gu.unit, skipped: gu.skipped, unitReady: true });
     } catch {
       if (alive.current) setState((s) => ({ ...s, ready: true })); // keeps what it shows; read again on the next change
     }

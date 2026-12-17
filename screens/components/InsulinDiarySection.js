@@ -1,6 +1,7 @@
-// The insulin and glucose diary list (docs/specs/diario-insulina.md DI-25, DI-26; approved picture screen 10 of
-// docs/design/diario-insulina.html): days newest first; each row is the time (mono), the insulins and units (or
-// "Sem insulina"), meal and note under it, and the glucose with its unit on the right. Every number has the same ink
+// The Diário de medições list (docs/specs/diario-insulina.md DI-25, DI-26; docs/specs/diario-medicoes.md DM-2, DM-11, DM-13;
+// pictures 1e and 1f of docs/design/diario-medicoes.html): days newest first; each row is the time (mono), the insulins and
+// units or the kind of the measurement (Glicemia, Pressão arterial, the typed name), remedy / pulse / meal / note under it,
+// and the number with its unit on the right. Every number has the same ink
 // and weight: no colour, no mark, no summary. The fixed notice is always at the foot. A tap on a row opens
 // "Editar / Apagar"; Apagar first asks in a DoseTrace sheet that lists what goes. Theme tokens only; no emoji, and
 // no analytics event anywhere in this diary (health privacy).
@@ -16,15 +17,19 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime } from '../../lib/timeFormat';
 import { listDays, insulinLineOf, subLineOf, glucoseOf, deleteLines } from '../../lib/insulinDiaryView';
 import { rowDeletePlan } from '../../lib/insulinDiary';
-import { deleteInsulinDiaryRow, editInsulinDiaryRow } from '../../lib/database';
+import { deleteInsulinDiaryRow, editInsulinDiaryRow, recordMeasurement, editMeasurement } from '../../lib/database';
 import { getCachedUser } from '../../lib/supabase';
 import { errorSheet } from '../../lib/errorSheet';
 import { requestSync, notifyDataChanged } from '../../lib/sync';
 import { DTSheet, DTActionSheet } from './ProtocolParts';
 import { InsulinEditSheet } from './InsulinSheets';
+import MeasurementSheet from './MeasurementSheet';
+import { footerKey, rowKind } from '../../lib/measurements';
 import { describeStored } from '../../lib/injectionSites';
 import { askAtDiary } from '../../lib/glucoseUnit';
 import { GlucoseUnitQuestion } from './GlucoseUnitSheets';
+import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNoticeRuntime';
+import { noticeBodyKeys } from '../../lib/measurements';
 
 const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -44,6 +49,22 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
     restoredEdit.current = false;
     if (!restorableDiaryRow(editing, diary.rows)) setEditing(null); // only ever to drop it: a valid row is left as kept
   }, [diary.ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A measurement with no insulin dose (glucose alone, pressure, other) is edited in the measurement sheet; the same sheet adds a new one.
+  const [measEditing, setMeasEditing] = useKeptState('measurements:editing', null, diary.ready ? (k) => restorableDiaryRow(k, diary.rows) : null);
+  const [measNew, setMeasNew] = useState(false);
+  // DM-15: a person with no insulin never passes the insulin path's notice; the same "Entendi" (once per account, durable) opens
+  // with the diary the first time, without the sentence about hypoglycemia.
+  const [notice, setNotice] = useState(null);
+  useEffect(() => {
+    if (!diary.ready || diary.hasInsulin) return undefined;
+    let live = true;
+    insulinNoticeSeen().then((seen) => {
+      if (!live || seen) return;
+      const [a, b] = noticeBodyKeys(false);
+      setNotice({ title: t('ins_notice_head'), body: t(a), body2: t(b), buttons: [{ label: t('ins_notice_ok'), kind: 'primary', onPress: () => { dismissInsulinNotice(); } }] });
+    });
+    return () => { live = false; };
+  }, [diary.ready, diary.hasInsulin]); // eslint-disable-line react-hooks/exhaustive-deps
   const [toast, setToast] = useState(null);
   // DI-37: the first time the diary opens, ask the glucose unit (nothing preselected); "Ainda não vou registrar
   // glicemia" stores that and the question then waits for the first glucose entry. Leaving it with the back
@@ -93,11 +114,22 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
     afterWrite();
     return true;
   }
+  async function saveMeasurement({ plan, protocolId, atMs }) {
+    const user = await getCachedUser();
+    if (!user || !user.id || !plan || !plan.ok) return false;
+    try {
+      if (measEditing) editMeasurement(measEditing, plan, { atMs, protocolId });
+      else recordMeasurement(user.id, plan, protocolId);
+    } catch { return false; }
+    afterWrite();
+    return true;
+  }
+  const isPlainMeasurement = (row) => !(row.doses && row.doses.length) && !row.meal && rowKind(row) != null;
   function openRow(row) {
     setPick({
       title: [formatTime(hhmmOf(row.atMs), language, timeFormat), insulinLineOf(row, t, language)].join(' · '),
       options: [
-        { label: t('ins_row_edit'), onPress: () => setEditing(row) },
+        { label: t('ins_row_edit'), onPress: () => (isPlainMeasurement(row) ? setMeasEditing(row) : setEditing(row)) },
         { label: t('ins_row_delete'), onPress: () => askDelete(row) },
       ],
       cancelLabel: t('cancel'),
@@ -109,23 +141,29 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
       {title ? (
         <View style={s.titleRow}>
           <WholeWordText style={s.title} accessibilityRole="header">{t('ins_hub_title')}</WholeWordText>
-          {sheetButton ? (
-            <TouchableOpacity style={s.sheetBtn} onPress={onOpenSheet} accessibilityRole="button">
-              <FeatureIcon name="arrow_up" size={16} color={c.ink} />
-              <WholeWordText style={s.sheetBtnText}>{t('ins_sheet_btn')}</WholeWordText>
+          <View style={s.btnRow}>
+            <TouchableOpacity style={s.addBtn} onPress={() => setMeasNew(true)} accessibilityRole="button" accessibilityLabel={t('meas_btn').replace(/^\+\s*/, '')}>
+              <FeatureIcon name="plus" size={14} color={c.ink} />
+              <WholeWordText style={s.sheetBtnText}>{t('meas_btn').replace(/^\+\s*/, '')}</WholeWordText>
             </TouchableOpacity>
-          ) : null}
+            {sheetButton ? (
+              <TouchableOpacity style={s.sheetBtn} onPress={onOpenSheet} accessibilityRole="button">
+                <FeatureIcon name="arrow_up" size={16} color={c.ink} />
+                <WholeWordText style={s.sheetBtnText}>{t('ins_sheet_btn')}</WholeWordText>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         </View>
       ) : null}
       {diary.rows.length === 0 ? (
-        <View style={s.group}><WholeWordText style={s.empty}>{t('ins_diary_empty')}</WholeWordText></View>
+        <View style={s.group}><WholeWordText style={s.empty}>{t('meas_diary_empty')}</WholeWordText></View>
       ) : days.map((day) => (
         <View key={day.dayKey}>
           <WholeWordText style={s.dayHead} accessibilityRole="header">{day.header}</WholeWordText>
           <View style={s.group}>
             {day.rows.map((r, i) => {
               const g = glucoseOf(r, language);
-              const sub = subLineOf(r, siteText);
+              const sub = subLineOf(r, siteText, t, language);
               const line = insulinLineOf(r, t, language);
               return (
                 <TouchableOpacity key={r.key} style={[s.row, i > 0 && s.rowSep]} onPress={() => openRow(r)} accessibilityRole="button"
@@ -147,11 +185,13 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
           </View>
         </View>
       ))}
-      <WholeWordText style={s.notice}>{t('ins_notice_body')}</WholeWordText>
+      <WholeWordText style={s.notice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
       {toast ? <WholeWordText style={s.toast} accessibilityLiveRegion="polite">{toast}</WholeWordText> : null}
       <DTActionSheet config={pick} onClose={() => setPick(null)} />
       <DTSheet config={confirm} onClose={() => setConfirm(null)} />
+      <DTSheet config={notice} onClose={() => setNotice(null)} />
       <GlucoseUnitQuestion visible={askUnit} onChosen={() => { setUnitClosed(true); diary.reload(); }} onSkip={() => { setUnitClosed(true); diary.reload(); }} onClose={() => setUnitClosed(true)} />
+      <MeasurementSheet visible={measNew || !!measEditing} row={measEditing} remedies={diary.remedies} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} onSave={saveMeasurement} onClose={() => { setMeasNew(false); setMeasEditing(null); }} />
       <InsulinEditSheet lateRestore={restoredEdit.current} visible={!!editing && (!restoredEdit.current || (diary.ready && restorableDiaryRow(editing, diary.rows) != null))} row={editing} glucoseUnit={diary.unit} onUnitChosen={() => diary.reload()} siteLogs={siteLogs} onSave={saveEdit} onClose={() => setEditing(null)} />
     </ScrollView>
   );
@@ -162,6 +202,8 @@ const makeStyles = (c) => StyleSheet.create({
   body: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 40, gap: 6, width: '100%', maxWidth: 560, alignSelf: 'center' },
   titleRow: { gap: 10, marginBottom: 6 },
   title: { fontSize: 28, fontWeight: '700', color: c.ink, lineHeight: 34, letterSpacing: -0.3, marginLeft: 4 },
+  btnRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
   sheetBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 36 },
   sheetBtnText: { fontSize: 15, color: c.ink, fontWeight: '600' },
   dayHead: { fontSize: 13, fontWeight: '600', color: c.ink2, marginTop: 14, marginBottom: 6, marginLeft: 4 },

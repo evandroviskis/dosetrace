@@ -98,8 +98,8 @@ test('DI-37: the diary opens the question once; glucose fields ask when no unit 
   const sec = read('screens/components/InsulinDiarySection.js');
   assert.match(sec, /GlucoseUnitQuestion/);
   assert.match(sec, /askAtDiary/);
-  const sheets = read('screens/components/InsulinSheets.js');
-  assert.ok((sheets.match(/\{gu\.question\}/g) || []).length >= 3, 'dose sheet, + Glicemia and edit sheet ask at the glucose field');
+  const sheets = read('screens/components/InsulinSheets.js') + read('screens/components/MeasurementSheet.js');
+  assert.ok((sheets.match(/\{gu\.question\}/g) || []).length >= 3, 'dose sheet, + Medição (glicemia) and edit sheet ask at the glucose field');
   const row = read('screens/components/GlucoseUnitRow.js');
   assert.match(row, /GlucoseUnitChangeSheet/);
   assert.match(row, /ins_gu_row_sub/);

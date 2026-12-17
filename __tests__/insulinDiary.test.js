@@ -195,8 +195,13 @@ test('review fix 3: closing a sheet with anything typed asks before discarding (
   assert.equal(D.hasTypedInput({ meal: 'lunch' }), true);
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../screens/components/InsulinSheets.js'), 'utf8');
   assert.ok(!/Alert\.alert/.test(src), 'no system alert');
-  assert.equal((src.match(/<DTSheet config=\{discard(Dose|Glucose)\}/g) || []).length, 2, 'both sheets ask');
-  assert.equal((src.match(/onPress=\{tryClose(Dose|Glucose)\}/g) || []).length, 4, 'scrim and X of both sheets');
-  assert.equal((src.match(/onRequestClose=\{tryClose(Dose|Glucose)\}/g) || []).length, 2);
-  assert.equal((src.match(/onAccessibilityEscape=\{tryClose(Dose|Glucose)\}/g) || []).length, 2);
+  assert.equal((src.match(/<DTSheet config=\{discard(Dose|Glucose)\}/g) || []).length, 1, 'the dose sheet asks (the measurement sheet: see below)');
+  assert.equal((src.match(/onPress=\{tryClose(Dose|Glucose)\}/g) || []).length, 2, 'scrim and X of the sheet');
+  assert.equal((src.match(/onRequestClose=\{tryClose(Dose|Glucose)\}/g) || []).length, 1);
+  assert.equal((src.match(/onAccessibilityEscape=\{tryClose(Dose|Glucose)\}/g) || []).length, 1);
+  const meas = require('node:fs').readFileSync(require('node:path').join(__dirname, '../screens/components/MeasurementSheet.js'), 'utf8');
+  assert.match(meas, /<DTSheet config=\{discard\}/);
+  assert.equal((meas.match(/onPress=\{tryClose\}/g) || []).length, 2, 'scrim and X');
+  assert.match(meas, /onRequestClose=\{tryClose\}/);
+  assert.ok(!/Alert\.alert/.test(meas), 'no system alert');
 });

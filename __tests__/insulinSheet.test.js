@@ -36,6 +36,8 @@ const PT = {
   meas_glucose: 'Glicemia', meas_pressure: 'Pressão arterial', meas_pulse_line: 'pulso {n} bpm',
   ins_col_meal: 'Refeição', ins_col_note: 'Nota',
   ins_notice_body: 'Este diário apenas guarda o que você digita. Não calcula doses, não interpreta glicose e não substitui seu médico.',
+  meas_footer: 'Este diário apenas guarda o que você digita. Não calcula doses, não interpreta suas medições e não substitui seu médico.',
+  meas_footer_plain: 'Este diário apenas guarda o que você digita. Não interpreta suas medições e não substitui seu médico.',
   ins_cs_empty: 'Nenhum registro neste período.',
 };
 const t = (k) => (k in PT ? PT[k] : k);

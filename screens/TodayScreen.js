@@ -186,9 +186,13 @@ import { protocolDisplayName } from '../lib/protocolName';
 import { localISO } from '../lib/localDate';
 import WholeWordText from '../components/WholeWordText';
 // Insulin diary (docs/specs/diario-insulina.md DI-13..DI-20): its own rows, sheets and writes.
-import { InsulinDoseSheet, GlucoseSheet } from './components/InsulinSheets';
+import { InsulinDoseSheet } from './components/InsulinSheets';
+import MeasurementSheet from './components/MeasurementSheet';
+import useInsulinDiary from './components/useInsulinDiary';
+import { todayMeasurements } from '../lib/measurements';
+import { insulinLineOf, glucoseOf } from '../lib/insulinDiaryView';
 import { insulinRows as insulinTodayRows, skipSlotMs } from '../lib/insulinToday';
-import { recordInsulinDose, recordGlucoseReading, insertDoseLog as insertDoseRow } from '../lib/database';
+import { recordInsulinDose, recordMeasurement, insertDoseLog as insertDoseRow } from '../lib/database';
 import { dosesLoggedOn } from '../lib/insulinDiary';
 import { readGlucoseUnit } from '../lib/glucoseUnitRuntime';
 
@@ -241,7 +245,8 @@ export default function TodayScreen() {
     })();
     return () => { live = false; };
   }, [insulinSheet]);
-  const [glucoseOpen, setGlucoseOpen] = useState(false);
+  const [glucoseOpen, setGlucoseOpen] = useState(false); // the "+ Medição" sheet (the widget glucose shortcut opens it on Glicemia)
+  const diary = useInsulinDiary(); // the measurements of the Medições group
   // A glucose request (widget shortcut or the button) made while another Today question is open waits for it (WG-21).
   const pendingSheetsRef = useRef(null);
   if (!pendingSheetsRef.current) pendingSheetsRef.current = createPendingSheets();
@@ -2940,12 +2945,14 @@ export default function TodayScreen() {
     fetchTodayLogs();
     return true;
   }
-  async function saveGlucose(plan) {
+  // "+ Medição" (DM-3): a glucose, a pressure or another measure, tied to a protocol or to none (lib/measurements).
+  async function saveMeasurement({ plan, protocolId }) {
     const user = await getCachedUser();
     if (!user?.id || !plan || !plan.ok) return false;
-    try { recordGlucoseReading(user.id, plan); } catch { return false; }
+    try { recordMeasurement(user.id, plan, protocolId); } catch { return false; } // the sheet stays open and says so
     notifyDataChanged('dose_logs');
     requestSync();
+    diary.reload();
     return true;
   }
   async function skipInsulin(row) {
@@ -2964,9 +2971,9 @@ export default function TodayScreen() {
     <View style={s.block}>
       <View style={s.lab}>
         <WholeWordText style={s.sectionTitle}>{t('ins_group_title')}</WholeWordText>
-        <TouchableOpacity style={s.insGlucoseBtn} onPress={requestGlucose} accessibilityRole="button" accessibilityLabel={t('ins_today_glucose_btn')}>
-          <FeatureIcon name="droplet" size={14} color={colors.ink} />
-          <WholeWordText style={s.insGlucoseText}>{t('ins_today_glucose_btn')}</WholeWordText>
+        <TouchableOpacity style={s.insGlucoseBtn} onPress={requestGlucose} accessibilityRole="button" accessibilityLabel={t('meas_btn').replace(/^\+\s*/, '')}>
+          <FeatureIcon name="plus" size={14} color={colors.ink} />
+          <WholeWordText style={s.insGlucoseText}>{t('meas_btn').replace(/^\+\s*/, '')}</WholeWordText>
         </TouchableOpacity>
       </View>
       <View style={s.insGroup}>
@@ -3010,9 +3017,41 @@ export default function TodayScreen() {
         onSave={saveInsulinDose}
         onClose={() => setInsulinSheet(null)}
       />
-      <GlucoseSheet visible={glucoseOpen} glucoseUnit={glucoseUnit} onUnitChosen={setGlucoseUnit} onSave={saveGlucose} onClose={() => setGlucoseOpen(false)} />
     </View>
   ) : null;
+  // DM-4: a person with no insulin gets the "Medições" group once a first measurement exists (before that the way in is Meu
+  // corpo); it lists today's measurements, one ink for every number, with the same button.
+  const todayMeas = todayMeasurements(diary.rows, Date.now());
+  const measEl = insRows.length === 0 && diary.rows.some((r) => !(r.doses && r.doses.length) && (r.kind || r.glucose != null)) ? (
+    <View style={s.block}>
+      <View style={s.lab}>
+        <WholeWordText style={s.sectionTitle}>{t('meas_today_group')}</WholeWordText>
+        <TouchableOpacity style={s.insGlucoseBtn} onPress={requestGlucose} accessibilityRole="button" accessibilityLabel={t('meas_btn').replace(/^\+\s*/, '')}>
+          <FeatureIcon name="plus" size={14} color={colors.ink} />
+          <WholeWordText style={s.insGlucoseText}>{t('meas_btn').replace(/^\+\s*/, '')}</WholeWordText>
+        </TouchableOpacity>
+      </View>
+      {todayMeas.length ? (
+        <View style={s.insGroup}>
+          {todayMeas.map((r, i) => {
+            const g = glucoseOf(r, language);
+            return (
+              <View key={r.key} style={[s.insRow, i > 0 && s.insRowSep]}>
+                <View style={s.insIco}><FeatureIcon name={r.kind === 'pressure' ? 'gauge' : r.kind === 'other' ? 'ruler' : 'droplet'} size={16} color={colors.ink} /></View>
+                <View style={s.insText}>
+                  <WholeWordText style={s.insName}>{insulinLineOf(r, t, language)}</WholeWordText>
+                  <WholeWordText style={s.insSub}>{[formatTimeAMPM(new Date(r.atMs).toTimeString().slice(0, 5)), g ? `${g.value}\u00A0${g.unit}` : ''].filter(Boolean).join(' · ')}</WholeWordText>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  ) : null;
+  const measSheetEl = (
+    <MeasurementSheet visible={glucoseOpen} remedies={diary.remedies} glucoseUnit={glucoseUnit} onUnitChosen={setGlucoseUnit} onSave={saveMeasurement} onClose={() => setGlucoseOpen(false)} />
+  );
   const dosesEl = (
     <>
         {skel('doses')}
@@ -3155,7 +3194,7 @@ export default function TodayScreen() {
       <ScrollView ref={leftScrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
         {/* Today v2.1 order (founder 2026-09-29): header → Alerts (gone when none) → Pending
             from yesterday → tracker → AI food log → Doses → Taken → Tomorrow / Next 5 days. */}
-        {headerEl}{focusEl}{alertsEl}{pendingEl}{trackerEl}{foodEl}{emptyEl}{insulinEl}{dosesEl}{upcomingEl}{disclaimerEl}
+        {headerEl}{focusEl}{alertsEl}{pendingEl}{trackerEl}{foodEl}{emptyEl}{insulinEl}{measEl}{measSheetEl}{dosesEl}{upcomingEl}{disclaimerEl}
         <View style={{ height: 24 }} />
       </ScrollView>
   );
@@ -3177,7 +3216,7 @@ export default function TodayScreen() {
   const bookRight = (
     <>
       <ScrollView ref={rightScrollRef} style={searchOpen ? s.pageHidden : null} showsVerticalScrollIndicator={false} contentContainerStyle={[s.centered, s.rightPageTop]}>
-        {focusEl}{foodEl}{pendingEl}{emptyEl}{insulinEl}{dosesEl}{upcomingEl}{disclaimerEl}
+        {focusEl}{foodEl}{pendingEl}{emptyEl}{insulinEl}{measEl}{measSheetEl}{dosesEl}{upcomingEl}{disclaimerEl}
         <View style={{ height: 24 }} />
       </ScrollView>
       {searchOpen && <AppSearchScreen embedded tab="Today" />}

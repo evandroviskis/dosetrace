@@ -19,9 +19,9 @@ test('DI-25: the list draws days from listDays, the time in mono, the insulins l
   assert.match(SECTION, /subLineOf\(/);
   assert.match(SECTION, /glucoseOf\(/);
   assert.match(SECTION, /fontFamily: MONO/);
-  assert.match(SECTION, /t\('ins_notice_body'\)/);
-  assert.match(SECTION, /t\('ins_diary_empty'\)/);
-  assert.ok(SECTION.lastIndexOf("t('ins_notice_body')") > SECTION.indexOf('days.map('), 'the notice comes after the days');
+  assert.match(SECTION, /t\(footerKey\(diary\.hasInsulin\)\)/);
+  assert.match(SECTION, /t\('meas_diary_empty'\)/);
+  assert.ok(SECTION.lastIndexOf('footerKey(diary.hasInsulin)') > SECTION.indexOf('days.map('), 'the notice comes after the days');
 });
 
 test('DI-25: no colour, mark or reading on any number: one ink for the glucose, no conditional style on a value', () => {
@@ -65,14 +65,15 @@ test('DI-26: the edit sheet types the units of each dose, glucose, meal and note
   assert.match(ed, /disabled=\{!plan\.ok \|\| saving\}/);
 });
 
-test('DI-27: the consultation sheet: two chips (14, 30), the white paper, the table from sheetRows, the notice', () => {
-  assert.match(CONSULT, /\[14, 30\]\.map/);
+test('DI-27 / DM-20: the consultation sheet: the period question (7, 14, 30, 90, Tudo), the white paper, the table from sheetRows, the notice', () => {
+  assert.match(CONSULT, /EXPORT_DAYS\.map/);
+  assert.match(CONSULT, /t\('meas_days_title'\)/);
   assert.match(CONSULT, /t\('ins_cs_intro'\)/);
   assert.match(CONSULT, /sheetRows\(/);
   assert.match(CONSULT, /columns\(sheet, t\)/);
   assert.match(CONSULT, /periodLine\(/);
   assert.match(CONSULT, /t\('ins_cs_by_user'\)/);
-  assert.match(CONSULT, /t\('ins_notice_body'\)/);
+  assert.match(CONSULT, /t\(footerKey\(diary\.hasInsulin\)\)/);
   assert.match(CONSULT, /t\('ins_cs_empty'\)/);
   assert.match(CONSULT, /PAPER = \{ page: '#FFFFFF'/, 'the paper is white in both themes');
 });

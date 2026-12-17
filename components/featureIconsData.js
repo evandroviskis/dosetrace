@@ -294,4 +294,7 @@ export const FEATURE_ICON_XML = {
   <rect x="150" y="380" width="724" height="264" rx="40" fill="none" stroke="__C__" stroke-width="54" stroke-linejoin="round"/>
   <path d="M300 380V500M430 380V470M560 380V500M690 380V470" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round"/>
 </svg>`,
+  plus: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path d="M512 220V804M220 512H804" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
 };

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'screens/components/InsulinSheets.js'), 'utf8');
-const dose = SRC.slice(SRC.indexOf('export function InsulinDoseSheet'), SRC.indexOf('export function GlucoseSheet'));
+const dose = SRC.slice(SRC.indexOf('export function InsulinDoseSheet'), SRC.indexOf('export function InsulinEditSheet'));
 
 test('Concluir dose: the units keypad comes right after the insulin rows (with the "type the units" hint above it), the glucose keypad under the glucose field', () => {
   const iRows = dose.indexOf('{insulins.map((p) => {');

@@ -151,6 +151,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
               <View style={s.noticeBox}>
                 <WholeWordText style={s.noticeHead}>{t('ins_notice_head')}</WholeWordText>
                 <WholeWordText style={s.noticeBody}>{t('ins_notice_body')}</WholeWordText>
+                <WholeWordText style={s.noticeBody}>{t('meas_notice_account')}</WholeWordText>
               </View>
             </ScrollView>
             <View style={s.foot}>

@@ -22,7 +22,7 @@ test('DI-36: the body map has an insulin mode: no Subcutânea/Intramuscular bar,
 
 test('DI-36: the Concluir dose sheet has one optional Local row per MARKED insulin, between the meal and the note, opening the map; it never blocks Save', () => {
   const src = read('screens/components/InsulinSheets.js');
-  const dose = src.slice(src.indexOf('export function InsulinDoseSheet'), src.indexOf('export function GlucoseSheet'));
+  const dose = src.slice(src.indexOf('export function InsulinDoseSheet'), src.indexOf('export function InsulinEditSheet'));
   assert.match(dose, /BodyMapModal/);
   assert.match(dose, /insulin\b/);
   assert.match(dose, /picks\.filter\(\(x\) => x\.on\)\.map/, 'only a marked insulin has the row');

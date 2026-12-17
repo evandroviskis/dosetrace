@@ -280,8 +280,11 @@ test('insulin sheets: the surface runs under the bar (sheet paddingBottom), the 
   const src = read('screens/components/InsulinSheets.js');
   assert.match(src, /const edgePad = useSheetEdgePad\(18\)/);
   assert.doesNotMatch(src, /useSheetGap\(/);
-  assert.equal((src.match(/style=\{\[s\.sheet, \{ paddingBottom: kb\.lift \? 18 : edgePad \}, kb\.sheetStyle\]\}/g) || []).length, 3);
-  assert.equal((src.match(/style=\{\[s\.scrim, kb\.lift \? \{ paddingBottom: kb\.lift\.bottom \} : null\]\}/g) || []).length, 3);
+  assert.equal((src.match(/style=\{\[s\.sheet, \{ paddingBottom: kb\.lift \? 18 : edgePad \}, kb\.sheetStyle\]\}/g) || []).length, 2);
+  const meas = read('screens/components/MeasurementSheet.js'); // DM-3: the "+ Medição" sheet sits the same way
+  assert.match(meas, /const edgePad = useSheetEdgePad\(18\)/);
+  assert.match(meas, /style=\{\[s\.sheet, \{ paddingBottom: kb\.lift \? 18 : edgePad \}, kb\.sheetStyle\]\}/);
+  assert.equal((src.match(/style=\{\[s\.scrim, kb\.lift \? \{ paddingBottom: kb\.lift\.bottom \} : null\]\}/g) || []).length, 2);
 });
 
 // dt1 (1080x2340, density 450) 2026-12-14: the last pixel row under the dose sheet showed the scrim tint (sub-pixel

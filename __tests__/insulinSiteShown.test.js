@@ -68,7 +68,7 @@ test('the consultation sheet (table, CSV, PDF) names the site in the insulin cel
 
 test('screens: the row, the delete sheet, the edit sheet (a Local row per dose that opens the insulin map) and the consultation sheet use the site', () => {
   const sec = read('screens/components/InsulinDiarySection.js');
-  assert.match(sec, /subLineOf\(r, siteText\)/);
+  assert.match(sec, /subLineOf\(r, siteText, t, language\)/);
   assert.match(sec, /deleteLines\(row, t, language, siteText\)/);
   assert.match(sec, /describeStored\(stored, t\)/);
   const sh = read('screens/components/InsulinSheets.js');

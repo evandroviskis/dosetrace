@@ -33,9 +33,9 @@ test('keeping a blank state, saving or closing clears the draft', () => {
   assert.equal(createSheetDraft('insulinDiary:dose').take(), null, 'closed or saved: the next open is empty');
 });
 
-test('the two sheets keep and restore the draft across a remount', () => {
-  const src = read('screens/components/InsulinSheets.js');
-  for (const [name, key] of [['InsulinDoseSheet', 'insulinDiary:dose'], ['GlucoseSheet', 'insulinDiary:glucose']]) {
+test('the sheets keep and restore the draft across a remount (the dose sheet and the measurement sheet)', () => {
+  const src = read('screens/components/InsulinSheets.js') + '\n' + read('screens/components/MeasurementSheet.js').replace('export default function MeasurementSheet', 'export function MeasurementSheet');
+  for (const [name, key] of [['InsulinDoseSheet', 'insulinDiary:dose'], ['MeasurementSheet', 'measurements:sheet']]) {
     const i = src.indexOf(`export function ${name}`);
     const body = src.slice(i, src.indexOf('\nexport function', i + 10) > 0 ? src.indexOf('\nexport function', i + 10) : undefined);
     assert.ok(body.includes(`useRemountDraft('${key}')`), `${name} has its draft`);

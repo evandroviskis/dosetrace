@@ -28,12 +28,13 @@ test('DI-13 / DI-22: Today keeps insulin out of every existing path and draws it
   const src = fs.readFileSync(path.join(__dirname, '../screens/TodayScreen.js'), 'utf8');
   assert.match(src, /setProtocols\(\(data \|\| \[\]\)\.filter\(\(p\) => !isInsulinProtocol\(p\)\)\);/, 'rings, cards, early dose, alerts never see an insulin');
   assert.match(src, /setInsulins\(\(data \|\| \[\]\)\.filter\(isInsulinProtocol\)\);/);
-  assert.match(src, /\{insulinEl\}\{dosesEl\}/, 'phone layout');
+  assert.match(src, /\{insulinEl\}\{measEl\}\{measSheetEl\}\{dosesEl\}/, 'phone layout');
   assert.match(src, /<InsulinDoseSheet/);
-  assert.match(src, /<GlucoseSheet/);
-  assert.match(src, /t\('ins_today_glucose_btn'\)/);
+  assert.match(src, /<MeasurementSheet/, 'DM-3: the + Medição sheet');
+  assert.match(src, /t\('meas_btn'\)/, 'DM-3: the button of the insulin group says + Medição');
+  assert.ok(!/ins_today_glucose_btn|GlucoseSheet/.test(src), 'the old Glicemia button and sheet are gone');
   assert.match(src, /route\.params\?\.insulinSheet/, 'a reminder tap opens that insulin\'s sheet');
-  const body = src.slice(src.indexOf('async function saveInsulinDose('), src.indexOf('async function saveGlucose('));
+  const body = src.slice(src.indexOf('async function saveInsulinDose('), src.indexOf('async function saveMeasurement('));
   assert.ok(!/Analytics\./.test(body), 'no analytics for an insulin');
   assert.match(body, /recordInsulinDose\(user\.id, plan\)/);
 });

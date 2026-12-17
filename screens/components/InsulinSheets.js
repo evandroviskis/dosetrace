@@ -6,10 +6,10 @@
 //     Agora or an earlier time; glucose (with its unit), meal and note are optional.
 //     DI-36: one optional "Local · <insulin>" row per marked insulin (after the meal, before the note) opens the
 //     body map in its insulin mode; the site is stored on that insulin's dose row; Salvar never depends on it.
-//   GlucoseSheet — "+ Glicemia": a reading without insulin (value, unit, time, note).
+//   (The "+ Medição" sheet — glucose, blood pressure, other measure — lives in MeasurementSheet.js and shares the parts exported here.)
 //   InsulinEditSheet — "Editar registro" (DI-26): the units of each dose, glucose, meal and note of one diary row.
 // Every number has the same colour and weight (DI-21). The writes go through onSave(plan) (lib/insulinDiary
-// planInsulinSave / planGlucoseSave). Theme tokens only; no emoji.
+// planInsulinSave; measurements: lib/measurements planMeasurement). Theme tokens only; no emoji.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Pressable, ScrollView, StyleSheet, Platform } from 'react-native';
 import Modal from '../../components/PresenceModal';
@@ -23,7 +23,8 @@ import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
-import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
+import { parseUnits, checkLineUnits, planInsulinSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
+import { dayChoices, whenFromDayTime, offsetOf } from '../../lib/measurements';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
@@ -37,17 +38,9 @@ import { useGlucoseUnitAsk } from './GlucoseUnitSheets';
 
 const COMMA = new Set(['pt', 'es', 'fr', 'de', 'it']);
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
-const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-// "Outro horário": a time of today; one later than now is the day before (a dose of 23:00 logged at 00:30).
-function whenFromTime(hhmm, nowMs) {
-  const [h, m] = String(hhmm).split(':').map(Number);
-  const d = new Date(nowMs); d.setHours(h, m, 0, 0);
-  if (d.getTime() > nowMs) d.setDate(d.getDate() - 1);
-  return d.getTime();
-}
-
+export const hhmmOf = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // The keypad (picture screens 7 and 8): digits, the language's decimal mark, delete.
-function Keypad({ onKey, language, s, c }) {
+export function Keypad({ onKey, language, s, c }) {
   const dec = COMMA.has(language) ? ',' : '.';
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', dec, '0', 'del'];
   return (
@@ -61,14 +54,14 @@ function Keypad({ onKey, language, s, c }) {
   );
 }
 // The note: the border sits on a View around a borderless TextInput (a bordered multiline TextInput clips its right edge on Android).
-function NoteField({ s, c, value, onChangeText, onFocus, t }) {
+export function NoteField({ s, c, value, onChangeText, onFocus, t }) {
   return (
     <View style={s.note}>
       <TextInput style={s.noteIn} value={value} onChangeText={onChangeText} onFocus={onFocus} placeholder={t('ins_note_opt')} placeholderTextColor={c.ink3} multiline accessibilityLabel={t('ins_note_opt')} />
     </View>
   );
 }
-const typeKey = (text, k, language) => {
+export const typeKey = (text, k, language) => {
   const dec = COMMA.has(language) ? ',' : '.';
   const v = String(text || '');
   if (k === 'del') return v.slice(0, -1);
@@ -77,22 +70,51 @@ const typeKey = (text, k, language) => {
   return v === '0' ? k : v + k;
 };
 
-function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, setOpen }) {
+// "Quando" (DM-19, picture 3a): Agora, or Outro horário which opens the "Dia" row (today and each of the 7 days back, never
+// older) and the "Hora" row. Hoje with a time later than now reads as now; the day is always the person's explicit choice.
+export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, setOpen, c }) {
   const isNow = whenMs == null;
+  const days = dayChoices(nowMs, language);
+  const offset = isNow ? 0 : offsetOf(whenMs, nowMs);
+  const hhmm = hhmmOf(isNow ? nowMs : whenMs);
+  const dayLabel = (d) => (d.kind === 'today' ? t('meas_day_today') : d.kind === 'yesterday' ? t('today_yesterday') : `${d.weekday} ${d.date}`);
+  const horaText = !isNow ? (offset === 0 ? `${t('meas_day_today')}, ${formatTime(hhmm, language, timeFormat)}` : whenChipLabel(whenMs, nowMs, language, timeFormat, t('today_yesterday'))) : '';
   return (
-    <View style={s.chips}>
-      <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
-        <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
-      </TouchableOpacity>
-      <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => openPicker(!!open, () => setOpen(true))} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
-        <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{isNow ? t('ins_other_time') : whenChipLabel(whenMs, nowMs, language, timeFormat, t('today_yesterday'))}</WholeWordText>
-      </TouchableOpacity>
+    <View style={s.whenWrap}>
+      <View style={s.chips}>
+        <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
+          <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
+        </TouchableOpacity>
+        <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => { if (isNow) setWhenMs(nowMs); }} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
+          <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{t('ins_other_time')}</WholeWordText>
+        </TouchableOpacity>
+      </View>
+      {!isNow ? (
+        <>
+          <WholeWordText style={s.label}>{t('meas_day_label')}</WholeWordText>
+          <View style={s.chips}>
+            {days.map((d) => (
+              <TouchableOpacity key={d.key} style={[s.chip, offset === d.offset && s.chipOn]} onPress={() => setWhenMs(whenFromDayTime(d.offset, hhmm, nowMs))}
+                accessibilityRole="radio" accessibilityState={{ selected: offset === d.offset }}>
+                <WholeWordText style={[s.chipText, offset === d.offset && s.chipTextOn]}>{dayLabel(d)}</WholeWordText>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <WholeWordText style={s.hint}>{t('meas_back_hint')}</WholeWordText>
+          <WholeWordText style={s.label}>{t('meas_time_label')}</WholeWordText>
+          <TouchableOpacity style={s.timeRow} onPress={() => openPicker(!!open, () => setOpen(true))} accessibilityRole="button" accessibilityLabel={`${t('meas_time_label')}, ${horaText}`}>
+            <FeatureIcon name="clock" size={16} color={c.ink2} />
+            <Text style={s.timeText}>{horaText}</Text>
+          </TouchableOpacity>
+        </>
+      ) : null}
     </View>
   );
 }
 
-function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, timeFormat }) {
+export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, timeFormat }) {
   const start = hhmmOf(whenMs != null ? whenMs : nowMs);
+  const dayOffset = whenMs != null ? offsetOf(whenMs, nowMs) : 0;
   const wheel12h = !/13/.test(formatTime('13:00', language, timeFormat));
   const dayParts = [
     formatTime('09:00', language, '12h').replace(/\d{1,2}[:.]\d{2}/, '').trim() || 'AM',
@@ -101,7 +123,7 @@ function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, time
   if (Platform.OS === 'ios') {
     return (
       <DTPickerSheet visible={!!open} title={t('ins_when')} doneLabel={t('done')} onDone={() => setOpen(false)} onCancel={() => setOpen(false)}>
-        <DTWheel columns={timeColumns(start, wheel12h, dayParts)} onChange={(col, i) => setWhenMs(whenFromTime(timeAfter(start, wheel12h, col, i), Date.now()))} />
+        <DTWheel columns={timeColumns(start, wheel12h, dayParts)} onChange={(col, i) => setWhenMs(whenFromDayTime(dayOffset, timeAfter(start, wheel12h, col, i), Date.now()))} />
       </DTPickerSheet>
     );
   }
@@ -113,13 +135,13 @@ function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, time
       onChange={(event, date) => {
         setOpen(false);
         if (event.type === 'dismissed' || !date) return;
-        setWhenMs(whenFromTime(hhmmOf(date.getTime()), Date.now()));
+        setWhenMs(whenFromDayTime(dayOffset, hhmmOf(date.getTime()), Date.now()));
       }} />
   );
 }
 
 // The app's confirm sheet (DTSheet): Cancel keeps the sheet and what was typed; Discard closes it.
-function discardConfig(t, onClose) {
+export function discardConfig(t, onClose) {
   return {
     title: t('ins_discard_title'),
     body: t('ins_discard_body'),
@@ -130,9 +152,9 @@ function discardConfig(t, onClose) {
   };
 }
 
-function useSheet(visible) {
+export function useSheet(visible) {
   const { colors: c } = useTheme();
-  const s = useMemo(() => styles(c), [c]);
+  const s = useMemo(() => sheetStyles(c), [c]);
   const edgePad = useSheetEdgePad(18); // the sheet's own surface runs under the system bar (no scrim strip)
   const kb = useSheetKeyboard(!!visible, { gap: 8 });
   return { c, s, edgePad, kb };
@@ -241,7 +263,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             {missing ? <WholeWordText style={s.hint}>{t('ins_units_needed').replace('{name}', nameOf(missing.protocol))}</WholeWordText> : null}
             {active != null && active !== 'g' && <Keypad onKey={key} language={language} s={s} c={c} />}
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
-            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
+            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} c={c} />
             <WholeWordText style={s.label}>{t('ins_glucose_opt')}</WholeWordText>
             <TouchableOpacity style={[s.inp, active === 'g' && s.act]} onPress={() => (gu.needsUnit ? gu.ask() : setActive('g'))} accessibilityRole="button" accessibilityLabel={t('ins_glucose_opt')}>
               <Text style={s.num}>{glucose}</Text>{unit ? <Text style={s.u}>{unit}</Text> : null}
@@ -298,70 +320,6 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             protocolId={siteFor}
             recentLogs={siteLogs}
           />
-          <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
-
-export function GlucoseSheet({ visible, glucoseUnit, onUnitChosen, onSave, onClose }) {
-  const { t, language, timeFormat } = useLanguage();
-  const { c, s, edgePad, kb } = useSheet(visible);
-  // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
-  const glucoseDraft = useRemountDraft('insulinDiary:glucose');
-  const [g0] = useState(() => (visible ? glucoseDraft.take() : null));
-  const restored = useRef(!!g0);
-  const [value, setValue] = useState(g0 ? g0.value : '');
-  const [note, setNote] = useState(g0 ? g0.note : '');
-  const [keys, setKeys] = useState(true);
-  const [whenMs, setWhenMs] = useState(g0 ? g0.whenMs : null);
-  const [timeOpen, setTimeOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [nowMs, setNowMs] = useState(Date.now());
-  const [discardGlucose, setDiscardGlucose] = useState(null);
-  const tryCloseGlucose = () => (hasTypedInput({ glucose: value, note }) ? setDiscardGlucose(discardConfig(t, onClose)) : onClose && onClose());
-  useEffect(() => {
-    if (!glucoseDraft.sync(visible)) return;
-    glucoseDraft.keep({ value, note, whenMs }, hasTypedInput({ glucose: value, note }));
-  }, [visible, value, note, whenMs]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (visible) { if (restored.current) { restored.current = false; return; } if (gu.needsUnit) gu.ask(); setDiscardGlucose(null); setValue(''); setNote(''); setKeys(true); setWhenMs(null); setSaving(false); setNowMs(Date.now()); } }, [visible]);
-  const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
-  const unit = gu.unit;
-  const plan = planGlucoseSave({ glucoseText: value, glucoseUnit: unit, note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language });
-  async function save() {
-    if (!plan.ok || saving) return;
-    setSaving(true);
-    let ok = false;
-    try { ok = await onSave(plan); } catch { ok = false; }
-    setSaving(false);
-    if (ok) onClose && onClose();
-  }
-  return (
-    <Modal visible={!!visible} transparent animationType="slide" onRequestClose={tryCloseGlucose}>
-      <Pressable style={[s.scrim, kb.lift ? { paddingBottom: kb.lift.bottom } : null]} onPress={tryCloseGlucose} accessible={false} onLayout={kb.onLayout}>
-        <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseGlucose}>
-          <View style={s.head}>
-            <WholeWordText style={s.title} accessibilityRole="header">{t('ins_glucose_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={tryCloseGlucose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
-          </View>
-          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
-            <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
-            <TouchableOpacity style={[s.inp, s.big, keys && s.act]} onPress={() => (gu.needsUnit ? gu.ask() : setKeys(true))} accessibilityRole="button" accessibilityLabel={t('ins_value')}>
-              <Text style={[s.num, s.numBig]}>{value}</Text>{unit ? <Text style={s.u}>{unit}</Text> : null}
-            </TouchableOpacity>
-            {keys && unit && <Keypad onKey={(k) => setValue((v) => typeKey(v, k, language))} language={language} s={s} c={c} />}
-            <WholeWordText style={s.hint}>{t('ins_gu_field_hint')}</WholeWordText>
-            <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
-            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} />
-            <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
-            <NoteField s={s} c={c} t={t} value={note} onChangeText={setNote} onFocus={() => setKeys(false)} />
-          </ScrollView>
-          <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
-            <WholeWordText style={s.saveText}>{t('save')}</WholeWordText>
-          </TouchableOpacity>
-          <DTSheet config={discardGlucose} onClose={() => setDiscardGlucose(null)} />
-          {gu.question}
           <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
         </Pressable>
       </Pressable>
@@ -508,7 +466,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
   );
 }
 
-const styles = (c) => StyleSheet.create({
+export const sheetStyles = (c) => StyleSheet.create({
   scrim: { flex: 1, backgroundColor: c.scrim, justifyContent: 'flex-end' },
   sheet: { backgroundColor: c.raised, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 8, maxHeight: '92%', width: '100%', maxWidth: 560, alignSelf: 'center', ...EDGE_BLEED },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -530,6 +488,9 @@ const styles = (c) => StyleSheet.create({
   check: { fontSize: 13, color: c.ink, marginTop: 6, marginLeft: 12 },
   siteBlock: { gap: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  whenWrap: { gap: 8 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12 },
+  timeText: { fontFamily: MONO, fontSize: 16, color: c.ink },
   chip: { minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   chipOn: { borderWidth: 1.5, borderColor: c.ink },
   chipText: { fontSize: 14, color: c.ink2 },
