@@ -1975,6 +1975,30 @@ function androidChannelRequest(req, os) {
   return { ...req, content, trigger };
 }
 
+// Insulin (senior review of 1.3.3): doses are logged at any typed time, several a day, so the earliest-free-slot
+// credit below would let a correction dose at 10:30 cancel the 12:00 reminder. A dose counts for a slot only
+// inside its window: INSULIN_SLOT_BEFORE_MS before to INSULIN_SLOT_AFTER_MS after the slot time, never past the
+// midpoint to the neighbouring slot; with several windows the closest slot wins; no window, no credit.
+// (No existing constant fits: earlyDose EARLY_LIMIT_MS is 2 h and not used for insulin, missedDoses uses 3 h / 12 h.)
+const INSULIN_SLOT_BEFORE_MS = 60 * 60 * 1000;
+const INSULIN_SLOT_AFTER_MS = 120 * 60 * 1000;
+function insulinHandledSlots(slots, rows) {
+  const out = new Set();
+  for (const r of rows) {
+    if (r.l.outcome !== 'Taken' && r.l.outcome !== 'Skipped') continue;
+    let best = null;
+    slots.forEach((s, i) => {
+      const lo = Math.max(s.ms - INSULIN_SLOT_BEFORE_MS, i > 0 ? (slots[i - 1].ms + s.ms) / 2 : -Infinity);
+      const hi = Math.min(s.ms + INSULIN_SLOT_AFTER_MS, i < slots.length - 1 ? (s.ms + slots[i + 1].ms) / 2 : Infinity);
+      if (r.t < lo || r.t > hi) return;
+      const d = Math.abs(r.t - s.ms);
+      if (!best || d < best.d) best = { ti: s.ti, d };
+    });
+    if (best) out.add(best.ti);
+  }
+  return out;
+}
+
 // A-141 (6) (DV-035, DL-08): which of a day's reminder slots are already handled — a slot holding a
 // Taken OR Skipped row (a dose the user declared skipped is never reminded; reminders used to count
 // Taken rows only, so every resync re-armed a skipped slot). Rows map to slots the way Today's card
@@ -1982,7 +2006,7 @@ function androidChannelRequest(req, os) {
 // flipped Missed row) is that slot's; the other rows (tap time) fill the earliest open slots in the
 // order they were written. ti is the index in reminderTimes(reminderTime), as in the notification
 // ids. → Set of ti.
-function handledSlotIndexes({ reminderTime, logs, protocolId, dayKey }) {
+function handledSlotIndexes({ reminderTime, logs, protocolId, dayKey, protocol }) {
   const day = parseYmd(dayKey);
   const start = day.getTime();
   const end = addDays(day, 1).getTime();
@@ -1993,6 +2017,7 @@ function handledSlotIndexes({ reminderTime, logs, protocolId, dayKey }) {
     .filter((l) => l && l.protocol_id === protocolId)
     .map((l) => ({ l, t: Date.parse(l.logged_at) }))
     .filter((r) => Number.isFinite(r.t) && r.t >= start && r.t < end);
+  if (isInsulinProtocol(protocol)) return insulinHandledSlots(slots, rows);
   const used = new Set();
   const byTi = new Map();
   for (const s of slots) {
@@ -2031,7 +2056,7 @@ function reminderProtocolCount(protocols) {
   return (protocols || []).filter((p) => p && !(isInsulinProtocol(p) && protocolReminderTimes(p).length === 0)).length;
 }
 
-module.exports = { protocolReminderTimes, insulinReminder, reminderProtocolCount, notifData, handOverSlots, windowEndSlot, windowEndMove, IOS_EXPIRY_CAP, capExpiryAlerts, IOS_PENDING_CAP, IOS_OTHER_RESERVED, iosOtherPending, doseSlots, allocateSoonest, fireAtOf, withFireMs, nextScheduled, trimToCap, snoozeKindOff, syncEventNeedsResync, handledSlotIndexes, androidChannelRequest, doseBudget, orphanDoseIds, vialExpiryPlan, EXPIRY_LEAD_DAYS, notifTapTarget, vialLowToSend, reminderTimes, ymd, parseYmd, addDays, dayDiff, dueDateKeys, morningSummaryPlan, foodNudgeDays, remindersForAccess, foodReminderDay, foodTapParams, foodChatIntent, responseKey, snoozeFireAt, snoozeId, parseDoseId, slotReminderIds, pruneSnoozes, MAX_SNOOZES };
+module.exports = { INSULIN_SLOT_BEFORE_MS, INSULIN_SLOT_AFTER_MS, protocolReminderTimes, insulinReminder, reminderProtocolCount, notifData, handOverSlots, windowEndSlot, windowEndMove, IOS_EXPIRY_CAP, capExpiryAlerts, IOS_PENDING_CAP, IOS_OTHER_RESERVED, iosOtherPending, doseSlots, allocateSoonest, fireAtOf, withFireMs, nextScheduled, trimToCap, snoozeKindOff, syncEventNeedsResync, handledSlotIndexes, androidChannelRequest, doseBudget, orphanDoseIds, vialExpiryPlan, EXPIRY_LEAD_DAYS, notifTapTarget, vialLowToSend, reminderTimes, ymd, parseYmd, addDays, dayDiff, dueDateKeys, morningSummaryPlan, foodNudgeDays, remindersForAccess, foodReminderDay, foodTapParams, foodChatIntent, responseKey, snoozeFireAt, snoozeId, parseDoseId, slotReminderIds, pruneSnoozes, MAX_SNOOZES };
 
   },
   "notificationText": function (module, exports, require) {

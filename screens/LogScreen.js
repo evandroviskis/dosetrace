@@ -346,7 +346,7 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
     if (Number.isFinite(atMs) && dayKeyOf(atMs) === dayKeyOf(Date.now())) {
       try {
         const p = getProtocolById(protocolId);
-        const handled = p ? handledSlotIndexes({ reminderTime: p.reminder_time, logs: getTodayLogs(p.user_id) || [], protocolId, dayKey: dayKeyOf(atMs) }) : new Set();
+        const handled = p ? handledSlotIndexes({ reminderTime: p.reminder_time, logs: getTodayLogs(p.user_id) || [], protocolId, dayKey: dayKeyOf(atMs), protocol: p }) : new Set();
         if (handled.size) cancelTodaysDoseReminders(protocolId, Math.max(...handled) + 1).catch(() => {});
       } catch { /* the resync below still re-plans */ }
     }

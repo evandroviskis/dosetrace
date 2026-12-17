@@ -182,7 +182,7 @@ export function planDevice({ device, protocols = [], logs = [], prefs = {}, food
       const slots = P.doseSlots({ protocol: p, now: from, windowDays: 3, persistent: prefs.persistent_reminders === true, followupDelays: TX.FOLLOWUP_DELAYS, wholeSlots: true })
         .filter((s) => s.dayKey === yesterdayKey || s.dayKey === todayKey);
       const handled = {};
-      for (const day of [yesterdayKey, todayKey]) handled[day] = P.handledSlotIndexes({ reminderTime: p.reminder_time, logs: wallLogs, protocolId: p.id, dayKey: day });
+      for (const day of [yesterdayKey, todayKey]) handled[day] = P.handledSlotIndexes({ reminderTime: p.reminder_time, logs: wallLogs, protocolId: p.id, dayKey: day, protocol: p });
       owned.push({ p, until, handled });
       // DI-23 / DI-23a (insulin diary): an insulin reminder has no dose or units and only opens its dose sheet.
       const ins = P.insulinReminder({ protocol: p, t, showNames });
