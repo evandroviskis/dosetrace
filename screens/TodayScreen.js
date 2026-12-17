@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TAB_SCREEN_EDGES } from '../lib/tabBarStyle';
 import { useFocusEffect, useNavigation, useRoute, useIsFocused } from '@react-navigation/native';
 import useClock from '../components/useClock';
+import useKeptState from '../components/useKeptState';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { orphanedPendingCount, discardOrphaned } from '../lib/accountActions';
 import { rootSheetBlocking, onRootSheetsGone } from '../lib/sheetPresence';
@@ -245,7 +246,7 @@ export default function TodayScreen() {
     })();
     return () => { live = false; };
   }, [insulinSheet]);
-  const [glucoseOpen, setGlucoseOpen] = useState(false); // the "+ Medição" sheet (the widget glucose shortcut opens it on Glicemia)
+  const [glucoseOpen, setGlucoseOpen] = useKeptState('today:measurementNew', false); // the "+ Medição" sheet (the widget glucose shortcut opens it on Glicemia)
   const diary = useInsulinDiary(); // the measurements of the Medições group
   // A glucose request (widget shortcut or the button) made while another Today question is open waits for it (WG-21).
   const pendingSheetsRef = useRef(null);

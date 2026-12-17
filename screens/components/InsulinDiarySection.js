@@ -51,7 +51,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   }, [diary.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   // A measurement with no insulin dose (glucose alone, pressure, other) is edited in the measurement sheet; the same sheet adds a new one.
   const [measEditing, setMeasEditing] = useKeptState('measurements:editing', null, diary.ready ? (k) => restorableDiaryRow(k, diary.rows) : null);
-  const [measNew, setMeasNew] = useState(false);
+  const [measNew, setMeasNew] = useKeptState('measurements:new', false); // kept across a fold / unfold remount (DM-27)
   // DM-15: a person with no insulin never passes the insulin path's notice; the same "Entendi" (once per account, durable) opens
   // with the diary the first time, without the sentence about hypoglycemia.
   const [notice, setNotice] = useState(null);

@@ -49,6 +49,8 @@ const OWNERS = [
   ['screens/components/InsulinDiarySection.js', "useKeptState('insulinDiary:editing'", 'setEditing', /\[editing, setEditing\] = useKeptState/],
   ['screens/LogScreen.js', "useKeptState('log:doseSheet'", 'setDoseSheet', /\[doseSheet, setDoseSheet\] = useKeptState/],
   ['screens/LogScreen.js', "useKeptState('log:doseEdit'", 'setDoseEdit', /\[doseEdit, setDoseEdit\] = useKeptState/],
+  ['screens/components/InsulinDiarySection.js', "useKeptState('measurements:new'", 'setMeasNew', /\[measNew, setMeasNew\] = useKeptState/], // DM-27: the new-measurement sheet survives a fold (the diary screen is rebuilt)
+  ['screens/TodayScreen.js', "useKeptState('today:measurementNew'", 'setGlucoseOpen', /\[glucoseOpen, setGlucoseOpen\] = useKeptState/],
   ['screens/ProtocolsScreen.js', 'useKeptState(`copper:sheet:', 'setSheet', /\[sheet, setSheet\] = useKeptState/],
 ];
 for (const [file, needle, setter, decl] of OWNERS) {
