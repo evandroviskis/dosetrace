@@ -27,20 +27,20 @@ test('store listings: no calculator word, no manual tone, in any visible field',
   }
 });
 
-test('Apple keywords: the Ads 96 set, no calculator/converter/mix/dosage/insulin, <= 100 chars', () => {
+test('Apple keywords: the 1.3.3 set (founder 1deb9d2a = A: diary, insulin, pen, widget), no calculator/converter/mix/dosage, <= 100 chars', () => {
   const KW = {
-    en: 'peptide,TRT,GLP-1,vial,reconstitution,syringe,units,mg,ml,math,bloodwork,lab,results,vaccine,shot',
-    pt: 'peptídeo,TRT,GLP-1,frasco,reconstituição,seringa,unidades,mg,ml,exame,sangue,laboratório,vacina',
-    es: 'péptido,TRT,GLP-1,vial,reconstitución,jeringa,unidades,mg,ml,análisis,sangre,laboratorio,vacuna',
-    fr: 'peptide,TRT,GLP-1,flacon,reconstitution,seringue,unités,UI,mg,ml,analyse,bilan,laboratoire,vaccin',
-    de: 'Peptid,TRT,GLP-1,Fläschchen,Vial,Rekonstitution,Spritze,Einheiten,IE,mg,ml,Blutwerte,Labor,Impfung',
-    it: 'peptide,TRT,GLP-1,flacone,ricostituzione,siringa,unità,UI,mg,ml,analisi,sangue,laboratorio,vaccino',
+    en: 'diary,peptide,TRT,GLP-1,vial,pen,syringe,units,reconstitution,widget,bloodwork,lab,vaccine,shot,mg',
+    pt: 'diário,insulina,peptídeo,TRT,GLP-1,frasco,caneta,seringa,unidades,reconstituição,widget,exame,vacina',
+    es: 'diario,insulina,péptido,TRT,GLP-1,vial,pluma,jeringa,unidades,reconstitución,widget,análisis,vacuna',
+    fr: 'insuline,peptide,TRT,GLP-1,flacon,stylo,seringue,unités,UI,reconstitution,widget,analyse,vaccin',
+    de: 'Insulin,Peptid,TRT,GLP-1,Fläschchen,Vial,Pen,Spritze,Einheiten,IE,Rekonstitution,Widget,Laborwerte',
+    it: 'diario,insulina,peptide,TRT,GLP-1,flacone,penna,siringa,unità,UI,ricostituzione,widget,analisi',
   };
   for (const lang of LANGS) {
     const kw = read(lang).fm.apple_keywords;
     assert.strictEqual(kw, KW[lang], lang);
     assert.ok([...kw].length <= 100, `${lang} ${[...kw].length}`);
-    assert.ok(!/calcul|rechn|calcol|convert|conversion|\bmix|dosage|insulin/i.test(kw), lang);
+    assert.ok(!/calcul|rechn|calcol|convert|conversion|\bmix|dosage/i.test(kw), lang);
   }
 });
 

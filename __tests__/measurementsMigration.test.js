@@ -9,9 +9,9 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const FILE = 'supabase/migrations/20261217000000_measurements_diary.sql';
 const code = (s) => s.split('\n').filter((l) => !/^\s*--/.test(l)).join('\n');
 
-test('DM-24: the migration only adds — no drop of a table or column, no delete, no update, no truncate, re-runnable, marked NOT APPLIED', () => {
+test('DM-24: the migration only adds — no drop of a table or column, no delete, no update, no truncate, re-runnable, marked APPLIED', () => {
   const sql = read(FILE);
-  assert.match(sql, /^-- STATUS: NOT APPLIED \(needs founder pode\)$/m);
+  assert.match(sql, /^-- STATUS: APPLIED 2026-12-17 to production/m);
   const body = code(sql);
   // the only allowed exceptions: the blanking trigger of deleted entries and the touch that fires it on old tombstones
   const plain = body.replace(/drop trigger if exists diary_entries_blank_removed on public\.diary_entries;/g, '').replace(/update public\.diary_entries set removed_at = removed_at where removed_at is not null;/g, '');

@@ -89,10 +89,10 @@ test('review 3: a time edit of an older row in editDiaryRow does not move its da
   assert.deepEqual([d.getDate(), d.getHours()], [6, 20]);
 });
 
-test('review 4: the migration has no unused protocol_ref index and stays NOT APPLIED', () => {
+test('review 4: the migration has no unused protocol_ref index and stays APPLIED', () => {
   const sql = read('supabase/migrations/20261217000000_measurements_diary.sql');
   assert.doesNotMatch(sql, /diary_entries_protocol_ref_idx/);
-  assert.match(sql, /-- STATUS: NOT APPLIED/);
+  assert.match(sql, /-- STATUS: APPLIED 2026-12-17/);
 });
 
 test('review 5: a revived protocol re-points the diary links to its new cloud id', async () => {

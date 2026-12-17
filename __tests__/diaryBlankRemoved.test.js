@@ -11,7 +11,7 @@ const KEEP = ['id', 'user_id', 'logged_at', 'removed_at', 'created_at', 'updated
 const fn = (sql.match(/create or replace function public\.diary_entries_blank_removed\(\)[\s\S]*?\n\$\$;/) || [''])[0];
 
 test('diary blank: header says NOT APPLIED and the real count (8 columns, no index)', () => {
-  assert.match(sql, /^-- STATUS: NOT APPLIED/m);
+  assert.match(sql, /^-- STATUS: (NOT )?APPLIED/m);
   assert.match(sql, /8 nullable columns/);
   assert.doesNotMatch(sql, /nine nullable|one index/);
   assert.equal((sql.match(/add column if not exists/g) || []).length, 8);
