@@ -5,8 +5,8 @@
 // fresh check and the same preview and paywall as My Body's records PDF). The files take the fixed names of
 // lib/exportFile (removed by the sign-out, delete and switch wipes) and go through the same share sheet as My Body.
 // No analytics event; nothing logged with values.
-import { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, ScrollView, Animated, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Modal from '../../components/PresenceModal';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -53,12 +53,16 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
   const [tableW, setTableW] = useState(0); // the room inside the paper; the table scrolls sideways when its words need more
   const bodyRows = sheet.rows.map((r) => previewCells(sheet, r, t));
   const px = tableColumnsPx({ head, rows: bodyRows, widths, available: tableW, fontSize: 9 });
+  const empty = sheet.rows.length === 0;
+  const scrollX = useRef(new Animated.Value(0)).current; // the sideways offset: the date column follows it and stays in view
+  const onTableScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true }), [scrollX]);
+  useEffect(() => { scrollX.setValue(0); }, [visible, days]);
   const daysLabel = (n) => (n === 'all' ? t('meas_days_all') : t('ins_cs_days').replace('{n}', String(n)));
 
   function failed() { setProblem(errorSheet(t, 'file', t('ins_cs_share_failed'))); }
 
   async function share(kind) {
-    if (busy) return;
+    if (busy || empty) return;
     if (kind === 'pdf') { // fresh check at the action: the file is never made for a free account
       setBusy('pdf');
       // The store can be unreachable and never answer: after 6 s the buttons recover with a neutral error.
@@ -112,30 +116,36 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
               <WholeWordText style={s.pTitle}>{t('ins_hub_title')}</WholeWordText>
               <WholeWordText style={s.pSub}>{t('ins_cs_by_user')}</WholeWordText>
               <WholeWordText style={s.pSub}>{periodLine(sheet, t, language)}</WholeWordText>
-              <View onLayout={(e) => setTableW(Math.floor(e.nativeEvent.layout.width))}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={px.total > tableW + 1} nestedScrollEnabled>
-                  <View style={{ width: px.total }}>
-                    <View style={s.tHead}>
-                      {head.map((h, i) => <Text key={i} style={[s.th, { width: px.cols[i] }]}>{h}</Text>)}
-                    </View>
-                    {sheet.rows.length === 0 ? <WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText> : sheet.rows.map((r, i) => (
-                      <View key={r.atMs + '-' + i} style={s.tRow}>
-                        {bodyRows[i].map((v, j) => (
-                          <Text key={j} style={[s.td, { width: px.cols[j] }]}>{v}</Text>
-                        ))}
+              {empty ? (
+                <View style={s.emptyBox}><WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText></View>
+              ) : (
+                <View onLayout={(e) => setTableW(Math.floor(e.nativeEvent.layout.width))}>
+                  <Animated.ScrollView horizontal showsHorizontalScrollIndicator={px.total > tableW + 1} nestedScrollEnabled onScroll={onTableScroll} scrollEventThrottle={16}>
+                    <View style={{ width: px.total }}>
+                      <View style={s.tHead}>
+                        {head.map((h, i) => (i === 0
+                          ? <Animated.View key={i} style={[s.frozen, { width: px.cols[0], transform: [{ translateX: scrollX }] }]}><Text style={s.th}>{h}</Text></Animated.View>
+                          : <Text key={i} style={[s.th, { width: px.cols[i] }]}>{h}</Text>))}
                       </View>
-                    ))}
-                  </View>
-                </ScrollView>
-              </View>
+                      {sheet.rows.map((r, i) => (
+                        <View key={r.atMs + '-' + i} style={[s.tRow, i === sheet.rows.length - 1 && s.tRowLast]}>
+                          {bodyRows[i].map((v, j) => (j === 0
+                            ? <Animated.View key={j} style={[s.frozen, { width: px.cols[0], transform: [{ translateX: scrollX }] }]}><Text style={s.td}>{v}</Text></Animated.View>
+                            : <Text key={j} style={[s.td, { width: px.cols[j] }]}>{v}</Text>))}
+                        </View>
+                      ))}
+                    </View>
+                  </Animated.ScrollView>
+                </View>
+              )}
               <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
             </View>
           </ScrollView>
           <View style={[s.foot, { paddingBottom: footPad }]}>
-            <TouchableOpacity style={[s.btn, s.btnPrimary, busy && s.btnOff]} onPress={() => share('csv')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'csv' }}>
+            <TouchableOpacity style={[s.btn, s.btnPrimary, (busy || empty) && s.btnOff]} onPress={() => share('csv')} disabled={!!busy || empty} accessibilityRole="button" accessibilityState={{ disabled: !!busy || empty, busy: busy === 'csv' }}>
               {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText}>{t('ins_cs_csv')}</WholeWordText>}
             </TouchableOpacity>
-            <TouchableOpacity style={[s.btn, s.btnSecondary, busy && s.btnOff]} onPress={() => share('pdf')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'pdf' }}>
+            <TouchableOpacity style={[s.btn, s.btnSecondary, (busy || empty) && s.btnOff]} onPress={() => share('pdf')} disabled={!!busy || empty} accessibilityRole="button" accessibilityState={{ disabled: !!busy || empty, busy: busy === 'pdf' }}>
               {busy === 'pdf' ? <ActivityIndicator size="small" color={c.ink} /> : (
                 <>
                   <WholeWordText style={s.btnSecondaryText}>{t('ins_cs_pdf')}</WholeWordText>
@@ -196,8 +206,11 @@ const makeStyles = (c) => StyleSheet.create({
   tHead: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: PAPER.ink, marginTop: 8, paddingBottom: 3 },
   th: { fontSize: 9, fontWeight: '600', color: PAPER.ink, paddingRight: 3 },
   tRow: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: PAPER.rule, paddingVertical: 3 },
+  tRowLast: { borderBottomWidth: 0 },
+  frozen: { zIndex: 1, backgroundColor: PAPER.page },
   td: { fontSize: 9, color: PAPER.ink, paddingRight: 3 },
-  pEmpty: { fontSize: 11, color: PAPER.ink, marginVertical: 12 },
+  emptyBox: { paddingVertical: 28, alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: PAPER.rule, marginTop: 8 },
+  pEmpty: { fontSize: 12, lineHeight: 17, color: PAPER.ink, textAlign: 'center' },
   pNotice: { fontSize: 8, lineHeight: 11, color: PAPER.ink, marginTop: 12, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: PAPER.rule },
   foot: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
   btn: { flex: 1, minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
@@ -206,6 +219,6 @@ const makeStyles = (c) => StyleSheet.create({
   btnSecondary: { backgroundColor: c.well },
   btnSecondaryText: { fontSize: 16, fontWeight: '700', color: c.ink },
   btnOff: { opacity: 0.6 },
-  tag: { borderRadius: 10, backgroundColor: c.raised, paddingHorizontal: 8, paddingVertical: 2 },
-  tagText: { fontSize: 11, fontWeight: '600', color: c.ink2 },
+  tag: { minHeight: 24, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1, borderColor: c.line, justifyContent: 'center' }, // the app's Premium chip (BodyScreen otag)
+  tagText: { fontSize: 12, fontWeight: '600', color: c.ink2 },
 });

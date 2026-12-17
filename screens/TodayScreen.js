@@ -3038,10 +3038,10 @@ export default function TodayScreen() {
             const g = glucoseOf(r, language);
             return (
               <View key={r.key} style={[s.insRow, i > 0 && s.insRowSep]}>
-                <View style={s.insIco}><FeatureIcon name={r.kind === 'pressure' ? 'gauge' : r.kind === 'other' ? 'ruler' : 'droplet'} size={16} color={colors.ink} /></View>
+                <View style={s.insIco}><FeatureIcon name={r.kind === 'pressure' ? 'gauge' : r.kind === 'other' ? 'ruler' : 'droplet'} size={r.kind === 'pressure' || r.kind === 'other' ? 22 : 16} color={colors.ink} /></View>
                 <View style={s.insText}>
                   <WholeWordText style={s.insName}>{insulinLineOf(r, t, language)}</WholeWordText>
-                  <WholeWordText style={s.insSub}>{[formatTimeAMPM(new Date(r.atMs).toTimeString().slice(0, 5)), g ? `${g.value}\u00A0${g.unit}` : ''].filter(Boolean).join(' · ')}</WholeWordText>
+                  <WholeWordText style={s.insSub}><Text style={s.insMono}>{formatTimeAMPM(new Date(r.atMs).toTimeString().slice(0, 5))}</Text>{g ? <>{' · '}<Text style={s.insMono}>{`${g.value}\u00A0${g.unit}`}</Text></> : null}</WholeWordText>
                 </View>
               </View>
             );
@@ -3572,6 +3572,7 @@ const todayV21Styles = (c) => ({
   insText: { flex: 1, gap: 2 },
   insName: { fontSize: 16, fontWeight: '600', color: c.ink },
   insSub: { fontSize: 13, color: c.ink2 },
+  insMono: { fontFamily: MONO['500'], fontSize: 13, color: c.ink2, fontVariant: ['tabular-nums'] },
   insActs: { alignItems: 'center', gap: 4 },
   insTake: { minHeight: 34, borderRadius: 17, backgroundColor: c.act, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
   insTakeText: { fontSize: 14, fontWeight: '700', color: c.onAct },

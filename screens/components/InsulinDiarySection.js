@@ -209,7 +209,7 @@ const makeStyles = (c) => StyleSheet.create({
   sheetBtnText: { fontSize: 15, color: c.ink, fontWeight: '600' },
   dayHead: { fontSize: 13, fontWeight: '600', color: c.ink2, marginTop: 14, marginBottom: 6, marginLeft: 4 },
   group: { backgroundColor: c.raised, borderRadius: 20, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 13, minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 13, minHeight: 44 },
   rowSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
   time: { fontFamily: MONO['500'], fontSize: 14, color: c.ink2, fontVariant: ['tabular-nums'], flexShrink: 0, paddingTop: 2 },
   main: { flex: 1, minWidth: 0, gap: 2 },
