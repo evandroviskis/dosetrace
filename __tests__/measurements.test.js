@@ -152,3 +152,22 @@ test('DM-3..DM-5 typed input is detected so closing asks before discarding', () 
   assert.equal(M.hasTypedMeasurement({ sysText: '1' }), true);
   assert.equal(M.hasTypedMeasurement({ note: ' ' }), false);
 });
+
+test('DM-3..DM-5 the discard prompt asks only for what the open type shows: blank forms never ask, a value left in a hidden type does not count', () => {
+  for (const kind of ['glucose', 'pressure', 'other']) {
+    assert.equal(M.hasTypedMeasurement({ kind, glucoseText: '', sysText: '', diaText: '', pulseText: '', name: '', valueText: '', unitText: '', note: '' }), false, `${kind} blank`);
+    assert.equal(M.hasTypedMeasurement({ kind, note: '  ' }), false, `${kind} blank note`);
+  }
+  assert.equal(M.hasTypedMeasurement({ kind: 'glucose', glucoseText: '95' }), true);
+  assert.equal(M.hasTypedMeasurement({ kind: 'pressure', sysText: '120' }), true);
+  assert.equal(M.hasTypedMeasurement({ kind: 'other', name: 'Peso' }), true);
+  assert.equal(M.hasTypedMeasurement({ kind: 'other', note: 'x' }), true, 'the note is shared by every type');
+  // typed in Pressão, then moved to a blank Outra medida: nothing visible is typed
+  assert.equal(M.hasTypedMeasurement({ kind: 'other', sysText: '120', diaText: '80', glucoseText: '95' }), false);
+  assert.equal(M.hasTypedMeasurement({ kind: 'pressure', glucoseText: '95', name: 'Peso' }), false);
+});
+
+test('DM-3..DM-5 the sheet hands its open type to the typed check', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'screens/components/MeasurementSheet.js'), 'utf8');
+  assert.match(src, /hasTypedMeasurement\(\{ kind: f\.kind,/);
+});

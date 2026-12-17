@@ -86,7 +86,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
       if (initialKind === 'glucose' && gu.needsUnit) gu.ask();
     }
   }, [visible, row]); // eslint-disable-line react-hooks/exhaustive-deps
-  const typed = hasTypedMeasurement({ glucoseText: f.glucose, sysText: f.sys, diaText: f.dia, pulseText: f.pulse, name: f.name, valueText: f.value, unitText: f.otherUnit, note: f.note });
+  const typed = hasTypedMeasurement({ kind: f.kind, glucoseText: f.glucose, sysText: f.sys, diaText: f.dia, pulseText: f.pulse, name: f.name, valueText: f.value, unitText: f.otherUnit, note: f.note });
   useEffect(() => {
     if (!kept.sync(visible)) return;
     kept.keep({ rowKey: row ? row.key : null, f, protocolId, whenMs, active }, typed);
