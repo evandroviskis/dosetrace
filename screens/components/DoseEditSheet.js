@@ -15,7 +15,7 @@ import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { formatDate, formatNumber, unitText } from '../../lib/localeFormat';
-import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit, initialEditState, editChanged } from '../../lib/doseEdit';
+import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit, initialEditState, editChanged, consumeSeed } from '../../lib/doseEdit';
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
 import useRemountDraft from '../../components/useRemountDraft';
@@ -34,6 +34,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   const kept = useRemountDraft('doseEdit');
   const [k0] = useState(() => { const k = edit ? kept.take() : null; return k && k.logId === edit.log.id && k.mode === edit.mode ? k : null; });
   const restored = useRef(!!k0);
+  const seeded = useRef(false); // the reset effect is about to change at/text: the keep effect skips that first pass
   // Starts as the dose itself (never "now"): see lib/doseEdit initialEditState.
   const startText = edit && edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
   const [start0] = useState(() => initialEditState(edit, k0, startText, Date.now()));
@@ -46,13 +47,17 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
     if (!edit) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     const ms = Date.parse(edit.log.logged_at);
-    setAt(Number.isFinite(ms) ? ms : Date.now());
-    setText(edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '');
+    const nextAt = Number.isFinite(ms) ? ms : Date.now();
+    const nextText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
+    if (nextAt !== at || nextText !== text) seeded.current = true; // a re-render follows; otherwise nothing to skip
+    setAt(nextAt);
+    setText(nextText);
     setError(null);
     setAndroidPicker(null);
   }, [edit, language]);
   useEffect(() => {
     if (!kept.sync(!!edit)) return;
+    if (consumeSeed(seeded)) return; // first pass after the reset: stale at/text, nothing to keep
     const changed = editChanged(edit, at, text, startText);
     kept.keep({ logId: edit.log.id, mode: edit.mode, at, text }, changed);
   }, [edit, at, text]); // eslint-disable-line react-hooks/exhaustive-deps
