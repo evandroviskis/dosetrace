@@ -73,3 +73,8 @@ test('delta council 1.3.2 (e749e37a): the server sends some iPhone reminders; si
   assert.ok(p.includes('scheduled on your phone. On iPhone, if you have not opened the app for a while, our server sends some of them (see below).'));
   assert.ok(p.includes('The app removes this token when you sign out (if the phone is offline at that moment, the next time the app opens with a connection; until then our server may still send reminders to that phone) or when'));
 });
+
+test('one phone: stopping notifications to a replaced phone is best effort, same words as the app policy (fa662787)', () => {
+  assert.ok(p.includes('to tell you which phone your account is on when you sign in on another one, and to try to stop notifications to a phone that was replaced. This is best effort and does not always work, for example if the app was closed or the phone was in a power-saving mode.</p>'));
+  assert.ok(!p.includes('and to stop notifications to a phone that was replaced.'));
+});
