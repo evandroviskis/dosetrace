@@ -163,7 +163,7 @@ test('CU-11: a Delete-forever tombstone carries neither value', () => {
   assert.match(fn, /delete payload\.copper_form; delete payload\.ghk_cu_mg;/);
 });
 
-test('CU-12: the migration file is additive and nullable, blanks both on a purge, and is not marked applied', () => {
+test('CU-12: the migration file is additive and nullable, blanks both on a purge, and is marked applied (production 2026-12-17)', () => {
   const dir = path.join(__dirname, '..', 'supabase', 'migrations');
   const f = fs.readdirSync(dir).find((n) => /_protocol_copper\.sql$/.test(n));
   assert.ok(f, 'migration file present');
@@ -175,5 +175,5 @@ test('CU-12: the migration file is additive and nullable, blanks both on a purge
   assert.match(sql, /new\.copper_form := null;/);
   assert.match(sql, /new\.ghk_cu_mg := null;/);
   assert.match(sql, /new\.unrecorded_unknown := null;/, 'keeps the previous trigger body');
-  assert.match(sql, /STATUS: NOT APPLIED/);
+  assert.match(sql, /STATUS: APPLIED \(columns confirmed in production 2026-12-17/);
 });

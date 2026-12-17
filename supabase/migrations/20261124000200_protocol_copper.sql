@@ -1,6 +1,6 @@
 -- Copper this cycle (founder 2026-11-24 13:19 EST, picture docs/design/ghk-cu-cobre-ciclo.html 661070b8;
 -- docs/specs/ghk-cu-copper.md CU-11, CU-12). Additive only: two nullable columns, no default, no data change.
--- STATUS: NOT APPLIED (written 2026-11-24; needs the founder's "pode aplicar"). The app works before and after:
+-- STATUS: APPLIED (columns confirmed in production 2026-12-17; written 2026-11-24). The app works before and after:
 -- both are regular columns sent on every protocol push, NULL included (lib/syncMappers CLEARABLE_COLUMNS); while
 -- the cloud lacks one it answers PGRST204 and the write is retried without it (a value stays on the phone,
 -- optional_pending, and is re-sent once the column exists; a NULL is never re-sent). A pull from a cloud without

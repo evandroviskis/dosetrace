@@ -189,7 +189,7 @@ test('DM-23: the payload sends pressure as typed numbers and an other measure va
   assert.ok(!('kind' in g) && !('systolic' in g), 'a glucose entry sends no kind');
 });
 
-test('DM-24b: a pressure row made before the migration keeps its values through a pull, stays marked, and goes up once the columns exist (a cloud NULL never erases it)', async () => {
+test('DM-24b: a pressure row made before the migration keeps its values through a pull, stays pending (never written in part), and goes up once the columns exist (a cloud NULL never erases it)', async () => {
   const base = H.makeCloud();
   const MEASURE = ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref'];
   let migrated = false;
@@ -211,7 +211,8 @@ test('DM-24b: a pressure row made before the migration keeps its values through 
   await core.pushPending(db, cloud, U);
   await core.pullChanges(db, cloud, U);
   assert.deepEqual(vals(get()), ['pressure', 128, 82, 68], 'intact after the push and a pull against the old cloud');
-  assert.ok(get().optional_pending, 'still marked as waiting');
+  assert.equal(get().sync_status, 'pending', 'still waiting, whole');
+  assert.equal(base.rows('diary_entries', U).length, 0, 'nothing of it in the old cloud');
   // The migration is applied: the old row now reads back with NULL columns.
   migrated = true;
   await core.pullChanges(db, cloud, U);
@@ -225,7 +226,7 @@ test('DM-24b: a pressure row made before the migration keeps its values through 
   assert.equal(get().optional_pending, null);
 });
 
-test('DM-24c: a measurement still waiting for the cloud columns counts as unsent (sign-out guard), survives a rebuild, and a waiting NULL owes nothing', async () => {
+test('DM-24c: a measurement still waiting for the cloud columns counts as unsent (sign-out guard) and survives a rebuild that keeps the phone rows', async () => {
   const base = H.makeCloud();
   const MEASURE = ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref'];
   const cloud = Object.create(base);
@@ -237,15 +238,114 @@ test('DM-24c: a measurement still waiting for the cloud columns counts as unsent
   const g = STORE.recordMeasurement(db, { userId: U, plan: M.planMeasurement({ kind: 'glucose', glucoseText: '112', glucoseUnit: 'mg/dL', nowMs: NOW, whenMs: NOW - 60000 }), newId, now: NOW });
   const m = STORE.recordMeasurement(db, { userId: U, plan: pressure(), newId, now: NOW });
   await core.pushPending(db, cloud, U);
-  assert.equal(db.getFirstSync('SELECT sync_status FROM diary_entries WHERE id = ?', [m.entryId]).sync_status, 'synced');
+  assert.equal(db.getFirstSync('SELECT sync_status FROM diary_entries WHERE id = ?', [m.entryId]).sync_status, 'pending');
   const unsent = core.getUnsentChanges(db, 'diary_entries', U);
   assert.deepEqual(unsent.map((r) => r.id), [m.entryId], 'only the pressure row (the glucose entry owes nothing)');
   assert.ok(g.entryId);
-  // A takeover rebuild puts the waiting values back and does not call them discarded.
-  const res = await core.rebuildFromCloud(db, cloud, U, { keep: { seq: 0 } });
+  // A rebuild that keeps what this phone holds (stale copy, nobody else) does not discard it.
+  const res = await core.rebuildFromCloud(db, cloud, U, { keep: { all: true } });
   assert.equal(res.ok, true);
   assert.equal(res.discarded.count, 0);
   const row = db.getFirstSync(`SELECT * FROM diary_entries WHERE kind = 'pressure'`);
   assert.deepEqual([row.systolic, row.diastolic, row.pulse], [128, 82, 68]);
-  assert.ok(row.optional_pending);
+  assert.equal(row.sync_status, 'pending');
+});
+
+// ── Senior review 2026-12-17: a measurement is written whole or not at all, and a waiting value is cleared only by a real write ──
+const MEASURE_COLS = ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref'];
+const refusePG = (c, table) => ({ data: null, error: { code: 'PGRST204', message: `Could not find the '${c}' column of '${table}' in the schema cache` } });
+function oldCloudFor(base, state) {
+  const cloud = Object.create(base);
+  const noCol = (table, p) => (state.migrated || table !== 'diary_entries' ? null : MEASURE_COLS.find((c) => p && c in p));
+  cloud.insert = async (table, p) => { const c = noCol(table, p); return c ? refusePG(c, table) : base.insert(table, p); };
+  cloud.update = async (table, id, p, o) => { const c = noCol(table, p); return c ? refusePG(c, table) : base.update(table, id, p, o); };
+  return cloud;
+}
+
+test('DM-24d: a pressure or other measure is never written in part: before the migration the cloud gets no row for it (no blank Nota), the row stays pending and counted, and after the migration the whole row goes up', async () => {
+  const base = H.makeCloud();
+  const state = { migrated: false };
+  const cloud = oldCloudFor(base, state);
+  const db = H.makeDb();
+  await core.pullChanges(db, cloud, U);
+  STORE.recordMeasurement(db, { userId: U, plan: M.planMeasurement({ kind: 'glucose', glucoseText: '112', glucoseUnit: 'mg/dL', nowMs: NOW, whenMs: NOW - 60000 }), newId, now: NOW });
+  const p = STORE.recordMeasurement(db, { userId: U, plan: pressure(), newId, now: NOW });
+  const o = STORE.recordMeasurement(db, { userId: U, plan: other(), newId, now: NOW });
+  await core.pushPending(db, cloud, U);
+  assert.equal(base.rows('diary_entries', U).length, 1, 'only the glucose entry is in the cloud: no contentless row for the measurements');
+  assert.ok(base.rows('diary_entries', U).every((r) => r.glucose_value === 112));
+  for (const id of [p.entryId, o.entryId]) assert.equal(db.getFirstSync('SELECT sync_status FROM diary_entries WHERE id = ?', [id]).sync_status, 'pending');
+  assert.deepEqual(core.getUnsentChanges(db, 'diary_entries', U).map((r) => r.id).sort(), [p.entryId, o.entryId].sort(), 'the sign-out guard counts both');
+  state.migrated = true;
+  await core.pushPending(db, cloud, U);
+  const pr = base.rows('diary_entries', U).find((r) => r.kind === 'pressure');
+  assert.deepEqual([pr.systolic, pr.diastolic, pr.pulse], [128, 82, 68]);
+  assert.ok(base.rows('diary_entries', U).find((r) => r.kind === 'other' && r.other_name));
+  assert.equal(core.getUnsentChanges(db, 'diary_entries', U).length, 0);
+});
+
+// A synced local diary row whose pressure values still wait (the state an older build left), with its cloud row.
+async function waitingDiary(db, base, { removed_at = null } = {}) {
+  const r = await base.insert('diary_entries', { user_id: U, logged_at: '2026-12-16T10:00:00.000Z', note: null, removed_at });
+  db.runSync(`INSERT INTO diary_entries (remote_id, client_id, user_id, logged_at, removed_at, created_at, updated_at, sync_status, kind, systolic, diastolic, optional_pending) VALUES (?, ?, ?, '2026-12-16T10:00:00.000Z', ?, 'a', ?, 'synced', 'pressure', 128, 82, 'kind,systolic,diastolic')`, [r.data.id, r.data.id, U, removed_at, r.data.updated_at]);
+  return { remote: r.data.id, local: db.getFirstSync('SELECT id FROM diary_entries WHERE remote_id = ?', [r.data.id]).id };
+}
+
+test('DM-24e: the waiting marker is cleared only when the update really changed a row (RLS matching nothing keeps the value and the count)', async () => {
+  const base = H.makeCloud();
+  const cloud = Object.create(base);
+  cloud.update = async () => ({ data: [], error: null });
+  const db = H.makeDb();
+  const w = await waitingDiary(db, base);
+  await core.pushPending(db, cloud, U);
+  const row = db.getFirstSync('SELECT * FROM diary_entries WHERE id = ?', [w.local]);
+  assert.equal(row.optional_pending, 'kind,systolic,diastolic');
+  assert.equal(core.getUnsentChanges(db, 'diary_entries', U).length, 1);
+  await core.pushPending(db, base, U);
+  assert.equal(db.getFirstSync('SELECT optional_pending FROM diary_entries WHERE id = ?', [w.local]).optional_pending, null);
+  assert.equal(base.rows('diary_entries', U).find((r) => r.id === w.remote).systolic, 128);
+});
+
+test('DM-24f: one table the cloud lacks a column for (protocols) never blocks the diary values after it', async () => {
+  const base = H.makeCloud();
+  const cloud = Object.create(base);
+  cloud.update = async (table, id, p, o) => (table === 'protocols' && 'copper_form' in p ? refusePG('copper_form', 'protocols') : base.update(table, id, p, o));
+  const db = H.makeDb();
+  const pid = H.seedSyncedProtocol(db, U, { remote_id: 'p-remote', updated_at: '000001' });
+  await base.insert('protocols', { id: 'p-remote', user_id: U, name: 'X' });
+  db.runSync(`UPDATE protocols SET copper_form = 'complex', optional_pending = 'copper_form' WHERE id = ?`, [pid]);
+  const w = await waitingDiary(db, base);
+  await core.pushPending(db, cloud, U);
+  assert.equal(db.getFirstSync('SELECT optional_pending FROM protocols WHERE id = ?', [pid]).optional_pending, 'copper_form', 'the protocol value still waits');
+  assert.equal(db.getFirstSync('SELECT optional_pending FROM diary_entries WHERE id = ?', [w.local]).optional_pending, null, 'the diary values went up');
+  assert.equal(base.rows('diary_entries', U).find((r) => r.id === w.remote).systolic, 128);
+});
+
+test('DM-24g: a measurement deleted by the person is never sent as health values; its marker is cleared and it owes nothing', async () => {
+  const base = H.makeCloud();
+  const db = H.makeDb();
+  const w = await waitingDiary(db, base, { removed_at: '2026-12-16T11:00:00.000Z' });
+  assert.equal(core.getUnsentChanges(db, 'diary_entries', U).length, 0, 'a deleted row owes the account nothing');
+  const sent = [];
+  const cloud = Object.create(base);
+  cloud.update = async (table, id, p, o) => { sent.push({ table, p }); return base.update(table, id, p, o); };
+  await core.pushPending(db, cloud, U);
+  assert.equal(sent.filter((s) => s.table === 'diary_entries' && 'systolic' in s.p).length, 0);
+  assert.equal(base.rows('diary_entries', U).find((r) => r.id === w.remote).systolic, undefined);
+  assert.equal(db.getFirstSync('SELECT optional_pending FROM diary_entries WHERE id = ?', [w.local]).optional_pending, null);
+});
+
+test('DM-24h: a measurement waiting to go up reads as a diary record, never as a dose, on the sign-out and replaced-phone words (6 languages)', () => {
+  const { summarizeUnsent } = require('../lib/unsentSummary');
+  const T = require('../i18n/translations').translations || require('../i18n/translations');
+  const db = H.makeDb();
+  STORE.recordMeasurement(db, { userId: U, plan: pressure(), newId, now: NOW });
+  const s = summarizeUnsent(db, [U]);
+  assert.deepEqual(s.byKind, { diary: 1 });
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
+    assert.ok(T[l].dev_kind_diary_one && !T[l].dev_kind_diary_one.includes('{n}'), l);
+    assert.ok(T[l].dev_kind_diary_many.includes('{n}'), l);
+  }
+  assert.equal(T.pt.dev_kind_diary_one, '1 registro do diário');
+  assert.equal(T.pt.dev_kind_diary_many, '{n} registros do diário');
 });

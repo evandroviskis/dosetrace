@@ -192,7 +192,7 @@ test('DO-5: the migration is additive and the purge trigger blanks the repeat co
   assert.doesNotMatch(sql, /create policy|drop policy|disable row level security/i, 'RLS unaffected');
   assert.match(sql, /new\.repeat_dose_context := null;/);
   assert.match(sql, /new\.repeat_dose_note := null;/);
-  assert.match(sql, /NOT APPLIED/);
+  assert.match(sql, /STATUS: APPLIED \(columns confirmed in production 2026-12-17\)/);
 });
 
 test('DO-5: the tombstone push carries no repeat value', () => {

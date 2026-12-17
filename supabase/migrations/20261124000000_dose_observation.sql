@@ -1,7 +1,7 @@
 -- Dose mark and observation, option B (founder 2026-11-24 13:02 / 13:06 EST; picture
 -- docs/design/dose-jejum-refeicao-treino.html; docs/specs/dose-observation.md DO-1..DO-5).
 -- Additive only: four nullable columns, no default, no data change.
--- STATUS: WRITTEN, NOT APPLIED (needs the founder's "pode"). The app works before and after: the four columns
+-- STATUS: APPLIED (columns confirmed in production 2026-12-17). The app works before and after: the four columns
 -- are regular columns sent with NULL (lib/syncMappers CLEARABLE_COLUMNS); while the cloud lacks one it answers
 -- PGRST204 and the write is retried without it (lib/syncCore writeWithOptionalRetry), the value stays on the
 -- phone (optional_pending) and is re-sent once the column exists; a pull without the key never erases it.
