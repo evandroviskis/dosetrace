@@ -35,6 +35,10 @@ import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
 // or fade) and takes the native Modal away only when a SHORT close animation ends. The consumer's onDismiss runs
 // then (iOS: the native onDismiss; elsewhere a timer), so useAfterDismiss queues still wait for the window.
 const noop = () => {};
+// Found 2026-12-17 (iPhone simulator): React Native's iOS Modal supports portrait only by default, and the topmost window sets
+// the orientation of the whole interface, so a sheet opened in landscape turned the app back to portrait and a phone turned
+// with a sheet open stayed portrait. The app allows every orientation (app.json orientation "default"): so does every window.
+const ORIENTATIONS = ['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right'];
 // The id of the PresenceModal this one is rendered in (null at the top): see lib/sheetPresence (children).
 const SheetParentContext = createContext(null);
 // navIcons (Android): "light" / "dark" fixes this sheet's navigation-bar icons (a sheet on its own fixed surface, e.g. the
@@ -96,7 +100,7 @@ export default function Modal({ children, navIcons, root, surface = 'raised', ..
     ? { opacity: p, transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }
     : { opacity: p };
   return (
-    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={onNativeDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent>
+    <RNModal {...props} visible={mounted} animationType="none" onRequestClose={shown ? props.onRequestClose : noop} onDismiss={onNativeDismiss} onShow={onShow} statusBarTranslucent navigationBarTranslucent supportedOrientations={ORIENTATIONS}>
       <Animated.View style={[s.fill, anim]} pointerEvents={shown ? 'auto' : 'none'}>
         <SheetParentContext.Provider value={slot.id}>
           <View style={[s.fill, side]} {...tapAwayProps}>{shown ? children : frozen.current}</View>

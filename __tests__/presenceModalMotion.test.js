@@ -20,7 +20,7 @@ test('slide sheets slide up (about 300 ms) and close short; fade sheets fade; no
 });
 
 test('PresenceModal: the native Modal is always animationType none, mounted until the close animation ends', () => {
-  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onRequestClose=\{shown \? props\.onRequestClose : noop\} onDismiss=\{onNativeDismiss\} onShow=\{onShow\} statusBarTranslucent navigationBarTranslucent>/);
+  assert.match(src, /<RNModal \{\.\.\.props\} visible=\{mounted\} animationType="none" onRequestClose=\{shown \? props\.onRequestClose : noop\} onDismiss=\{onNativeDismiss\} onShow=\{onShow\} statusBarTranslucent navigationBarTranslucent supportedOrientations=\{ORIENTATIONS\}>/);
   assert.match(src, /const \[mounted, setMounted\] = useState\(false\)/);
   // open = mount, then animate in; close = animate out, then unmount.
   // (the order of events is lib/presenceMachine, tested in presenceMachine.test.js)
