@@ -7,7 +7,7 @@ import { getCachedUser } from '../../lib/supabase';
 import { getHistoryProtocols, getProtocolById, readInsulinDiary } from '../../lib/database';
 import { addSyncListener } from '../../lib/sync';
 import { diaryRows, glucoseUnitOf } from '../../lib/insulinDiary';
-import { remedyNameOf } from '../../lib/measurements';
+import { remedyResolver } from '../../lib/measurements';
 import { readGlucoseUnit } from '../../lib/glucoseUnitRuntime';
 import { isInsulinProtocol } from '../../lib/insulinFlag';
 import { protocolDisplayName } from '../../lib/protocolName';
@@ -39,7 +39,7 @@ export default function useInsulinDiary() {
         names.set(id, name);
         return name;
       };
-      const rows = diaryRows({ doses, entries, nameOf, remedyOf: (ref) => remedyNameOf(ref, history.filter((p) => p.active !== 0 && p.active !== false), display) });
+      const rows = diaryRows({ doses, entries, nameOf, remedyOf: remedyResolver(history, display) });
       // DI-37: the unit is the person's choice (null until made); glucoseUnit is only the fallback for a list's own rows.
       const gu = await readGlucoseUnit();
       if (alive.current) setState({ ready: true, protocols, remedies: history, hasInsulin: protocols.length > 0, rows, glucoseUnit: glucoseUnitOf(gu.unit), unit: gu.unit, skipped: gu.skipped, unitReady: true });

@@ -99,7 +99,7 @@ test('DM-21: pressure, other measure and glucose share the same neutral columns:
 
 test('DM-21: with insulin the insulin column and (with a meal) the meal column appear; without, they do not', () => {
   const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
-  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Insulina (U)', 'Medição', 'Valor', 'Unidade', 'Pulso (bpm)', 'Remédio', 'Refeição', 'Nota']);
+  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Insulina (U)', 'Medição', 'Valor', 'Unidade', 'Remédio', 'Refeição', 'Nota']);
   assert.ok(!S.columns(S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' }), t).includes('Refeição'));
 });
 
@@ -149,7 +149,7 @@ test('DI-28: CSV has a translated header row, CRLF lines, and quotes values that
   const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
   const csv = S.csvText({ sheet: sh, t, language: 'pt' });
   const lines = csv.split('\r\n');
-  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Medição;Valor;Unidade;Pulso (bpm);Remédio;Refeição;Nota');
+  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Medição;Valor;Unidade;Remédio;Refeição;Nota');
   assert.equal(csv.endsWith('\r\n'), true);
   assert.ok(csv.includes('Almoço, tarde'), 'a comma is no separator with ;');
   assert.ok(csv.includes('"disse ""ok""\nde novo"'));

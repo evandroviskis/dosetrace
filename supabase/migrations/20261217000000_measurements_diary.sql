@@ -28,7 +28,6 @@
 -- Depends on public.diary_entries (20261211000000_insulin_diary.sql, APPLIED 2026-12-12).
 --
 -- ROLLBACK (only before any phone wrote a measurement; they are user data), in this order:
---   drop index if exists public.diary_entries_protocol_ref_idx;
 --   alter table public.diary_entries drop constraint if exists diary_entries_kind_check;
 --   alter table public.diary_entries drop constraint if exists diary_entries_pressure_check;
 --   alter table public.diary_entries drop constraint if exists diary_entries_other_check;
@@ -69,9 +68,6 @@ alter table public.diary_entries add constraint diary_entries_pressure_check
 alter table public.diary_entries drop constraint if exists diary_entries_other_check;
 alter table public.diary_entries add constraint diary_entries_other_check
   check (kind is distinct from 'other' or (coalesce(btrim(other_name), '') <> '' and coalesce(btrim(other_value), '') <> ''));
-
--- 3. Index for the remedy link (a person's measurements of one protocol).
-create index if not exists diary_entries_protocol_ref_idx on public.diary_entries (user_id, protocol_ref) where protocol_ref is not null;
 
 commit;
 

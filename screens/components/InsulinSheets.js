@@ -24,13 +24,14 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, pickerButtons, pickerIs24Hour } from '../../lib/timeFormat';
 import { timeColumns, timeAfter } from '../../lib/wheelPick';
 import { parseUnits, checkLineUnits, planInsulinSave, glucoseUnitOf, hasTypedInput } from '../../lib/insulinDiary';
-import { dayChoices, whenFromDayTime, offsetOf } from '../../lib/measurements';
+import { dayChoices, whenFromDayTime, whenKeepingDay, offsetOf, daysBack } from '../../lib/measurements';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
 import { whenChipLabel } from '../../lib/insulinSheet';
 import { insulinKindOf } from '../../lib/insulinFlag';
-import { decimalText } from '../../lib/localeFormat';
+import { decimalText, formatDate } from '../../lib/localeFormat';
+import { MAX_BACK_DAYS } from '../../lib/backDate';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
 import BodyMapModal from './BodyMapModal';
 import { describeStored } from '../../lib/injectionSites';
@@ -78,6 +79,7 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
   const days = dayChoices(nowMs, language);
   const offset = isNow ? 0 : offsetOf(whenMs, nowMs);
   const hhmm = hhmmOf(isNow ? nowMs : whenMs);
+  const keepsDay = editing && !isNow && daysBack(whenMs, nowMs) > MAX_BACK_DAYS; // older than the 7 days: the day stays as stored
   const dayLabel = (d) => (d.kind === 'today' ? t('meas_day_today') : d.kind === 'yesterday' ? t('today_yesterday') : `${d.weekday} ${d.date}`);
   const horaText = !isNow ? (offset === 0 ? `${t('meas_day_today')}, ${formatTime(hhmm, language, timeFormat)}` : whenChipLabel(whenMs, nowMs, language, timeFormat, t('today_yesterday'))) : '';
   return (
@@ -95,6 +97,7 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
       {!isNow ? (
         <>
           <WholeWordText style={s.label}>{t('meas_day_label')}</WholeWordText>
+          {keepsDay ? <Text style={s.timeText}>{formatDate(whenMs, language, 'numeric')}</Text> : (
           <View style={s.chips}>
             {days.map((d) => (
               <TouchableOpacity key={d.key} style={[s.chip, offset === d.offset && s.chipOn]} onPress={() => setWhenMs(whenFromDayTime(d.offset, hhmm, nowMs))}
@@ -102,8 +105,8 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
                 <WholeWordText style={[s.chipText, offset === d.offset && s.chipTextOn]}>{dayLabel(d)}</WholeWordText>
               </TouchableOpacity>
             ))}
-          </View>
-          <WholeWordText style={s.hint}>{t('meas_back_hint')}</WholeWordText>
+          </View>)}
+          {keepsDay ? null : <WholeWordText style={s.hint}>{t('meas_back_hint')}</WholeWordText>}
           <WholeWordText style={s.label}>{t('meas_time_label')}</WholeWordText>
           <TouchableOpacity style={s.timeRow} onPress={() => openPicker(!!open, () => setOpen(true))} accessibilityRole="button" accessibilityLabel={`${t('meas_time_label')}, ${horaText}`}>
             <FeatureIcon name="clock" size={16} color={c.ink2} />
@@ -115,9 +118,11 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
   );
 }
 
-export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, timeFormat }) {
-  const start = hhmmOf(whenMs != null ? whenMs : nowMs);
+export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, language, timeFormat, editing = false }) {
+  // A stored row keeps its own day when only the time changes (the 7 days back are for new records).
   const dayOffset = whenMs != null ? offsetOf(whenMs, nowMs) : 0;
+  const move = (hhmm) => (editing && whenMs != null ? whenKeepingDay(whenMs, hhmm, Date.now()) : whenFromDayTime(dayOffset, hhmm, Date.now()));
+  const start = hhmmOf(whenMs != null ? whenMs : nowMs);
   const wheel12h = !/13/.test(formatTime('13:00', language, timeFormat));
   const dayParts = [
     formatTime('09:00', language, '12h').replace(/\d{1,2}[:.]\d{2}/, '').trim() || 'AM',
@@ -126,7 +131,7 @@ export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, languag
   if (Platform.OS === 'ios') {
     return (
       <DTPickerSheet visible={!!open} title={t('ins_when')} doneLabel={t('done')} onDone={() => setOpen(false)} onCancel={() => setOpen(false)}>
-        <DTWheel columns={timeColumns(start, wheel12h, dayParts)} onChange={(col, i) => setWhenMs(whenFromDayTime(dayOffset, timeAfter(start, wheel12h, col, i), Date.now()))} />
+        <DTWheel columns={timeColumns(start, wheel12h, dayParts)} onChange={(col, i) => setWhenMs(move(timeAfter(start, wheel12h, col, i)))} />
       </DTPickerSheet>
     );
   }
@@ -138,7 +143,7 @@ export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, languag
       onChange={(event, date) => {
         setOpen(false);
         if (event.type === 'dismissed' || !date) return;
-        setWhenMs(whenFromDayTime(dayOffset, hhmmOf(date.getTime()), Date.now()));
+        setWhenMs(move(hhmmOf(date.getTime())));
       }} />
   );
 }

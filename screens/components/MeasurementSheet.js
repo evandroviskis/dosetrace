@@ -15,7 +15,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { protocolDisplayName } from '../../lib/protocolName';
 import { decimalText } from '../../lib/localeFormat';
 import { glucoseUnitOf } from '../../lib/insulinDiary';
-import { planMeasurement, hasTypedMeasurement, remedyChoices, protocolRefFor } from '../../lib/measurements';
+import { planMeasurement, hasTypedMeasurement, remedyChoicesFor, protocolIdToSend, protocolRefFor } from '../../lib/measurements';
 import { useGlucoseUnitAsk } from './GlucoseUnitSheets';
 import { DTSheet } from './ProtocolParts';
 import useSheetKeyboard from '../../components/useSheetKeyboard';
@@ -63,7 +63,8 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
   const [failed, setFailed] = useState(false);
   const [discard, setDiscard] = useState(null);
   const set = (patch) => setF((v) => ({ ...v, ...patch }));
-  const choices = remedyChoices(remedies, (p) => protocolDisplayName(p, t));
+  const choices = remedyChoicesFor(remedies, (p) => protocolDisplayName(p, t), row ? row.protocolRef : null);
+  const [remedyTouched, setRemedyTouched] = useState(false);
 
   const gu = useGlucoseUnitAsk(glucoseUnit, (u) => { set({ unit: u }); if (onUnitChosen) onUnitChosen(u); });
   const unit = editing && row.glucose != null ? (row.unit || null) : gu.unit;
@@ -71,7 +72,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
+    setRemedyTouched(false); setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
     if (row) {
       setF(draftOfRow(row, language, glucoseUnit));
       const ref = row.protocolRef;
@@ -106,7 +107,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
     if (!plan.ok || saving) return;
     setSaving(true);
     let ok = false;
-    try { ok = await onSave({ plan, protocolId: protocolId != null && choices.some((x) => x.id === protocolId) ? protocolId : null, atMs: whenMs != null && (!row || whenMs !== row.atMs) ? whenMs : null }); } catch { ok = false; }
+    try { ok = await onSave({ plan, protocolId: protocolIdToSend({ editing, touched: remedyTouched, protocolId, choices }), atMs: whenMs != null && (!row || whenMs !== row.atMs) ? whenMs : null }); } catch { ok = false; }
     setSaving(false);
     setFailed(!ok); // nothing typed is lost: the sheet stays open and says so
     if (ok) onClose && onClose();
@@ -189,11 +190,11 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
               <>
                 <WholeWordText style={s.label}>{t('meas_remedy_label')}</WholeWordText>
                 <View style={s.chips}>
-                  <TouchableOpacity style={[s.chip, protocolId == null && s.chipOn]} onPress={() => setProtocolId(null)} accessibilityRole="radio" accessibilityState={{ selected: protocolId == null }}>
+                  <TouchableOpacity style={[s.chip, protocolId == null && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(null); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId == null }}>
                     <WholeWordText style={[s.chipText, protocolId == null && s.chipTextOn]}>{t('meas_none')}</WholeWordText>
                   </TouchableOpacity>
                   {choices.map((x) => (
-                    <TouchableOpacity key={x.id} style={[s.chip, protocolId === x.id && s.chipOn]} onPress={() => setProtocolId(x.id)} accessibilityRole="radio" accessibilityState={{ selected: protocolId === x.id }}>
+                    <TouchableOpacity key={x.id} style={[s.chip, protocolId === x.id && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(x.id); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId === x.id }}>
                       <WholeWordText style={[s.chipText, protocolId === x.id && s.chipTextOn]}>{x.name}</WholeWordText>
                     </TouchableOpacity>
                   ))}
@@ -210,7 +211,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
           </TouchableOpacity>
           <DTSheet config={discard} onClose={() => setDiscard(null)} />
           {gu.question}
-          <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} />
+          <TimePicker open={timeOpen} setOpen={setTimeOpen} whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} t={t} language={language} timeFormat={timeFormat} editing={editing} />
         </Pressable>
       </Pressable>
     </Modal>
