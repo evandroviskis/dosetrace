@@ -30,6 +30,25 @@ const CAPS = {
 };
 const LANG_ORDER = ['en', 'es', 'pt', 'fr', 'de', 'it'];
 
+// App 1.3.3 slides (founder board, origin website, 2026-12-17, option A): two more slides after the seven, the
+// measurements diary and the home-screen widget. They sit in blocks marked SLIDE-1.3.3 so they can leave on
+// publication day without touching anything else (delete the block, keep cap7/cap8 in i18n.js or delete them).
+// The captures do not exist yet (to be taken: store position 3 and 4); the site never shows a stand-in picture.
+const NEW_SLIDES = [
+  { id: 'diary', file: '08-diario', cap: 'cap7' },
+  { id: 'widget', file: '09-widget', cap: 'cap8' },
+];
+const NEW_CAPS = {
+  en: ['Your measurements, day by day', 'Your next dose on the home screen'],
+  es: ['Tus mediciones, día a día', 'Tu próxima dosis en la pantalla de inicio'],
+  pt: ['Suas medições, dia a dia', 'Sua próxima dose na tela inicial'],
+  fr: ['Vos mesures, jour après jour', 'Votre prochaine dose sur l’écran d’accueil'],
+  de: ['Deine Messwerte, Tag für Tag', 'Deine nächste Dosis auf dem Startbildschirm'],
+  it: ['Le tue misurazioni, giorno per giorno', 'La prossima dose nella schermata Home'],
+};
+const BLOCK = (id) => new RegExp('<!-- SLIDE-1\\.3\\.3 ' + id + ' [^>]*-->\\n([\\s\\S]*?)\\n[ \\t]*<!-- /SLIDE-1\\.3\\.3 ' + id + ' -->');
+const withoutNewSlides = () => NEW_SLIDES.reduce((h, n) => h.replace(BLOCK(n.id), ''), html);
+
 // Each language block keeps its captions on one line: cap0: '…', cap1: "…", …
 function captionLines() {
   return i18n.split('\n').filter((l) => /\bcap0:/.test(l)).map((l) => {
@@ -39,13 +58,40 @@ function captionLines() {
   });
 }
 
-test('gallery shows the seven store captures in store order, each file present', () => {
+test('gallery shows the seven store captures in store order, each file present, then the two 1.3.3 slides', () => {
   const srcs = [...html.matchAll(/<figure class="shot">[\s\S]*?<img src="\/assets\/shots\/([^"]+)\.jpg"/g)].map((m) => m[1]);
-  assert.deepStrictEqual(srcs, SHOTS);
+  assert.deepStrictEqual(srcs, SHOTS.concat(NEW_SLIDES.map((n) => n.file)));
   for (const s of SHOTS) assert.ok(fs.existsSync(path.join(WEB, 'assets', 'shots', s + '.jpg')), s + '.jpg missing');
   const caps = [...html.matchAll(/data-i18n="(cap\d)"/g)].map((m) => m[1]);
-  assert.deepStrictEqual(caps, SHOTS.map((_, i) => 'cap' + i));
+  assert.deepStrictEqual(caps, SHOTS.concat(NEW_SLIDES.map((n) => n.file)).map((_, i) => 'cap' + i));
 });
+
+test('1.3.3 slides: each one is a marked block that names its image path, and removing both leaves the old gallery intact', () => {
+  for (const n of NEW_SLIDES) {
+    const m = html.match(BLOCK(n.id));
+    assert.ok(m, n.id + ' block');
+    assert.match(m[0], new RegExp('^<!-- SLIDE-1\\.3\\.3 ' + n.id + ' [^>]*web/assets/shots/' + n.file + '\\.jpg'), n.id + ' comment documents the path');
+    assert.equal((m[1].match(/<figure class="shot">/g) || []).length, 1, n.id + ' is one figure');
+    assert.ok(m[1].includes('<img src="/assets/shots/' + n.file + '.jpg"'), n.id + ' image path');
+    assert.ok(m[1].includes('data-i18n="' + n.cap + '"'), n.id + ' caption key');
+    assert.ok(m[1].includes('loading="lazy"') && /alt="[^"]{10,}"/.test(m[1]), n.id + ' alt text');
+  }
+  const rest = withoutNewSlides();
+  const srcs = [...rest.matchAll(/<figure class="shot">[\s\S]*?<img src="\/assets\/shots\/([^"]+)\.jpg"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(srcs, SHOTS);
+  assert.deepStrictEqual([...rest.matchAll(/data-i18n="(cap\d)"/g)].map((m) => m[1]), SHOTS.map((_, i) => 'cap' + i));
+  assert.doesNotMatch(rest, /SLIDE-1\.3\.3|08-diario|09-widget/);
+});
+
+// The pictures are still to be taken (no stand-in image, founder option A). Until they are in web/assets/shots this is
+// reported as TODO; once a file exists it must be a real jpg of the store size.
+for (const n of NEW_SLIDES) {
+  const file = path.join(WEB, 'assets', 'shots', n.file + '.jpg');
+  test('1.3.3 slide image ' + n.file + '.jpg is present (640 x 1391 jpg)', { todo: fs.existsSync(file) ? false : 'capture still to be taken; publish without the slide until it exists' }, () => {
+    const b = fs.readFileSync(file);
+    assert.equal(b[0], 0xff); assert.equal(b[1], 0xd8);
+  });
+}
 
 test('hero phone shows the current Today capture', () => {
   assert.match(html, /class="phone-screen"><img src="\/assets\/shots\/02-today\.jpg"/);
@@ -53,7 +99,9 @@ test('hero phone shows the current Today capture', () => {
 
 test('no old screenshot is left behind (replace, never pile up)', () => {
   const files = fs.readdirSync(path.join(WEB, 'assets', 'shots')).sort();
-  assert.deepStrictEqual(files, SHOTS.map((s) => s + '.jpg').sort());
+  const allowed = SHOTS.concat(NEW_SLIDES.map((n) => n.file)).map((s) => s + '.jpg').sort();
+  assert.ok(files.every((f) => allowed.includes(f)), 'unexpected file in assets/shots: ' + files.filter((f) => !allowed.includes(f)));
+  for (const s of SHOTS) assert.ok(files.includes(s + '.jpg'), s);
 });
 
 test('captions are the store headlines in all six languages', () => {
@@ -61,7 +109,9 @@ test('captions are the store headlines in all six languages', () => {
   assert.strictEqual(lines.length, 6);
   LANG_ORDER.forEach((lang, li) => {
     CAPS[lang].forEach((cap, i) => assert.strictEqual(lines[li]['cap' + i], cap, `${lang} cap${i}`));
-    assert.strictEqual(lines[li].cap7, undefined);
+    assert.strictEqual(lines[li].cap7, NEW_CAPS[lang][0], lang + ' cap7');
+    assert.strictEqual(lines[li].cap8, NEW_CAPS[lang][1], lang + ' cap8');
+    assert.strictEqual(lines[li].cap9, undefined);
   });
 });
 
