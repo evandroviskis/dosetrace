@@ -27,6 +27,7 @@ import { parseUnits, checkLineUnits, planInsulinSave, planGlucoseSave, glucoseUn
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import useRemountDraft from '../../components/useRemountDraft';
 import { openPicker } from '../../lib/pickerGate';
+import { whenChipLabel } from '../../lib/insulinSheet';
 import { insulinKindOf } from '../../lib/insulinFlag';
 import { decimalText } from '../../lib/localeFormat';
 import { DTPickerSheet, DTWheel, SystemPicker, DTSheet } from './ProtocolParts';
@@ -84,7 +85,7 @@ function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, s
         <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
       </TouchableOpacity>
       <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => openPicker(!!open, () => setOpen(true))} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
-        <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{isNow ? t('ins_other_time') : formatTime(hhmmOf(whenMs), language, timeFormat)}</WholeWordText>
+        <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{isNow ? t('ins_other_time') : whenChipLabel(whenMs, nowMs, language, timeFormat, t('today_yesterday'))}</WholeWordText>
       </TouchableOpacity>
     </View>
   );

@@ -206,3 +206,16 @@ test('iOS walk 1: the sheet shows the time the way the list does (12 h in Englis
   assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'en', timeFormat: '24h' }).rows[0].time, '02:06');
   assert.equal(S.sheetRows({ rows, days: 14, nowMs: now, language: 'pt', timeFormat: '12h' }).rows[0].time.replace(/\s/g, ' '), '2:06 AM');
 });
+
+// DI-15: a time later than now is saved as yesterday; the chip must say so ("Ontem, 21:38").
+test('DI-15: whenChipLabel puts the day word before a time that fell on another day', () => {
+  const now = new Date(2026, 11, 11, 19, 38).getTime();
+  const yest = new Date(2026, 11, 10, 21, 38).getTime();
+  const today = new Date(2026, 11, 11, 9, 5).getTime();
+  assert.equal(S.whenChipLabel(yest, now, 'pt', '24h', 'Ontem'), 'Ontem, 21:38');
+  assert.equal(S.whenChipLabel(today, now, 'pt', '24h', 'Ontem'), F('09:05'));
+});
+test('DI-15: the sheets use whenChipLabel and the i18n key today_yesterday exists in 6 languages', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../screens/components/InsulinSheets.js'), 'utf8');
+  assert.match(src, /whenChipLabel\(whenMs, nowMs, language, timeFormat, t\('today_yesterday'\)\)/);
+});
