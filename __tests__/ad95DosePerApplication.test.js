@@ -101,3 +101,28 @@ test('editing ONE past dose changes the curve from that dose on, nothing before 
   const ratio = (levelAt(a, 200, entry, edited + DAY) - levelAt(b, 200, entry, edited + DAY)) / (20 * amountFraction(entry, 24));
   assert.ok(Math.abs(ratio - 1) < 1e-9, 'the difference is exactly the 20 mg of that one dose');
 });
+
+// Pharmacometrics review of 1.3.3: a dose whose unit cannot be converted (a 'U' row left on a charted protocol after
+// "É uma insulina" was turned off) is dropped from the curve, never counted at 100 %.
+test('curveWeight: an unconvertible unit weighs 0, a convertible one is unchanged', () => {
+  const entry = getHalfLifeEntry('Testosterone Cypionate');
+  assert.equal(curveWeight({ dose: '100', dose_unit: 'mg' }, entry, 5, 'U'), 0);
+  assert.equal(curveWeight({ dose: '100', dose_unit: 'mg' }, entry, 5, 'banana'), 0);
+  assert.equal(curveWeight({ dose: '100', dose_unit: 'mg' }, entry, 100, 'mg'), 1);
+  assert.equal(curveWeight({ dose: '100', dose_unit: 'mg' }, entry, 50000, 'mcg'), 0.5);
+});
+
+test('curvePlan: a taken row in an unconvertible unit adds nothing to the level, the others are unchanged', () => {
+  const S = require('../lib/serumModel');
+  const NOWX = new Date(2026, 11, 15, 14, 0, 0).getTime();
+  const p = { id: 1, user_id: 'u', name: 'Testosterone Cypionate', type: 'rtu', active: 1, start_date: '2026-11-01', interval_days: 3.5, doses_per_day: 1, reminder_time: '20:00', dose: '100', dose_unit: 'mg', concentration: '200', concentration_unit: 'mg', created_at: new Date(2026, 10, 1, 7).toISOString() };
+  const row = (id, d, extra) => ({ id, protocol_id: 1, outcome: 'Taken', logged_at: new Date(NOWX - d * 86400000).toISOString(), ...extra });
+  const mg = [row(1, 3, { dose_amount: 100, dose_unit: 'mg' })];
+  const withU = [...mg, row(2, 1, { dose_amount: 50, dose_unit: 'U' })];
+  const lv = (logs) => S.estimatedLevelNow(p, NOWX, { logs, siblings: [] });
+  const a = lv(mg); const b = lv(withU);
+  assert.ok(a.value > 0);
+  assert.equal(b.value, a.value, 'the U row is not counted (before: it counted as a full dose)');
+  const plan = S.curvePlan(p, a.entry, NOWX - 7 * 86400000, NOWX, NOWX, { logs: withU, siblings: [] });
+  assert.ok(!plan.doses.includes(NOWX - 86400000), 'and it is not a drawn dose either');
+});

@@ -59,3 +59,71 @@ test('the widget only reads the saved curve view: lib/widgetLevel never writes o
   const src = fs.readFileSync(require('path').join(__dirname, '..', 'lib', 'widgetLevel.js'), 'utf8');
   assert.doesNotMatch(src, /saveCurveView|setItem|restoreCurveView/);
 });
+
+// ── Pharmacometrics review of 1.3.3 (2026-12-17) ──────────────────────────────────────────────────────────────
+const { levelWindow } = require('../lib/widgetLevel');
+const { doseInCurveUnit } = require('../lib/halfLives');
+const HR = 3600000;
+const ipa = (o = {}) => tc(9, { name: 'Ipamorelin', interval_days: 1, reminder_time: '12:00', dose: '200', dose_unit: 'mcg', concentration: '1', concentration_unit: 'mg', ...o });
+const ipaLogs = [1, 2].map((d, i) => ({ id: 700 + i, protocol_id: 9, outcome: 'Taken', logged_at: iso(new Date(2026, 11, 15 - d, 12, 0, 0).getTime()), dose_amount: 0.2, dose_unit: 'mg' }));
+
+test('the line and the number come from the same doses: an unlogged due dose and the plan never lift the line (AD-96 B)', () => {
+  const p = ipa();
+  const calc = makeLevelCalc({ anchor: NOW, logs: ipaLogs, historyProtocols: [p], language: 'en' });
+  const data = { logs: ipaLogs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols([p], NOW)).active };
+  const r = calc(p, NOW);
+  const w = levelWindow(S.curveEntryOf(p), NOW);
+  const entry = S.curveEntryOf(p);
+  const factor = S.displayScale(S.curveUnit ? S.curveUnit(entry) : 'mg', [doseInCurveUnit(200, 'mcg', entry)]).factor;
+  let checked = 0;
+  for (let i = 0; i < 40; i++) {
+    const t = w.start + ((w.end - w.start) * i) / 39;
+    if (t < NOW) continue;
+    const n = S.estimatedLevelNow(p, t, data).value * factor;
+    assert.ok(Math.abs(r.curve[i] - n) <= Math.max(0.002, n * 0.002), `line at +${Math.round((t - NOW) / HR)} h = ${r.curve[i]}, number = ${n}`);
+    checked++;
+  }
+  assert.ok(checked > 15);
+  assert.ok(r.curve[Math.ceil(r.nowX * 39) + 20] < r.curve[Math.floor(r.nowX * 39)], 'the forward part only decays (no planned dose)');
+});
+
+test('the dot sits on the printed value for every moment of the 48 h horizon (interpolated line vs number)', () => {
+  const p = ipa();
+  const calc = makeLevelCalc({ anchor: NOW, logs: ipaLogs, historyProtocols: [p], language: 'en' });
+  const data = { logs: ipaLogs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols([p], NOW)).active };
+  const entry = S.curveEntryOf(p);
+  const factor = S.displayScale('mg', [doseInCurveUnit(200, 'mcg', entry)]).factor;
+  for (let h = 0; h <= 47; h += 3) {
+    const T = NOW + h * HR;
+    const r = calc(p, T);
+    assert.ok(r.nowX >= 0 && r.nowX <= 1);
+    const x = r.nowX * 39; const i = Math.min(38, Math.floor(x));
+    const dot = r.curve[i] + (r.curve[i + 1] - r.curve[i]) * (x - i);
+    const n = S.estimatedLevelNow(p, T, data).value * factor;
+    assert.ok(Math.abs(dot - n) <= Math.max(0.01, n * 0.06), `+${h} h: dot ${dot} vs number ${n}`);
+  }
+});
+
+test('the window follows the compound: short half-life 12 h back / 48 h ahead, under 12 h 24 h back / 48 h ahead, else 3 d / 4 d', () => {
+  const A = NOW;
+  assert.deepEqual(levelWindow({ hours: 2 }, A), { start: A - 12 * HR, end: A + 48 * HR });
+  assert.deepEqual(levelWindow({ hours: 5.9 }, A), { start: A - 12 * HR, end: A + 48 * HR });
+  assert.deepEqual(levelWindow({ hours: 6 }, A), { start: A - 24 * HR, end: A + 48 * HR });
+  assert.deepEqual(levelWindow({ hours: 11.9 }, A), { start: A - 24 * HR, end: A + 48 * HR });
+  assert.deepEqual(levelWindow({ hours: 12 }, A), { start: A - 3 * 86400000, end: A + 4 * 86400000 });
+  assert.deepEqual(levelWindow({ hours: 192 }, A), { start: A - 3 * 86400000, end: A + 4 * 86400000 });
+  assert.deepEqual(levelWindow({ hours: 2, fastHours: 0.4 }, A), { start: A - 12 * HR, end: A + 48 * HR });
+  assert.deepEqual(levelWindow({ hours: 20, fastHours: 4 }, A), { start: A - 12 * HR, end: A + 48 * HR }, 'a fast body line counts like the app (curveDecaySamples)');
+  assert.deepEqual(levelWindow(null, A), { start: A - 3 * 86400000, end: A + 4 * 86400000 });
+});
+
+test('the 40 uniform points are never wider than 0.577 half-lives from t1/2 3 h up (chord within 2 %), where 4.3 h aliased t1/2 <= 7 h', () => {
+  for (const hours of [3, 4, 5.9, 6, 8, 11.9, 12, 20, 192]) {
+    const w = levelWindow({ hours }, NOW);
+    const step = (w.end - w.start) / 39 / HR;
+    assert.ok(step <= 0.577 * hours + 1e-9 || hours >= 12, `t1/2 ${hours} h: step ${step.toFixed(2)} h`);
+    assert.ok(w.end - NOW >= 48 * HR, 'the 48 h horizon stays inside the line');
+  }
+  const old = (7 * 86400000) / 39 / HR;
+  assert.ok(old > 0.577 * 7, 'the old fixed 7-day window: 4.3 h, aliasing t1/2 7 h');
+});

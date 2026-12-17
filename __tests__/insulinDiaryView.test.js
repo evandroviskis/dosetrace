@@ -175,3 +175,18 @@ test('every string of the list and the card exists in the six languages', async 
   const { translations } = await import('../i18n/translations.js');
   for (const lang of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of Object.keys(PT)) assert.ok(translations[lang][k], lang + ' lacks ' + k);
 });
+
+// Pharmacometrics review of 1.3.3: a stored row never shows a guessed unit.
+test('a stored glucose row with an unexpected unit shows no unit (list, delete sheet, edit draft, consultation sheet); writes stay validated', () => {
+  const D = require('../lib/insulinDiary');
+  const S = require('../lib/insulinSheet');
+  const bad = row(NOW - 3600000, { glucose: 112, unit: 'xyz' });
+  assert.deepEqual(V.glucoseOf(bad, 'pt'), { value: '112', unit: '' });
+  assert.ok(!/mg\/dL|mmol/.test(V.deleteLines(bad, t, 'pt').join('|')), 'the delete sheet names no guessed unit');
+  assert.equal(V.editDraft(bad, 'pt', 'mmol/L').unit, null, 'the edit starts with no unit chosen, never the default');
+  const sheet = S.sheetRows({ rows: [bad], days: 7, nowMs: NOW, language: 'pt' });
+  assert.equal(sheet.rows[0].unit, '');
+  assert.equal(D.storedGlucoseUnit('mmol/L'), 'mmol/L');
+  assert.equal(D.storedGlucoseUnit(null), '');
+  assert.equal(D.glucoseUnitOf('xyz'), 'mg/dL', 'a WRITE is still validated to a known unit');
+});

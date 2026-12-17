@@ -222,6 +222,24 @@ test('WG-18/R11 Nivel entries are hourly and end at 48 h, then the widget goes n
   assert.equal(s.entries[1].from - s.entries[0].from, 3600000);
 });
 
+test('Nivel of a fast compound (t1/2 under 6 h): 15-minute entries for the first 8 h, then hourly to 48 h, within the 96 cap', () => {
+  const fast = base({ id: 5, remote_id: 'f5', name: 'Ipamorelin', dose: '200', dose_unit: 'mcg', concentration: '1' });
+  const calc = (p, T) => ({ value: `≈ ${Math.floor(T / 60000)}`, unit: 'mg', curve: [1], nowX: 0.7 }); // every moment differs, so none is deduped
+  const s = mk({ widgetKind: 'level', premium: true, level: { protocols: [fast], calc } });
+  const from = s.entries.map((e) => e.from - T0);
+  assert.deepEqual(from.slice(0, 33), Array.from({ length: 33 }, (_, i) => i * 15 * 60000), 'now, then every 15 min up to 8 h');
+  assert.equal(from[33], 9 * 3600000, 'hourly after the 8th hour');
+  assert.ok(from.slice(33).every((x, i, a) => i === 0 || x - a[i - 1] === 3600000));
+  assert.ok(s.entries.length <= 96 && s.entries.length === 33 + 39, String(s.entries.length));
+  assert.equal(s.horizonMs, T0 + 48 * 3600000);
+  // the slowest of the selection decides nothing: the FASTEST one does
+  const slow = mk({ widgetKind: 'level', premium: true, level: { protocols: [inject, fast], calc } });
+  assert.equal(slow.entries[1].from - T0, 15 * 60000);
+  // a compound that is not fast keeps hourly entries
+  const norm = mk({ widgetKind: 'level', premium: true, level: { protocols: [inject], calc } });
+  assert.equal(norm.entries[1].from - T0, 3600000);
+});
+
 test('WG-21 shortcuts: the meal button always, the glucose button only with an insulin protocol', () => {
   assert.deepEqual(first(mk({ widgetKind: 'shortcuts' })).buttons.map((b) => b.action), ['food']);
   const ins = base({ id: 7, remote_id: 'i7', is_insulin: 1, insulin_kind: 'basal' });
