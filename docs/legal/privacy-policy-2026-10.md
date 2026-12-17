@@ -1,6 +1,6 @@
 # DoseTrace — Privacy Policy
 
-Last updated: December 16, 2026
+Last updated: December 17, 2026
 
 Outcom ("we", "us") operates the DoseTrace mobile app for iPhone and Android. This policy explains what information the app handles, where it goes, and what you can do about it. DoseTrace is a personal journal that does arithmetic with the numbers you enter. It does not give medical advice.
 

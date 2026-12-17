@@ -264,3 +264,12 @@ test('DM-36: the measurement code never calculates, suggests or interprets (no d
     assert.ok(!/classif|referenceRange|isHigh|isLow|hypertens|hypotens/i.test(src), f + ': no classification');
   }
 });
+
+test('follow-up: the edit sheet shows the stored time, never an "Agora" chip; only a new measurement offers Agora', () => {
+  const SHEETS_SRC = read('screens/components/InsulinSheets.js');
+  assert.match(SHEETS_SRC, /export function WhenRow\(\{[^)]*\bediting\b/, 'WhenRow knows when it edits a stored row');
+  assert.match(SHEETS_SRC, /\{!editing \? \(\s*<View style=\{s\.chips\}>[\s\S]*?ins_now_at/, 'the Agora / Outro horario chips are only for a new measurement');
+  assert.match(SHEETS_SRC, /const isNow = whenMs == null;/);
+  assert.match(SHEET, /<WhenRow [^>]*editing=\{editing\}/, 'the measurement sheet passes editing');
+  assert.doesNotMatch(SHEETS_SRC.slice(SHEETS_SRC.indexOf('export function InsulinEditSheet')), /WhenRow|ins_now_at/, 'the insulin edit sheet has no time chip');
+});

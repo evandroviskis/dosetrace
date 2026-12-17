@@ -26,7 +26,7 @@ import { DTSheet } from './ProtocolParts';
 // Fixed on purpose: the paper is a printed page, white with black text in light and dark (CLAUDE.md, fixed surface).
 const PAPER = { page: '#FFFFFF', ink: '#000000', rule: '#CCCCCC' };
 // The widths of the columns (they must add up to 1): with and without the insulin / meal columns.
-const widthsOf = (n, withInsulin, withMeal) => { const w = [0.1, 0.09, ...(withInsulin ? [0.15] : []), 0.17, 0.1, 0.09, 0.12, ...(withMeal ? [0.1] : []), 0.2]; const sum = w.reduce((a, b) => a + b, 0); return w.map((x) => x / sum); };
+const widthsOf = (n, withInsulin, withMeal) => { const w = [0.1, 0.09, ...(withInsulin ? [0.15] : []), 0.17, 0.1, 0.09, 0.08, 0.12, ...(withMeal ? [0.1] : []), 0.2]; const sum = w.reduce((a, b) => a + b, 0); return w.map((x) => x / sum); };
 
 // diary: { rows, glucoseUnit } from useInsulinDiary. onPremium(): the screen shows the PDF preview, then the paywall.
 export default function InsulinConsultSheet({ visible, diary, onClose, onPremium }) {

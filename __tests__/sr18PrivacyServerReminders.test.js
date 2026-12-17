@@ -28,7 +28,7 @@ const FACTS = {
   it: [/Se non apri l'app da qualche tempo, il nostro server prepara i promemoria previsti/, /ne invia il testo tramite Expo e Apple Push Notification service/, /il nome del composto è incluso solo quando/, /fino a quando i tuoi promemoria sono programmati e se le notifiche sono consentite/],
 };
 const QUOTE = { en: ['"', '"'], es: ['«', '»'], pt: ['“', '”'], fr: ['« ', ' »'], de: ['„', '“'], it: ['«', '»'] };
-const DATE = { en: 'Last updated: December 16, 2026', es: 'Última actualización: 16 de diciembre de 2026', pt: 'Última atualização: 16 de dezembro de 2026', fr: 'Dernière mise à jour : 16 décembre 2026', de: 'Zuletzt aktualisiert: 16. Dezember 2026', it: 'Ultimo aggiornamento: 16 dicembre 2026' };
+const DATE = { en: 'Last updated: December 17, 2026', es: 'Última actualización: 17 de diciembre de 2026', pt: 'Última atualização: 17 de dezembro de 2026', fr: 'Dernière mise à jour : 17 décembre 2026', de: 'Zuletzt aktualisiert: 17. Dezember 2026', it: 'Ultimo aggiornamento: 17 dicembre 2026' };
 
 // Section 4 of a policy text (in-app "4. REMINDERS…" or website "## 4. Reminders…"; the pt legal
 // copy opens with a numbered lawyer's list, so a "## " heading wins when the text has one).
@@ -55,7 +55,7 @@ for (const lang of LANGS) {
   test(`SR-18 ${lang}: the in-app privacy policy says server reminders' text goes through Expo and Apple, name only with the switch on`, () => {
     const body = translations[lang].settings_privacy_body;
     checkCopy(body, lang, `app ${lang}`);
-    assert.ok(body.includes(DATE[lang]), `${lang}: dated December 16, 2026`);
+    assert.ok(body.includes(DATE[lang]), `${lang}: dated December 17, 2026`);
   });
 }
 
@@ -66,8 +66,8 @@ test('SR-18: the website page and the legal copies carry the same sentence and d
   assert.ok(web.includes(DATE.en), 'web dated');
   const md = read('docs/legal/privacy-policy-2026-10.md').replace(/\*\*/g, '');
   checkCopy(md, 'en', 'docs/legal en');
-  assert.match(md, /^Last updated: December 16, 2026$/m);
+  assert.match(md, /^Last updated: December 17, 2026$/m);
   const pt = read('docs/legal/privacy-policy-2026-10.pt.md').replace(/\*\*/g, '');
   checkCopy(pt, 'pt', 'docs/legal pt');
-  assert.match(pt, /^Última atualização: 16 de dezembro de 2026$/m);
+  assert.match(pt, /^Última atualização: 17 de dezembro de 2026$/m);
 });

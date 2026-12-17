@@ -183,7 +183,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
             ) : null}
 
             <WholeWordText style={s.label}>{t('ins_when')}</WholeWordText>
-            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} c={c} />
+            <WhenRow whenMs={whenMs} setWhenMs={setWhenMs} nowMs={nowMs} s={s} t={t} language={language} timeFormat={timeFormat} open={timeOpen} setOpen={setTimeOpen} c={c} editing={editing} />
 
             {choices.length ? (
               <>

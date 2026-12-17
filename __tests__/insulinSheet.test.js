@@ -32,7 +32,7 @@ const PT = {
   ins_cs_period_label: 'Período',
   ins_cs_period_value: '{from} a {to} ({n} dias)',
   ins_col_date: 'Data', ins_col_time: 'Hora', ins_col_insulin: 'Insulina (U)',
-  meas_col_what: 'Medição', meas_col_value: 'Valor', meas_col_unit: 'Unidade', meas_col_remedy: 'Remédio',
+  meas_col_what: 'Medição', meas_col_value: 'Valor', meas_col_unit: 'Unidade', meas_col_pulse: 'Pulso (bpm)', meas_col_remedy: 'Remédio',
   meas_glucose: 'Glicemia', meas_pressure: 'Pressão arterial', meas_pulse_line: 'pulso {n} bpm',
   ins_col_meal: 'Refeição', ins_col_note: 'Nota',
   ins_notice_body: 'Este diário apenas guarda o que você digita. Não calcula doses, não interpreta glicose e não substitui seu médico.',
@@ -87,19 +87,19 @@ const MEAS = [
   row(at(12, 11, 9, 0), { kind: 'pressure', systolic: 126, diastolic: 80, pulse: null }),
 ];
 
-test('DM-21: pressure, other measure and glucose share the same neutral columns: date, time, what, value, unit, remedy, note', () => {
+test('DM-21: pressure, other measure and glucose share the same neutral columns: date, time, what, value, unit, pulse (its own column), remedy, note', () => {
   const sh = S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' });
   assert.equal(sh.hasInsulin, false);
-  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Medição', 'Valor', 'Unidade', 'Remédio', 'Nota']);
+  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Medição', 'Valor', 'Unidade', 'Pulso (bpm)', 'Remédio', 'Nota']);
   const cells = sh.rows.map((r) => S.cells(sh, r, t));
-  assert.deepEqual(cells[0].slice(2), ['Temperatura', '36,8', '°C', '', '']);
-  assert.deepEqual(cells[1].slice(2), ['Pressão arterial', '128/82', 'mmHg', 'Losartana', 'pulso 68 bpm · em casa']);
-  assert.deepEqual(cells[2].slice(2), ['Pressão arterial', '126/80', 'mmHg', '', '']);
+  assert.deepEqual(cells[0].slice(2), ['Temperatura', '36,8', '°C', '', '', '']);
+  assert.deepEqual(cells[1].slice(2), ['Pressão arterial', '128/82', 'mmHg', '68', 'Losartana', 'em casa']);
+  assert.deepEqual(cells[2].slice(2), ['Pressão arterial', '126/80', 'mmHg', '', '', '']);
 });
 
 test('DM-21: with insulin the insulin column and (with a meal) the meal column appear; without, they do not', () => {
   const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
-  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Insulina (U)', 'Medição', 'Valor', 'Unidade', 'Remédio', 'Refeição', 'Nota']);
+  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Insulina (U)', 'Medição', 'Valor', 'Unidade', 'Pulso (bpm)', 'Remédio', 'Refeição', 'Nota']);
   assert.ok(!S.columns(S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' }), t).includes('Refeição'));
 });
 
@@ -149,7 +149,7 @@ test('DI-28: CSV has a translated header row, CRLF lines, and quotes values that
   const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
   const csv = S.csvText({ sheet: sh, t, language: 'pt' });
   const lines = csv.split('\r\n');
-  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Medição;Valor;Unidade;Remédio;Refeição;Nota');
+  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Medição;Valor;Unidade;Pulso (bpm);Remédio;Refeição;Nota');
   assert.equal(csv.endsWith('\r\n'), true);
   assert.ok(csv.includes('Almoço, tarde'), 'a comma is no separator with ;');
   assert.ok(csv.includes('"disse ""ok""\nde novo"'));

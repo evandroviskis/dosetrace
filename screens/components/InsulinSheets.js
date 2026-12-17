@@ -72,7 +72,8 @@ export const typeKey = (text, k, language) => {
 
 // "Quando" (DM-19, picture 3a): Agora, or Outro horário which opens the "Dia" row (today and each of the 7 days back, never
 // older) and the "Hora" row. Hoje with a time later than now reads as now; the day is always the person's explicit choice.
-export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, setOpen, c }) {
+// editing: a stored row keeps its own time (Dia and Hora rows, e.g. "Hoje, 08:12"); the Agora chip is only for a new one.
+export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, open, setOpen, c, editing = false }) {
   const isNow = whenMs == null;
   const days = dayChoices(nowMs, language);
   const offset = isNow ? 0 : offsetOf(whenMs, nowMs);
@@ -81,14 +82,16 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
   const horaText = !isNow ? (offset === 0 ? `${t('meas_day_today')}, ${formatTime(hhmm, language, timeFormat)}` : whenChipLabel(whenMs, nowMs, language, timeFormat, t('today_yesterday'))) : '';
   return (
     <View style={s.whenWrap}>
-      <View style={s.chips}>
-        <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
-          <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
-        </TouchableOpacity>
-        <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => { if (isNow) setWhenMs(nowMs); }} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
-          <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{t('ins_other_time')}</WholeWordText>
-        </TouchableOpacity>
-      </View>
+      {!editing ? (
+        <View style={s.chips}>
+          <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
+            <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
+          </TouchableOpacity>
+          <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => { if (isNow) setWhenMs(nowMs); }} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
+            <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{t('ins_other_time')}</WholeWordText>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       {!isNow ? (
         <>
           <WholeWordText style={s.label}>{t('meas_day_label')}</WholeWordText>

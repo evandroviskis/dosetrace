@@ -15,7 +15,7 @@ Pontos que o texto abaixo deixa como estão, porque só um advogado pode decidir
 
 # DoseTrace — Política de Privacidade
 
-Última atualização: 16 de dezembro de 2026
+Última atualização: 17 de dezembro de 2026
 
 A Outcom (“nós”) opera o aplicativo DoseTrace para iPhone e Android. Esta política explica quais informações o app trata, para onde elas vão e o que você pode fazer a respeito. O DoseTrace é um diário pessoal que faz contas com os números que você informa. Ele não dá orientação médica.
 
