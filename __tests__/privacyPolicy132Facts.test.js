@@ -34,7 +34,7 @@ function webParas() {
   const re = /<(h2|p)\b[^>]*>([\s\S]*?)<\/\1>/g;
   let m;
   while ((m = re.exec(main))) {
-    let t = m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    let t = m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&rsquo;/g, '\u2019').replace(/\s+/g, ' ').trim();
     if (m[1] === 'h2') t = t.toUpperCase();
     out.push(t);
   }

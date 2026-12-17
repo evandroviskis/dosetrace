@@ -148,7 +148,7 @@ const OXFORD_OK = new Set([
 ]);
 // Not lists: the pattern matches, but the words after the comma are one phrase.
 const NOT_A_LIST = ['account.apple.com, under Sign-In and Security', 'longer, with letters and numbers', 'Name, birth month and year', 'name, birth month and year',
-  'math estimates, not measurements or dosing', 'Desk job, little or no', 'any language, photo or PDF'];
+  'math estimates, not measurements or dosing', 'Desk job, little or no', 'any language, photo or PDF', 'Play buttons, per day and by where'];
 test('English lists use the serial comma ("labs, vaccine cards, and vials")', () => {
   const bad = [];
   for (const [k, v] of strings('en')) {
