@@ -191,7 +191,7 @@ test('DM-27: what was typed survives a fold, rotation or re-mount; a close with 
   assert.match(SHEET, /kept\.take\(\)/);
   assert.match(SHEET, /kept\.keep\(/);
   assert.match(SHEET, /kept\.sync\(visible\)/);
-  assert.match(SHEET, /discardConfig\(t, onClose\)/);
+  assert.match(SHEET, /discardConfig\(t, onClose, /);
   assert.match(SHEET, /setFailed\(!ok\)/, 'a failed save keeps the sheet open');
   assert.match(SECTION, /useKeptState\('measurements:editing'/);
 });
@@ -272,4 +272,39 @@ test('follow-up: the edit sheet shows the stored time, never an "Agora" chip; on
   assert.match(SHEETS_SRC, /const isNow = whenMs == null;/);
   assert.match(SHEET, /<WhenRow [^>]*editing=\{editing\}/, 'the measurement sheet passes editing');
   assert.doesNotMatch(SHEETS_SRC.slice(SHEETS_SRC.indexOf('export function InsulinEditSheet')), /WhenRow|ins_now_at/, 'the insulin edit sheet has no time chip');
+});
+
+test('DM-27 / DM-30: closing a measurement sheet with typed data asks with a measurement wording, never "unidades, glicemia" (found on the iPhone: a pressure entry asked about glucose and units)', async () => {
+  const tr = await translations();
+  assert.match(SHEETS, /export function discardConfig\(t, onClose, bodyKey/);
+  assert.match(SHEET, /discardConfig\(t, onClose, 'meas_discard_body'\)/);
+  for (const l of LANGS) {
+    const body = tr[l].meas_discard_body;
+    assert.ok(body && body.length > 10, `${l}: meas_discard_body exists`);
+    assert.notEqual(body, tr[l].ins_discard_body, `${l}: not the insulin wording`);
+    assert.ok(!/glic|gluc|glyc|blutzucker|unit|unid|einheit|unité|unità/i.test(body), `${l}: names neither units nor glucose: ${body}`);
+  }
+  // the dose sheets keep their own wording
+  assert.match(SHEETS, /ins_discard_body/);
+});
+
+test('DM-7 / DM-32: pressure draws Máxima, Mínima and Pulso in ONE row of three, as the approved picture 1d does; Outra medida gives Valor more width than Unidade (found on the iPhone: Pulso sat on its own row)', () => {
+  const block = SHEET.slice(SHEET.indexOf("f.kind === 'pressure' ?"), SHEET.indexOf("f.kind === 'other' ?"));
+  const row = block.slice(block.indexOf('<View style={ms.row}>'), block.indexOf('</View>', block.indexOf('<View style={ms.row}>')));
+  assert.match(row, /field\('sys'/);
+  assert.match(row, /field\('dia'/);
+  assert.match(row, /field\('pulse'/, 'Pulso is in the same row as Máxima and Mínima');
+  assert.match(SHEET, /colWide/, 'Valor is wider than Unidade in Outra medida');
+});
+
+test('DM-20 / DM-32: "Quantos dias exportar?" is a bottom sheet over the folha with one radio row per period (7, 14, 30, 90, Tudo), a close button and Continuar, as picture 3b draws it (found on the iPhone: it was a bare page with chips)', () => {
+  assert.match(CONSULT, /sheetStyles/, 'the question uses the same bottom sheet frame as the other sheets');
+  assert.match(CONSULT, /radioRow/);
+  assert.match(CONSULT, /radioDot/);
+  const ask = CONSULT.slice(CONSULT.indexOf('!asked ?'), CONSULT.indexOf('DTSheet config={problem}'));
+  assert.match(ask, /EXPORT_DAYS\.map/);
+  assert.match(ask, /accessibilityRole="radio"/);
+  assert.match(ask, /ask\.x/, 'the sheet has the round close button');
+  assert.ok(!/s\.chips/.test(ask), 'no row of chips any more');
+  assert.match(CONSULT, /ins_continue/);
 });

@@ -256,3 +256,21 @@ test('DI-15: the sheets use whenChipLabel and the i18n key today_yesterday exist
   const src = fs.readFileSync(path.join(__dirname, '../screens/components/InsulinSheets.js'), 'utf8');
   assert.match(src, /whenChipLabel\(whenMs, nowMs, language, timeFormat, t\('today_yesterday'\)\)/);
 });
+
+test('DM-21 / DM-32: the on-screen folha draws one width per column (found on the iPhone: the widths ignored the pulse column, so every column after Unidade took its neighbour width and headers broke inside words)', () => {
+  const none = S.sheetRows({ rows: MEAS.filter((r) => !r.pulse && r.kind !== 'pressure' || r.kind === 'other'), days: 14, nowMs: NOW, language: 'pt' });
+  for (const sh of [S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' }), S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' }), none]) {
+    const w = S.columnWidths(sh);
+    assert.equal(w.length, S.columns(sh, t).length, 'one width per column');
+    assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9, 'the widths add up to 1');
+  }
+});
+
+test('DM-21 / DM-32: the on-screen folha shows the short date (day and month, as picture 3b) when the whole period is in one year, and the full date when it crosses a year; the CSV and the PDF keep the full date', () => {
+  const sh = S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' });
+  assert.equal(S.previewCells(sh, sh.rows[0], t)[0], sh.rows[0].date);
+  assert.notEqual(S.previewCells(sh, sh.rows[0], t)[0], sh.rows[0].dateFull);
+  assert.equal(S.cells(sh, sh.rows[0], t)[0], sh.rows[0].dateFull, 'the file cells keep the full date');
+  const crossing = S.sheetRows({ rows: [row(new Date(2026, 0, 3, 9, 0).getTime(), { kind: 'other', otherName: 'X', otherValue: '1', otherUnit: 'u' })], days: 'all', nowMs: new Date(2027, 0, 20, 9, 0).getTime(), language: 'pt' });
+  assert.equal(S.previewCells(crossing, crossing.rows[0], t)[0], crossing.rows[0].dateFull, 'a period that crosses a year keeps the year');
+});

@@ -149,10 +149,10 @@ export function TimePicker({ open, setOpen, whenMs, setWhenMs, nowMs, t, languag
 }
 
 // The app's confirm sheet (DTSheet): Cancel keeps the sheet and what was typed; Discard closes it.
-export function discardConfig(t, onClose) {
+export function discardConfig(t, onClose, bodyKey = 'ins_discard_body') {
   return {
     title: t('ins_discard_title'),
-    body: t('ins_discard_body'),
+    body: t(bodyKey),
     buttons: [
       { label: t('cancel'), kind: 'secondary' },
       { label: t('protocols_discard'), kind: 'danger', onPress: () => onClose && onClose() },

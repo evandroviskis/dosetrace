@@ -96,7 +96,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
     kind: f.kind, glucoseText: f.glucose, glucoseUnit: unit, sysText: f.sys, diaText: f.dia, pulseText: f.pulse,
     name: f.name, valueText: f.value, unitText: f.otherUnit, protocolRef, note: f.note, whenMs: whenMs != null ? whenMs : undefined, nowMs: Date.now(), language,
   });
-  const tryClose = () => (typed && !editing ? setDiscard(discardConfig(t, onClose)) : onClose && onClose());
+  const tryClose = () => (typed && !editing ? setDiscard(discardConfig(t, onClose, 'meas_discard_body')) : onClose && onClose());
   const type = (k) => {
     if (active === 'g' && unit) set({ glucose: typeKey(f.glucose, k, language) });
     else if (active === 'sys') set({ sys: typeKey(f.sys, k, language) });
@@ -157,8 +157,8 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
                 <View style={ms.row}>
                   {field('sys', t('meas_systolic'), 'mmHg')}
                   {field('dia', t('meas_diastolic'), 'mmHg')}
+                  {field('pulse', t('meas_pulse_opt'), 'bpm')}
                 </View>
-                {field('pulse', t('meas_pulse_opt'), 'bpm')}
                 {active === 'sys' || active === 'dia' || active === 'pulse' ? <Keypad onKey={type} language={language} s={s} c={c} /> : null}
                 <WholeWordText style={s.hint}>{t('meas_pressure_hint')}</WholeWordText>
                 {plan.ok && plan.check ? <WholeWordText style={s.check}>{t('meas_check_line')}</WholeWordText> : null}
@@ -170,7 +170,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
                 <WholeWordText style={s.label}>{t('meas_name_label')}</WholeWordText>
                 <View style={s.note}><TextInput style={s.noteIn} value={f.name} onChangeText={(v) => set({ name: v })} onFocus={() => setActive(null)} accessibilityLabel={t('meas_name_label')} placeholderTextColor={c.ink3} /></View>
                 <View style={ms.row}>
-                  <View style={ms.col}>
+                  <View style={[ms.col, ms.colWide]}>
                     <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
                     <View style={s.note}><TextInput style={s.noteIn} value={f.value} onChangeText={(v) => set({ value: v })} onFocus={() => setActive(null)} accessibilityLabel={t('ins_value')} placeholderTextColor={c.ink3} /></View>
                   </View>
@@ -225,5 +225,6 @@ const styles = (c) => StyleSheet.create({
   segText: { fontSize: 13, color: c.ink2, textAlign: 'center' },
   segTextOn: { color: c.ink, fontWeight: '600' },
   row: { flexDirection: 'row', gap: 10 },
-  col: { flex: 1, gap: 6 },
+  col: { flex: 1, gap: 6, justifyContent: 'flex-end' }, // a label that wraps (long languages) keeps the three boxes on one line
+  colWide: { flex: 1.4 },
 });

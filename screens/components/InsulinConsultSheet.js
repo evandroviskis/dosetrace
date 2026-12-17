@@ -13,7 +13,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import WholeWordText from '../../components/WholeWordText';
 import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { sheetRows, columns, cells, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
+import { sheetRows, columns, previewCells, columnWidths, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
 import { EXPORT_DAYS, DEFAULT_EXPORT_DAYS, footerKey } from '../../lib/measurements';
 import { hasPremium } from '../../lib/entitlement';
 import { describeStored } from '../../lib/injectionSites';
@@ -22,17 +22,18 @@ import { hasNativeModule } from '../../lib/nativeModule';
 import { removeExportFiles, sharedFilePath, moveIntoSharedFile, INSULIN_CSV_NAME, INSULIN_PDF_NAME } from '../../lib/exportFile';
 import { errorSheet, errorTitle } from '../../lib/errorSheet';
 import { DTSheet } from './ProtocolParts';
+import FeatureIcon from '../../components/FeatureIcon';
+import { sheetStyles } from './InsulinSheets';
 
 // Fixed on purpose: the paper is a printed page, white with black text in light and dark (CLAUDE.md, fixed surface).
 const PAPER = { page: '#FFFFFF', ink: '#000000', rule: '#CCCCCC' };
-// The widths of the columns (they must add up to 1): with and without the insulin / meal columns.
-const widthsOf = (n, withInsulin, withMeal) => { const w = [0.1, 0.09, ...(withInsulin ? [0.15] : []), 0.17, 0.1, 0.09, 0.08, 0.12, ...(withMeal ? [0.1] : []), 0.2]; const sum = w.reduce((a, b) => a + b, 0); return w.map((x) => x / sum); };
 
 // diary: { rows, glucoseUnit } from useInsulinDiary. onPremium(): the screen shows the PDF preview, then the paywall.
 export default function InsulinConsultSheet({ visible, diary, onClose, onPremium }) {
   const { t, language, timeFormat } = useLanguage();
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
+  const ask = useMemo(() => sheetStyles(c), [c]); // the question's bottom sheet: the same frame as the other sheets
   const [days, setDays] = useState(DEFAULT_EXPORT_DAYS);
   const [asked, setAsked] = useState(false); // false: the question "Quantos dias exportar?"; true: the sheet of that period
   useEffect(() => { if (visible) { setAsked(false); setDays(DEFAULT_EXPORT_DAYS); } }, [visible]);
@@ -42,7 +43,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
   const siteText = (stored) => describeStored(stored, t);
   const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, timeFormat, siteOf: siteText }), [diary.rows, days, nowMs, language, timeFormat, t]);
   const head = columns(sheet, t);
-  const widths = widthsOf(head.length, sheet.hasInsulin, sheet.hasMeal);
+  const widths = columnWidths(sheet);
   const daysLabel = (n) => (n === 'all' ? t('meas_days_all') : t('ins_cs_days').replace('{n}', String(n)));
 
   function failed() { setProblem(errorSheet(t, 'file', t('ins_cs_share_failed'))); }
@@ -96,61 +97,60 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
           <WholeWordText style={s.navTitle} accessibilityRole="header">{t('ins_sheet_btn')}</WholeWordText>
           <View style={s.side} />
         </View>
+          <ScrollView style={s.flex} contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
+            <WholeWordText style={s.intro}>{days === 'all' ? t('meas_cs_intro_all') : t('ins_cs_intro').replace('{n}', String(days))}</WholeWordText>
+            <View style={s.paper}>
+              <WholeWordText style={s.pTitle}>{t('ins_hub_title')}</WholeWordText>
+              <WholeWordText style={s.pSub}>{t('ins_cs_by_user')}</WholeWordText>
+              <WholeWordText style={s.pSub}>{periodLine(sheet, t, language)}</WholeWordText>
+              <View style={s.tHead}>
+                {head.map((h, i) => <Text key={i} style={[s.th, { width: `${widths[i] * 100}%` }]}>{h}</Text>)}
+              </View>
+              {sheet.rows.length === 0 ? <WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText> : sheet.rows.map((r, i) => (
+                <View key={r.atMs + '-' + i} style={s.tRow}>
+                  {previewCells(sheet, r, t).map((v, j) => (
+                    <Text key={j} style={[s.td, { width: `${widths[j] * 100}%` }]}>{v}</Text>
+                  ))}
+                </View>
+              ))}
+              <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
+            </View>
+          </ScrollView>
+          <View style={s.foot}>
+            <TouchableOpacity style={[s.btn, s.btnPrimary, busy && s.btnOff]} onPress={() => share('csv')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'csv' }}>
+              {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText}>{t('ins_cs_csv')}</WholeWordText>}
+            </TouchableOpacity>
+            <TouchableOpacity style={[s.btn, s.btnSecondary, busy && s.btnOff]} onPress={() => share('pdf')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'pdf' }}>
+              {busy === 'pdf' ? <ActivityIndicator size="small" color={c.ink} /> : (
+                <>
+                  <WholeWordText style={s.btnSecondaryText}>{t('ins_cs_pdf')}</WholeWordText>
+                  <View style={s.tag}><WholeWordText style={s.tagText}>{t('paywall_premium')}</WholeWordText></View>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
         {!asked ? (
-          <>
-            <View style={[s.flex, s.body]}>
-              <WholeWordText style={s.askTitle} accessibilityRole="header">{t('meas_days_title')}</WholeWordText>
-              <View style={s.chips}>
-                {EXPORT_DAYS.map((n) => (
-                  <TouchableOpacity key={String(n)} style={[s.chip, days === n && s.chipOn]} onPress={() => setDays(n)} accessibilityRole="radio" accessibilityState={{ selected: days === n }}>
-                    <WholeWordText style={[s.chipText, days === n && s.chipTextOn]}>{daysLabel(n)}</WholeWordText>
+          <View style={[StyleSheet.absoluteFill, ask.scrim]}>
+            <View style={ask.sheet}>
+              <View style={ask.head}>
+                <WholeWordText style={ask.title} accessibilityRole="header">{t('meas_days_title')}</WholeWordText>
+                <TouchableOpacity style={ask.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+              </View>
+              <View style={s.radioList}>
+                {EXPORT_DAYS.map((n, i) => (
+                  <TouchableOpacity key={String(n)} style={[s.radioRow, i > 0 && s.radioRule]} onPress={() => setDays(n)} accessibilityRole="radio" accessibilityState={{ selected: days === n }}>
+                    <View style={[s.radioDot, days === n && s.radioDotOn]}>{days === n ? <View style={s.radioDotIn} /> : null}</View>
+                    <WholeWordText style={s.radioText}>{daysLabel(n)}</WholeWordText>
                   </TouchableOpacity>
                 ))}
               </View>
               <WholeWordText style={s.intro}>{t('meas_days_hint')}</WholeWordText>
-            </View>
-            <View style={s.foot}>
               <TouchableOpacity style={[s.btn, s.btnPrimary]} onPress={() => setAsked(true)} accessibilityRole="button">
                 <WholeWordText style={s.btnPrimaryText}>{t('ins_continue')}</WholeWordText>
               </TouchableOpacity>
             </View>
-          </>
-        ) : (
-          <>
-            <ScrollView style={s.flex} contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
-              <WholeWordText style={s.intro}>{days === 'all' ? t('meas_cs_intro_all') : t('ins_cs_intro').replace('{n}', String(days))}</WholeWordText>
-              <View style={s.paper}>
-                <WholeWordText style={s.pTitle}>{t('ins_hub_title')}</WholeWordText>
-                <WholeWordText style={s.pSub}>{t('ins_cs_by_user')}</WholeWordText>
-                <WholeWordText style={s.pSub}>{periodLine(sheet, t, language)}</WholeWordText>
-                <View style={s.tHead}>
-                  {head.map((h, i) => <Text key={i} style={[s.th, { width: `${widths[i] * 100}%` }]}>{h}</Text>)}
-                </View>
-                {sheet.rows.length === 0 ? <WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText> : sheet.rows.map((r, i) => (
-                  <View key={r.atMs + '-' + i} style={s.tRow}>
-                    {cells(sheet, r, t).map((v, j) => (
-                      <Text key={j} style={[s.td, { width: `${widths[j] * 100}%` }]}>{v}</Text>
-                    ))}
-                  </View>
-                ))}
-                <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
-              </View>
-            </ScrollView>
-            <View style={s.foot}>
-              <TouchableOpacity style={[s.btn, s.btnPrimary, busy && s.btnOff]} onPress={() => share('csv')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'csv' }}>
-                {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText}>{t('ins_cs_csv')}</WholeWordText>}
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.btn, s.btnSecondary, busy && s.btnOff]} onPress={() => share('pdf')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'pdf' }}>
-                {busy === 'pdf' ? <ActivityIndicator size="small" color={c.ink} /> : (
-                  <>
-                    <WholeWordText style={s.btnSecondaryText}>{t('ins_cs_pdf')}</WholeWordText>
-                    <View style={s.tag}><WholeWordText style={s.tagText}>{t('paywall_premium')}</WholeWordText></View>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </>
-        )}
+          </View>
+        ) : null}
         <DTSheet config={problem} onClose={() => setProblem(null)} />
       </SafeAreaView>
     </Modal>
@@ -167,11 +167,13 @@ const makeStyles = (c) => StyleSheet.create({
   body: { padding: 16, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   askTitle: { fontSize: 22, fontWeight: '700', color: c.ink },
   intro: { fontSize: 15, lineHeight: 21, color: c.ink2 },
-  chips: { flexDirection: 'row', gap: 8 },
-  chip: { minHeight: 36, borderRadius: 18, borderWidth: 1, borderColor: c.line, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { borderWidth: 1.5, borderColor: c.ink },
-  chipText: { fontSize: 14, color: c.ink2 },
-  chipTextOn: { color: c.ink, fontWeight: '600' },
+  radioList: { borderRadius: 14, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised },
+  radioRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 14 },
+  radioRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
+  radioDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: c.tick, alignItems: 'center', justifyContent: 'center' },
+  radioDotOn: { borderColor: c.ink },
+  radioDotIn: { width: 12, height: 12, borderRadius: 6, backgroundColor: c.ink },
+  radioText: { fontSize: 17, color: c.ink },
   // The paper: white with black text in both themes (printed page).
   paper: { backgroundColor: PAPER.page, borderRadius: 6, padding: 14, gap: 4 },
   pTitle: { fontSize: 15, fontWeight: '700', color: PAPER.ink },
