@@ -64,7 +64,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
       let uri; let mime;
       if (kind === 'csv') {
         uri = sharedFilePath(FileSystem, INSULIN_CSV_NAME);
-        await FileSystem.writeAsStringAsync(uri, csvText({ sheet: fresh, t }));
+        await FileSystem.writeAsStringAsync(uri, csvText({ sheet: fresh, t, language }));
         mime = 'text/csv';
       } else {
         // Confirm the native module exists BEFORE requiring expo-print, whose top-level requireNativeModule would throw.

@@ -2983,7 +2983,7 @@ export default function TodayScreen() {
                 <WholeWordText style={s.insSub}>{sub}</WholeWordText>
               </View>
               <View style={s.insActs}>
-                {(r.asNeeded || !r.answered) ? (
+                {r.canTake ? (
                   <TouchableOpacity style={s.insTake} onPress={() => setInsulinSheet({ preselect: r.protocol.id })} accessibilityRole="button">
                     <WholeWordText style={s.insTakeText}>{t('today_mark_taken')}</WholeWordText>
                   </TouchableOpacity>

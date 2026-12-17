@@ -109,11 +109,11 @@ test('DI-27: with no glucose in the period the header unit is the unit of the pe
 test('DI-28: CSV has a translated header row, CRLF lines, and quotes values that need them (RFC 4180)', () => {
   const rows = [row(at(12, 11, 9, 0), { doses: [dose('Humalog', 6)], glucose: 112, unit: 'mg/dL', meal: 'Almoço, tarde', note: 'disse "ok"\nde novo' })];
   const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
-  const csv = S.csvText({ sheet: sh, t });
+  const csv = S.csvText({ sheet: sh, t, language: 'pt' });
   const lines = csv.split('\r\n');
-  assert.equal(lines[0], 'Data,Hora,Insulina (U),Glicemia (mg/dL),Refeição,Nota');
+  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Glicemia (mg/dL);Refeição;Nota');
   assert.equal(csv.endsWith('\r\n'), true);
-  assert.ok(csv.includes('"Almoço, tarde"'));
+  assert.ok(csv.includes('Almoço, tarde'), 'a comma is no separator with ;');
   assert.ok(csv.includes('"disse ""ok""\nde novo"'));
   assert.ok(csv.includes('Humalog 6'));
   assert.ok(csv.includes('"112"') === false, 'a plain number is not quoted');
