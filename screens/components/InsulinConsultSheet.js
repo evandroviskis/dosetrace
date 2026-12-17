@@ -7,7 +7,7 @@
 // No analytics event; nothing logged with values.
 import { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Modal from '../../components/PresenceModal';
 import * as FileSystem from 'expo-file-system/legacy';
 import WholeWordText from '../../components/WholeWordText';
@@ -24,6 +24,7 @@ import { errorSheet, errorTitle } from '../../lib/errorSheet';
 import { DTSheet } from './ProtocolParts';
 import FeatureIcon from '../../components/FeatureIcon';
 import { sheetStyles } from './InsulinSheets';
+import { footerBottomPad } from '../../lib/footerGap';
 
 // Fixed on purpose: the paper is a printed page, white with black text in light and dark (CLAUDE.md, fixed surface).
 const PAPER = { page: '#FFFFFF', ink: '#000000', rule: '#CCCCCC' };
@@ -34,6 +35,11 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
   const { colors: c } = useTheme();
   const s = useMemo(() => makeStyles(c), [c]);
   const ask = useMemo(() => sheetStyles(c), [c]); // the question's bottom sheet: the same frame as the other sheets
+  // The Modal covers the whole window, the Fold's taskbar included, and the SafeAreaView inside it does not report the taskbar:
+  // the bottom gap comes from the app's own inset (the way the other sheets clear the system's bottom bar), never from that view.
+  const insets = useSafeAreaInsets();
+  const footPad = footerBottomPad(insets.bottom);
+  const askPad = 18 + Math.ceil(insets.bottom || 0);
   const [days, setDays] = useState(DEFAULT_EXPORT_DAYS);
   const [asked, setAsked] = useState(false); // false: the question "Quantos dias exportar?"; true: the sheet of that period
   useEffect(() => { if (visible) { setAsked(false); setDays(DEFAULT_EXPORT_DAYS); } }, [visible]);
@@ -92,7 +98,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
 
   return (
     <Modal visible={!!visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={s.screen}>
+      <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
         <View style={s.nav}>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} style={s.side} accessibilityRole="button">
             <WholeWordText style={s.close}>{t('ins_cs_close')}</WholeWordText>
@@ -125,7 +131,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
               <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
             </View>
           </ScrollView>
-          <View style={s.foot}>
+          <View style={[s.foot, { paddingBottom: footPad }]}>
             <TouchableOpacity style={[s.btn, s.btnPrimary, busy && s.btnOff]} onPress={() => share('csv')} disabled={!!busy} accessibilityRole="button" accessibilityState={{ disabled: !!busy, busy: busy === 'csv' }}>
               {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText}>{t('ins_cs_csv')}</WholeWordText>}
             </TouchableOpacity>
@@ -140,7 +146,7 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
           </View>
         {!asked ? (
           <View style={[StyleSheet.absoluteFill, ask.scrim]}>
-            <View style={ask.sheet}>
+            <View style={[ask.sheet, { paddingBottom: askPad }]}>
               <View style={ask.head}>
                 <WholeWordText style={ask.title} accessibilityRole="header">{t('meas_days_title')}</WholeWordText>
                 <TouchableOpacity style={ask.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
