@@ -345,10 +345,10 @@ test('small (2x2) layouts and the message layout shrink their texts first (autoS
       // wrap_content stays only where the shape hugs the text (the message pill, the chip) or the next sibling takes the rest of the row (vial number)
       if (!WRAP_OK.has(`${n}:${id}`)) assert.doesNotMatch(t, /android:layout_width="wrap_content"/, `${n}:${id} autoSize needs a bounded width`);
       assert.match(t, /android:autoSizeTextType="uniform"/, `${n}: ${t.slice(0, 60)}`);
-      const max = parseFloat(t.match(/autoSizeMaxTextSize="([\d.]+)sp"/)[1]);
-      const min = parseFloat(t.match(/autoSizeMinTextSize="([\d.]+)sp"/)[1]);
-      assert.equal(max, parseFloat(t.match(/android:textSize="([\d.]+)sp"/)[1]), `${n}: max = the approved size`);
-      assert.ok(min >= 9 || min === max, `${n}: min ${min}sp is not legible`);
+      const max = parseFloat(t.match(/autoSizeMaxTextSize="([\d.]+)dp"/)[1]);
+      const min = parseFloat(t.match(/autoSizeMinTextSize="([\d.]+)dp"/)[1]);
+      assert.equal(max, parseFloat(t.match(/android:textSize="([\d.]+)dp"/)[1]), `${n}: max = the approved size`);
+      assert.ok(min >= 9 || min === max, `${n}: min ${min}dp is not legible`);
     }
   }
 });
