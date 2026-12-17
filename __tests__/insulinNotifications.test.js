@@ -79,7 +79,11 @@ test('DI-23a: the notification Taken never records an insulin dose (a banner fro
 test('DI-23: the server sender reads is_insulin when the cloud has it, and uses the same insulin text', () => {
   const idx = read('supabase/functions/send-reminders/index.ts');
   assert.match(idx, /is_insulin/);
-  assert.match(idx, /protocolColsWithoutInsulin/, 'a cloud without the column (migration not applied) still sends every other reminder');
+  // Review of 1.3.3: the columns exist in production; a read error is an error, never a silent retry without them.
+  assert.doesNotMatch(idx, /protocolColsWithoutInsulin/);
+  assert.match(idx, /const protocols: Row\[\] = await readIn\(admin, 'protocols', protocolCols \+ ', is_insulin, insulin_no_reminder', ids, activeOnly\);/);
+  const block = idx.slice(idx.indexOf('const protocols: Row[] ='), idx.indexOf('const logs = await readIn'));
+  assert.doesNotMatch(block, /catch/, 'no fallback read after an error');
   const plan = read('supabase/functions/send-reminders/plan.js');
   assert.match(plan, /P\.insulinReminder\(\{ protocol: p, t, showNames \}\)/);
   const gen = read('supabase/functions/send-reminders/shared.gen.js');
