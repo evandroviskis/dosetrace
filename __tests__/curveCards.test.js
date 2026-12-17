@@ -111,3 +111,24 @@ test('CE-8: the Premium lock of the curve shows the three cards before the paywa
   assert.match(body, /t\(c\.bodyKey\)/);
   assert.match(body, /t\('curve_foot'\)/);
 });
+
+// Found 2026-12-17 (iPhone Duo closed, 466 pt window, 82 pt status column): the explanation sheet was sized from the
+// window (min(466 - 16, 560) = 450 pt) while its Modal pads the side safe area, so it had 384 pt to sit in and
+// overflowed 33 pt past the left edge. The width of a sheet is taken from the window MINUS the side safe area.
+test('sheetWidth: the window minus the side safe area minus the gap, capped; 0 insets change nothing', () => {
+  const { sheetWidth } = require('../lib/sheetInset');
+  assert.equal(sheetWidth(466, 0, 82), 384 - 16);
+  assert.equal(sheetWidth(466, 0, 0), 450);
+  assert.equal(sheetWidth(1000, 0, 0), 560);
+  assert.equal(sheetWidth(852, 59, 59), 560);
+  assert.equal(sheetWidth(390, undefined, undefined), 374);
+  assert.equal(sheetWidth(466, -4, 82), 368);
+});
+
+test('the sheets that size themselves from the window use sheetWidth with the Modal\'s own insets', () => {
+  for (const f of ['components/CurveCards.js', 'components/FeaturePreviews.js']) {
+    const src = read(f);
+    assert.match(src, /sheetWidth\(winW, insets\.left, insets\.right\)/, f);
+    assert.doesNotMatch(src, /Math\.min\(winW - 16, 560\)/, f);
+  }
+});

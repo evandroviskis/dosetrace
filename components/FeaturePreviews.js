@@ -9,7 +9,9 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Pressable } from 'react-native';
 import Modal from './PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSheetGapAbove } from './useSheetInset';
+import { sheetWidth } from '../lib/sheetInset';
 import Animated, { SlideInDown, useAnimatedProps } from 'react-native-reanimated';
 import Svg, { Line, Circle, Path } from 'react-native-svg';
 import { useTheme } from '../lib/theme';
@@ -456,10 +458,11 @@ export function FeaturePreviewSheet({ featureKey, onClose, onUnlock }) {
   const s = useMemo(() => makeStyles(colors), [colors]);
   const sheetMargin = useSheetGapAbove(8); // shared bottom gap (lib/sheetInset)
   const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold (A-129)
+  const insets = useSafeAreaInsets(); // the Modal pads the side safe area (iPhone Duo closed)
   const [shown, setShown] = useState(featureKey); // keeps the content during the fade-out
   useEffect(() => { if (featureKey) setShown(featureKey); }, [featureKey]);
   const feature = PREVIEW_FEATURES.find((f) => f.key === shown);
-  const sheetW = Math.min(winW - 16, 560);
+  const sheetW = sheetWidth(winW, insets.left, insets.right);
   const inner = sheetW - 40;
   return (
     <Modal visible={!!featureKey} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>

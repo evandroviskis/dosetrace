@@ -41,6 +41,7 @@ struct SnapRow: Decodable {
 struct SnapLevel: Decodable {
   var color: String?
   var name: String?
+  var nameShort: String?
   var value: String?
   var unit: String?
   var curve: [Double]?

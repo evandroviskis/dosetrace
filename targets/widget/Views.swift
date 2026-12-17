@@ -441,7 +441,7 @@ struct LevelView: View {
         Circle().fill(color(l)).frame(width: 9, height: 9)
         Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
       }.padding(.top, 8)
-      if let n = l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2) }
+      if let n = l.nameShort ?? l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2) }
       if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 10)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 1) }
       Spacer(minLength: 2)
       chip

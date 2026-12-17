@@ -342,3 +342,18 @@ test('Ajustes > Widget: Atalhos gets the note "Só no tamanho médio" only on iO
   assert.match(s, /Platform\.OS === 'ios' && parseInt\(String\(Platform\.Version\), 10\) < 17/);
   assert.match(s, /k\.id === 'shortcuts' && ios16[\s\S]{0,200}style=\{s\.ds\}>\{t\('widget_shortcuts_medium_note'\)/);
 });
+
+// Found 2026-12-17 (iPhone Duo, home screen): the small Nivel widget with the name on drew "Testosterona · total comb..." (the
+// whole words do not fit); the approved picture (docs/design/widget-nivel-total.png) has "Testosterona · total". The snapshot
+// carries nameShort for it (lib/widgetData); the small size reads it, the medium keeps the whole name.
+test('the small level widget draws nameShort when the snapshot has it; the medium draws the whole name', () => {
+  const snap = read('targets/widget/Snapshot.swift');
+  const v = read('targets/widget/Views.swift');
+  const levelStruct = snap.slice(snap.indexOf('struct SnapLevel'));
+  assert.match(levelStruct.slice(0, 400), /var nameShort: String\?/);
+  const level = v.slice(v.indexOf('struct LevelView'), v.indexOf('// MARK: shortcuts'));
+  const small = level.slice(level.indexOf('var small'), level.indexOf('var medium'));
+  const medium = level.slice(level.indexOf('var medium'));
+  assert.match(small, /l\.nameShort \?\? l\.name/);
+  assert.doesNotMatch(medium, /nameShort/);
+});
