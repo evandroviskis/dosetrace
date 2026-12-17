@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const { buildWidgetSnapshot, ownerTag } = require('../lib/widgetData');
 const { levelSelection, makeLevelCalc, levelCombined } = require('../lib/widgetLevel');
 const S = require('../lib/serumModel');
+const D = require('../lib/doseInBody');
 const { load, tFor } = require('./helpers/translations');
 
 const NOW = new Date(2026, 11, 15, 14, 0, 0).getTime();
@@ -20,7 +21,7 @@ const history = [cyp, enan, sema];
 
 function snap({ saved, showName = false, language = 'pt' }) {
   const protocols = levelSelection({ saved, historyProtocols: history, now: NOW });
-  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: history, language });
+  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: history, language, t: tFor(language) });
   return buildWidgetSnapshot({
     now: NOW, tz: 'America/Sao_Paulo', protocols: history, logs, vials: [], premium: true, showName, widgetKind: 'level', theme: 'system',
     language, timeFormat: '24h', owner: ownerTag('user-1'), secret: 'abc123', rev: 3, gen: 1, t: tFor(language),
@@ -33,22 +34,23 @@ test('Combined on: two protocols of one substance are ONE row with the summed va
   assert.equal(v.levels.length, 1);
   const data = { logs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols(history, NOW)).active };
   const a = S.estimatedLevelNow(cyp, NOW, data); const b = S.estimatedLevelNow(enan, NOW, data);
-  const txt = S.seriesLevelText(a.value + b.value, a.unit, [100, 60], 'pt');
-  assert.equal(v.levels[0].value, `≈ ${txt.num}`);
-  assert.equal(v.levels[0].unit, txt.unit);
+  const bp = D.bodyLevelParts(D.addBodyLevels([a.body, b.body]), { t: tFor('pt'), language: 'pt', unit: a.unit, parent: a.parent, doses: [100, 60] });
+  assert.equal(v.levels[0].value, bp.num);
+  assert.equal(v.levels[0].unit, 'mg');
   assert.equal(v.levels[0].curve.length, 40);
   assert.equal(v.chip, 'Estimativa');
   assert.equal(v.footnoteShort, 'Não é um exame');
 });
 
 test('the summed curve is the sum of the members curves, at the same moments', () => {
-  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: history, language: 'en' });
+  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: history, language: 'en', t: tFor('en') });
   const t = calc.total([cyp, enan], NOW);
   const data = { logs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols(history, NOW)).active };
   const a = S.estimatedLevelNow(cyp, NOW, data); const b = S.estimatedLevelNow(enan, NOW, data);
   const x = t.nowX * 39; const i = Math.min(38, Math.floor(x));
   const dot = t.curve[i] + (t.curve[i + 1] - t.curve[i]) * (x - i);
-  assert.ok(Math.abs(dot - (a.value + b.value)) <= (a.value + b.value) * 0.06, `dot ${dot} vs ${a.value + b.value}`);
+  const top = D.addBodyLevels([a.body, b.body]).hi; // the curve screen's line: the upper edge of the amount in the body
+  assert.ok(Math.abs(dot - top) <= top * 0.06, `dot ${dot} vs ${top}`);
   const one = calc(cyp, NOW);
   assert.ok(Math.max(...t.curve) > Math.max(...one.curve), 'the total is taller than one member');
 });
@@ -87,4 +89,36 @@ test('Nivel notice says the combined total shows on one line, in all six languag
     assert.ok(translations[l].widget_level_notice.length > 150, l);
   }
   assert.ok(translations.pt.widget_level_notice.includes('Se o total combinado estiver ligado nessa curva, o widget mostra o total em uma só linha.'));
+});
+
+test('the small size gets the short label "<substance> · total" (approved picture); discreet has none; the one-row medium name may take two lines', () => {
+  const n = snap({ saved: { selectedIds: [1, 2], showCombined: true }, showName: true });
+  assert.equal(n.levels[0].nameShort, 'Testosterona · total');
+  const d = snap({ saved: { selectedIds: [1, 2], showCombined: true } });
+  assert.equal(d.levels[0].nameShort, undefined);
+  const { translations } = load();
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.ok(translations[l].widget_level_total_short, l);
+  const fs = require('node:fs'); const path = require('node:path');
+  const root = path.join(__dirname, '..', 'modules', 'dt-widget', 'android', 'src', 'main');
+  assert.match(fs.readFileSync(path.join(root, 'java', 'expo', 'modules', 'dtwidget', 'WidgetRenderer.kt'), 'utf8'), /first\.str\("nameShort"\) \?: first\.str\("name"\)/);
+  const m1 = fs.readFileSync(path.join(root, 'res', 'layout', 'dt_w_level_m1.xml'), 'utf8');
+  assert.match(m1.match(/<TextView android:id="@\+id\/name"[^>]*>/)[0], /android:maxLines="2"/);
+});
+
+test('discreet total: the neutral "Total combinado" label is not a compound name, so the snapshot passes the discreet gates (Android dt1: the widget fell to "Abrir o DoseTrace")', () => {
+  const { validateSnapshot, hasName } = require('../lib/widgetSchema');
+  const protocols = levelSelection({ saved: { selectedIds: [1, 2], showCombined: true }, historyProtocols: history, now: NOW });
+  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: history, language: 'pt', t: tFor('pt') });
+  const s = buildWidgetSnapshot({
+    now: NOW, tz: 'America/Sao_Paulo', protocols: history, logs, vials: [], premium: true, showName: false, widgetKind: 'level', theme: 'system',
+    language: 'pt', timeFormat: '24h', owner: ownerTag('user-1'), secret: 'abc123', rev: 3, gen: 1, t: tFor('pt'),
+    level: { protocols, showCombined: true, calc },
+  });
+  assert.equal(s.discreet, true);
+  assert.equal(s.entries[0].view.levels[0].name, 'Total combinado');
+  assert.deepEqual(validateSnapshot(s), []);
+  assert.equal(hasName(s), false);
+  // a compound name in a discreet snapshot is still refused
+  const bad = JSON.parse(JSON.stringify(s)); bad.entries[0].view.levels[0].total = undefined; delete bad.entries[0].view.levels[0].total;
+  assert.ok(validateSnapshot(bad).length > 0 && hasName(bad));
 });

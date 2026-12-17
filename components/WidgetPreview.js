@@ -66,7 +66,7 @@ export default function WidgetPreview({ snapshot }) {
     const l = v.levels[0];
     body = (<>
       <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.chip}>{v.chip}</Text>
-      <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.big2}>{l.value} <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.small}>{l.unit}</Text></Text>
+      <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.big2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{l.value} <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.small}>{l.unit}</Text></Text>
       <Spark curve={l.curve} nowX={l.nowX} color={colors.data} />
       <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.tiny} numberOfLines={1}>{v.footnote}</Text>
     </>);

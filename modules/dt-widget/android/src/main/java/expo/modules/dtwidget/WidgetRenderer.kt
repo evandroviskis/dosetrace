@@ -411,7 +411,7 @@ internal object WidgetRenderer {
       pic(R.id.cv_l, R.id.cv_d, first, 124f, 36f, false)
       rv.setImageViewResource(R.id.dot, R.drawable.dt_shape_circle); rv.setInt(R.id.dot, "setColorFilter", lineColor)
       rv.setTextViewText(R.id.value, value(first)); look.text(rv, "ink", R.id.value, R.id.name)
-      rv.text(R.id.name, first.str("name"))
+      rv.text(R.id.name, first.str("nameShort") ?: first.str("name"))
     } else if (levels.length() == 1) {
       pic(R.id.cv_l, R.id.cv_d, first, 160f, 78f, true)
       rv.setTextViewText(R.id.value, value(first)); rv.setTextViewText(R.id.caption, v.str("caption") ?: "")

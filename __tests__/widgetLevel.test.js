@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { levelSelection, makeLevelCalc } = require('../lib/widgetLevel');
 const S = require('../lib/serumModel');
+const D = require('../lib/doseInBody');
+const { tFor } = require('./helpers/translations');
 
 const NOW = new Date(2026, 11, 15, 14, 0, 0).getTime();
 const iso = (ms) => new Date(ms).toISOString();
@@ -35,13 +37,14 @@ test('an insulin has no curve: an insulin-only selection is empty (WG-20)', () =
 test('the number is the one the Curve screen and the Journey tile give for the same data and moment (WG-18)', () => {
   const p = tc(1);
   const logs = rows(1);
-  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: [p], language: 'en' });
+  const calc = makeLevelCalc({ anchor: NOW, logs, historyProtocols: [p], language: 'en', t: tFor('en') });
   const v = calc(p, NOW);
   const direct = S.estimatedLevelNow(p, NOW, { logs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols([p], NOW)).active });
   assert.ok(direct && direct.value > 0);
-  const txt = S.seriesLevelText(direct.value, direct.unit, [100], 'en');
-  assert.equal(v.value, `≈ ${txt.num}`);
-  assert.equal(v.unit, txt.unit);
+  // DB-9: the app shows the amount in the body (here a band), so the widget shows that, not the release number.
+  const bp = D.bodyLevelParts(direct.body, { t: tFor('en'), language: 'en', unit: direct.unit, parent: direct.parent, doses: [100] });
+  assert.equal(v.value, bp.num);
+  assert.equal(v.unit, 'mg');
   assert.equal(v.curve.length, 40);
   assert.ok(v.nowX > 0 && v.nowX < 1);
 });
@@ -136,7 +139,9 @@ function pastReference(p, logs, step = 60000) {
   const doseMg = doseInCurveUnit(parseFloat(p.dose), p.dose_unit, lv.entry);
   const doses = S.curvePlan(p, lv.entry, w.start, NOW, NOW, data).doses;
   const factor = S.displayScale(lv.unit, [doseMg]).factor;
-  const at = (t) => S.levelAt(doses, doseMg, lv.entry, t) * factor;
+  const lines = D.bodyLines(lv.entry);
+  const bodyFactor = D.displayOf(lv.unit, [doseMg], 0).factor;
+  const at = (t) => (lines ? D.bodyLevel(lines, doses, doseMg, lv.entry, t, S.levelAt).hi * bodyFactor : S.levelAt(doses, doseMg, lv.entry, t) * factor);
   let peak = 0;
   for (let t = w.start; t <= NOW; t += step) peak = Math.max(peak, at(t));
   return { w, at, peak };
