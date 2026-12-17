@@ -16,7 +16,7 @@ const SENTENCE = {
   de: /App-Updates, die Fehler beheben, liefert Expo.*nie dein Konto oder Gesundheitsdaten\./,
   it: /aggiornamenti dell'app che correggono problemi sono forniti da Expo.*mai il tuo account né dati sanitari\./,
 };
-const DATE = { en: 'December 5, 2026', es: '5 de diciembre de 2026', pt: '5 de dezembro de 2026', fr: '5 décembre 2026', de: '5. Dezember 2026', it: '5 dicembre 2026' };
+const DATE = { en: 'December 16, 2026', es: '16 de diciembre de 2026', pt: '16 de dezembro de 2026', fr: '16 décembre 2026', de: '16. Dezember 2026', it: '16 dicembre 2026' };
 
 test('A-183: the privacy policy names Expo app updates and what they send, in six languages', () => {
   for (const k of Object.keys(SENTENCE)) {

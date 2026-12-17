@@ -592,7 +592,7 @@ test('DO-24: the privacy policy lists the dose mark and observation in every cop
   assert.ok(read('docs/legal/privacy-policy-2026-10.md').includes(words.en));
   assert.ok(read('web/privacy-policy.html').includes(words.en));
   assert.ok(read('docs/legal/privacy-policy-2026-10.pt.md').includes(words.pt));
-  for (const l of LANGS) assert.ok(TR[l].settings_privacy_body.includes({ en: 'December 5, 2026', es: '5 de diciembre de 2026', pt: '5 de dezembro de 2026', fr: '5 décembre 2026', de: '5. Dezember 2026', it: '5 dicembre 2026' }[l]), `${l}: dated`);
+  for (const l of LANGS) assert.ok(TR[l].settings_privacy_body.includes({ en: 'December 16, 2026', es: '16 de diciembre de 2026', pt: '16 de dezembro de 2026', fr: '16 décembre 2026', de: '16. Dezember 2026', it: '16 dicembre 2026' }[l]), `${l}: dated`);
 });
 
 test('DO-25: the report seam counts marks beside sem marca and groups the observations', () => {
