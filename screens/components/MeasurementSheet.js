@@ -113,6 +113,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
     setFailed(!ok); // nothing typed is lost: the sheet stays open and says so
     if (ok) onClose && onClose();
   }
+  const focusOf = () => { setActive(null); if (kb.onFieldFocus) kb.onFieldFocus(); };
   const field = (key, label, extra) => (
     <View style={ms.col} key={key}>
       <WholeWordText style={s.label}>{label}</WholeWordText>
@@ -130,7 +131,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
             <WholeWordText style={s.title} accessibilityRole="header">{t(editing ? 'meas_edit_title' : 'meas_new_title')}</WholeWordText>
             <TouchableOpacity style={s.x} onPress={tryClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
-          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
+          <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.body, ms.bodyEnd]}>
             {!editing ? (
               <View style={ms.seg} accessibilityRole="tablist">
                 {KINDS.map(([k, key]) => (
@@ -170,15 +171,15 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
             {f.kind === 'other' ? (
               <>
                 <WholeWordText style={s.label}>{t('meas_name_label')}</WholeWordText>
-                <View style={s.note}><TextInput style={s.noteIn} value={f.name} onChangeText={(v) => set({ name: v })} onFocus={() => setActive(null)} accessibilityLabel={t('meas_name_label')} placeholderTextColor={c.ink3} /></View>
+                <View style={s.note}><TextInput style={s.noteIn} value={f.name} onChangeText={(v) => set({ name: v })} onFocus={focusOf} accessibilityLabel={t('meas_name_label')} placeholderTextColor={c.ink3} /></View>
                 <View style={ms.row}>
                   <View style={[ms.col, ms.colWide]}>
                     <WholeWordText style={s.label}>{t('ins_value')}</WholeWordText>
-                    <View style={s.note}><TextInput style={s.noteIn} value={f.value} onChangeText={(v) => set({ value: v })} onFocus={() => setActive(null)} accessibilityLabel={t('ins_value')} placeholderTextColor={c.ink3} /></View>
+                    <View style={s.note}><TextInput style={s.noteIn} value={f.value} onChangeText={(v) => set({ value: v })} onFocus={focusOf} accessibilityLabel={t('ins_value')} placeholderTextColor={c.ink3} /></View>
                   </View>
                   <View style={ms.col}>
                     <WholeWordText style={s.label}>{t('meas_unit_label')}</WholeWordText>
-                    <View style={s.note}><TextInput style={s.noteIn} value={f.otherUnit} onChangeText={(v) => set({ otherUnit: v })} onFocus={() => setActive(null)} accessibilityLabel={t('meas_unit_label')} placeholderTextColor={c.ink3} /></View>
+                    <View style={s.note}><TextInput style={s.noteIn} value={f.otherUnit} onChangeText={(v) => set({ otherUnit: v })} onFocus={focusOf} accessibilityLabel={t('meas_unit_label')} placeholderTextColor={c.ink3} /></View>
                   </View>
                 </View>
                 <WholeWordText style={s.hint}>{t('meas_other_hint')}</WholeWordText>
@@ -205,7 +206,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
             ) : null}
 
             <WholeWordText style={s.label}>{t('ins_note_opt')}</WholeWordText>
-            <NoteField s={s} c={c} t={t} value={f.note} onChangeText={(v) => set({ note: v })} onFocus={() => setActive(null)} />
+            <NoteField s={s} c={c} t={t} value={f.note} onChangeText={(v) => set({ note: v })} onFocus={focusOf} />
             {failed ? <WholeWordText style={s.hint}>{t('ins_save_failed')}</WholeWordText> : null}
           </ScrollView>
           <TouchableOpacity style={[s.save, (!plan.ok || saving) && s.saveOff]} disabled={!plan.ok || saving} onPress={save} accessibilityRole="button" accessibilityState={{ disabled: !plan.ok || saving, busy: saving }}>
@@ -229,4 +230,5 @@ const styles = (c) => StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 6, justifyContent: 'flex-end' }, // a label that wraps (long languages) keeps the three boxes on one line
   colWide: { flex: 1.4 },
+  bodyEnd: { paddingBottom: 28 }, // the last row (the remedy chips) clears the pinned Salvar when scrolled to the end
 });

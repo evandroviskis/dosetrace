@@ -23,7 +23,8 @@ import { onSheetShown } from '../lib/navBarIcons';
 import { useSheetSlot } from '../lib/sheetPresence';
 import { createPresenceMachine } from '../lib/presenceMachine';
 import { sheetMotion } from '../lib/sheetMotion';
-import { sheetSidePad } from '../lib/sheetInset';
+import { sheetSidePad, sheetSideSurface } from '../lib/sheetInset';
+import { useTheme } from '../lib/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWindowSize } from '../lib/windowSize';
 import { tapAwayProps, useReleaseFieldBehind } from './tapAwayKeyboard';
@@ -38,7 +39,8 @@ const noop = () => {};
 const SheetParentContext = createContext(null);
 // navIcons (Android): "light" / "dark" fixes this sheet's navigation-bar icons (a sheet on its own fixed surface, e.g. the
 // black video player); left out, the icons follow the app theme.
-export default function Modal({ children, navIcons, root, ...props }) {
+// surface (not a React Native prop): the theme colour of the window's own screen, 'raised' (default) or 'ground', for the side strip.
+export default function Modal({ children, navIcons, root, surface = 'raised', ...props }) {
   const wanted = props.visible === undefined ? true : !!props.visible;
   const parent = useContext(SheetParentContext);
   const slot = useSheetSlot(wanted, { root: !!root, parent });
@@ -48,7 +50,8 @@ export default function Modal({ children, navIcons, root, ...props }) {
   const { height } = useWindowSize();
   const insets = useSafeAreaInsets();
   // iPhone Duo closed: the status column on the side must not cover the sheet's corner (0 on Android / a normal phone).
-  const side = sheetSidePad(insets.left, insets.right);
+  const { colors: themeColors } = useTheme();
+  const side = { ...sheetSidePad(insets.left, insets.right), ...sheetSideSurface({ transparent: props.transparent, presentationStyle: props.presentationStyle, color: themeColors[surface], left: insets.left, right: insets.right }) };
   const motion = sheetMotion(props.animationType, props.transparent);
   const [mounted, setMounted] = useState(false);
   const p = useRef(new Animated.Value(motion.kind === 'none' ? 1 : 0)).current;

@@ -490,7 +490,7 @@ export function FreePremiumSheet({ visible, onClose, onDismiss, freeProtocols, c
     </View>
   );
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onDismiss={onDismiss}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" surface="ground" onRequestClose={onClose} onDismiss={onDismiss}>
       <SafeAreaView style={s.sheetWrap} edges={['top', 'bottom', 'left', 'right']}>
         <ScrollView keyboardShouldPersistTaps="handled" style={s.flex} contentContainerStyle={s.sheetBody} showsVerticalScrollIndicator={false}>
           <View style={s.sheetHead}>

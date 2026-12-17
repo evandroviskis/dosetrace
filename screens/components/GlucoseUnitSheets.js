@@ -80,7 +80,7 @@ export function GlucoseUnitQuestion({ visible, onChosen, onSkip, onClose }) {
   }
   const close = () => { setPick(null); if (onClose) onClose(); };
   return (
-    <Modal visible={!!visible} animationType="slide" onRequestClose={close}>
+    <Modal visible={!!visible} animationType="slide" surface="ground" onRequestClose={close}>
       <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
         <View style={s.nav}>
           <TouchableOpacity style={s.navBtn} onPress={close} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} accessibilityRole="button" accessibilityLabel={t('back')}>

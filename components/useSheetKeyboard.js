@@ -1,6 +1,7 @@
 // Keeps a bottom sheet in a Modal above the Android keyboard (Fold folded, build 53: the
 // calculator's weigh-in sheet sat wholly under the keyboard). Sheet level, no per-input wiring:
-// put onLayout on the Modal's root view, use lift.bottom as the sheet's bottom padding (or the
+// put onLayout on the Modal's root view, give each text field onFocus={kb.onFieldFocus} (a field focused while the
+// keyboard is already up), use lift.bottom as the sheet's bottom padding (or the
 // root's), sheetStyle on the sheet (the height cap) and spread scrollProps on its ScrollView.
 // While the keyboard is up the sheet sits above it, capped to the room left, and the focused
 // field is scrolled into the sheet's visible part, also while a multiline field grows. enabled =
@@ -78,6 +79,13 @@ export default function useSheetKeyboard(enabled, { gap = 8, topRoom = 48 } = {}
     } catch (e) { /* nothing focused / unmounted: leave the sheet as it is */ }
   }
 
+  // A field focused while the keyboard is already up (Name → Value, 2026-12-17: Value stayed half behind the footer):
+  // no keyboardDidShow follows, so the field asks itself. The first focus is covered by the lift effect below.
+  function onFieldFocus() {
+    if (!kbRef.current) return;
+    setTimeout(focusScroll, 60);
+  }
+
   // Once the lifted, capped sheet has laid out, bring the focused field into its visible part.
   useEffect(() => {
     if (!lift) return undefined;
@@ -96,6 +104,7 @@ export default function useSheetKeyboard(enabled, { gap = 8, topRoom = 48 } = {}
 
   return {
     lift,
+    onFieldFocus: enabled ? onFieldFocus : undefined,
     onLayout: enabled ? (e) => setRootHeight(e.nativeEvent.layout.height) : undefined,
     sheetStyle: lift && lift.maxHeight != null ? { maxHeight: lift.maxHeight } : null,
     scrollProps: enabled ? scrollProps : NO_PROPS,
