@@ -13,12 +13,14 @@ test('DM-24: the migration only adds — no drop of a table or column, no delete
   const sql = read(FILE);
   assert.match(sql, /^-- STATUS: NOT APPLIED \(needs founder pode\)$/m);
   const body = code(sql);
-  assert.doesNotMatch(body, /\b(delete\s+from|truncate|drop\s+table|drop\s+column|update\s+public\.|alter\s+column|rename)\b/i);
-  assert.doesNotMatch(body, /\bdrop\s+(?!constraint if exists)(?!index)/i);
+  // the only allowed exceptions: the blanking trigger of deleted entries and the touch that fires it on old tombstones
+  const plain = body.replace(/drop trigger if exists diary_entries_blank_removed on public\.diary_entries;/g, '').replace(/update public\.diary_entries set removed_at = removed_at where removed_at is not null;/g, '');
+  assert.doesNotMatch(plain, /\b(delete\s+from|truncate|drop\s+table|drop\s+column|update\s+public\.|alter\s+column|rename)\b/i);
+  assert.doesNotMatch(plain, /\bdrop\s+(?!constraint if exists)(?!index)/i);
   for (const col of ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref']) {
     assert.match(body, new RegExp(`add column if not exists ${col} `), col);
   }
-  assert.doesNotMatch(body, /create policy|drop policy|create trigger|drop trigger/i); // the table's own cover the new columns
+  assert.doesNotMatch(plain.replace(/create trigger diary_entries_blank_removed before insert or update on public\.diary_entries/, ''), /create policy|drop policy|create trigger|drop trigger/i); // the table's own cover the new columns
   assert.match(body, /kind is null or kind in \('pressure', 'other'\)/); // kind NULL stays valid: rows from before are untouched
   assert.doesNotMatch(body, /systolic\s*(>=|<|<=)\s*[1-9]|diastolic\s*(>=|<|<=)\s*[1-9]|between/i); // no range, no meaning
   assert.match(body, /begin;/);

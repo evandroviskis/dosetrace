@@ -3,8 +3,8 @@
 --
 -- STATUS: NOT APPLIED (needs founder pode)
 --
--- Additive only: nine nullable columns on public.diary_entries, three check constraints, one index. Nothing is dropped,
--- rewritten or deleted; every existing glucose, meal and note row stays readable and unchanged (a row before this file has
+-- Additive only: 8 nullable columns on public.diary_entries (no index), three check constraints, and one blanking trigger
+-- for deleted entries (section 3). Nothing is dropped or deleted; every existing glucose, meal and note row stays readable and unchanged (a row before this file has
 -- kind NULL = a glucose / insulin entry, exactly as today). Re-runnable: "if not exists" on columns and the index,
 -- constraints dropped if they exist before they are created.
 --
@@ -25,9 +25,18 @@
 -- syncing, a measurement stays on the phone (optional_pending) and goes up once the columns exist (__tests__/
 -- measurementsSync.test.js "DM-24").
 --
+-- Delete forever for the diary (founder rule: a deleted entry keeps no health value in the cloud): the app deletes a diary
+-- row only by tombstone (removed_at set, lib/syncCore.js), so section 3 adds diary_entries_blank_removed, the same idea as
+-- protocols_blank_purged (20261211000000): whenever removed_at is not null, every typed column is set to NULL and only
+-- id, user_id, logged_at, removed_at, created_at and updated_at stay, so the delete still syncs. Old tombstones are blanked
+-- by one touch of the rows. The blanked row passes every check (all of them accept NULL). A phone that pulls a blanked
+-- row skips NULL optional columns and hides the row by removed_at (lib/syncCore.js applyOptionalColumns).
+--
 -- Depends on public.diary_entries (20261211000000_insulin_diary.sql, APPLIED 2026-12-12).
 --
 -- ROLLBACK (only before any phone wrote a measurement; they are user data), in this order:
+--   drop trigger if exists diary_entries_blank_removed on public.diary_entries;
+--   drop function if exists public.diary_entries_blank_removed();
 --   alter table public.diary_entries drop constraint if exists diary_entries_kind_check;
 --   alter table public.diary_entries drop constraint if exists diary_entries_pressure_check;
 --   alter table public.diary_entries drop constraint if exists diary_entries_other_check;
@@ -68,6 +77,27 @@ alter table public.diary_entries add constraint diary_entries_pressure_check
 alter table public.diary_entries drop constraint if exists diary_entries_other_check;
 alter table public.diary_entries add constraint diary_entries_other_check
   check (kind is distinct from 'other' or (coalesce(btrim(other_name), '') <> '' and coalesce(btrim(other_value), '') <> ''));
+
+-- 3. Delete forever: a tombstoned entry loses every typed column (glucose, insulin link text, meal, note and the
+--    measurements). id, user_id, logged_at (not null), removed_at and the timestamps stay so the delete syncs.
+create or replace function public.diary_entries_blank_removed()
+returns trigger language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if new.removed_at is not null then
+    new.glucose_value := null; new.glucose_unit := null; new.meal := null; new.note := null;
+    new.kind := null; new.systolic := null; new.diastolic := null; new.pulse := null;
+    new.other_name := null; new.other_value := null; new.other_unit := null; new.protocol_ref := null;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists diary_entries_blank_removed on public.diary_entries;
+create trigger diary_entries_blank_removed before insert or update on public.diary_entries
+  for each row execute function public.diary_entries_blank_removed();
+
+-- Tombstones written before this file: one touch fires the trigger.
+update public.diary_entries set removed_at = removed_at where removed_at is not null;
 
 commit;
 
