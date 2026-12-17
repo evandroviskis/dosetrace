@@ -13,7 +13,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import WholeWordText from '../../components/WholeWordText';
 import { useTheme } from '../../lib/theme';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { sheetRows, columns, previewCells, columnWidths, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
+import { sheetRows, columns, previewCells, columnWidths, tableColumnsPx, periodLine, csvText, a4Html } from '../../lib/insulinSheet';
 import { EXPORT_DAYS, DEFAULT_EXPORT_DAYS, footerKey } from '../../lib/measurements';
 import { hasPremium } from '../../lib/entitlement';
 import { describeStored } from '../../lib/injectionSites';
@@ -44,6 +44,9 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
   const sheet = useMemo(() => sheetRows({ rows: diary.rows, days, nowMs, language, timeFormat, siteOf: siteText }), [diary.rows, days, nowMs, language, timeFormat, t]);
   const head = columns(sheet, t);
   const widths = columnWidths(sheet);
+  const [tableW, setTableW] = useState(0); // the room inside the paper; the table scrolls sideways when its words need more
+  const bodyRows = sheet.rows.map((r) => previewCells(sheet, r, t));
+  const px = tableColumnsPx({ head, rows: bodyRows, widths, available: tableW, fontSize: 9 });
   const daysLabel = (n) => (n === 'all' ? t('meas_days_all') : t('ins_cs_days').replace('{n}', String(n)));
 
   function failed() { setProblem(errorSheet(t, 'file', t('ins_cs_share_failed'))); }
@@ -103,16 +106,22 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
               <WholeWordText style={s.pTitle}>{t('ins_hub_title')}</WholeWordText>
               <WholeWordText style={s.pSub}>{t('ins_cs_by_user')}</WholeWordText>
               <WholeWordText style={s.pSub}>{periodLine(sheet, t, language)}</WholeWordText>
-              <View style={s.tHead}>
-                {head.map((h, i) => <Text key={i} style={[s.th, { width: `${widths[i] * 100}%` }]}>{h}</Text>)}
+              <View onLayout={(e) => setTableW(Math.floor(e.nativeEvent.layout.width))}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={px.total > tableW + 1} nestedScrollEnabled>
+                  <View style={{ width: px.total }}>
+                    <View style={s.tHead}>
+                      {head.map((h, i) => <Text key={i} style={[s.th, { width: px.cols[i] }]}>{h}</Text>)}
+                    </View>
+                    {sheet.rows.length === 0 ? <WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText> : sheet.rows.map((r, i) => (
+                      <View key={r.atMs + '-' + i} style={s.tRow}>
+                        {bodyRows[i].map((v, j) => (
+                          <Text key={j} style={[s.td, { width: px.cols[j] }]}>{v}</Text>
+                        ))}
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
               </View>
-              {sheet.rows.length === 0 ? <WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText> : sheet.rows.map((r, i) => (
-                <View key={r.atMs + '-' + i} style={s.tRow}>
-                  {previewCells(sheet, r, t).map((v, j) => (
-                    <Text key={j} style={[s.td, { width: `${widths[j] * 100}%` }]}>{v}</Text>
-                  ))}
-                </View>
-              ))}
               <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
             </View>
           </ScrollView>

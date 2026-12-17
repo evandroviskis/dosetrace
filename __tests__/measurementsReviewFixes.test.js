@@ -151,3 +151,21 @@ test('proof 2c: the Settings group of the diary carries the diary name in 6 lang
   new Function('module', 'exports', src)(mod, mod.exports);
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.equal(mod.exports.translations[l].ins_set_group, mod.exports.translations[l].ins_hub_title, l);
 });
+
+test('proof 2d: the on-screen consult table never breaks a word: every column is at least as wide as its longest word, the table scrolls sideways when the screen is narrower', () => {
+  const S2 = require('../lib/insulinSheet');
+  const head = ['Data', 'Hora', 'Medição', 'Valor', 'Unidade', 'Pulso (bpm)', 'Remédio', 'Nota'];
+  const rows = [['17/12', '00:47', 'Pressão arterial', '130/85', 'mmHg', '68', 'Humalog', '']];
+  const widths = [0.085, 0.08, 0.13, 0.105, 0.125, 0.085, 0.115, 0.15].map((x) => x / 0.875);
+  const narrow = S2.tableColumnsPx({ head, rows, widths, available: 330, fontSize: 9 });
+  assert.equal(narrow.cols.length, 8);
+  const word = (txt) => Math.max(...String(txt).split(/\s+/).map((w) => w.length));
+  const cells = [head, ...rows];
+  narrow.cols.forEach((w, i) => assert.ok(w >= Math.max(...cells.map((r) => word(r[i]))) * 9 * 0.6, `col ${i} fits its longest word`));
+  assert.ok(narrow.total >= 330 && narrow.total === narrow.cols.reduce((a, b) => a + b, 0));
+  const wide = S2.tableColumnsPx({ head, rows, widths, available: 2000, fontSize: 9 });
+  assert.ok(Math.abs(wide.total - 2000) < 1, 'a wide screen keeps the proportional table');
+  const sheet = read('screens/components/InsulinConsultSheet.js');
+  assert.match(sheet, /horizontal/);
+  assert.match(sheet, /tableColumnsPx/);
+});
