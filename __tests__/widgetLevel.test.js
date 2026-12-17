@@ -127,3 +127,44 @@ test('the 40 uniform points are never wider than 0.577 half-lives from t1/2 3 h 
   const old = (7 * 86400000) / 39 / HR;
   assert.ok(old > 0.577 * 7, 'the old fixed 7-day window: 4.3 h, aliasing t1/2 7 h');
 });
+
+// Peak-preserving past (follow-up 1.3.3): the same doses the line uses, sampled densely.
+function pastReference(p, logs, step = 60000) {
+  const data = { logs, siblings: S.splitCurveProtocols(S.curveHistoryProtocols([p], NOW)).active };
+  const lv = S.estimatedLevelNow(p, NOW, data);
+  const w = levelWindow(lv.entry, NOW);
+  const doseMg = doseInCurveUnit(parseFloat(p.dose), p.dose_unit, lv.entry);
+  const doses = S.curvePlan(p, lv.entry, w.start, NOW, NOW, data).doses;
+  const factor = S.displayScale(lv.unit, [doseMg]).factor;
+  const at = (t) => S.levelAt(doses, doseMg, lv.entry, t) * factor;
+  let peak = 0;
+  for (let t = w.start; t <= NOW; t += step) peak = Math.max(peak, at(t));
+  return { w, at, peak };
+}
+
+test('short half-life: the tallest plotted point of the past is within 2 % of the true peak for every dose hour (Ipamorelin 2 h daily; old line missed it)', () => {
+  for (let h = 0; h < 14; h++) {
+    const p = ipa({ reminder_time: String(h).padStart(2, '0') + ':00' });
+    const logs = [0, 1, 2].map((d, i) => ({ id: 700 + i, protocol_id: 9, outcome: 'Taken', logged_at: iso(new Date(2026, 11, 15 - d, h, 0, 0).getTime()), dose_amount: 0.2, dose_unit: 'mg' }));
+    const r = makeLevelCalc({ anchor: NOW, logs, historyProtocols: [p], language: 'en' })(p, NOW);
+    const ref = pastReference(p, logs);
+    const step = (ref.w.end - ref.w.start) / 39;
+    let tallest = 0;
+    for (let k = 0; k < 40; k++) if (ref.w.start + step * k < NOW) tallest = Math.max(tallest, r.curve[k]);
+    assert.ok(ref.peak > 0);
+    assert.ok(Math.abs(tallest - ref.peak) <= ref.peak * 0.02, `dose at ${h}:00: tallest ${tallest} vs true peak ${ref.peak}`);
+    assert.equal(r.curve.length, 40);
+  }
+});
+
+test('normal compounds (t1/2 >= 12 h): every point equals the plain point sample within 1 %', () => {
+  const p = tc(1);
+  const logs = rows(1);
+  const r = makeLevelCalc({ anchor: NOW, logs, historyProtocols: [p], language: 'en' })(p, NOW);
+  const ref = pastReference(p, logs);
+  for (let i = 0; i < 40; i++) {
+    const t = ref.w.start + ((ref.w.end - ref.w.start) * i) / 39;
+    const v = ref.at(t);
+    assert.ok(Math.abs(r.curve[i] - v) <= Math.max(0.002, v * 0.01), `point ${i}: ${r.curve[i]} vs ${v}`);
+  }
+});
