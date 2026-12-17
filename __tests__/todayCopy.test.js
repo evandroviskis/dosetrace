@@ -29,7 +29,7 @@ test('the new Today strings exist in all 6 languages', () => {
 });
 
 test('part 16: the site sheet title is "Injection site" (was "Pick site(s)")', () => {
-  const want = { en: 'Injection site', es: 'Sitio de inyección', pt: 'Local da injeção', fr: "Site d'injection", de: 'Injektionsstelle', it: 'Sito di iniezione' };
+  const want = { en: 'Injection site', es: 'Sitio de inyección', pt: 'Local da injeção', fr: "Site d'injection", de: 'Injektionsstelle', it: 'Sede di iniezione' };
   for (const l of LANGS) assert.equal(translations[l].bodymap_title, want[l], l);
 });
 
