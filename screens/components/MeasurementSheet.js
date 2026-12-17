@@ -53,6 +53,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
   const [k0] = useState(() => { const k = visible ? kept.take() : null; return k && (k.rowKey || null) === (row ? row.key : null) ? k : null; });
   const restored = useRef(!!k0);
   const blank = { kind: initialKind, glucose: '', unit: glucoseUnit || null, sys: '', dia: '', pulse: '', name: '', value: '', otherUnit: '', note: '' };
+  const [hintH, setHintH] = useState(0); // the pressure hint's height: the "Confira" line that takes its place keeps it (no jump, no gap)
   const [f, setF] = useState(k0 ? k0.f : blank);
   const [protocolId, setProtocolId] = useState(k0 ? k0.protocolId : null);
   const [whenMs, setWhenMs] = useState(k0 ? k0.whenMs : null);
@@ -160,8 +161,9 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
                   {field('pulse', t('meas_pulse_opt'), 'bpm')}
                 </View>
                 {active === 'sys' || active === 'dia' || active === 'pulse' ? <Keypad onKey={type} language={language} s={s} c={c} /> : null}
-                <WholeWordText style={s.hint}>{t('meas_pressure_hint')}</WholeWordText>
-                <View style={ms.checkSlot}>{plan.ok && plan.check ? <WholeWordText style={s.hint}>{t('meas_check_line')}</WholeWordText> : null}</View>
+                <View style={{ minHeight: hintH }} onLayout={(e) => { if (!(plan.ok && plan.check)) setHintH(e.nativeEvent.layout.height); }}>
+                  <WholeWordText style={s.hint}>{plan.ok && plan.check ? t('meas_check_line') : t('meas_pressure_hint')}</WholeWordText>
+                </View>
               </>
             ) : null}
 
@@ -227,5 +229,4 @@ const styles = (c) => StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 6, justifyContent: 'flex-end' }, // a label that wraps (long languages) keeps the three boxes on one line
   colWide: { flex: 1.4 },
-  checkSlot: { minHeight: 18 }, // the neutral line has its place whether it shows or not: the sheet does not jump
 });

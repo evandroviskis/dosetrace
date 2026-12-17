@@ -136,13 +136,11 @@ test('proof 2a: every monospace style of the diary sheets uses a real font name 
   }
 });
 
-test('proof 2b: the "Confira os numeros" line of the pressure sheet sits in a reserved slot (no layout shift) without the insulin indentation', () => {
+test('proof 2b: the "Confira os numeros" line of the pressure sheet takes the place of the hint, without the insulin indentation', () => {
   const sheet = read('screens/components/MeasurementSheet.js');
   const block = sheet.slice(sheet.indexOf("f.kind === 'pressure' ?"), sheet.indexOf("f.kind === 'other' ?"));
   assert.ok(!/style=\{s\.check\}/.test(block), 'the insulin check style (indented) is not used');
-  assert.match(block, /ms\.checkSlot/, 'a reserved slot is always rendered');
-  assert.match(sheet, /checkSlot: \{[^}]*minHeight/);
-  assert.ok(!/checkSlot: \{[^}]*marginLeft/.test(sheet));
+  assert.ok(!/checkSlot/.test(sheet), 'no reserved slot (pass 3: it left a gap under the hint)');
 });
 
 test('proof 2c: the Settings group of the diary carries the diary name in 6 languages (same as the hub title)', () => {

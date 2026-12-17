@@ -14,7 +14,7 @@ import WholeWordText from '../../components/WholeWordText';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { formatTime } from '../../lib/timeFormat';
+import { formatTime, timeColumnWidth } from '../../lib/timeFormat';
 import { listDays, insulinLineOf, subLineOf, glucoseOf, deleteLines } from '../../lib/insulinDiaryView';
 import { rowDeletePlan } from '../../lib/insulinDiary';
 import { deleteInsulinDiaryRow, editInsulinDiaryRow, recordMeasurement, editMeasurement } from '../../lib/database';
@@ -76,6 +76,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const siteText = (stored) => describeStored(stored, t);
   // The person's own log for the map's "longest unused" line.
   const siteLogs = useMemo(() => diary.rows.flatMap((r) => (r.doses || []).filter((d) => d.site).map((d) => ({ injection_site: d.site, logged_at: new Date(r.atMs).toISOString() }))), [diary.rows]);
+  const timeW = timeColumnWidth(language, timeFormat); // one width for every row: the titles start at the same x in every language and 12 / 24 h
   const days = useMemo(() => listDays(diary.rows, Date.now(), t, language), [diary.rows, t, language]);
 
   function afterWrite() {
@@ -168,7 +169,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
               return (
                 <TouchableOpacity key={r.key} style={[s.row, i > 0 && s.rowSep]} onPress={() => openRow(r)} accessibilityRole="button"
                   accessibilityLabel={[formatTime(hhmmOf(r.atMs), language, timeFormat), line, sub, g ? `${g.value}\u00A0${g.unit}` : ''].filter(Boolean).join(', ')}>
-                  <Text style={s.time}>{formatTime(hhmmOf(r.atMs), language, timeFormat)}</Text>
+                  <Text style={[s.time, { width: timeW }]}>{formatTime(hhmmOf(r.atMs), language, timeFormat)}</Text>
                   <View style={s.main}>
                     <WholeWordText style={s.line}>{line}</WholeWordText>
                     {sub ? <WholeWordText style={s.sub}>{sub}</WholeWordText> : null}
@@ -210,7 +211,7 @@ const makeStyles = (c) => StyleSheet.create({
   group: { backgroundColor: c.raised, borderRadius: 20, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 16, paddingVertical: 13, minHeight: 56 },
   rowSep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
-  time: { fontFamily: MONO['500'], fontSize: 14, color: c.ink2, fontVariant: ['tabular-nums'], minWidth: 48, paddingTop: 2 },
+  time: { fontFamily: MONO['500'], fontSize: 14, color: c.ink2, fontVariant: ['tabular-nums'], flexShrink: 0, paddingTop: 2 },
   main: { flex: 1, minWidth: 0, gap: 2 },
   line: { fontSize: 16, fontWeight: '600', color: c.ink },
   sub: { fontSize: 13, color: c.ink2, lineHeight: 18 },

@@ -10,7 +10,9 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Pressable } from 'react-native';
 import Modal from './PresenceModal';
 import { useWindowSize } from '../lib/windowSize';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSheetGapAbove } from './useSheetInset';
+import { explainerSheetBox } from '../lib/sheetInset';
 import Animated, { SlideInDown, useAnimatedProps, useDerivedValue } from 'react-native-reanimated';
 import Svg, { Line, Circle, Path, Ellipse } from 'react-native-svg';
 import { LIGHT, useTheme } from '../lib/theme';
@@ -470,19 +472,21 @@ export function FeatureExplainerSheet({ featureKey, onClose, onTry }) {
   const { t, language, timeFormat } = useLanguage();
   const s = useMemo(() => makeStyles(colors), [colors]);
   const sheetMargin = useSheetGapAbove(22); // shared bottom gap (lib/sheetInset)
-  const { width: winW } = useWindowSize(); // the measured window: the sheet fits the closed Fold (A-129)
+  const { width: winW, height: winH } = useWindowSize(); // the measured window: the sheet fits the closed Fold (A-129)
+  const insets = useSafeAreaInsets(); // the Modal pads its content by the side insets (iPhone Duo closed: the status column)
   const [shown, setShown] = useState(featureKey); // keeps the content during the fade-out
   useEffect(() => { if (featureKey) setShown(featureKey); }, [featureKey]);
   const xp = EXPLAINERS.find((x) => x.key === shown);
   const Fx = xp ? FX[xp.key] : null;
-  const sheetW = Math.min(winW - 16, 560);
+  const box = explainerSheetBox({ winW, winH, left: insets.left, right: insets.right, top: insets.top, bottomGap: sheetMargin });
+  const sheetW = box.width;
   const inner = sheetW - 40 - 36; // the example card's own padding (18 each side)
   return (
     <Modal visible={!!featureKey} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
       <View style={s.wrap}>
         <Pressable style={s.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('today_vial_not_now')} />
         {xp && Fx && (
-          <Animated.View entering={SlideInDown.duration(280)} style={[s.sheet, { width: sheetW, marginBottom: sheetMargin }]}>
+          <Animated.View entering={SlideInDown.duration(280)} style={[s.sheet, { width: sheetW, maxHeight: box.maxHeight, marginBottom: sheetMargin }]}>
             <ScrollView contentContainerStyle={s.body} showsVerticalScrollIndicator={false} bounces={false}>
               <View style={s.head}>
                 <WholeWordText style={s.title} accessibilityRole="header">{t(xp.titleKey)}</WholeWordText>
