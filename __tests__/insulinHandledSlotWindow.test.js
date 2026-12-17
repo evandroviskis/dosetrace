@@ -65,4 +65,8 @@ test('every caller passes the protocol (phone, server, Log screen)', () => {
   assert.match(s.match(/handledSlotIndexes\(\{[^}]*\}\)/)[0], /protocol: p/);
   const l = fs.readFileSync(require.resolve('../screens/LogScreen.js'), 'utf8');
   assert.match(l.match(/handledSlotIndexes\(\{[^}]*\}\)/)[0], /protocol: p/);
+  const t = fs.readFileSync(require.resolve('../screens/TodayScreen.js'), 'utf8');
+  const tc = t.match(/handledSlotIndexes\(\{[^}]*\}\)/g) || [];
+  assert.ok(tc.length >= 1);
+  for (const c of tc) assert.match(c, /protocol \}\)$/, c);
 });

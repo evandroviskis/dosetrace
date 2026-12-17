@@ -1641,7 +1641,7 @@ export default function TodayScreen() {
         // Final review 2026-10-20: the skipped slot and its +5/+10 repeats are cancelled directly (the
         // same cancel the take uses), so a repeat due before the queued resync never fires.
         try {
-          const handled = handledSlotIndexes({ reminderTime: protocol.reminder_time, logs: getTodayLogs(protocol.user_id) || [], protocolId: protocol.id, dayKey: ymd(new Date()) });
+          const handled = handledSlotIndexes({ reminderTime: protocol.reminder_time, logs: getTodayLogs(protocol.user_id) || [], protocolId: protocol.id, dayKey: ymd(new Date()), protocol });
           if (handled.size) cancelTodaysDoseReminders(protocol.id, Math.max(...handled) + 1).catch(() => {});
         } catch { /* the resync below still re-plans */ }
         syncAllNotifications().catch(() => {}); // A-141 (6) (DL-08): a skipped slot is never reminded
