@@ -10,8 +10,49 @@ const path = require('path');
 
 const p = fs.readFileSync(path.join(__dirname, '..', 'web', 'privacy-policy.html'), 'utf8');
 
-test('the site policy is dated December 5, 2026', () => {
-  assert.match(p, /Last updated: December 5, 2026/);
+// App 1.3.3 (measurements diary, insulin mark, home-screen widget): the site policy mirrors the app text of
+// 2026-12-17 (founder board, origin website, 2026-12-17, all A; proposal docs/design/home-e-privacidade-1-3-3.html
+// part 2). Published on the day 1.3.3 is in the stores, apart from the home page.
+test('the site policy is dated December 17, 2026, with a marker for the publication date', () => {
+  assert.match(p, /Last updated: December 17, 2026/);
+  assert.doesNotMatch(p, /Last updated: December 5, 2026/);
+  assert.match(p, /<!-- PUBLISH-DATE: change the date below to the day the policy goes live -->\n\s*<p class="updated">/);
+});
+
+test('1.3.3 section 1: the measurements diary and the insulin mark are named in the health and journal data', () => {
+  assert.ok(p.includes('"Reality check" results, and the notes you write. If you use the measurements diary (insulin, glucose, blood pressure, and other measures), it also holds the insulin units you log, your blood glucose readings, your blood pressure (systolic, diastolic, and, if you type it, pulse), the other measures you type (a name, a value, and a unit), the medicine you tie a measurement to, and the meal and the note you attach to an entry. If you mark a protocol as insulin, we also keep that mark and its kind (basal, rapid, premixed, or other). The diary is kept in your account, synced like the rest of your data, and deleted with Delete account.</p>'));
+});
+
+test('1.3.3 section 1: the widget paragraph follows the journal data paragraph', () => {
+  const W = '<p><strong>Home-screen and lock-screen widget.</strong> If you add the DoseTrace widget, the app saves a small summary on your phone for the widget to show (on iPhone in an App Group shared with the widget, on Android in the app\u2019s own storage). The app builds this summary itself, and it holds only what the widget shows: the next dose with its time and units, the vial, and the estimated level (the compound name only if you turn off discreet mode). It does not hold your email, lab results, weight, glucose readings, or notes. Discreet mode is on by default and hides the compound name. The summary is deleted when you sign out. The widget sends nothing off your phone.</p>';
+  const flat = p.replace(/&rsquo;/g, '\u2019').replace(/'/g, '\u2019');
+  assert.ok(flat.includes(W.replace(/'/g, '\u2019')), 'widget paragraph');
+  assert.ok(p.indexOf('Home-screen and lock-screen widget.') > p.indexOf('<strong>Health and journal data.</strong>'));
+  assert.ok(p.indexOf('Home-screen and lock-screen widget.') < p.indexOf('<h2>2. Where your information is kept</h2>'));
+});
+
+test('1.3.3 section 3: the diary is only shown back to you, never used for ads, and no AI feature reads it', () => {
+  assert.ok(p.includes('data brokers. Your measurements diary is used only to show it back to you in the app, in the exports you ask for, and to sync it to your account. It is not used for ads, and no AI feature reads it.</p>'));
+});
+
+test('1.3.3 section 5: the diary is not sent to any AI feature', () => {
+  assert.ok(p.includes('not the content. Your measurements diary (insulin units, glucose, blood pressure, other measures, meals, and notes) is not sent to any AI feature. The protocol assistant'));
+});
+
+test('1.3.3 section 8: how deleting clears the diary values and the insulin mark', () => {
+  assert.ok(p.includes('and its dose logs and vials, and the insulin mark and kind if it had them; only a small marker remains'));
+  assert.ok(p.includes('knows it was deleted. A measurements diary entry you delete is marked as removed, and what it held (glucose, blood pressure, pulse, other measure, meal, note, and the medicine it was tied to) is cleared from our database; only its ID, its time, and the removal mark remain, for the same reason. Deleting your account in Settings permanently removes your synced data (the diary included) and your sign-in from our servers;'));
+});
+
+test('1.3.3 text rules: the policy never says the app interprets, alerts, recommends or diagnoses the diary, and has no banned words', () => {
+  const diary = p.slice(p.indexOf('If you use the measurements diary'), p.indexOf('<h2>2.'))
+    + p.slice(p.indexOf('Your measurements diary is used only'), p.indexOf('<h2>4.'))
+    + p.slice(p.indexOf('Your measurements diary (insulin units'), p.indexOf('Your measurements diary (insulin units') + 200)
+    + p.slice(p.indexOf('A measurements diary entry'), p.indexOf('A measurements diary entry') + 400);
+  assert.ok(diary.length > 600);
+  assert.doesNotMatch(diary, /interpret|alert|recommend|diagnos|advis|prescri|doctor|calculator|does the math/i);
+  assert.doesNotMatch(p, /[\u{1F000}-\u{1FAFF}☀-➿]/u, 'no emoji');
+  assert.doesNotMatch(p, /calculator|does the math|prescribed|your doctor/i);
 });
 
 test('section 4 says the server prepares iPhone reminders when the app has not been opened (SR-18)', () => {
