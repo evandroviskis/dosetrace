@@ -1,7 +1,7 @@
 -- Measurements diary (founder 2026-12-16 panel 3bfeeb86 = B; docs/specs/diario-medicoes.md DM-22, DM-24; approved
 -- picture docs/design/diario-medicoes.html, signed 2026-12-17).
 --
--- STATUS: NOT APPLIED (needs founder pode)
+-- STATUS: APPLIED 2026-12-17 to production (founder 42990449 = A); 14 old tombstones blanked, 19 live rows unchanged.
 --
 -- Additive only: 8 nullable columns on public.diary_entries (no index), three check constraints, and one blanking trigger
 -- for deleted entries (section 3). Nothing is dropped or deleted; every existing glucose, meal and note row stays readable and unchanged (a row before this file has
