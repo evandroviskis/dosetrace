@@ -1,0 +1,78 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Widget Nível estimado: total combinado</title>
+<style>
+body{margin:0;padding:28px;background:#f4f5f2;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#111315;width:1500px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}p.s{margin:0 0 6px;color:#454A4F}
+.grid{display:grid;grid-template-columns:110px repeat(2,1fr);gap:14px 20px;align-items:start}
+.lab{font-weight:600;color:#454A4F;padding-top:8px}
+.th{font-weight:700;text-align:center;padding:6px;border-radius:8px}
+.cell{border-radius:16px;padding:18px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.lightbg{background:linear-gradient(135deg,#bfe0e4,#d9e6f5)}.darkbg{background:linear-gradient(135deg,#0a1a4a,#06223a)}
+.cap{font-size:11px;margin-bottom:4px;opacity:.75}
+.w{box-sizing:border-box;position:relative;overflow:hidden;display:flex;flex-direction:column;font-family:-apple-system,"SF Pro Text",Roboto,sans-serif}
+.ios{border-radius:22px}.and{border-radius:26px}
+.sm{width:158px;height:158px;padding:14px}.md{width:338px;height:158px;padding:14px 16px}
+.L{background:#fff;color:#111315;--i2:#454A4F;--i3:#53585D;--well:#EEF0EC;--line:#C3C7C0;--data:#2350D8}
+.D{background:#282B30;color:#EEEFEB;--i2:#B5B9B4;--i3:#9A9F9A;--well:#1D2024;--line:#3C4147;--data:#8AA8FF}
+.lr{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.lr svg{flex:none}
+.chip{font:600 9.5px ui-monospace,Menlo,monospace;letter-spacing:.3px;padding:4px 6px;border-radius:8px;background:var(--well);border:1px solid var(--line);text-transform:uppercase;white-space:nowrap}
+.mono{font:500 17px ui-monospace,Menlo,monospace}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--data);flex:none}
+.note{font-size:10px;color:var(--i3);white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);height:34px;font-size:12px}
+.row:first-of-type{border-top:0}.row b{font-weight:600}.row .mono{font-size:13px;margin-left:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{display:inline-block;margin:2px 4px 0 0;font-size:10px;padding:1px 6px;border-radius:7px;border:1px solid var(--line);color:var(--i2)}
+.box{background:#fff;border:1px solid #C3C7C0;border-radius:12px;padding:14px 18px;margin-top:8px;max-width:1400px}
+.box del{color:#8a2a2a}.box ins{background:#dff3e6;text-decoration:none}
+</style></head><body>
+<h1>Widget "Nível estimado": total combinado em uma só linha</h1>
+<p class="s">Decisão do fundador 5f0e2c04 = A. Vale quando a curva "Dose no corpo" está com "Total combinado" ligado e a seleção tem protocolos da mesma substância ativa (a regra do app: soma por substância, ex.: ésteres de testosterona, contada como a substância). Exemplo com números fictícios: dois protocolos de testosterona, 62 mg e 32 mg, total ≈ 94 mg. Nada de faixa, meta ou palavra de avaliação; só os números estimados da própria pessoa.</p>
+<div id="app"></div>
+
+<h2>Ajustes &gt; Widget: texto do aviso do Nível estimado (pt-BR)</h2>
+<div class="box">
+<p><b>Hoje:</b> O widget mostra os compostos que você escolheu por último em Dose no corpo. O tamanho pequeno mostra 1 composto; o médio, até 3. Para mudar, escolha os compostos nessa curva.</p>
+<p><b>Proposta:</b> O widget mostra os compostos que você escolheu por último em Dose no corpo. O tamanho pequeno mostra 1 composto; o médio, até 3. <ins>Se o total combinado estiver ligado nessa curva, o widget mostra o total em uma só linha.</ins> Para mudar, escolha os compostos nessa curva.</p>
+<p class="s">Texto em inglês, espanhol, francês, alemão e italiano segue a mesma frase, na linguagem natural de cada idioma, quando a proposta for aprovada. A chave é widget_level_notice. Novas chaves da linha: "Total combinado" (reaproveita curve_combined, já existente nos 6 idiomas).</p>
+</div>
+<h2>Regras da proposta</h2>
+<div class="box"><ul>
+<li>Uma linha por substância: com o total ligado, os protocolos da mesma substância viram uma linha só, "Total combinado", com o valor somado e a curva somada (a mesma da tela do app).</li>
+<li>Pequeno: a curva, o valor total, o rótulo "Total combinado" no lugar do nome, selo "Estimativa" e "Não é um exame".</li>
+<li>Médio: o mesmo, em uma linha, com o selo "Estimativa" e a nota inteira "Valor estimado a partir das suas doses. Não é um exame.".</li>
+<li>Modo discreto (padrão): só "Total combinado", sem nome de composto. Com o nome ligado: "Testosterona · total combinado" (nome da substância ativa).</li>
+<li>Total desligado na curva: o widget fica como hoje (uma linha por composto).</li>
+<li>Mesma cor de dados do app; sem cor de faixa, sem "alto/baixo". Insulina continua sem curva.</li>
+</ul></div>
+
+<script>
+const ICON='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 14.5h13M2 11l3-4 3 2.5 3-5 3 3"/></svg>';
+function spark(w,h,pts,now,dark){const c=dark?'#8AA8FF':'#2350D8';const n=pts.length;const mx=Math.max(...pts);
+ const xy=(i)=>[i/(n-1)*w, h-3-(pts[i]/mx)*(h-8)];const k=Math.round(now*(n-1));
+ const a=pts.slice(0,k+1).map((_,i)=>xy(i).join(',')).join(' ');const b=pts.slice(k).map((_,i)=>xy(i+k).join(',')).join(' ');
+ const [nx,ny]=xy(k);return `<svg width="${w}" height="${h}" style="flex:none"><polyline points="${a}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/><polyline points="${b}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 3" opacity=".8"/><line x1="${nx}" y1="${ny}" x2="${nx}" y2="${h}" stroke="currentColor" stroke-width="1.5"/><circle cx="${nx}" cy="${ny}" r="3.5" fill="${c}"/></svg>`}
+const A=[2,5,13,24,34,41,44,42,38,33,30,28,28,29,31,32,32,31,29,27],B=[1,2,4,8,13,18,23,28,31,33,34,34,33,32,31,30,28,26,24,22];
+const T=A.map((v,i)=>v+B[i]*0.6).map(v=>v*2.1);
+const sA=[2,5,13,24,34,41,44,46,50,55,58,60,62,64,66,67,66,64,62,60].map(v=>v*0.95);
+const tot=[...sA].map((v,i)=>v+B[i]*1.2);
+function foot(s,d){return `<span class="note">${s}</span>`}
+function wrap(os,size,th,inner){return `<div class="w ${os==='i'?'ios':'and'} ${size} ${th}">${inner}</div>`}
+function small(os,th,mode,discreet){const dark=th==='D';
+ let nm=mode==='today'?(discreet?'':'Testosterone Cypionate'):(discreet?'Total combinado':'Testosterona · total combinado');
+ let val=mode==='today'?'≈ 62 mg':'≈ 94 mg';const pts=mode==='today'?sA:tot;
+ return wrap(os,'sm',th,`<div class="lr">${ICON}<span>Nível estimado agora</span></div><div style="margin-top:6px">${spark(128,32,pts,.55,dark)}</div><div style="display:flex;gap:6px;align-items:center;margin-top:5px"><span class="dot"></span><span class="mono">${val}</span></div><div style="font-size:11px;font-weight:600;margin-top:1px;min-height:13px">${nm}</div><div style="margin-top:auto"><span class="chip">Estimativa</span><div class="note" style="margin-top:2px;font-size:9px">Não é um exame</div></div>`)}
+function medium(os,th,mode,discreet){const dark=th==='D';
+ const rows=mode==='today'?`<div class="row"><span class="dot"></span><b>${discreet?'':'Testosterone Cypionate'}</b><span class="mono">≈ 62 mg</span>${spark(56,20,sA,.55,dark)}</div><div class="row"><span class="dot"></span><b>${discreet?'':'Testosterone Enanthate'}</b><span class="mono">≈ 32 mg</span>${spark(56,20,B,.55,dark)}</div>`
+ :`<div class="row" style="height:56px;gap:12px">${spark(150,44,tot,.55,dark)}<div style="margin-left:auto;text-align:left;width:132px"><div style="display:flex;gap:6px;align-items:center"><span class="dot"></span><span class="mono">≈ 94 mg</span></div><div style="font-size:11px;color:var(--i2)">no corpo, segundo o modelo</div><div style="font-size:11px;font-weight:600">${discreet?'Total combinado':'Testosterona · total combinado'}</div></div></div>`;
+ return wrap(os,'md',th,`<div class="top"><div class="lr">${ICON}<span>Nível estimado agora</span></div><span class="chip">Estimativa</span></div><div style="margin-top:6px">${rows}</div><div style="margin-top:auto" class="note">${mode==='today'?'Não é um exame':'Valor estimado a partir das suas doses. Não é um exame.'}</div>`)}
+let h='';
+for(const os of ['i','a']){h+=`<h2>${os==='i'?'iPhone':'Android'}</h2><div class="grid"><div></div><div class="th">Hoje (uma linha por composto)</div><div class="th">Proposta (total em uma só linha)</div>`;
+ for(const [th,bg,tn] of [['L','lightbg','Claro'],['D','darkbg','Escuro']]){
+  for(const [disc,dn] of [[true,'Discreto (padrão)'],[false,'Nome ligado']]){
+   h+=`<div class="lab">${tn}<br><span style="font-weight:400">${dn}</span></div>`;
+   for(const mode of ['today','total']){h+=`<div class="cell ${bg}"><div><div class="cap" style="color:${th==='D'?'#fff':'#000'}">Pequeno</div>${small(os,th,mode,disc)}</div><div><div class="cap" style="color:${th==='D'?'#fff':'#000'}">Médio</div>${medium(os,th,mode,disc)}</div></div>`}
+  }}
+ h+='</div>';}
+document.getElementById('app').innerHTML=h;
+</script></body></html>
