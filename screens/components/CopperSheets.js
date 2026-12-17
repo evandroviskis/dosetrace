@@ -145,7 +145,7 @@ const styles = (c) => StyleSheet.create({
   optCheck: { width: 22, alignItems: 'center' },
   field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 50, borderRadius: 14, borderWidth: 2, borderColor: c.ink, backgroundColor: c.raised, paddingHorizontal: 13 },
   input: { flex: 1, fontSize: 17, color: c.ink, paddingVertical: 11, fontVariant: ['tabular-nums'] },
-  unit: { fontFamily: MONO, fontSize: 15, color: c.ink3 },
+  unit: { fontFamily: MONO['500'], fontSize: 15, color: c.ink3 },
   error: { fontSize: 14, fontWeight: '600', color: c.risk },
   btnRow: { flexDirection: 'row', gap: 10 },
   btn: { flex: 1, minHeight: 44, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },

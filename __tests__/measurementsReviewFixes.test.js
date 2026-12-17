@@ -128,3 +128,26 @@ test('review 6: the pulse column shows only when some exported row has a pulse (
   assert.ok(S.a4Html({ sheet: withP, t, language: 'pt' }).includes('Pulso (bpm)'));
   assert.equal(S.cells(withP, withP.rows[0], t).length, S.columns(withP, t).length);
 });
+
+// ---- second iPhone proof pass (design mismatches) ----
+test('proof 2a: every monospace style of the diary sheets uses a real font name (MONO is an object: fontFamily: MONO drew the system font)', () => {
+  for (const f of ['screens/components/InsulinSheets.js', 'screens/components/InsulinDiarySection.js', 'screens/components/GlucoseUnitSheets.js', 'screens/components/DoseFixSheet.js']) {
+    assert.ok(!/fontFamily: MONO[,} ]/.test(read(f)), `${f}: fontFamily must be MONO['500'], not the MONO object`);
+  }
+});
+
+test('proof 2b: the "Confira os numeros" line of the pressure sheet sits in a reserved slot (no layout shift) without the insulin indentation', () => {
+  const sheet = read('screens/components/MeasurementSheet.js');
+  const block = sheet.slice(sheet.indexOf("f.kind === 'pressure' ?"), sheet.indexOf("f.kind === 'other' ?"));
+  assert.ok(!/style=\{s\.check\}/.test(block), 'the insulin check style (indented) is not used');
+  assert.match(block, /ms\.checkSlot/, 'a reserved slot is always rendered');
+  assert.match(sheet, /checkSlot: \{[^}]*minHeight/);
+  assert.ok(!/checkSlot: \{[^}]*marginLeft/.test(sheet));
+});
+
+test('proof 2c: the Settings group of the diary carries the diary name in 6 languages (same as the hub title)', () => {
+  const src = read('i18n/translations.js').replace(/export\s+const/g, 'const') + '\nmodule.exports = { translations };';
+  const mod = { exports: {} };
+  new Function('module', 'exports', src)(mod, mod.exports);
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) assert.equal(mod.exports.translations[l].ins_set_group, mod.exports.translations[l].ins_hub_title, l);
+});

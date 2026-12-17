@@ -161,7 +161,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
                 </View>
                 {active === 'sys' || active === 'dia' || active === 'pulse' ? <Keypad onKey={type} language={language} s={s} c={c} /> : null}
                 <WholeWordText style={s.hint}>{t('meas_pressure_hint')}</WholeWordText>
-                {plan.ok && plan.check ? <WholeWordText style={s.check}>{t('meas_check_line')}</WholeWordText> : null}
+                <View style={ms.checkSlot}>{plan.ok && plan.check ? <WholeWordText style={s.hint}>{t('meas_check_line')}</WholeWordText> : null}</View>
               </>
             ) : null}
 
@@ -227,4 +227,5 @@ const styles = (c) => StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 6, justifyContent: 'flex-end' }, // a label that wraps (long languages) keeps the three boxes on one line
   colWide: { flex: 1.4 },
+  checkSlot: { minHeight: 18 }, // the neutral line has its place whether it shows or not: the sheet does not jump
 });

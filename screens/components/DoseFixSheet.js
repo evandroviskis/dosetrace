@@ -129,7 +129,7 @@ const styles = (c) => StyleSheet.create({
   list: { marginTop: 10, gap: 2 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 8 },
   rowLit: { backgroundColor: c.hit },
-  rowText: { fontFamily: MONO, fontSize: 14, color: c.ink2 },
+  rowText: { fontFamily: MONO['500'], fontSize: 14, color: c.ink2 },
   rowTextLit: { color: c.ink, fontWeight: '600' },
   rowOff: { color: c.ink3 },
   strike: { textDecorationLine: 'line-through', color: c.ink3 },

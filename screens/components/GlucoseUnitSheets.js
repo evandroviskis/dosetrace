@@ -195,7 +195,7 @@ const styles = (c) => StyleSheet.create({
   optName: { fontSize: 16, fontWeight: '600', color: c.ink },
   optSub: { fontSize: 13, lineHeight: 18, color: c.ink2 },
   ex: { alignItems: 'flex-end', maxWidth: '38%' },
-  exNum: { fontFamily: MONO, fontSize: 22, color: c.ink },
+  exNum: { fontFamily: MONO['500'], fontSize: 22, color: c.ink },
   exSmall: { fontSize: 11, color: c.ink3, textAlign: 'right' },
   box: { backgroundColor: c.raised, borderRadius: 20, padding: 16, gap: 6 },
   boxHead: { fontSize: 15, fontWeight: '700', color: c.ink },

@@ -41,7 +41,7 @@ test('Ajustes: the new texts exist in the six languages; pt is formal and as dra
   new Function('module', 'exports', src)(mod, mod.exports);
   const tr = mod.exports.translations;
   for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) for (const k of ['ins_set_group', 'ins_set_group_sum', 'ins_set_rem_on', 'ins_set_rem_off']) assert.ok(tr[l][k] && tr[l][k].length > 1, `${l}.${k}`);
-  assert.equal(tr.pt.ins_set_group, 'Diário de insulina');
+  assert.equal(tr.pt.ins_set_group, 'Diário de medições');
   assert.equal(tr.pt.ins_set_rem_on, 'Ativados');
   assert.equal(tr.pt.ins_set_rem_off, 'Desativados');
   assert.equal(tr.pt.ins_reminders_label, 'Lembretes');
