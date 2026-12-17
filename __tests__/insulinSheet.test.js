@@ -1,6 +1,7 @@
 'use strict';
-// The sheet for the consultation (lib/insulinSheet.js): DI-27 (14 / 30 days, oldest to newest, header, unit,
-// notice), DI-28 (CSV and the A4 page carry the same content), DI-21 (no glucose reading of any kind).
+// The sheet for the consultation (lib/insulinSheet.js): DI-27 (oldest to newest, header, notice), DI-28 (CSV and the A4 page
+// carry the same content), DI-21 (no glucose reading of any kind), DM-20 (7 / 14 / 30 / 90 days or all) and DM-21 (the
+// neutral columns for every measurement type).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,13 +26,14 @@ const ROWS = [
 ];
 
 const PT = {
-  ins_hub_title: 'Diário de insulina e glicemia',
+  ins_hub_title: 'Diário de medições',
   ins_cs_by_user: 'Registro feito pelo usuário · DoseTrace',
   ins_cs_period: '{from} a {to} · {n} dias',
   ins_cs_period_label: 'Período',
   ins_cs_period_value: '{from} a {to} ({n} dias)',
-  ins_cs_unit_label: 'Unidade da glicemia',
-  ins_col_date: 'Data', ins_col_time: 'Hora', ins_col_insulin: 'Insulina (U)', ins_col_glucose: 'Glicemia ({unit})',
+  ins_col_date: 'Data', ins_col_time: 'Hora', ins_col_insulin: 'Insulina (U)',
+  meas_col_what: 'Medição', meas_col_value: 'Valor', meas_col_unit: 'Unidade', meas_col_remedy: 'Remédio',
+  meas_glucose: 'Glicemia', meas_pressure: 'Pressão arterial', meas_pulse_line: 'pulso {n} bpm',
   ins_col_meal: 'Refeição', ins_col_note: 'Nota',
   ins_notice_body: 'Este diário apenas guarda o que você digita. Não calcula doses, não interpreta glicose e não substitui seu médico.',
   ins_cs_empty: 'Nenhum registro neste período.',
@@ -51,9 +53,70 @@ test('DI-27: 30 days reaches back to the 30th day and not past it', () => {
   assert.equal(sh.rows[0].date, '20/11');
 });
 
-test('DI-27: days other than 14 or 30 fall back to 14', () => {
-  assert.equal(S.sheetRows({ rows: [], days: 7, nowMs: NOW, language: 'pt' }).period.n, 14);
-  assert.equal(S.sheetRows({ rows: [], nowMs: NOW, language: 'pt' }).period.n, 14);
+test('DM-20: 7, 14, 30 and 90 days each end today; any other value falls back to 30; Tudo starts at the oldest record', () => {
+  const p = (days, rows = []) => S.sheetRows({ rows, days, nowMs: NOW, language: 'pt' }).period;
+  assert.deepEqual(p(7), { fromKey: '2026-12-05', toKey: '2026-12-11', n: 7 });
+  assert.deepEqual(p(90), { fromKey: '2026-09-13', toKey: '2026-12-11', n: 90 });
+  assert.equal(p(5).n, 30);
+  assert.equal(p(undefined).n, 30);
+  assert.deepEqual(p('all', ROWS), { fromKey: '2026-11-11', toKey: '2026-12-11', n: 31 }, 'Tudo: from the day of the oldest record');
+  assert.equal(S.sheetRows({ rows: ROWS, days: 'all', nowMs: NOW, language: 'pt' }).rows.length, ROWS.length, 'every record');
+  assert.equal(S.sheetRows({ rows: ROWS, days: 7, nowMs: NOW, language: 'pt' }).rows.length, 3);
+});
+
+test('DM-21: glucose is the typed number as text with its own unit in its own cell, the same for every row', () => {
+  const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
+  assert.deepEqual(sh.rows.map((r) => r.value), ['118', '58', '112', '131']);
+  assert.deepEqual(sh.rows.map((r) => r.unit), ['mg/dL', 'mg/dL', 'mg/dL', 'mg/dL']);
+  const mm = S.sheetRows({ rows: [row(at(12, 11, 9, 0), { glucose: 5.6, unit: 'mmol/L' })], days: 14, nowMs: NOW, language: 'pt' });
+  assert.deepEqual([mm.rows[0].value, mm.rows[0].unit], ['5,6', 'mmol/L']);
+});
+
+test('DM-21: rows with mixed units: each value shows its own unit, no unit is guessed for the sheet', () => {
+  const rows = [row(at(12, 11, 9, 0), { glucose: 5.6, unit: 'mmol/L' }), row(at(12, 11, 8, 0), { glucose: 100, unit: 'mg/dL' })];
+  const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
+  assert.deepEqual(sh.rows.map((r) => [r.value, r.unit]), [['100', 'mg/dL'], ['5,6', 'mmol/L']]);
+  assert.match(S.a4Html({ sheet: sh, t, language: 'pt' }), /<th>Unidade<\/th>/);
+});
+
+const MEAS = [
+  row(at(12, 10, 8, 0), { kind: 'other', otherName: 'Temperatura', otherValue: '36,8', otherUnit: '°C' }),
+  row(at(12, 11, 8, 5), { kind: 'pressure', systolic: 128, diastolic: 82, pulse: 68, remedy: 'Losartana', note: 'em casa' }),
+  row(at(12, 11, 9, 0), { kind: 'pressure', systolic: 126, diastolic: 80, pulse: null }),
+];
+
+test('DM-21: pressure, other measure and glucose share the same neutral columns: date, time, what, value, unit, remedy, note', () => {
+  const sh = S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' });
+  assert.equal(sh.hasInsulin, false);
+  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Medição', 'Valor', 'Unidade', 'Remédio', 'Nota']);
+  const cells = sh.rows.map((r) => S.cells(sh, r, t));
+  assert.deepEqual(cells[0].slice(2), ['Temperatura', '36,8', '°C', '', '']);
+  assert.deepEqual(cells[1].slice(2), ['Pressão arterial', '128/82', 'mmHg', 'Losartana', 'pulso 68 bpm · em casa']);
+  assert.deepEqual(cells[2].slice(2), ['Pressão arterial', '126/80', 'mmHg', '', '']);
+});
+
+test('DM-21: with insulin the insulin column and (with a meal) the meal column appear; without, they do not', () => {
+  const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
+  assert.deepEqual(S.columns(sh, t), ['Data', 'Hora', 'Insulina (U)', 'Medição', 'Valor', 'Unidade', 'Remédio', 'Refeição', 'Nota']);
+  assert.ok(!S.columns(S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' }), t).includes('Refeição'));
+});
+
+test('DM-21 / DM-12: the exports carry no colour, range, summary or average row', () => {
+  const sh = S.sheetRows({ rows: MEAS, days: 14, nowMs: NOW, language: 'pt' });
+  const csv = S.csvText({ sheet: sh, t, language: 'pt' });
+  assert.equal(csv.split('\r\n').filter(Boolean).length, 1 + MEAS.length, 'the header and one line per record, nothing else');
+  assert.doesNotMatch(csv + S.a4Html({ sheet: sh, t, language: 'pt' }), /\b(alto|baixo|normal|média|media|average|total)\b/i);
+});
+
+test('DM-21: the CSV guards what the person typed in an "other measure" (name, value, unit) against formulas, and keeps the decimal comma quoted', () => {
+  const rows = [row(at(12, 11, 9, 0), { kind: 'other', otherName: '=HYPERLINK("x")', otherValue: '+5', otherUnit: '@u', note: '-1' })];
+  const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
+  const line = S.csvText({ sheet: sh, t, language: 'pt' }).split('\r\n')[1];
+  assert.ok(line.includes("'=HYPERLINK"), line);
+  assert.ok(line.includes("'+5") && line.includes("'@u") && line.includes("'-1"), line);
+  assert.doesNotMatch(line, /(^|;)[=+@-]/, 'no cell starts with a formula character');
+  const n = S.csvText({ sheet: S.sheetRows({ rows: [row(at(12, 11, 9, 0), { kind: 'pressure', systolic: 128.5, diastolic: 82, pulse: 70 })], days: 14, nowMs: NOW, language: 'pt' }), t, language: 'pt' });
+  assert.ok(n.includes('128,5/82') && !n.includes('"128,5/82"'), n); // a comma decimal is no separator with ";"
 });
 
 test('DI-27: insulin text "Humalog 6; Lantus 18", the language decimal mark, a dash with no insulin', () => {
@@ -79,39 +142,12 @@ test('DI-27: dates and times follow the language, the time is HH:MM', () => {
   assert.equal(S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt', timeFormat: '24h' }).rows[0].time, F('07:05'));
 });
 
-test('DI-27: glucose is the typed number as text, the same for every row; the header carries the unit', () => {
-  const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
-  assert.deepEqual(sh.rows.map((r) => r.glucose), ['118', '58', '112', '131']);
-  assert.equal(sh.glucoseUnit, 'mg/dL');
-  const mm = S.sheetRows({ rows: [row(at(12, 11, 9, 0), { glucose: 5.6, unit: 'mmol/L' })], days: 14, nowMs: NOW, language: 'pt' });
-  assert.equal(mm.glucoseUnit, 'mmol/L');
-  assert.equal(mm.rows[0].glucose, '5,6');
-});
-
-test('DI-27: rows with mixed units: each value shows its own unit, the header has no unit', () => {
-  const rows = [
-    row(at(12, 11, 9, 0), { glucose: 5.6, unit: 'mmol/L' }),
-    row(at(12, 11, 8, 0), { glucose: 100, unit: 'mg/dL' }),
-  ];
-  const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
-  assert.equal(sh.glucoseUnit, null);
-  assert.deepEqual(sh.rows.map((r) => r.glucose), ['100 mg/dL', '5,6 mmol/L']);
-  const html = S.a4Html({ sheet: sh, t, language: 'pt' });
-  assert.match(html, /<th>Glicemia<\/th>/);
-});
-
-test('DI-27: with no glucose in the period the header unit is the unit of the person settings', () => {
-  const sh = S.sheetRows({ rows: [row(at(12, 11, 9, 0), { doses: [dose('Lantus', 18)] })], days: 14, nowMs: NOW, language: 'pt', defaultUnit: 'mmol/L' });
-  assert.equal(sh.glucoseUnit, 'mmol/L');
-  assert.equal(S.sheetRows({ rows: [], days: 14, nowMs: NOW, language: 'pt' }).glucoseUnit, 'mg/dL');
-});
-
 test('DI-28: CSV has a translated header row, CRLF lines, and quotes values that need them (RFC 4180)', () => {
   const rows = [row(at(12, 11, 9, 0), { doses: [dose('Humalog', 6)], glucose: 112, unit: 'mg/dL', meal: 'Almoço, tarde', note: 'disse "ok"\nde novo' })];
   const sh = S.sheetRows({ rows, days: 14, nowMs: NOW, language: 'pt' });
   const csv = S.csvText({ sheet: sh, t, language: 'pt' });
   const lines = csv.split('\r\n');
-  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Glicemia (mg/dL);Refeição;Nota');
+  assert.equal(lines[0], '\uFEFFData;Hora;Insulina (U);Medição;Valor;Unidade;Remédio;Refeição;Nota');
   assert.equal(csv.endsWith('\r\n'), true);
   assert.ok(csv.includes('Almoço, tarde'), 'a comma is no separator with ;');
   assert.ok(csv.includes('"disse ""ok""\nde novo"'));
@@ -136,11 +172,11 @@ test('DI-28: CSV of an empty period is the header only', () => {
   assert.equal(csv.split('\r\n').filter(Boolean).length, 1);
 });
 
-test('DI-28: the A4 page: title, by-user line, period, glucose unit, the table oldest first, the notice at the foot', () => {
+test('DI-28: the A4 page: title, by-user line, period, the table oldest first, the notice at the foot', () => {
   const sh = S.sheetRows({ rows: ROWS, days: 14, nowMs: NOW, language: 'pt' });
   const html = S.a4Html({ sheet: sh, t, language: 'pt' });
   assert.match(html, /^<!DOCTYPE html>/);
-  for (const need of ['Diário de insulina e glicemia', 'Registro feito pelo usuário · DoseTrace', '28/11/2026 a 11/12/2026 (14 dias)', 'Unidade da glicemia', 'mg/dL', '<th>Glicemia (mg/dL)</th>', 'Humalog 6; Lantus 18', 'Suco de laranja']) {
+  for (const need of ['Diário de medições', 'Registro feito pelo usuário · DoseTrace', '28/11/2026 a 11/12/2026 (14 dias)', 'mg/dL', '<th>Unidade</th>', '<th>Valor</th>', 'Glicemia', 'Humalog 6; Lantus 18', 'Suco de laranja']) {
     assert.ok(html.includes(need), 'missing: ' + need);
   }
   assert.ok(html.indexOf('28/11') < html.indexOf('23:10') && html.indexOf('23:10') < html.indexOf('12:48'), 'oldest first');
@@ -193,7 +229,6 @@ test('every string the sheet uses exists in the six languages', async () => {
   const { translations } = await import('../i18n/translations.js');
   for (const lang of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
     for (const k of Object.keys(PT)) assert.ok(translations[lang][k], lang + ' lacks ' + k);
-    assert.ok(translations[lang].ins_col_glucose.includes('{unit}'), lang + ' glucose column has the unit slot');
   }
 });
 

@@ -358,7 +358,7 @@ const InsulinPdfFx = (p) => <PdfFx {...p} insulin />;
 function PdfFx({ c, t: tr, width, label, language, insulin = false }) {
   const H = 230, DUR = 5800;
   const t = useFxClock(DUR);
-  const items = insulin ? [tr('ins_col_insulin'), tr('ins_col_glucose').replace(/\s*\(\{unit\}\)/, '')] : [tr('export_labs'), tr('body_section_vaccines')];
+  const items = insulin ? [tr('ins_col_insulin'), tr('meas_glucose')] : [tr('export_labs'), tr('body_section_vaccines')];
   const pxp = 150, pyp = 6, pwp = 168, php = 216;
   const page = (tv) => {
     'worklet';

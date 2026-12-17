@@ -74,7 +74,7 @@ import DashTile, { dashTileStyles } from './components/DashTile';
 import { reportCards, buildReport, orderCards, labTileSummary, markerCount } from '../lib/labReports';
 import SerumCurveScreen from './SerumCurveScreen';
 import { pluralKey } from '../lib/plural';
-import { latestVaccine, exportVisible, deleteValueCopy, insulinCardShown, insulinCardLine } from '../lib/bodyHub';
+import { latestVaccine, exportVisible, deleteValueCopy, insulinCardLine } from '../lib/bodyHub';
 import { formatTime } from '../lib/timeFormat';
 import { validateExtraction, scanErrorKind, scanErrorSheet } from '../lib/bodyScan';
 import { errorSheet, errorTitle } from '../lib/errorSheet';
@@ -1147,7 +1147,7 @@ export default function BodyScreen({ navigation, route }) {
           {renderLabTile()}
           {renderVaxTile()}
         </View>
-        {insulinCardShown({ protocols: insulin.protocols, rows: insulin.rows }) ? renderInsulinCard(inBook && rightPage?.type === 'insulin') : null}
+        {renderInsulinCard(inBook && rightPage?.type === 'insulin')}
         {renderDoseCard(inBook && rightPage?.type === 'curve')}
         <WholeWordText style={s.hubFootnote}>{t('body_hub_footnote')}</WholeWordText>
       </>
@@ -1217,7 +1217,7 @@ export default function BodyScreen({ navigation, route }) {
     );
   }
 
-  // DI-24 (picture docs/design/diario-insulina-meu-corpo.html option A): full width, under the two tiles and above
+  // DM-1 (picture 1a of docs/design/diario-medicoes.html; DI-24 before): always shown, full width, under the two tiles and above
   // Dose accumulation, with that card's look (icon, title, chevron, one summary line). The line is the last entry
   // time and the week's count of entries: never a number the person measured.
   function renderInsulinCard(selected) {
@@ -1230,7 +1230,7 @@ export default function BodyScreen({ navigation, route }) {
         accessibilityState={book ? { selected: !!selected } : undefined}
       >
         <View style={s.doseTop}>
-          <FeatureIcon name="droplet" size={22} color={colors.data} />
+          <FeatureIcon name="clipboard" size={22} color={colors.data} />
           <WholeWordText style={[s.title, s.grow]}>{t('ins_hub_title')}</WholeWordText>
           <Chevron color={colors.tick} />
         </View>

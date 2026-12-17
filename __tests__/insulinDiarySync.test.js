@@ -73,7 +73,7 @@ test('DI-19 / DI-30: diary_entries is a synced late table (schema, engine lists,
   assert.ok(db.getAllSync('PRAGMA table_info(dose_logs)').some((c) => c.name === 'diary_entry_id'));
   assert.deepEqual(CLOUD_FIELDS.diary_entries, ['logged_at', 'glucose_value', 'glucose_unit', 'meal', 'note', 'removed_at']);
   const p = toCloudPayload('diary_entries', { logged_at: 'T', glucose_value: 112, glucose_unit: 'mg/dL', meal: 'Almoço', note: '', removed_at: null });
-  assert.deepEqual(p, { logged_at: 'T', glucose_value: 112, glucose_unit: 'mg/dL', meal: 'Almoço', note: null, removed_at: null });
+  assert.deepEqual(p, { logged_at: 'T', glucose_value: 112, glucose_unit: 'mg/dL', meal: 'Almoço', note: null, removed_at: null, pulse: null, other_unit: null, protocol_ref: null }); // DM-22: the three clearable measurement columns always go (NULL included)
   assert.ok('removed_at' in p);
   const none = toCloudPayload('diary_entries', { logged_at: 'T', glucose_value: null, glucose_unit: 'mg/dL', note: 'x' });
   assert.equal(none.glucose_unit, null, 'no unit without a value (cloud check)');

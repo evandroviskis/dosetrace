@@ -144,7 +144,7 @@ test('DM-13 / DM-15 the footer and the notice follow whether the person has insu
   assert.equal(M.footerKey(true), 'meas_footer');
   assert.equal(M.footerKey(false), 'meas_footer_plain');
   assert.deepEqual(M.noticeBodyKeys(true), ['ins_notice_body', 'meas_notice_account']);
-  assert.deepEqual(M.noticeBodyKeys(false), ['meas_notice_plain', 'meas_notice_account']);
+  assert.deepEqual(M.noticeBodyKeys(false), ['meas_footer_plain', 'meas_notice_account']);
 });
 
 test('DM-3..DM-5 typed input is detected so closing asks before discarding', () => {

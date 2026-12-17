@@ -285,4 +285,13 @@ export const FEATURE_ICON_XML = {
   <path d="M236 512 H238" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M236 734 H238" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,
+  gauge: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <path d="M180 700A360 360 0 1 1 844 700" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M512 600L650 380" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M300 820H724" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
+  ruler: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="150" y="380" width="724" height="264" rx="40" fill="none" stroke="__C__" stroke-width="54" stroke-linejoin="round"/>
+  <path d="M300 380V500M430 380V470M560 380V500M690 380V470" fill="none" stroke="__C__" stroke-width="54" stroke-linecap="round"/>
+</svg>`,
 };

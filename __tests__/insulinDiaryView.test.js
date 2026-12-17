@@ -16,22 +16,21 @@ const row = (atMs, over = {}) => ({ key: 'k' + atMs, atMs, doses: [], glucose: n
 
 const PT = {
   ins_hub_last: 'Último registro: {when} · {n} nesta semana',
-  ins_hub_empty: 'Nenhum registro ainda',
+  ins_hub_empty: 'Nada registrado ainda. Toque para começar.',
   ins_when_today: 'hoje, {time}', ins_when_yesterday: 'ontem, {time}', ins_when_date: '{date}, {time}',
   ins_day_today: 'Hoje · {date}', ins_day_yesterday: 'Ontem · {date}',
-  ins_unit_u: 'U', ins_no_insulin: 'Sem insulina',
+  ins_unit_u: 'U', meas_glucose: 'Glicemia', meas_pressure: 'Pressão arterial', meas_other: 'Outra medida', meas_pulse_line: 'pulso {n} bpm', meas_del_pressure: 'Pressão arterial {v} mmHg', ins_col_note: 'Nota', ins_col_meal: 'Refeição',
   ins_del_dose: '{name} {n} U', ins_del_glucose: 'Glicemia {v} {unit}', ins_del_meal: 'Refeição: {meal}', ins_del_note: 'Nota: {note}',
 };
 const t = (k) => (k in PT ? PT[k] : k);
 
 // ── DI-24: the Meu corpo card ─────────────────────────────────────────────────────────────────
-test('DI-24: the card shows with an insulin protocol (active or ended) or any diary row, otherwise not', () => {
-  assert.equal(H.insulinCardShown({ protocols: [], rows: [] }), false);
-  assert.equal(H.insulinCardShown({ protocols: [{ id: 1, is_insulin: 0 }], rows: [] }), false);
-  assert.equal(H.insulinCardShown({ protocols: [{ id: 1, is_insulin: 1 }], rows: [] }), true);
-  assert.equal(H.insulinCardShown({ protocols: [{ id: 1, is_insulin: 1, active: 0 }], rows: [] }), true, 'an ended insulin still shows');
-  assert.equal(H.insulinCardShown({ protocols: [], rows: [row(NOW)] }), true, 'a row of a deleted protocol still shows');
-  assert.equal(H.insulinCardShown({}), false);
+test('DM-1: the card is ALWAYS shown, also with no insulin and no records, and the old condition is gone', () => {
+  assert.equal(typeof H.insulinCardShown, 'undefined', 'no condition any more: rebuild means replace');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'screens/BodyScreen.js'), 'utf8');
+  assert.ok(!/insulinCardShown/.test(src));
+  assert.match(src, /renderInsulinCard\(inBook && rightPage\?\.type === 'insulin'\)/);
+  assert.ok(!/\?\s*renderInsulinCard/.test(src), 'drawn without a condition');
 });
 
 test('DI-24: the summary says the last entry time and the week count, today / yesterday / a date', () => {
@@ -42,7 +41,7 @@ test('DI-24: the summary says the last entry time and the week count, today / ye
 });
 
 test('DI-24: with nothing logged the card says so', () => {
-  assert.equal(H.insulinCardLine({ rows: [], nowMs: NOW, t, language: 'pt' }), 'Nenhum registro ainda');
+  assert.equal(H.insulinCardLine({ rows: [], nowMs: NOW, t, language: 'pt' }), 'Nada registrado ainda. Toque para começar.');
 });
 
 test('DI-24: the card line never carries a glucose number', () => {
@@ -57,7 +56,7 @@ test('DI-24: the time uses the caller time text (the person 12 or 24 hour choice
   assert.ok(line.includes('hoje, 12:48 PM'));
 });
 
-test('DI-24: the card sits full width under the two tiles and above Dose no corpo (picture option A)', () => {
+test('DM-1: the card sits full width under the two tiles and above Dose no corpo, with the clipboard icon, never beside an old insulin card', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'screens/BodyScreen.js'), 'utf8');
   const hub = src.slice(src.indexOf('function renderHubItems'), src.indexOf('function renderLabTile'));
   const iDuo = hub.indexOf('renderVaxTile()');
@@ -65,12 +64,13 @@ test('DI-24: the card sits full width under the two tiles and above Dose no corp
   const iDose = hub.indexOf('renderDoseCard(');
   assert.ok(iDuo > 0 && iIns > iDuo && iDose > iIns, 'tiles, then the insulin card, then Dose no corpo');
   const card = src.slice(src.indexOf('function renderInsulinCard'), src.indexOf('function renderDoseCard'));
-  assert.match(card, /FeatureIcon name="droplet"/);
+  assert.match(card, /FeatureIcon name="clipboard"/);
+  assert.ok(!/droplet/.test(card), 'the clipboard icon, not the droplet');
   assert.match(card, /t\('ins_hub_title'\)/);
   assert.match(card, /insulinCardLine\(/);
   assert.match(card, /<Chevron/);
   assert.ok(!/glucose/i.test(card.replace(/insulinCardLine/g, '')), 'no glucose in the card drawing');
-  assert.match(hub, /insulinCardShown\(/);
+  assert.equal((hub.match(/renderInsulinCard\(/g) || []).length, 1, 'one card only');
 });
 
 // ── DI-25: the list ───────────────────────────────────────────────────────────────────────────
@@ -85,12 +85,25 @@ test('DI-25: a day in another year carries the year', () => {
   assert.match(V.dayHeader('2025-12-09', NOW, t, 'pt'), /2025/);
 });
 
-test('DI-25: the insulins line is "Humalog 6 U · Lantus 18 U", or Sem insulina for a glucose-only row', () => {
+test('DI-25: the insulins line is "Humalog 6 U · Lantus 18 U", or the kind of the row when it has no insulin', () => {
   assert.equal(V.insulinLineOf(row(NOW, { doses: [dose('Humalog', 6), dose('Lantus', 18)] }), t, 'pt'), 'Humalog 6\u00A0U · Lantus 18\u00A0U');
   assert.equal(V.insulinLineOf(row(NOW, { doses: [dose('Humalog', 6.5)] }), t, 'pt'), 'Humalog 6,5\u00A0U');
   assert.equal(V.insulinLineOf(row(NOW, { doses: [dose('Humalog', 6.5)] }), t, 'en'), 'Humalog 6.5\u00A0U');
-  assert.equal(V.insulinLineOf(row(NOW, { glucose: 58, unit: 'mg/dL' }), t, 'pt'), 'Sem insulina');
+  assert.equal(V.insulinLineOf(row(NOW, { glucose: 58, unit: 'mg/dL' }), t, 'pt'), 'Glicemia');
+  assert.equal(V.insulinLineOf(row(NOW, { kind: 'pressure', systolic: 128, diastolic: 82 }), t, 'pt'), 'Pressão arterial');
+  assert.equal(V.insulinLineOf(row(NOW, { kind: 'other', otherName: 'Temperatura', otherValue: '36,8', otherUnit: '°C' }), t, 'pt'), 'Temperatura');
   assert.equal(V.insulinLineOf(row(NOW, { doses: [dose('Lantus', 20, 'mg')] }), t, 'pt'), 'Lantus 20\u00A0mg', 'an old row keeps its stored unit');
+});
+
+test('DM-11: pressure reads 128/82 mmHg with the remedy and the pulse on the support line; an other measure reads its typed value and unit', () => {
+  const p = row(NOW, { kind: 'pressure', systolic: 128, diastolic: 82, pulse: 68, remedy: 'Losartana' });
+  assert.equal(V.subLineOf(p, null, t, 'pt'), 'Losartana · pulso 68 bpm');
+  assert.deepEqual(V.glucoseOf(p, 'pt'), { value: '128/82', unit: 'mmHg' });
+  const o = row(NOW, { kind: 'other', otherName: 'Temperatura', otherValue: '36,8', otherUnit: '°C' });
+  assert.equal(V.subLineOf(o, null, t, 'pt'), '');
+  assert.deepEqual(V.glucoseOf(o, 'pt'), { value: '36,8', unit: '°C' });
+  assert.deepEqual(V.deleteLines(p, t, 'pt'), ['Pressão arterial 128/82 mmHg · pulso 68 bpm', 'Losartana']);
+  assert.equal(V.insulinLineOf(row(NOW, { note: 'x' }), t, 'pt'), 'Nota', 'a row left with only a note');
 });
 
 test('DI-25: meal and note go under the insulins, glucose goes right with its own unit', () => {

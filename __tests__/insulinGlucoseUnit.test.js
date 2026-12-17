@@ -135,8 +135,8 @@ test('DI-37: the edit sheet and the sheet for the consultation never name a gues
   assert.equal(V.editDraft({ ...row, glucose: 112, unit: 'mg/dL' }, 'pt', 'mmol/L').unit, 'mg/dL', 'an old entry keeps its own unit');
   const noUnit = V.planEdit({ doses: [], ...row }, { units: {}, glucose: '112', unit: null, meal: '', note: 'x' }, 'pt');
   assert.equal(noUnit.edits.entry.glucose_value, null, 'a number with no unit is never saved');
-  const sheet = S.sheetRows({ rows: [], days: 14, nowMs: Date.now(), language: 'pt', defaultUnit: null });
-  assert.equal(sheet.glucoseUnit, null);
+  const sheet = S.sheetRows({ rows: [], days: 14, nowMs: Date.now(), language: 'pt' });
+  assert.ok(!('glucoseUnit' in sheet), 'the sheet has no single unit: every row carries its own (DM-20)');
 });
 
 test('DI-37: a flush waiting for the account never undoes a choice made meanwhile (one operation at a time)', async () => {
