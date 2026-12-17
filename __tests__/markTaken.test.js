@@ -85,6 +85,7 @@ test('FX-7: the notification action marks taken through recordDoseTaken (behavio
     Analytics: { doseLogged: () => {} },
     notifyDataChanged: () => calls.push(['changed']),
     AppState: { currentState: 'active' },
+    refreshWidgetFromTask: async () => calls.push(['widget']), // review 1.3.3: the Android widget refresh after a notification dose
     requestSync: () => calls.push(['sync']),
     syncAllNotifications: async () => {},
     saveQuestion: async () => calls.push(['question']),
