@@ -335,6 +335,57 @@ test('DM-24g: a measurement deleted by the person is never sent as health values
   assert.equal(db.getFirstSync('SELECT optional_pending FROM diary_entries WHERE id = ?', [w.local]).optional_pending, null);
 });
 
+test('DM-24i: a measurement deleted before it ever went up, with the cloud lacking the measurement columns, goes up as a tombstone with no health value (unsent 0)', async () => {
+  const base = H.makeCloud();
+  const state = { migrated: false };
+  const cloud = oldCloudFor(base, state);
+  const bodies = [];
+  const spy = Object.create(cloud);
+  spy.insert = async (t, p) => { bodies.push(JSON.stringify(p)); return cloud.insert(t, p); };
+  spy.update = async (t, id, p, o) => { bodies.push(JSON.stringify(p)); return cloud.update(t, id, p, o); };
+  const db = H.makeDb();
+  await core.pullChanges(db, spy, U);
+  const m = STORE.recordMeasurement(db, { userId: U, plan: pressure({ note: 'segredo' }), newId, now: NOW });
+  const rows = D.diaryRows({ entries: STORE.readDiary(db, U).entries });
+  STORE.deleteDiaryRow(db, { plan: { doseIds: [], entryId: rows.find((r) => r.kind === 'pressure').entryId }, now: NOW + 1000 });
+  await core.pushPending(db, spy, U);
+  const up = base.rows('diary_entries', U);
+  assert.equal(up.length, 1, 'the tombstone is in the cloud');
+  assert.ok(up[0].removed_at);
+  assert.equal(core.getUnsentChanges(db, 'diary_entries', U).length, 0, 'owes nothing');
+  assert.equal(db.getFirstSync('SELECT sync_status FROM diary_entries WHERE id = ?', [m.entryId]).sync_status, 'synced');
+  for (const b of bodies) for (const k of ['systolic', 'diastolic', 'pulse', 'kind', 'glucose_value', 'note', 'meal', 'protocol_ref']) assert.equal(k in JSON.parse(b), false, 'no ' + k + ' in ' + b);
+});
+
+test('DM-24j: a row an older build uploaded with its values still waiting, then deleted, gets removed_at in the cloud and sends no health value', async () => {
+  const base = H.makeCloud();
+  const db = H.makeDb();
+  await core.pullChanges(db, base, U);
+  const w = await waitingDiary(db, base);
+  const bodies = [];
+  const cloud = Object.create(base);
+  cloud.update = async (t, id, p, o) => { bodies.push(JSON.stringify(p)); return base.update(t, id, p, o); };
+  cloud.insert = async (t, p) => { bodies.push(JSON.stringify(p)); return base.insert(t, p); };
+  STORE.deleteDiaryRow(db, { plan: { doseIds: [], entryId: w.local }, now: NOW });
+  await core.pushPending(db, cloud, U);
+  assert.ok(base.rows('diary_entries', U).find((r) => r.id === w.remote).removed_at, 'removed_at reached the cloud');
+  assert.equal(core.getUnsentChanges(db, 'diary_entries', U).length, 0);
+  for (const b of bodies) for (const k of ['systolic', 'diastolic', 'kind', 'note', 'glucose_value']) assert.equal(k in JSON.parse(b), false, 'no ' + k + ' in ' + b);
+});
+
+test('DM-24c2: a takeover rebuild (keep seq null or 5) keeps a synced row still waiting for its values', async () => {
+  for (const keep of [{ seq: null }, { seq: 5 }]) {
+    const base = H.makeCloud();
+    const db = H.makeDb();
+    const w = await waitingDiary(db, base);
+    const res = await core.rebuildFromCloud(db, base, U, { keep });
+    assert.equal(res.ok, true, JSON.stringify(keep));
+    const row = db.getFirstSync('SELECT * FROM diary_entries WHERE remote_id = ?', [w.remote]);
+    assert.ok(row, 'row survives ' + JSON.stringify(keep));
+    assert.deepEqual([row.kind, row.systolic, row.diastolic, row.optional_pending], ['pressure', 128, 82, 'kind,systolic,diastolic'], JSON.stringify(keep));
+  }
+});
+
 test('DM-24h: a measurement waiting to go up reads as a diary record, never as a dose, on the sign-out and replaced-phone words (6 languages)', () => {
   const { summarizeUnsent } = require('../lib/unsentSummary');
   const T = require('../i18n/translations').translations || require('../i18n/translations');
