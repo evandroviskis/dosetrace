@@ -232,3 +232,37 @@ test('a refresh that finds its Desfazer gone never erases a newer Desfazer or th
   assert.equal(after.gens['r1|2026-12-15|0'], 3);
   assert.ok(after.records.new);
 });
+
+// Senior review of 1.3.3, finding 4: overlapping refreshes could finish out of order and write an older snapshot last
+// (the data was read before the one-at-a-time queue; the snapshot time was taken before it too).
+test('review 1.3.3: overlapping refreshes read inside the queue, one at a time, and the newest snapshot is written last', async () => {
+  let clock = 1000;
+  let reading = 0; let maxReading = 0; let reads = 0;
+  const d = baseDeps({
+    now: () => (clock += 10),
+    read: async () => {
+      const n = ++reads; reading++; maxReading = Math.max(maxReading, reading);
+      await new Promise((r) => setTimeout(r, n === 1 ? 30 : 1)); // the first read is the slow one
+      reading--;
+      return { ownerId: 'u1', protocols: [], logs: [], vials: [], premium: false };
+    },
+  });
+  const a = refreshWidget(d);
+  const b = refreshWidget(d);
+  await Promise.all([a, b]);
+  const snaps = d.writes.filter((w) => w !== 'CLEAR');
+  assert.equal(snaps.length, 2);
+  assert.ok(snaps[1].rev > snaps[0].rev, 'the last write carries the newest revision, never an older one');
+  assert.equal(maxReading, 1, 'the data of each snapshot is read inside the queue, never two reads at once');
+});
+
+test('review 1.3.3: refreshWidgetNow is coalesced (one at a time, one more run for calls that arrive meanwhile)', () => {
+  const rt = read('lib/widgetRuntime.js');
+  assert.match(rt, /import \{[^}]*\bcoalesce\b[^}]*\} from '\.\/widgetFlight'/);
+  assert.match(rt, /const refreshWidgetCoalesced = coalesce\(refreshWidgetOnce\)/);
+  assert.match(rt, /export function refreshWidgetNow\(\) \{\s*return refreshWidgetCoalesced\(\);/);
+  const br = read('lib/widgetBridge.js');
+  const serialBlock = br.slice(br.indexOf('await serial(async () => {'));
+  assert.match(serialBlock.slice(0, 300), /deps\.read\(\)/, 'read is inside the serial block');
+  assert.doesNotMatch(br.slice(0, br.indexOf('await serial(async () => {')), /await deps\.read\(\)/);
+});
