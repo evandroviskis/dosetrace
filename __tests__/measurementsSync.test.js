@@ -188,3 +188,64 @@ test('DM-23: the payload sends pressure as typed numbers and an other measure va
   const g = toCloudPayload('diary_entries', { logged_at: 'T', glucose_value: 90, glucose_unit: 'mg/dL' });
   assert.ok(!('kind' in g) && !('systolic' in g), 'a glucose entry sends no kind');
 });
+
+test('DM-24b: a pressure row made before the migration keeps its values through a pull, stays marked, and goes up once the columns exist (a cloud NULL never erases it)', async () => {
+  const base = H.makeCloud();
+  const MEASURE = ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref'];
+  let migrated = false;
+  const cloud = Object.create(base);
+  const noCol = (p) => (migrated ? null : MEASURE.find((c) => p && c in p));
+  const refuse = (c, table) => ({ data: null, error: { code: 'PGRST204', message: `Could not find the '${c}' column of '${table}' in the schema cache` } });
+  cloud.insert = async (table, p) => { const c = table === 'diary_entries' && noCol(p); return c ? refuse(c, table) : base.insert(table, p); };
+  cloud.update = async (table, id, p, o) => { const c = table === 'diary_entries' && noCol(p); return c ? refuse(c, table) : base.update(table, id, p, o); };
+  // Once migrated, Postgres returns every row with the new columns, NULL on the old ones.
+  const withCols = (res, table) => (migrated && table === 'diary_entries' && res && res.data ? { ...res, data: res.data.map((r) => { const o = { ...r }; for (const c of MEASURE) if (!(c in o)) o[c] = null; return o; }) } : res);
+  cloud.fetchSince = async (table, u, s) => withCols(await base.fetchSince(table, u, s), table);
+  cloud.fetchAll = async (table, u) => withCols(await base.fetchAll(table, u), table);
+  cloud.fetchIn = async (table, c, v, u) => withCols(await base.fetchIn(table, c, v, u), table);
+  const db = H.makeDb();
+  await core.pullChanges(db, cloud, U);
+  const m = STORE.recordMeasurement(db, { userId: U, plan: pressure(), newId, now: NOW });
+  const get = () => db.getFirstSync('SELECT * FROM diary_entries WHERE id = ?', [m.entryId]);
+  const vals = (r) => [r.kind, r.systolic, r.diastolic, r.pulse];
+  await core.pushPending(db, cloud, U);
+  await core.pullChanges(db, cloud, U);
+  assert.deepEqual(vals(get()), ['pressure', 128, 82, 68], 'intact after the push and a pull against the old cloud');
+  assert.ok(get().optional_pending, 'still marked as waiting');
+  // The migration is applied: the old row now reads back with NULL columns.
+  migrated = true;
+  await core.pullChanges(db, cloud, U);
+  assert.deepEqual(vals(get()), ['pressure', 128, 82, 68], 'a cloud NULL never overwrites the local value');
+  await core.pushPending(db, cloud, U);
+  await core.pullChanges(db, cloud, U);
+  const up = base.rows('diary_entries', U).find((r) => r.kind === 'pressure');
+  assert.ok(up, 'the cloud has the values');
+  assert.deepEqual([up.systolic, up.diastolic, up.pulse], [128, 82, 68]);
+  assert.deepEqual(vals(get()), ['pressure', 128, 82, 68]);
+  assert.equal(get().optional_pending, null);
+});
+
+test('DM-24c: a measurement still waiting for the cloud columns counts as unsent (sign-out guard), survives a rebuild, and a waiting NULL owes nothing', async () => {
+  const base = H.makeCloud();
+  const MEASURE = ['kind', 'systolic', 'diastolic', 'pulse', 'other_name', 'other_value', 'other_unit', 'protocol_ref'];
+  const cloud = Object.create(base);
+  const refuse = (c, table) => ({ data: null, error: { code: 'PGRST204', message: `Could not find the '${c}' column of '${table}' in the schema cache` } });
+  cloud.insert = async (table, p) => { const c = table === 'diary_entries' && MEASURE.find((k) => k in p); return c ? refuse(c, table) : base.insert(table, p); };
+  cloud.update = async (table, id, p, o) => { const c = table === 'diary_entries' && MEASURE.find((k) => k in p); return c ? refuse(c, table) : base.update(table, id, p, o); };
+  const db = H.makeDb();
+  await core.pullChanges(db, cloud, U);
+  const g = STORE.recordMeasurement(db, { userId: U, plan: M.planMeasurement({ kind: 'glucose', glucoseText: '112', glucoseUnit: 'mg/dL', nowMs: NOW, whenMs: NOW - 60000 }), newId, now: NOW });
+  const m = STORE.recordMeasurement(db, { userId: U, plan: pressure(), newId, now: NOW });
+  await core.pushPending(db, cloud, U);
+  assert.equal(db.getFirstSync('SELECT sync_status FROM diary_entries WHERE id = ?', [m.entryId]).sync_status, 'synced');
+  const unsent = core.getUnsentChanges(db, 'diary_entries', U);
+  assert.deepEqual(unsent.map((r) => r.id), [m.entryId], 'only the pressure row (the glucose entry owes nothing)');
+  assert.ok(g.entryId);
+  // A takeover rebuild puts the waiting values back and does not call them discarded.
+  const res = await core.rebuildFromCloud(db, cloud, U, { keep: { seq: 0 } });
+  assert.equal(res.ok, true);
+  assert.equal(res.discarded.count, 0);
+  const row = db.getFirstSync(`SELECT * FROM diary_entries WHERE kind = 'pressure'`);
+  assert.deepEqual([row.systolic, row.diastolic, row.pulse], [128, 82, 68]);
+  assert.ok(row.optional_pending);
+});
