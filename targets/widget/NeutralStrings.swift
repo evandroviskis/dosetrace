@@ -4,7 +4,7 @@ import Foundation
 enum NeutralStrings {
   static let byLanguage: [String: (title: String, body: String, galleryName: String, galleryDesc: String, shortcutsMedium: String)] = [
     "en": ("DoseTrace", "Open DoseTrace", "DoseTrace", "Your next dose, today's doses and your supply, from your own log and reminders.", "Shortcuts in the medium size"),
-    "es": ("DoseTrace", "Abre DoseTrace", "DoseTrace", "Tu próxima dosis, las dosis de hoy y tu existencia, a partir de tu registro y tus recordatorios.", "Atajos en el tamaño mediano"),
+    "es": ("DoseTrace", "Abre DoseTrace", "DoseTrace", "Tu próxima dosis, las dosis de hoy y lo que te queda en el vial, a partir de tu registro y tus recordatorios.", "Atajos en el tamaño mediano"),
     "pt": ("DoseTrace", "Abra o DoseTrace", "DoseTrace", "Sua próxima dose, as doses de hoje e o seu estoque, a partir do seu registro e dos seus lembretes.", "Atalhos no tamanho médio"),
     "fr": ("DoseTrace", "Ouvrez DoseTrace", "DoseTrace", "Votre prochaine dose, les doses du jour et votre stock, à partir de votre journal et de vos rappels.", "Raccourcis en taille moyenne"),
     "de": ("DoseTrace", "Öffne DoseTrace", "DoseTrace", "Deine nächste Dosis, die heutigen Dosen und dein Vorrat, aus deinem Protokoll und deinen Erinnerungen.", "Verknüpfungen in mittlerer Größe"),
