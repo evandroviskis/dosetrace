@@ -31,7 +31,6 @@ For every piece, check and answer:
    them. Using the account base or profile answers for targeting or showing user numbers is
    BLOCKED until A-179 (privacy policy, terms, store forms) is done — say so.
 6. PRIVACY TRUTH — cloud-synced to the person's account; never "stays on your phone".
-7. COVER AND PROFILE GRID — every video has a designed cover (carousel style, text inside the central 3:4 area) and the profile grid with the new post has been simulated and shown to the founder. Missing either = approved-with-changes at best (founder 2026-12-18: the Instagram grid turned into black squares from automatic dark Reel covers and no specialist noticed).
 
 Cite the file/line or the policy page for each finding. You are not a lawyer: say when real
 counsel is needed and what to ask.
