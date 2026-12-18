@@ -99,8 +99,7 @@ test('WG-7 nothing pending today: the next day and time; with no protocol an emp
   assert.equal(first(s).when, 'amanhã');
   assert.equal(first(s).time, '20:00');
   const none = mk({ protocols: [] });
-  assert.equal(first(none).state, 'empty');
-  assert.ok(none.entries[0].actions.today);
+  assert.equal(none.kind, 'shortcuts'); // WG-46: no protocol, nothing to show for the next dose: Atalhos, as Ajustes > Widget shows
 });
 
 test('WG-10 after a Concluir from the widget: done state with Desfazer for 10 minutes, then the next dose', () => {
@@ -137,7 +136,7 @@ test('WG-15/16 today list: header count, rows by time, status words, units in fu
   assert.equal(cut.rows.length, 3);
   assert.equal(cut.more, '+3');
   // 1.3.3 (c2b63d90): a kind with nothing to show is not shown; with no protocol at all the widget is the neutral one.
-  assert.equal(mk({ widgetKind: 'today', protocols: [] }).entries.length, 0);
+  assert.equal(mk({ widgetKind: 'today', protocols: [] }).kind, 'shortcuts');
 });
 
 test('WG-16 an insulin row shows its units only when a dose was logged', () => {
@@ -209,11 +208,11 @@ test('Nivel follows the saved selection: order kept, small = first, medium <= 3,
   assert.equal(named.footnote, 'Valor estimado a partir das suas doses. Não é um exame.');
 });
 
-test('Nivel with an empty selection, or nothing with a curve, shows the next dose; with no protocol it is the neutral state (never a default pick)', () => {
+test('Nivel with an empty selection, or nothing with a curve, shows the next dose; with no protocol it is Atalhos (WG-46, never a default pick)', () => {
   assert.equal(first(mk({ widgetKind: 'level', premium: true, level: { protocols: [], calc: () => null } })).kind, 'next');
   assert.equal(first(mk({ widgetKind: 'level', premium: true, level: { protocols: [inject], calc: () => null } })).kind, 'next');
   assert.equal(first(mk({ widgetKind: 'level', premium: true })).kind, 'next');
-  assert.equal(mk({ widgetKind: 'level', premium: true, protocols: [] }).entries.length, 0);
+  assert.equal(mk({ widgetKind: 'level', premium: true, protocols: [] }).kind, 'shortcuts');
 });
 
 test('WG-18/R11 Nivel entries are hourly and end at 48 h, then the widget goes neutral (never an old value)', () => {
@@ -307,7 +306,7 @@ test('WG-26 the neutral snapshot has no entries and no data of any account', () 
 
 test('paused, ended or deleted protocols never reach the widget', () => {
   const dead = [base({ active: 0 }), base({ deleted_at: '2026-12-01' }), base({ ended_at: '2026-12-01' })];
-  assert.equal(first(mk({ protocols: dead })).state, 'empty');
+  assert.equal(mk({ protocols: dead }).kind, 'shortcuts'); // WG-46: nothing live to show, so Atalhos
 });
 
 test('a protocol made offline has no cloud id yet: its button only opens Today (never a link the app could not resolve)', () => {

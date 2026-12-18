@@ -86,12 +86,16 @@ test('a choice that still has content is untouched; Atalhos always stays; a free
   assert.equal(free.entries[0].view.state, 'premium');
 });
 
-test('no protocol at all: a hidden saved choice stays the neutral widget, and Proxima dose keeps its own empty view', () => {
-  const neutral = buildWidgetSnapshot(input({ widgetKind: 'vial', protocols: [] }));
-  assert.deepEqual(neutral.entries, []);
-  assert.equal(neutral.neutral.body, 'Abra o DoseTrace');
-  const next = buildWidgetSnapshot(input({ widgetKind: 'next', protocols: [] }));
-  assert.equal(next.entries[0].view.state, 'empty');
+test('no protocol at all: a saved choice without content falls back to Atalhos, the same the screen shows', () => {
+  for (const k of ['vial', 'level', 'today', 'next']) {
+    const snap = buildWidgetSnapshot(input({ widgetKind: k, protocols: [] }));
+    assert.equal(snap.kind, 'shortcuts', k);
+    assert.equal(snap.entries[0].view.kind, 'shortcuts', k);
+  }
+  const { effectiveKind } = require('../lib/widgetSettings');
+  const shown = shownKinds(availableKinds(input({ protocols: [] })));
+  assert.equal(selectedKind('vial', shown), 'shortcuts');
+  assert.equal(effectiveKind('vial', (k) => shown.includes(k)), 'shortcuts');
 });
 
 test('the screen lists only what has content, never writes the saved choice for a hidden one, and the runtime reads the same predicate', () => {
