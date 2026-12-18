@@ -24,11 +24,11 @@ const EXPECT = {
   "f7_t": "Measurements diary",
   "f7_d": "Record blood glucose, blood pressure and pulse, or any other measure with the name and unit you choose, exactly as you type it. Tie a measurement to a medicine if you like. The diary only keeps what you type: it does not interpret your measurements.",
   "f8_t": "Insulin, in units",
-  "f8_d": "Log each insulin application as the units you type and, if you like, a glucose reading and a note. The app does not calculate a dose, and insulin stays out of the Dose in the body estimate.",
+  "f8_d": "Log each insulin application as the units you type and, if you like, a glucose reading and a note. The app does not calculate a dose, and insulin stays out of “Estimated amount in the body”.",
   "f9_t": "Home-screen widget",
   "f9_d": "See your next dose, today’s doses or your vial on the home screen and the lock screen. The compound name stays hidden unless you choose to show it. The widget sends nothing off your phone.",
   "free_9": "Measurements diary",
-  "q4_a": "Medications, injectables, and supplements: doses, schedules, vials and supply, bloodwork and labs over time, vaccines, a measurements diary (insulin, blood glucose, blood pressure, and other measures you name), plus energy/protein estimates and a “Dose in the body” estimate from your logged doses (Premium).",
+  "q4_a": "Medications, injectables, and supplements: doses, schedules, vials and supply, bloodwork and labs over time, vaccines, a measurements diary (insulin, blood glucose, blood pressure, and other measures you name), plus energy/protein estimates and “Estimated amount in the body” from your logged doses (Premium).",
   "q1_a": "Yes. Dose tracking, reminders, 1 active protocol, units on the syringe, the energy &amp; protein estimate, lab &amp; vaccine journals, a measurements diary, cloud sync, and 3 AI scans a month are all free. Premium unlocks unlimited protocols, more AI scans, the labs &amp; vaccines PDF, and progress tracking — with a free trial."
  },
  "es": {
@@ -36,11 +36,11 @@ const EXPECT = {
   "f7_t": "Diario de mediciones",
   "f7_d": "Registra glucosa, presión arterial y pulso, u otra medida con el nombre y la unidad que elijas, tal como la escribas. Si quieres, une una medición a un medicamento. El diario solo guarda lo que escribes: no interpreta tus mediciones.",
   "f8_t": "Insulina, en unidades",
-  "f8_d": "Registra cada aplicación de insulina con las unidades que escribas y, si quieres, una glucosa y una nota. La app no calcula dosis, y la insulina queda fuera de la estimación de Dosis en el cuerpo.",
+  "f8_d": "Registra cada aplicación de insulina con las unidades que escribas y, si quieres, una glucosa y una nota. La app no calcula dosis, y la insulina queda fuera de «Cantidad estimada en el cuerpo».",
   "f9_t": "Widget en la pantalla de inicio",
   "f9_d": "Mira tu próxima dosis, las dosis de hoy o tu vial en la pantalla de inicio y en la de bloqueo. El nombre del compuesto queda oculto, salvo que elijas mostrarlo. El widget no envía nada fuera de tu teléfono.",
   "free_9": "Diario de mediciones",
-  "q4_a": "Medicamentos, inyectables y suplementos: dosis, calendarios, viales y suministro, análisis de sangre a lo largo del tiempo, vacunas, un diario de mediciones (insulina, glucosa, presión arterial y otras medidas que nombras tú), además de estimaciones de energía/proteína y una estimación de «Dosis en el cuerpo» a partir de tus dosis (Premium).",
+  "q4_a": "Medicamentos, inyectables y suplementos: dosis, calendarios, viales y suministro, análisis de sangre a lo largo del tiempo, vacunas, un diario de mediciones (insulina, glucosa, presión arterial y otras medidas que nombras tú), además de estimaciones de energía/proteína y «Cantidad estimada en el cuerpo» a partir de tus dosis (Premium).",
   "q1_a": "Sí. El registro de dosis, los recordatorios, 1 protocolo activo, las unidades en la jeringa, la estimación de energía y proteína, los diarios de análisis y vacunas, el diario de mediciones, la sincronización en la nube y 3 escaneos con IA al mes son gratis. Premium desbloquea protocolos ilimitados, más escaneos, el PDF de análisis y vacunas y seguimiento del progreso — con prueba gratuita."
  },
  "pt": {
@@ -48,11 +48,11 @@ const EXPECT = {
   "f7_t": "Diário de medições",
   "f7_d": "Registre glicemia, pressão arterial e pulso, ou qualquer outra medida com o nome e a unidade que você escolher, exatamente como digitar. Se quiser, ligue uma medição a um medicamento. O diário apenas guarda o que você digita: não interpreta suas medições.",
   "f8_t": "Insulina, em unidades",
-  "f8_d": "Registre cada aplicação de insulina com as unidades que você digitar e, se quiser, uma glicemia e uma anotação. O app não calcula dose, e a insulina fica fora da estimativa de Dose no corpo.",
+  "f8_d": "Registre cada aplicação de insulina com as unidades que você digitar e, se quiser, uma glicemia e uma anotação. O app não calcula dose, e a insulina fica fora de “Quantidade estimada no corpo”.",
   "f9_t": "Widget na tela inicial",
   "f9_d": "Veja sua próxima dose, as doses de hoje ou seu frasco na tela inicial e na tela de bloqueio. O nome do composto fica escondido, a menos que você escolha mostrá-lo. O widget não envia nada para fora do seu celular.",
   "free_9": "Diário de medições",
-  "q4_a": "Medicamentos, injetáveis e suplementos: doses, cronogramas, frascos e estoque, exames ao longo do tempo, vacinas, um diário de medições (insulina, glicemia, pressão arterial e outras medidas que você nomeia), além de estimativas de energia/proteína e uma estimativa de “Dose no corpo” a partir das suas doses (Premium).",
+  "q4_a": "Medicamentos, injetáveis e suplementos: doses, cronogramas, frascos e estoque, exames ao longo do tempo, vacinas, um diário de medições (insulina, glicemia, pressão arterial e outras medidas que você nomeia), além de estimativas de energia/proteína e “Quantidade estimada no corpo” a partir das suas doses (Premium).",
   "q1_a": "Sim. Registro de doses, lembretes, 1 protocolo ativo, unidades na seringa, estimativa de energia e proteína, diários de exames e vacinas, o diário de medições, sincronização na nuvem e 3 leituras com IA por mês são grátis. O Premium libera protocolos ilimitados, mais leituras, o PDF de exames e vacinas e acompanhamento — com teste grátis."
  },
  "fr": {
@@ -60,11 +60,11 @@ const EXPECT = {
   "f7_t": "Journal de mesures",
   "f7_d": "Notez votre glycémie, votre tension artérielle et votre pouls, ou toute autre mesure avec le nom et l’unité de votre choix, exactement comme vous la saisissez. Si vous le souhaitez, associez une mesure à un médicament. Le journal garde seulement ce que vous saisissez : il n’interprète pas vos mesures.",
   "f8_t": "Insuline, en unités",
-  "f8_d": "Enregistrez chaque injection d’insuline avec les unités que vous saisissez et, si vous le souhaitez, une glycémie et une note. L’appli ne calcule aucune dose, et l’insuline reste en dehors de l’estimation « Dose dans le corps ».",
+  "f8_d": "Enregistrez chaque injection d’insuline avec les unités que vous saisissez et, si vous le souhaitez, une glycémie et une note. L’appli ne calcule aucune dose, et l’insuline reste en dehors de « Quantité estimée dans le corps ».",
   "f9_t": "Widget sur l’écran d’accueil",
   "f9_d": "Voyez votre prochaine dose, les doses du jour ou votre flacon sur l’écran d’accueil et l’écran verrouillé. Le nom du composé reste masqué, sauf si vous choisissez de l’afficher. Le widget n’envoie rien hors de votre téléphone.",
   "free_9": "Journal de mesures",
-  "q4_a": "Médicaments, injectables et compléments : doses, calendriers, flacons et stock, analyses dans le temps, vaccins, un journal de mesures (insuline, glycémie, tension artérielle et autres mesures que vous nommez), plus des estimations d’énergie/protéines et une estimation « Dose dans le corps » à partir de vos doses (Premium).",
+  "q4_a": "Médicaments, injectables et compléments : doses, calendriers, flacons et stock, analyses dans le temps, vaccins, un journal de mesures (insuline, glycémie, tension artérielle et autres mesures que vous nommez), plus des estimations d’énergie/protéines et « Quantité estimée dans le corps » à partir de vos doses (Premium).",
   "q1_a": "Oui. Le suivi des doses, les rappels, 1 protocole actif, les unités sur la seringue, l’estimation d’énergie et protéines, les journaux d’analyses et vaccins, le journal de mesures, la synchro cloud et 3 scans IA par mois sont gratuits. Premium débloque protocoles illimités, plus de scans, le PDF des analyses et vaccins et suivi des progrès — avec essai gratuit."
  },
  "de": {
@@ -72,11 +72,11 @@ const EXPECT = {
   "f7_t": "Messwerte-Tagebuch",
   "f7_d": "Halte Blutzucker, Blutdruck und Puls fest, oder jeden anderen Messwert mit Namen und Einheit deiner Wahl, genau so, wie du ihn eingibst. Auf Wunsch verknüpfst du eine Messung mit einem Medikament. Das Tagebuch speichert nur, was du eingibst: Es deutet deine Messwerte nicht.",
   "f8_t": "Insulin, in Einheiten",
-  "f8_d": "Erfasse jede Insulingabe mit den Einheiten, die du eingibst, und auf Wunsch mit Blutzucker und Notiz. Die App berechnet keine Dosis, und Insulin bleibt aus der „Dosis im Körper“-Schätzung heraus.",
+  "f8_d": "Erfasse jede Insulingabe mit den Einheiten, die du eingibst, und auf Wunsch mit Blutzucker und Notiz. Die App berechnet keine Dosis, und Insulin bleibt aus „Geschätzte Menge im Körper“ heraus.",
   "f9_t": "Widget auf dem Startbildschirm",
   "f9_d": "Sieh deine nächste Dosis, die heutigen Dosen oder dein Vial auf dem Startbildschirm und dem Sperrbildschirm. Der Name des Wirkstoffs bleibt verborgen, solange du ihn nicht einblendest. Das Widget sendet nichts von deinem Handy.",
   "free_9": "Messwerte-Tagebuch",
-  "q4_a": "Medikamente, Injektionen und Supplements: Dosen, Zeitpläne, Vials und Vorrat, Blutwerte über die Zeit, Impfungen, ein Messwerte-Tagebuch (Insulin, Blutzucker, Blutdruck und weitere Messwerte, die du selbst benennst), dazu Energie-/Protein-Schätzungen und eine „Dosis im Körper“-Schätzung aus deinen Dosen (Premium).",
+  "q4_a": "Medikamente, Injektionen und Supplements: Dosen, Zeitpläne, Vials und Vorrat, Blutwerte über die Zeit, Impfungen, ein Messwerte-Tagebuch (Insulin, Blutzucker, Blutdruck und weitere Messwerte, die du selbst benennst), dazu Energie-/Protein-Schätzungen und „Geschätzte Menge im Körper“ aus deinen Dosen (Premium).",
   "q1_a": "Ja. Dosen-Tracking, Erinnerungen, 1 aktives Protokoll, Einheiten auf der Spritze, die Energie- &amp; Protein-Schätzung, Labor- &amp; Impf-Journale, das Messwerte-Tagebuch, Cloud-Sync und 3 KI-Scans pro Monat sind kostenlos. Premium schaltet unbegrenzte Protokolle, mehr Scans, das PDF von Labor &amp; Impfungen und Fortschritt frei — mit kostenloser Testphase."
  },
  "it": {
@@ -84,11 +84,11 @@ const EXPECT = {
   "f7_t": "Diario delle misurazioni",
   "f7_d": "Registra glicemia, pressione arteriosa e polso, o qualsiasi altra misurazione con il nome e l’unità che scegli, esattamente come la scrivi. Se vuoi, collega una misurazione a un farmaco. Il diario conserva solo ciò che scrivi: non interpreta le tue misurazioni.",
   "f8_t": "Insulina, in unità",
-  "f8_d": "Registra ogni somministrazione di insulina con le unità che scrivi e, se vuoi, una glicemia e una nota. L’app non calcola dosi, e l’insulina resta fuori dalla stima «Dose nel corpo».",
+  "f8_d": "Registra ogni somministrazione di insulina con le unità che scrivi e, se vuoi, una glicemia e una nota. L’app non calcola dosi, e l’insulina resta fuori da «Quantità stimata nel corpo».",
   "f9_t": "Widget nella schermata Home",
   "f9_d": "Vedi la prossima dose, le dosi di oggi o il flacone nella schermata Home e nel blocco schermo. Il nome del composto resta nascosto, a meno che tu scelga di mostrarlo. Il widget non invia nulla fuori dal tuo telefono.",
   "free_9": "Diario delle misurazioni",
-  "q4_a": "Farmaci, iniettabili e integratori: dosi, calendari, flaconi e scorta, analisi nel tempo, vaccini, un diario delle misurazioni (insulina, glicemia, pressione arteriosa e altre misure a cui dai un nome), oltre a stime di energia/proteine e una stima «Dose nel corpo» dalle tue dosi (Premium).",
+  "q4_a": "Farmaci, iniettabili e integratori: dosi, calendari, flaconi e scorta, analisi nel tempo, vaccini, un diario delle misurazioni (insulina, glicemia, pressione arteriosa e altre misure a cui dai un nome), oltre a stime di energia/proteine e «Quantità stimata nel corpo» dalle tue dosi (Premium).",
   "q1_a": "Sì. Registro dosi, promemoria, 1 protocollo attivo, le unità sulla siringa, la stima di energia e proteine, i diari di analisi e vaccini, il diario delle misurazioni, la sincronizzazione cloud e 3 scansioni con IA al mese sono gratis. Premium sblocca protocolli illimitati, più scansioni, il PDF di analisi e vaccini e monitoraggio — con prova gratuita."
  }
 };

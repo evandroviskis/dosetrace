@@ -1,5 +1,5 @@
 // Home page says only what app 1.3.2 does (Website session, 2026-12-10, every line checked in the 1.3.2 code
-// and on the live site): the "Dose in the body" curve is Premium and is an estimate (app name, settings_premium_feat_1);
+// and on the live site): the "Estimated amount in the body" curve is Premium and is an estimate (app name, settings_premium_feat_1);
 // the chart of each lab marker is Premium (BodyScreen A-211), the free plan keeps the list; the AI food log is free for
 // 7 days from first use, then Premium (lib/foodThread FL-41); the reality-check result is Premium (lib/weighInAccess);
 // iPhone server reminders are still in test, so the site sells the reminder check, not "reminders that actually
@@ -19,11 +19,11 @@ function dict() {
   return ctx.window.DT_I18N;
 }
 const D = dict();
-const NAME = { en: 'dose in the body', es: 'dosis en el cuerpo', pt: 'dose no corpo', fr: 'dose dans le corps', de: 'dosis im körper', it: 'dose nel corpo' };
+const NAME = { en: 'estimated amount in the body', es: 'cantidad estimada en el cuerpo', pt: 'quantidade estimada no corpo', fr: 'quantité estimée dans le corps', de: 'geschätzte menge im körper', it: 'quantità stimata nel corpo' };
 const OLD_CURVE = /serum|sérica|sérique|serumkurve|sierica|accumulation|acumulación|acumulação|akkumulation|accumulo/i;
 const ARRIVE = { en: /arrive/i, es: /llegan/i, pt: /chegam/i, fr: /arrivent/i, de: /ankommen/i, it: /arrivano/i };
 
-test('home: the curve is "Dose in the body", Premium, an estimate, in 6 languages', () => {
+test('home: the curve is "Estimated amount in the body", Premium, an estimate, in 6 languages', () => {
   for (const l of LANGS) {
     const d = D[l];
     for (const k of ['f5_t', 'cap0', 'prem_8', 'q4_a']) {
