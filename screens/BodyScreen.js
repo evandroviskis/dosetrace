@@ -89,6 +89,8 @@ import { imageMediaType } from '../lib/imageType';
 import { breakAfterHyphens } from '../lib/textBreaks';
 import WholeWordText from '../components/WholeWordText';
 
+const NAV_MAX_SCALE = 1.4; // the nav row (back link and its actions) stops growing here, like the other bars
+
 // Small monoline controls of the Lab test journal (prototype CHEV / BI.star / BI.pen,
 // 24-grid, 1.8 stroke). Colors always come from the theme.
 function Chevron({ color, flip }) {
@@ -1243,6 +1245,7 @@ export default function BodyScreen({ navigation, route }) {
   // title, the description and the chevron (Premium) or the Premium tag + lock (free) — no level
   // line. `selected`: the book's left page outlines the open item in ink (BK-8).
   function renderDoseCard(selected) {
+    const stackTag = !premium && fontScale >= 1.3; // large text: the Premium tag takes its own line, the title keeps the room
     return (
       <TouchableOpacity
         style={[s.card, selected && s.selCard]}
@@ -1257,12 +1260,15 @@ export default function BodyScreen({ navigation, route }) {
           {premium ? (
             <Chevron color={colors.tick} />
           ) : (
-            <>
-              <View style={s.otag}><WholeWordText style={s.otagText}>{t('paywall_premium')}</WholeWordText></View>
-              <FeatureIcon name="lock" size={18} color={colors.ink3} />
-            </>
+            stackTag ? <FeatureIcon name="lock" size={18} color={colors.ink3} /> : (
+              <>
+                <View style={s.otag}><WholeWordText style={s.otagText}>{t('paywall_premium')}</WholeWordText></View>
+                <FeatureIcon name="lock" size={18} color={colors.ink3} />
+              </>
+            )
           )}
         </View>
+        {stackTag ? <View style={[s.otag, s.otagOwn]}><WholeWordText style={s.otagText}>{t('paywall_premium')}</WholeWordText></View> : null}
         <WholeWordText style={s.sec}>{t('body_card_dosing_desc')}</WholeWordText>
       </TouchableOpacity>
     );
@@ -1622,7 +1628,7 @@ export default function BodyScreen({ navigation, route }) {
         ) : (
           <>
             <FeatureIcon name="arrow_up" size={16} color={colors.ink} />
-            <WholeWordText style={s.txtBtnText}>{t('export_records')}</WholeWordText>
+            <WholeWordText style={s.txtBtnText} maxScale={NAV_MAX_SCALE}>{t('export_records')}</WholeWordText>
           </>
         )}
       </TouchableOpacity>
@@ -1662,7 +1668,7 @@ export default function BodyScreen({ navigation, route }) {
           accessibilityLabel={t('back')}
         >
           <Chevron color={colors.ink} flip />
-          <WholeWordText style={s.backText}>{label}</WholeWordText>
+          <WholeWordText style={s.backText} maxScale={NAV_MAX_SCALE}>{label}</WholeWordText>
         </TouchableOpacity>
       </View>
     );
@@ -1679,7 +1685,7 @@ export default function BodyScreen({ navigation, route }) {
         </View>
         <View style={s.bookActions}>
           <TouchableOpacity style={s.addBtn} onPress={handleUploadPress} accessibilityRole="button">
-            <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
+            <WholeWordText style={s.addBtnText} maxScale={NAV_MAX_SCALE}>{t('blood_upload')}</WholeWordText>
           </TouchableOpacity>
           {canExportLabs && renderExportButton()}
         </View>
@@ -1774,19 +1780,19 @@ export default function BodyScreen({ navigation, route }) {
           accessibilityLabel={t('back')}
         >
           <Chevron color={colors.ink} flip />
-          <WholeWordText style={s.backText} numberOfLines={1}>{detail ? t('body_card_labs_title') : t('tab_body')}</WholeWordText>
+          <WholeWordText style={s.backText} maxScale={NAV_MAX_SCALE} numberOfLines={1}>{detail ? t('body_card_labs_title') : t('tab_body')}</WholeWordText>
         </TouchableOpacity>
         <View style={s.headerActions}>
           {!detail && ((section === 'labs' && canExportLabs) || (section === 'vaccines' && canExportVax)) && renderExportButton()}
           {section === 'insulin' && (
             <TouchableOpacity style={s.txtBtn} onPress={() => setConsultOpen(true)} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} accessibilityRole="button">
               <FeatureIcon name="arrow_up" size={16} color={colors.ink} />
-              <WholeWordText style={s.txtBtnText}>{t('ins_sheet_btn')}</WholeWordText>
+              <WholeWordText style={s.txtBtnText} maxScale={NAV_MAX_SCALE}>{t('ins_sheet_btn')}</WholeWordText>
             </TouchableOpacity>
           )}
           {!detail && section === 'labs' && (
             <TouchableOpacity style={s.addBtn} onPress={handleUploadPress} accessibilityRole="button">
-              <WholeWordText style={s.addBtnText}>{t('blood_upload')}</WholeWordText>
+              <WholeWordText style={s.addBtnText} maxScale={NAV_MAX_SCALE}>{t('blood_upload')}</WholeWordText>
             </TouchableOpacity>
           )}
           {detail?.type === 'marker' && markerDetail && (
@@ -2109,6 +2115,7 @@ const labsGraduated = (c) => ({
   tipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.ink3, marginTop: 7 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   otag: { minHeight: 24, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1, borderColor: c.line, justifyContent: 'center' },
+  otagOwn: { alignSelf: 'flex-start' },
   otagText: { fontSize: 12, fontWeight: '600', color: c.ink2 },
   list: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 16 },
   foldList: { paddingHorizontal: 16 },

@@ -2297,7 +2297,7 @@ const settingsGraduated = (c) => ({
   rowLabel: { fontSize: 17, color: c.ink },
   rowSub: { fontSize: 13, color: c.ink2, marginTop: 2 },
   rowArrow: { fontSize: 20, color: c.tick },
-  version: { textAlign: 'center', fontSize: 13, color: c.ink3, marginTop: 24, lineHeight: 18 },
+  version: { textAlign: 'center', fontSize: 13, color: c.ink3, marginTop: 24, lineHeight: 18, paddingHorizontal: 20 },
   profileName: { fontSize: 22, fontWeight: '600', color: c.ink, marginBottom: 2 },
   goalBadge: { borderWidth: 1, borderColor: c.line, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 13, flexShrink: 1 },
   goalBadgeText: { fontSize: 12, color: c.ink2, fontWeight: '500' },

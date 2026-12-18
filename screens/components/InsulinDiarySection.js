@@ -13,6 +13,7 @@ import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
 import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
+import { useWindowSize } from '../../lib/windowSize';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatTime, timeColumnWidth } from '../../lib/timeFormat';
 import { listDays, insulinLineOf, subLineOf, glucoseOf, deleteLines } from '../../lib/insulinDiaryView';
@@ -28,6 +29,8 @@ import { footerKey, rowKind } from '../../lib/measurements';
 import { describeStored } from '../../lib/injectionSites';
 import { askAtDiary } from '../../lib/glucoseUnit';
 import { GlucoseUnitQuestion } from './GlucoseUnitSheets';
+
+const TIME_MAX_SCALE = 1.4; // the row time stops growing here: it never wraps per character
 import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNoticeRuntime';
 import { noticeBodyKeys } from '../../lib/measurements';
 
@@ -76,7 +79,8 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
   const siteText = (stored) => describeStored(stored, t);
   // The person's own log for the map's "longest unused" line.
   const siteLogs = useMemo(() => diary.rows.flatMap((r) => (r.doses || []).filter((d) => d.site).map((d) => ({ injection_site: d.site, logged_at: new Date(r.atMs).toISOString() }))), [diary.rows]);
-  const timeW = timeColumnWidth(language, timeFormat); // one width for every row: the titles start at the same x in every language and 12 / 24 h
+  const timeScale = Math.min(useWindowSize().fontScale || 1, TIME_MAX_SCALE); // the time grows with the system text size up to 1.4x; its column with it
+  const timeW = Math.ceil(timeColumnWidth(language, timeFormat) * timeScale); // one width for every row: the titles start at the same x in every language and 12 / 24 h
   const days = useMemo(() => listDays(diary.rows, Date.now(), t, language), [diary.rows, t, language]);
 
   function afterWrite() {
@@ -169,7 +173,7 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
               return (
                 <TouchableOpacity key={r.key} style={[s.row, i > 0 && s.rowSep]} onPress={() => openRow(r)} accessibilityRole="button"
                   accessibilityLabel={[formatTime(hhmmOf(r.atMs), language, timeFormat), line, sub, g ? `${g.value}\u00A0${g.unit}` : ''].filter(Boolean).join(', ')}>
-                  <Text style={[s.time, { width: timeW }]}>{formatTime(hhmmOf(r.atMs), language, timeFormat)}</Text>
+                  <Text style={[s.time, { width: timeW }]} maxFontSizeMultiplier={TIME_MAX_SCALE} numberOfLines={1}>{formatTime(hhmmOf(r.atMs), language, timeFormat)}</Text>
                   <View style={s.main}>
                     <WholeWordText style={s.line}>{line}</WholeWordText>
                     {sub ? <WholeWordText style={s.sub}>{sub}</WholeWordText> : null}
