@@ -370,26 +370,42 @@ struct Sparkline: View {
   let ink: Color
   let raised: Color
 
+  // Same scale and interpolation as the Android widget (WidgetPaint.kt): zero-based 0 ... max * 1.1, and "now" at its
+  // exact fractional position on the line (never snapped to a sample), so the dot is on the printed value.
+  private var scaleTop: Double { let top = curve.max() ?? 0; return (top > 0 ? top : 1) * 1.1 }
+  private var nowIndex: Double { min(max(nowX, 0), 1) * Double(max(curve.count - 1, 1)) }
+  private func xOf(_ i: Double, _ w: CGFloat) -> CGFloat { w * CGFloat(i / Double(max(curve.count - 1, 1))) }
+  private func yOf(_ v: Double, _ h: CGFloat) -> CGFloat { h - 3 - (h - 6) * CGFloat(v / scaleTop) }
+  private func at(_ i: Double) -> Double {
+    let n = curve.count
+    let a = min(max(Int(i), 0), n - 1), b = min(a + 1, n - 1)
+    return curve[a] + (curve[b] - curve[a]) * (i - Double(a))
+  }
+
   var body: some View {
     GeometryReader { g in
       let w = g.size.width, h = g.size.height
-      let lo = curve.min() ?? 0, hi = curve.max() ?? 1
-      let span = max(hi - lo, 0.0001)
-      let count = max(curve.count - 1, 1)
-      let pts: [CGPoint] = curve.enumerated().map { i, v in
-        CGPoint(x: w * CGFloat(Double(i) / Double(count)), y: h - 3 - (h - 6) * CGFloat((v - lo) / span))
-      }
-      let nowIdx = min(max(Int((nowX * Double(count)).rounded()), 0), max(pts.count - 1, 0))
-      if pts.count > 1 {
+      let n = curve.count
+      let nowI = nowIndex
+      let nowPt = CGPoint(x: xOf(nowI, w), y: yOf(at(nowI), h))
+      if n > 1 {
         ZStack {
-          Path { p in p.move(to: pts[0]); for q in pts[0...nowIdx] { p.addLine(to: q) } }
-            .stroke(color, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-          if nowIdx < pts.count - 1 {
-            Path { p in p.move(to: pts[nowIdx]); for q in pts[nowIdx...] { p.addLine(to: q) } }
-              .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
+          Path { p in
+            p.move(to: CGPoint(x: xOf(0, w), y: yOf(curve[0], h)))
+            var i = 0.0
+            while i < nowI { i = min(i + 0.25, nowI); p.addLine(to: CGPoint(x: xOf(i, w), y: yOf(at(i), h))) }
           }
-          Rectangle().fill(ink).frame(width: 1.2, height: h).position(x: pts[nowIdx].x, y: h / 2)
-          Circle().fill(color).overlay(Circle().stroke(raised, lineWidth: 1.6)).frame(width: 8, height: 8).position(pts[nowIdx])
+          .stroke(color, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+          if nowI < Double(n - 1) {
+            Path { p in
+              p.move(to: nowPt)
+              var i = nowI
+              while i < Double(n - 1) { i = min(i + 0.25, Double(n - 1)); p.addLine(to: CGPoint(x: xOf(i, w), y: yOf(at(i), h))) }
+            }
+            .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
+          }
+          Rectangle().fill(ink).frame(width: 1.2, height: h).position(x: nowPt.x, y: h / 2)
+          Circle().fill(color).overlay(Circle().stroke(raised, lineWidth: 1.6)).frame(width: 8, height: 8).position(nowPt)
         }
       }
     }

@@ -222,7 +222,7 @@ test('WG-18/R11 Nivel entries are hourly and end at 48 h, then the widget goes n
   assert.equal(s.entries[1].from - s.entries[0].from, 3600000);
 });
 
-test('Nivel of a fast compound (t1/2 under 6 h): 15-minute entries for the first 8 h, then hourly to 48 h, within the 96 cap', () => {
+test('Nivel of a fast compound (t1/2 under 12 h): 15-minute entries for the first 8 h, then hourly to 48 h, within the 96 cap', () => {
   const fast = base({ id: 5, remote_id: 'f5', name: 'Ipamorelin', dose: '200', dose_unit: 'mcg', concentration: '1' });
   const calc = (p, T) => ({ value: `≈ ${Math.floor(T / 60000)}`, unit: 'mg', curve: [1], nowX: 0.7 }); // every moment differs, so none is deduped
   const s = mk({ widgetKind: 'level', premium: true, level: { protocols: [fast], calc } });
@@ -355,4 +355,40 @@ test('a typed dose and a draw volume are never rounded to one decimal (0.25 mg i
   const d = first(mk({ protocols: [pill] }));
   assert.match(JSON.stringify(d), /0,25 mg/);
   assert.doesNotMatch(JSON.stringify(d), /0,3 mg/);
+});
+
+test('quarter-hour Nivel entries also cover a 6 h to 12 h half-life, stay within the 96 cap; 12 h and slower stay hourly', () => {
+  // No catalog compound sits between 6 h and 12 h today, so the entry lookup is faked for a fresh load of the builder.
+  const S = require('../lib/serumModel');
+  const wdPath = require.resolve('../lib/widgetData');
+  const origEntry = S.curveEntryOf; const origWd = require.cache[wdPath];
+  try {
+    for (const [hours, quarter] of [[8, true], [11.9, true], [12, false], [30, false]]) {
+      S.curveEntryOf = () => ({ hours });
+      delete require.cache[wdPath];
+      const wd = require('../lib/widgetData');
+      const calc = (p, T) => ({ value: `≈ ${Math.floor(T / 60000)}`, unit: 'mg', curve: [1], nowX: 0.7 });
+      const s = wd.buildWidgetSnapshot({
+        now: T0, tz: 'America/Sao_Paulo', protocols: [inject], logs: [], vials: [], premium: true, showName: false, widgetKind: 'level', theme: 'system',
+        language: 'pt', timeFormat: '24h', owner: ownerTag('user-1'), secret: 'abc123', rev: 3, gen: 1, t: tFor('pt'), level: { protocols: [inject], calc },
+      });
+      assert.equal(s.entries[1].from - T0, quarter ? 15 * 60000 : 3600000, `t1/2 ${hours} h`);
+      assert.ok(s.entries.length <= wd.MAX_ENTRIES, `${s.entries.length} entries`);
+      assert.equal(s.horizonMs, T0 + 48 * 3600000);
+    }
+  } finally {
+    S.curveEntryOf = origEntry;
+    delete require.cache[wdPath];
+    if (origWd) require.cache[wdPath] = origWd;
+  }
+});
+
+test('"+N na app" counts only rows that have a publishable number (a depot-only compound is not counted)', () => {
+  const ps = [1, 2, 3, 4, 5].map((i) => base({ id: i, remote_id: `q${i}`, name: `Comp ${i}`, color: `#00000${i}` }));
+  const calc = (p) => (p.id === 4 ? null : { value: `≈ ${p.id}`, unit: 'mg', curve: [p.id], nowX: 0.7 });
+  const v = first(mk({ widgetKind: 'level', premium: true, level: { protocols: ps, calc } }));
+  assert.deepEqual(v.levels.map((l) => l.value), ['≈ 1', '≈ 2', '≈ 3']);
+  assert.equal(v.more, '+1 no app', 'only Comp 5 did not fit; Comp 4 has no number and is not counted');
+  const none = first(mk({ widgetKind: 'level', premium: true, level: { protocols: [ps[0], ps[3]], calc } }));
+  assert.equal(none.more, undefined, 'a skipped depot-only row is not "+1"');
 });

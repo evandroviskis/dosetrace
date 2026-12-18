@@ -173,3 +173,27 @@ test('normal compounds (t1/2 >= 12 h): every point equals the plain point sample
     assert.ok(Math.abs(r.curve[i] - v) <= Math.max(0.002, v * 0.01), `point ${i}: ${r.curve[i]} vs ${v}`);
   }
 });
+
+// iOS sparkline (targets/widget/Views.swift Sparkline) = Android (WidgetPaint.kt): zero-based scale 0 ... max * 1.1 and "now"
+// at its exact fractional index. The formulas below are the ones the Swift now uses, so a 13 % fall is not a plunge and
+// the dot is on the printed value.
+test('iOS sparkline math (same as Android): zero-based scale, fractional now interpolated, no min-max, no snap', () => {
+  const fs = require('node:fs');
+  const curve = [100, 100, 100, 87, 87];
+  const top = Math.max(...curve); const hi = (top > 0 ? top : 1) * 1.1; const n = curve.length;
+  const h = 100; const y = (v) => h - 3 - (h - 6) * (v / hi);
+  assert.ok(y(87) - y(100) < 0.2 * (h - 6), 'a 13 % fall moves the line by 13 % of the height / 1.1, not the whole height');
+  const nowX = 0.4; const nowI = Math.min(Math.max(nowX, 0), 1) * (n - 1);
+  const at = (i) => { const a = Math.min(Math.max(Math.trunc(i), 0), n - 1); const b = Math.min(a + 1, n - 1); return curve[a] + (curve[b] - curve[a]) * (i - a); };
+  assert.equal(nowI, 1.6);
+  assert.ok(Math.abs(at(nowI) - 100) < 1e-9, 'between two equal samples');
+  assert.ok(Math.abs(at(2.5) - 93.5) < 1e-9, 'halfway down the step: interpolated, not snapped to 87 or 100');
+  assert.equal(y(0), h - 3, 'zero sits on the baseline');
+  const src = fs.readFileSync(require('node:path').join(__dirname, '..', 'targets/widget/Views.swift'), 'utf8');
+  const spark = src.slice(src.indexOf('struct Sparkline'), src.indexOf('struct LevelView'));
+  assert.ok(spark.length > 200);
+  assert.doesNotMatch(spark, /curve\.min\(\)/, 'no min-max normalization');
+  assert.doesNotMatch(spark, /\.rounded\(\)/, 'no snap of "now" to a whole sample');
+  assert.match(spark, /\* 1\.1/, 'zero-based, headroom 1.1 like Android');
+  assert.match(spark, /func at\(/, 'fractional interpolation like Android at(i)');
+});
