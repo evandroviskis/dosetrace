@@ -24,10 +24,11 @@ test('1.3.3 section 1: the measurements diary and the insulin mark are named in 
 });
 
 test('1.3.3 section 1: the widget paragraph follows the journal data paragraph', () => {
-  const W = '<p><strong>Home-screen and lock-screen widget.</strong> If you add the DoseTrace widget, the app saves a small summary on your phone for the widget to show (on iPhone in an App Group shared with the widget, on Android in the app\u2019s own storage). The app builds this summary itself, and it holds only what the widget shows: the next dose with its time and units, the vial, and the estimated level (the compound name only if you turn off discreet mode). It does not hold your email, lab results, weight, glucose readings, or notes. Discreet mode is on by default and hides the compound name. The summary is deleted when you sign out. The widget sends nothing off your phone.</p>';
+  const W = '<p><strong>Home-screen and lock-screen widget.</strong> If you add the DoseTrace widget, the app saves a small summary on your phone for the widget to show (on iPhone in an App Group shared with the widget, on Android in the app\u2019s own storage). The app builds this summary itself, and it holds only what the widget shows: the next dose with its time and units, the vial, and the estimated amount (the compound name only if you turn off discreet mode). It does not hold your email, lab results, weight, glucose readings, or notes. Discreet mode is on by default and hides the compound name. The summary is deleted when you sign out. The widget sends nothing off your phone.</p>';
   const flat = p.replace(/&rsquo;/g, '\u2019').replace(/'/g, '\u2019');
   assert.ok(flat.includes(W.replace(/'/g, '\u2019')), 'widget paragraph');
   assert.ok(p.indexOf('Home-screen and lock-screen widget.') > p.indexOf('<strong>Health and journal data.</strong>'));
+  assert.ok(!p.includes('estimated level'), 'widget term matches the app policy (c45047c7): estimated amount');
   assert.ok(p.indexOf('Home-screen and lock-screen widget.') < p.indexOf('<h2>2. Where your information is kept</h2>'));
 });
 
