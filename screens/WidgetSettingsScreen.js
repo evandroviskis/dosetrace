@@ -16,7 +16,7 @@ import { supabase, getCachedUser } from '../lib/supabase';
 import { friendlyError } from '../lib/friendlyError';
 import { usePremiumUpdates } from '../lib/usePremium';
 import { availableWidgetKinds, previewWidget, scheduleWidgetRefresh } from '../lib/widgetRuntime';
-import { saveWidgetSetting, shownKinds, selectedKind, hiddenNote } from '../lib/widgetSettings';
+import { previewCaptionKey, saveWidgetSetting, shownKinds, selectedKind, hiddenNote } from '../lib/widgetSettings';
 import FeatureIcon from '../components/FeatureIcon';
 import GradSwitch from '../components/GradSwitch';
 import WholeWordText from '../components/WholeWordText';
@@ -96,7 +96,7 @@ export default function WidgetSettingsScreen({ navigation }) {
           <WidgetPreview snapshot={preview} />
           <View style={s.prevText}>
             <WholeWordText style={s.prevTitle}>{t('widget_preview_label')}</WholeWordText>
-            <WholeWordText style={s.prevBody}>{t(showName ? 'widget_preview_named' : 'widget_preview_discreet')}</WholeWordText>
+            {previewCaptionKey(showName, shownKind) ? <WholeWordText style={s.prevBody}>{t(previewCaptionKey(showName, shownKind))}</WholeWordText> : null}
           </View>
         </View>
 

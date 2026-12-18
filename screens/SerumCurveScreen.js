@@ -35,7 +35,7 @@ import { parseDecimal } from '../lib/doseMath';
 import {
   STEP_HOURS, matchName, curveEntryOf, seriesName, compoundName, curveLabels, splitCurveProtocols, curveHistoryProtocols, estimatedBeforeMs, curveGridStart, curvePlan, levelAt,
   curveWindowDays, curveTicks, axisLabel, displayScale, curveDrawMax, upcomingDoseDays, doseTicks, readoutMoment, CURVE_LOG_LOOKBACK_DAYS, curveOldestReadoutISO, dosesInLevel,
-  hasLoggedDose, nowLabelLines, nowLabelPlacement, curveAxisKind, bodyOnDate, bodyLineSamples, bodyCombinedLine,
+  hasLoggedDose, nowLabelLines, nowLabelPlacement, curveChartLayout, curveAxisKind, bodyOnDate, bodyLineSamples, bodyCombinedLine,
 } from '../lib/serumModel';
 import { bodyLines, bodyLevel, addBodyLevels, bodyLevelParts, bodyLevelText, depotText, bodyNoteKeys, sig2, heroFontSize } from '../lib/doseInBody';
 import { curveNoticeShown, dismissCurveNotice } from '../lib/curveNoticeRuntime';
@@ -527,10 +527,13 @@ export default function SerumCurveScreen({ embedded = false }) {
   }
 
   const chartWidth = Math.min(windowWidth, CONTENT_MAX_WIDTH) - 32 - 32; // screen gutter + card padding
-  const chartHeight = 220;
   const AXIS_W = 38;            // left gutter for mg labels
-  const PLOT_TOP = 8;           // headroom above the peak
-  const PLOT_BOTTOM = chartHeight - 10; // room for the scheduled-dose ticks under the axis
+  // The Now annotation sits in its own band above the plot (lib/serumModel curveChartLayout), never over the lines.
+  const nowLines = nowLabelLines(t('curve_lg_estimate'));
+  const layout = curveChartLayout(220, nowLines.length);
+  const chartHeight = layout.chartHeight;
+  const PLOT_TOP = layout.plotTop;       // headroom above the peak, below the annotation band
+  const PLOT_BOTTOM = layout.plotBottom; // room for the scheduled-dose ticks under the axis
   const plotLeft = AXIS_W;
   const plotRight = chartWidth;
   const selectedEntries = useMemo(() => protocols.filter(p => selectedIds.includes(p.id)).map(p => curveEntryOf(p)), [protocols, selectedIds]);
@@ -707,8 +710,8 @@ export default function SerumCurveScreen({ embedded = false }) {
   const nowLabelLeft = Math.max(0, (nowX - AXIS_W) - 14);
   // E-A label geometry: two lines of 10 pt, left of the Now line as in the approved picture (lib/serumModel).
   const nowLabel = (() => {
-    const lines = nowLabelLines(t('curve_lg_estimate'));
-    return { lines, ...nowLabelPlacement(lines, nowX, plotLeft), y0: PLOT_BOTTOM - (lines.length > 1 ? 25 : 13) };
+    const lines = nowLines;
+    return { lines, ...nowLabelPlacement(lines, nowX, plotLeft), y0: layout.labelY0 };
   })();
   const axisShow = axisLabels({ plotW: axisW, nowLeft: nowLabelLeft, nowW: axisNowW, leftW: axisLeftW, rightW: axisRightW });
   const single = model && model.series.length === 1 ? model.series[0] : null;
@@ -1249,8 +1252,8 @@ export default function SerumCurveScreen({ embedded = false }) {
                   (left of it when there is room, else right), over a halo of the card colour */}
               {model && model.max > 0 && nowLabel.lines.map((ln, i) => (
                 <React.Fragment key={`nl-${i}`}>
-                  <SvgText x={nowLabel.x} y={nowLabel.y0 + i * 12} fontSize={10} fontWeight="500" textAnchor={nowLabel.anchor} fill={colors.raised} stroke={colors.raised} strokeWidth={3} strokeLinejoin="round">{ln}</SvgText>
-                  <SvgText x={nowLabel.x} y={nowLabel.y0 + i * 12} fontSize={10} fontWeight="500" textAnchor={nowLabel.anchor} fill={colors.ink2}>{ln}</SvgText>
+                  <SvgText x={nowLabel.x} y={nowLabel.y0 + i * layout.lineH} fontSize={10} fontWeight="500" textAnchor={nowLabel.anchor} fill={colors.raised} stroke={colors.raised} strokeWidth={3} strokeLinejoin="round">{ln}</SvgText>
+                  <SvgText x={nowLabel.x} y={nowLabel.y0 + i * layout.lineH} fontSize={10} fontWeight="500" textAnchor={nowLabel.anchor} fill={colors.ink2}>{ln}</SvgText>
                 </React.Fragment>
               ))}
             </Svg>

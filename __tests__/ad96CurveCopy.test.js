@@ -177,3 +177,17 @@ test('E-A label side: left of Now as in the picture; right only when it cannot f
   const src = read('screens/SerumCurveScreen.js');
   assert.match(src, /nowLabelPlacement\(/);
 });
+
+test('curve chart: the Now annotation has a band of its own above the plot, the plot keeps its height', () => {
+  const M = require('../lib/serumModel');
+  const L2 = M.curveChartLayout(220, 2);
+  const L0 = M.curveChartLayout(220, 0);
+  assert.equal(L0.chartHeight, 220); assert.equal(L0.plotTop, 8);
+  assert.equal(L2.plotBottom - L2.plotTop, L0.plotBottom - L0.plotTop); // the plot is not squeezed
+  assert.ok(L2.plotTop > L2.labelY0 + L2.lineH * 1 + 3); // last baseline (+ descender) ends above the plot top
+  assert.ok(L2.labelY0 - 9 >= 0); // first line starts inside the chart
+  assert.equal(L2.chartHeight, 220 + L2.band);
+  const src = read('screens/SerumCurveScreen.js');
+  assert.match(src, /curveChartLayout\(220, nowLines\.length\)/);
+  assert.doesNotMatch(src, /y0: PLOT_BOTTOM/);
+});

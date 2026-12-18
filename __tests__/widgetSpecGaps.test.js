@@ -376,8 +376,7 @@ test('WG-4 the Ajustes preview is made by the same builder and the same reads as
   // the two texts of the preview switch with the name setting, and the preview shows the first entry the widget shows now
   const { translations } = load();
   assert.notEqual(translations.pt.widget_preview_discreet, translations.pt.widget_preview_named);
-  assert.match(read('screens/WidgetSettingsScreen.js'), /widget_preview_discreet/);
-  assert.match(read('screens/WidgetSettingsScreen.js'), /widget_preview_named/);
+  assert.match(read('screens/WidgetSettingsScreen.js'), /previewCaptionKey\(showName, shownKind\)/);
 });
 
 // ── WG-35 before the first unlock ──────────────────────────────────────────────────────────────────────────────────
@@ -393,4 +392,24 @@ test('WG-35 iPhone: the snapshot file opens after the first unlock only, and a m
   assert.match(snap, /try\? Data\(contentsOf: url\)/);
   assert.match(snap, /try\? JSONDecoder\(\)\.decode\(Snapshot\.self, from: data\)/);
   assert.match(entry, /SnapshotStore\.timeline\(now: Date\(\), snapshot: SnapshotStore\.load\(\)\)/);
+});
+
+test('WG-46 the preview caption follows the kind actually shown (discreet: level says amount, shortcuts none)', () => {
+  const W = require('../lib/widgetSettings');
+  const { translations } = load();
+  assert.equal(W.previewCaptionKey(false, 'next'), 'widget_preview_discreet');
+  assert.equal(W.previewCaptionKey(false, 'today'), 'widget_preview_discreet');
+  assert.equal(W.previewCaptionKey(false, 'vial'), 'widget_preview_discreet');
+  assert.equal(W.previewCaptionKey(false, 'level'), 'widget_preview_discreet_level');
+  assert.equal(W.previewCaptionKey(true, 'level'), 'widget_preview_named');
+  assert.equal(W.previewCaptionKey(false, 'shortcuts'), null);
+  assert.equal(W.previewCaptionKey(true, 'shortcuts'), null);
+  // a saved 'level' with nothing to show falls back (effectiveKind): the caption is the fallback kind's
+  const shown = W.shownKinds(['next']);
+  assert.equal(W.previewCaptionKey(false, W.selectedKind('level', shown)), 'widget_preview_discreet');
+  assert.equal(W.previewCaptionKey(false, W.selectedKind('level', W.shownKinds(['next', 'level']))), 'widget_preview_discreet_level');
+  for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it']) {
+    assert.ok(translations[l].widget_preview_discreet_level, l);
+    assert.notEqual(translations[l].widget_preview_discreet_level, translations[l].widget_preview_discreet, l);
+  }
 });
