@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { levelSelection, makeLevelCalc } = require('../lib/widgetLevel');
 const S = require('../lib/serumModel');
+const { restoreCurveView } = require('../lib/curveView');
 const D = require('../lib/doseInBody');
 const { tFor } = require('./helpers/translations');
 
@@ -20,11 +21,31 @@ test('follows the saved selection and keeps its order', () => {
   assert.deepEqual(sel.map((p) => p.id), [3, 1]);
 });
 
-test('an empty or missing saved selection is neutral: the widget never picks a default compound', () => {
-  const list = [tc(1)];
-  assert.deepEqual(levelSelection({ saved: null, historyProtocols: list, now: NOW }), []);
-  assert.deepEqual(levelSelection({ saved: { selectedIds: [] }, historyProtocols: list, now: NOW }), []);
-  assert.deepEqual(levelSelection({ saved: { selectedIds: [99] }, historyProtocols: list, now: NOW }), [], 'a remembered compound that is gone is dropped, not replaced');
+test('no saved selection: the widget shows the curve screen default, from the same function (restoreCurveView)', () => {
+  const list = [tc(1), tc(3)];
+  const { active } = S.splitCurveProtocols(S.curveHistoryProtocols(list, NOW));
+  const unitOf = (id) => { const p = active.find((x) => x.id === id); return p ? S.curveAxisKind(S.curveEntryOf(p)) : null; };
+  const curve = restoreCurveView({ saved: null, active, unitOf }).selectedIds;
+  assert.deepEqual(curve, [1]);
+  for (const saved of [null, {}, { selectedIds: [] }, { selectedIds: [99] }]) {
+    assert.deepEqual(levelSelection({ saved, historyProtocols: list, now: NOW }).map((p) => p.id), curve, JSON.stringify(saved));
+  }
+  const src = fs.readFileSync(require.resolve('../lib/widgetLevel'), 'utf8');
+  const screen = fs.readFileSync(require.resolve('../screens/SerumCurveScreen'), 'utf8');
+  assert.match(src, /restoreCurveView/);
+  assert.match(screen, /restoreCurveView\(/);
+});
+
+test('one testosterone protocol and nothing saved: the widget has its level row (same value as the curve default)', () => {
+  const p = tc(1);
+  const sel = levelSelection({ saved: null, historyProtocols: [p], now: NOW });
+  assert.deepEqual(sel.map((x) => x.id), [1]);
+  const calc = makeLevelCalc({ anchor: NOW, logs: rows(1), historyProtocols: [p], language: 'en', t: tFor('en') });
+  assert.ok(calc(sel[0], NOW));
+});
+
+test('no protocol at all is neutral', () => {
+  assert.deepEqual(levelSelection({ saved: null, historyProtocols: [], now: NOW }), []);
 });
 
 test('an insulin has no curve: an insulin-only selection is empty (WG-20)', () => {
@@ -60,7 +81,7 @@ test('the sparkline is sampled once per protocol; a later moment only moves the 
 
 test('the widget only reads the saved curve view: lib/widgetLevel never writes or resets it', () => {
   const src = fs.readFileSync(require('path').join(__dirname, '..', 'lib', 'widgetLevel.js'), 'utf8');
-  assert.doesNotMatch(src, /saveCurveView|setItem|restoreCurveView/);
+  assert.doesNotMatch(src, /saveCurveView|setItem/);
 });
 
 // ── Pharmacometrics review of 1.3.3 (2026-12-17) ──────────────────────────────────────────────────────────────
