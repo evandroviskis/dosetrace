@@ -195,7 +195,7 @@ test('finding 8: a glucose typed in mg/dL is dropped when the unit is mmol/L now
   const dose = cr.restoreInsulinDose({ state: { units: { 1: '10' }, glucose: '154', glucoseUnit: 'mgdl', whenMs: 1 }, at: 5 }, { glucoseUnit: 'mmol' });
   assert.equal(dose.glucose, ''); assert.deepEqual(dose.units, { 1: '10' });
   assert.equal(cr.restoreInsulinDose({ state: { units: {}, glucose: '9', glucoseUnit: 'mmol' }, at: 5 }, { glucoseUnit: 'mmol' }).glucose, '9');
-  assert.ok(read('screens/components/InsulinSheets.js').includes('glucoseUnit: glucoseUnit || null }'));
+  assert.ok(read('screens/components/InsulinSheets.js').includes('glucoseUnit: glucoseUnit || null, preselect'));
 });
 
 // ── 9. the sheet opened before the phone's read finished ──
@@ -328,6 +328,6 @@ test('finding 10: the create-insulin window comes back only when the same entry 
 test('finding 10: the screen empties the window in memory only at an opening, and clears everything at a close (source pins)', () => {
   const p = read('screens/ProtocolsScreen.js');
   assert.ok(p.includes('resetInsulinCreateDraftForOpening(); // a new opening starts empty'));
-  assert.ok(p.includes('function closeInsulinFlow() {\n    clearInsulinCreateDraft();'));
+  assert.ok(p.includes('function closeInsulinFlow() {\n    clearInsulinCreateDraft(insulinFlow ? insulinFlow.start : null);'));
   assert.ok(read('screens/components/InsulinCreateFlow.js').includes('persist: step != null && insulinCreateTyped(st, start)'));
 });

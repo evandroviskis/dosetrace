@@ -27,7 +27,7 @@ import { parseUnits, checkLineUnits, planInsulinSave, glucoseUnitOf, hasTypedInp
 import { dayChoices, whenFromDayTime, whenKeepingDay, offsetOf, daysBack } from '../../lib/measurements';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import useRemountDraft from '../../components/useRemountDraft';
-import { V as COLD_V, restoreInsulinDose, insulinEditId, insulinEditMatch, restoreInsulinEdit } from '../../lib/coldRestore';
+import { V as COLD_V, insulinDoseMatch, restoreInsulinDose, insulinEditId, insulinEditMatch, restoreInsulinEdit } from '../../lib/coldRestore';
 import { openPicker } from '../../lib/pickerGate';
 import { whenChipLabel } from '../../lib/insulinSheet';
 import { insulinKindOf } from '../../lib/insulinFlag';
@@ -202,14 +202,14 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     setFailed(false);
     // the app was killed or started cold with this sheet typed in (DM-27): at the time it was kept, glucose only in the same unit
     const applyCold = (hit) => {
-      const r = restoreInsulinDose(hit, { glucoseUnit });
+      const r = restoreInsulinDose(hit, { glucoseUnit, preselect });
       if (!r) return false;
       setOn(r.on); setUnits(r.units); setGlucose(r.glucose); setMeal(r.meal); setNote(r.note);
       setActive(r.active); setWhenMs(r.whenMs); setSites(r.sites);
       setSaving(false); setSiteFor(null); setNowMs(Date.now());
       return true;
     };
-    const cold = doseDraft.takeCold({ v: COLD_V.insulinDose, match: (st) => !!st && typeof st === 'object' && !!st.units && typeof st.units === 'object', apply: applyCold });
+    const cold = doseDraft.takeCold({ v: COLD_V.insulinDose, match: insulinDoseMatch(preselect), apply: applyCold });
     if (cold && applyCold(cold)) return;
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
     setOn(first != null ? { [first]: true } : {});
@@ -219,8 +219,8 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   }, [visible, preselect]);
   useEffect(() => {
     if (!doseDraft.sync(visible)) return;
-    doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit: glucoseUnit || null }, hasTypedInput({ units, glucose, note, meal, sites }), { v: COLD_V.insulinDose });
-  }, [visible, on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit]); // eslint-disable-line react-hooks/exhaustive-deps
+    doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit: glucoseUnit || null, preselect: preselect == null ? null : preselect }, hasTypedInput({ units, glucose, note, meal, sites }), { v: COLD_V.insulinDose });
+  }, [visible, on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit, preselect]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // DI-37: the unit is the person's own choice; with none, the glucose field asks first (the question inside this sheet).
   const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);

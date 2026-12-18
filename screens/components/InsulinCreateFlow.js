@@ -31,7 +31,8 @@ const ORDER = INSULIN_PICKER.map((e) => e.id);
 const EMPTY_OTHER = { on: false, name: '', kind: null };
 // The screen empties the window at every opening (memory only: what the phone kept for an app the OS killed comes back below, when
 // the same entry is opened again) and clears everything when it is closed on purpose.
-export const clearInsulinCreateDraft = () => createSheetDraft('insulinCreate').clear();
+// start: the entry the window was opened from; only that entry's copy on the phone goes (another entry's draft stays for its own opening).
+export const clearInsulinCreateDraft = (start = null) => createSheetDraft('insulinCreate').clear(insulinCreateId(start));
 export const resetInsulinCreateDraftForOpening = () => createSheetDraft('insulinCreate').clearMemory();
 
 export default function InsulinCreateFlow({ visible, start = null, addingToDiary = false, activeIds = null, userId, onCreate, onClose }) {
@@ -68,7 +69,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     setStep(null);
     // the app was killed or started cold with this window typed in (DM-27): only when this same entry is opened again
     const applyCold = (hit) => {
-      const r = restoreInsulinCreate(hit, { start, emptyOther: EMPTY_OTHER });
+      const r = restoreInsulinCreate(hit, { start, emptyOther: EMPTY_OTHER, activeIds });
       if (!r || !alive) return false;
       setStep(r.step); setQuery(r.query); setPicked(new Set(r.picked)); setOther(r.other); setLines(r.lines); setMode(r.mode); setFromStart(r.fromStart);
       return true;

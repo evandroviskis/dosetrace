@@ -78,8 +78,8 @@ test('A-77: ProtocolDetail uses the base-aware note draft', () => {
 
 test('A-77: the Fix a weigh-in sheet keeps its typed values while open (Progress)', () => {
   const src = read('screens/components/CalculatorSection.js');
-  assert.match(src, /const \[weEdit, setWeEdit\] = useState\(\(\) => getDraft\('progress:weighInEdit'\) \|\| null\);/, 'reopens with the typed values after a remount');
-  assert.match(src, /if \(weEdit\) setDraft\('progress:weighInEdit', weEdit\);\s*else clearDraft\('progress:weighInEdit'\);\s*\}, \[weEdit\]\);/, 'every change is kept; closing (Cancel, Save, Delete) ends it');
+  assert.match(src, /const \[weEdit, setWeEdit\] = useState\(\(\) => keptDraft\('progress:weighInEdit'\) \|\| null\);/, 'reopens with the typed values after a remount');
+  assert.match(src, /if \(weEdit\) keepKept\('progress:weighInEdit', weEdit, \{ always: true \}\);\s*else clearDraft\('progress:weighInEdit'\);\s*\}, \[weEdit\]\);/, 'every change is kept; closing (Cancel, Save, Delete) ends it');
 });
 
 test('A-77: the Dose log site editor keeps the picked spots and typed site per dose', () => {

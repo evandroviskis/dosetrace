@@ -66,7 +66,11 @@ import { validStartDate, stepStartDate, weighInOn, earliestStart, prefillStartWe
 import { mergeCalcInputs } from '../../lib/realityCheckStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requestSync, notifyDataChanged } from '../../lib/sync';
-import { getDraft, setDraft, clearDraft, keepDraft } from '../../lib/draftStore';
+import { getDraft, clearDraft, keepDraft } from '../../lib/draftStore';
+import { keepProgress, readProgress, draftUnit as storedDraftUnit, dropUnitMismatch } from '../../lib/progressDraft';
+
+// The kept drafts of this screen that hold a weight / waist in the unit shown (lib/progressDraft stamps them with it).
+const UNIT_DRAFTS = ['progress:numbersWeight', 'progress:rcWeigh', 'progress:target', 'progress:pastWeighIn', 'progress:todayWeigh', 'progress:weighInEdit'];
 import { localISO } from '../../lib/localDate';
 import { createDebouncedSave } from '../../lib/debouncedSave';
 import {
@@ -157,6 +161,12 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const [dateColW, onDateColLayout] = useColumnWidth(64, language);
 
   const [unit, setUnit] = useState('metric');       // 'metric' | 'imperial'
+  // The unit the kept drafts' values are shown in: the one a restored draft was typed in until the saved unit is read (load),
+  // then the unit shown. A draft typed in another unit, or the weigh-in draft of another day, is dropped (lib/progressDraft).
+  const draftUnit = useRef(null);
+  if (draftUnit.current === null) draftUnit.current = storedDraftUnit(UNIT_DRAFTS) || 'metric';
+  const keptDraft = (key) => readProgress(key, { unit: draftUnit.current, today: todayISO() });
+  const keepKept = (key, value, opts) => keepProgress(key, value, { unit: draftUnit.current, ...opts });
   // S25 2026-11-07: per unit-switchable field, the exact text typed and its unit while the field shows
   // a conversion (lib/unitFields) — a Metric / Imperial switch never changes the value.
   const unitMemo = useRef({});
@@ -167,7 +177,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // The Your numbers weight field. Before any weigh-in it IS the weight (saved as typed);
   // once weigh-ins exist a change is decided when the field is left (ask first, PO-14), and
   // until then it is kept in lib/draftStore like the other forms' typed text.
-  const [wDraft] = useState(() => getDraft('progress:numbersWeight'));
+  const [wDraft] = useState(() => keptDraft('progress:numbersWeight'));
   const [weightField, setWeightField] = useState(() => (wDraft && wDraft.text) || '');
   // Founder option A (PO-12/13): an existing user's weight + body fat daily burn is kept.
   const [legacyBurn, setLegacyBurn] = useState(false);
@@ -198,9 +208,9 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // Text typed in the forms below and not saved yet comes back from lib/draftStore when this
   // screen remounts (a fold or unfold, another Journey item, leaving and coming back), and is
   // kept until it is saved or the app closes (S-26 BK-14, A-77). Read once, on mount.
-  const [rcDraft] = useState(() => getDraft('progress:rcWeigh'));
-  const [tgtDraft] = useState(() => getDraft('progress:target'));
-  const [bfDraft] = useState(() => getDraft('progress:pastWeighIn'));
+  const [rcDraft] = useState(() => keptDraft('progress:rcWeigh'));
+  const [tgtDraft] = useState(() => keptDraft('progress:target'));
+  const [bfDraft] = useState(() => keptDraft('progress:pastWeighIn'));
   // null = today; else a past weigh-in day (≤ 7 days back; a kept day that is now too old is dropped)
   const [rcStartDate, setRcStartDate] = useState(() => (rcDraft && rcDraft.startDate && validStartDate(rcDraft.startDate, todayISO()) ? rcDraft.startDate : null));
   const rcThenAuto = useRef(rcDraft && rcDraft.thenAuto != null ? rcDraft.thenAuto : null); // the start weight the date picker last filled in (never overwrite a typed one)
@@ -222,7 +232,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const [kcalText, setKcalText] = useState(() => (kcalDraft && kcalDraft.text) || '');
   const [confirm, setConfirm] = useState(null); // DoseTrace confirm sheet (Start over? / Stop / Remove target / sex)
   // Log today's weight (parts 5-6); its typed values survive a remount like the other forms.
-  const [wiDraft] = useState(() => getDraft('progress:todayWeigh'));
+  const [wiDraft] = useState(() => keptDraft('progress:todayWeigh'));
   const [wiOpen, setWiOpen] = useState(() => !!(wiDraft && wiDraft.open));
   const [wiWeight, setWiWeight] = useState(() => (wiDraft && wiDraft.weight) || '');
   const [wiBf, setWiBf] = useState(() => (wiDraft && wiDraft.bf) || '');
@@ -359,13 +369,22 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     // A weight typed in Your numbers and not decided yet (PO-14) comes back from the draft.
     const savedObj = saved && typeof saved === 'object' ? saved : null;
     const savedUnit = savedObj && savedObj.unit ? savedObj.unit : 'metric';
+    // A kept draft typed in another unit than the saved one is dropped (a 180 typed in lb never reads as 180 kg).
+    const dropped = dropUnitMismatch(UNIT_DRAFTS, savedUnit);
+    draftUnit.current = savedUnit;
+    if (dropped.includes('progress:rcWeigh')) { setRcThen(''); setRcStartDate(null); rcThenAuto.current = null; }
+    if (dropped.includes('progress:target')) { setTargetEditing(false); setTgtWeight(''); setTgtBF(''); setTgtDate(null); }
+    if (dropped.includes('progress:pastWeighIn')) { setBfOpen(false); setBfDate(todayISO()); setBfWeight(''); setBfBodyFat(''); }
+    if (dropped.includes('progress:todayWeigh')) { setWiOpen(false); setWiWeight(''); setWiBf(''); setWiWaist(''); }
+    if (dropped.includes('progress:weighInEdit')) setWeEdit(null);
+    const numbersDraft = dropped.includes('progress:numbersWeight') ? null : wDraft;
     const typedAs = savedObj && savedObj.typedAs && typeof savedObj.typedAs === 'object' ? savedObj.typedAs : {};
     // Read as saved (comma = decimal); a field saved as a conversion comes back with its typed source.
     const load = (key, kind) => (savedObj && savedObj[key] != null ? fieldLoad(savedObj[key], typedAs[key], kind, savedUnit, language) : null);
     const wLoad = load('weight', 'weight'), hLoad = load('height', 'length'), waLoad = load('waist', 'length');
     const savedW = wLoad ? wLoad.text : '';
     unitMemo.current = { weight: wLoad && wLoad.memo, weightField: wLoad && wLoad.memo, height: hLoad && hLoad.memo, waist: waLoad && waLoad.memo };
-    setWeightField(wDraft && wDraft.text != null ? wDraft.text : savedW);
+    setWeightField(numbersDraft && numbersDraft.text != null ? numbersDraft.text : savedW);
     // PO-13: decided once from what was saved before this version, then kept in the payload.
     setLegacyBurn(legacyBurnFromSaved({ saved, sexKnown: !!(body && body.profileSex), age: body ? body.age : null }));
     if (saved && typeof saved === 'object') {
@@ -492,30 +511,30 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // BK-14 / A-77: the unsaved form text follows every keystroke into lib/draftStore (memory
   // only). A save or a discard empties the fields or ends the sheet, which clears the draft.
   useEffect(() => {
-    keepDraft('progress:rcWeigh', { then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto.current });
+    keepKept('progress:rcWeigh', { then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto.current });
   }, [rcThen, rcStartDate]);
   useEffect(() => {
     keepDraft('progress:rcKcal', kcalText ? { text: kcalText, open: kcalOpen } : null);
   }, [kcalText, kcalOpen]);
   useEffect(() => {
     if (!loaded) return;
-    keepDraft('progress:numbersWeight', weightField !== weight ? { text: weightField } : null);
+    keepKept('progress:numbersWeight', weightField !== weight ? { text: weightField } : null);
   }, [loaded, weightField, weight]);
   useEffect(() => {
     const typed = wiWeight || wiBf || wiWaist;
-    keepDraft('progress:todayWeigh', typed ? { weight: wiWeight, bf: wiBf, waist: wiWaist, open: wiOpen } : null);
+    keepKept('progress:todayWeigh', typed ? { weight: wiWeight, bf: wiBf, waist: wiWaist, open: wiOpen } : null, { day: todayISO() }); // the day it was typed: another day never saves it onto its own weigh-in
   }, [wiOpen, wiWeight, wiBf, wiWaist]);
   useEffect(() => {
     // The target sheet discards on Cancel today (it reseeds from the saved target), so its
     // draft lives only while the sheet is open.
-    if (targetEditing) setDraft('progress:target', { weight: tgtWeight, bf: tgtBF, date: tgtDate });
+    if (targetEditing) keepKept('progress:target', { weight: tgtWeight, bf: tgtBF, date: tgtDate }, { always: true });
     else clearDraft('progress:target');
   }, [targetEditing, tgtWeight, tgtBF, tgtDate]);
   useEffect(() => {
     // The past weigh-in sheet keeps its fields when closed (as today); a day other than today
     // counts as typed, today does not.
     const typed = bfWeight || bfBodyFat || bfDate !== todayISO();
-    keepDraft('progress:pastWeighIn', typed ? { date: bfDate, weight: bfWeight, bf: bfBodyFat, open: bfOpen } : null);
+    keepKept('progress:pastWeighIn', typed ? { date: bfDate, weight: bfWeight, bf: bfBodyFat, open: bfOpen } : null);
   }, [bfOpen, bfDate, bfWeight, bfBodyFat]);
 
   const wUnit = unit === 'imperial' ? t('cal_unit_lb') : t('cal_unit_kg');
@@ -649,6 +668,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     setRcThen(rcNext);
     setWiWeight(sw('wiWeight', wiWeight, 'weight'));
     setWiWaist(sw('wiWaist', wiWaist, 'length'));
+    draftUnit.current = next;
     setUnit(next);
   }
 
@@ -782,10 +802,10 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // moves the check's start weight with it.
   // A-77 / BK-14 (2026-11-11): the open sheet and its typed values are kept in lib/draftStore
   // until Save, Delete or Cancel, so a fold, unfold or leaving Progress brings it back.
-  const [weEdit, setWeEdit] = useState(() => getDraft('progress:weighInEdit') || null); // { date, weight, bodyFat, waist, original }
+  const [weEdit, setWeEdit] = useState(() => keptDraft('progress:weighInEdit') || null); // { date, weight, bodyFat, waist, original }
   const [weBad, setWeBad] = useState(false);
   useEffect(() => {
-    if (weEdit) setDraft('progress:weighInEdit', weEdit);
+    if (weEdit) keepKept('progress:weighInEdit', weEdit, { always: true });
     else clearDraft('progress:weighInEdit');
   }, [weEdit]);
   function openWeighInEdit(date) {

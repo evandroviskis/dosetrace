@@ -93,29 +93,29 @@ test('A-77: CalculatorSection reads its unsaved form text back from the draft st
   // Reality-check start sheet (start weight, chosen start day). Journey redesign 2026-10-02:
   // the typed phase-2 fields (weight now, kcal/day) are gone — the check finishes from the
   // day-21 weigh-in and the food log — so they have no draft any more.
-  assert.match(src, /const \[rcDraft\] = useState\(\(\) => getDraft\('progress:rcWeigh'\)\)/, 'read once, on mount');
+  assert.match(src, /const \[rcDraft\] = useState\(\(\) => keptDraft\('progress:rcWeigh'\)\)/, 'read once, on mount');
   assert.match(src, /useState\(\(\) => \(rcDraft && rcDraft\.then\) \|\| ''\)/, 'start weight');
   // Log today's weight sheet (parts 5-6).
-  assert.match(src, /const \[wiDraft\] = useState\(\(\) => getDraft\('progress:todayWeigh'\)\)/);
+  assert.match(src, /const \[wiDraft\] = useState\(\(\) => keptDraft\('progress:todayWeigh'\)\)/);
   assert.match(src, /useState\(\(\) => \(wiDraft && wiDraft\.weight\) \|\| ''\)/);
   // Target sheet: open with its typed values.
-  assert.match(src, /const \[tgtDraft\] = useState\(\(\) => getDraft\('progress:target'\)\)/);
+  assert.match(src, /const \[tgtDraft\] = useState\(\(\) => keptDraft\('progress:target'\)\)/);
   assert.match(src, /const \[targetEditing, setTargetEditing\] = useState\(\(\) => !!tgtDraft\)/);
   assert.match(src, /useState\(\(\) => \(tgtDraft && tgtDraft\.weight\) \|\| ''\)/);
   // Past weigh-in sheet.
-  assert.match(src, /const \[bfDraft\] = useState\(\(\) => getDraft\('progress:pastWeighIn'\)\)/);
+  assert.match(src, /const \[bfDraft\] = useState\(\(\) => keptDraft\('progress:pastWeighIn'\)\)/);
   assert.match(src, /const \[bfOpen, setBfOpen\] = useState\(\(\) => !!\(bfDraft && bfDraft\.open\)\)/);
   assert.match(src, /useState\(\(\) => \(bfDraft && bfDraft\.weight\) \|\| ''\)/);
 });
 
 test('A-77: CalculatorSection writes every change of those fields to the draft store', () => {
   const src = calc();
-  assert.match(src, /keepDraft\('progress:rcWeigh', \{ then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto\.current \}\);\s*\}, \[rcThen, rcStartDate\]\)/);
+  assert.match(src, /keepKept\('progress:rcWeigh', \{ then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto\.current \}\);\s*\}, \[rcThen, rcStartDate\]\)/);
   assert.match(src, /const rcThenAuto = useRef\(rcDraft && rcDraft\.thenAuto != null \? rcDraft\.thenAuto : null\)/, 'a prefilled start weight stays "prefilled" after a remount');
   assert.match(src, /validStartDate\(rcDraft\.startDate, todayISO\(\)\)/, 'a kept start day that is now more than 7 days back is dropped');
-  assert.match(src, /keepDraft\('progress:todayWeigh', typed \? \{ weight: wiWeight, bf: wiBf, waist: wiWaist, open: wiOpen \} : null\);/);
-  assert.match(src, /if \(targetEditing\) setDraft\('progress:target', \{ weight: tgtWeight, bf: tgtBF, date: tgtDate \}\);\s*else clearDraft\('progress:target'\);/);
-  assert.match(src, /keepDraft\('progress:pastWeighIn', /);
+  assert.match(src, /keepKept\('progress:todayWeigh', typed \? \{ weight: wiWeight, bf: wiBf, waist: wiWaist, open: wiOpen \} : null, \{ day: todayISO\(\) \}\);/);
+  assert.match(src, /if \(targetEditing\) keepKept\('progress:target', \{ weight: tgtWeight, bf: tgtBF, date: tgtDate \}, \{ always: true \}\);\s*else clearDraft\('progress:target'\);/);
+  assert.match(src, /keepKept\('progress:pastWeighIn', /);
 });
 
 test('A-77: a save (or the target Cancel, which discards on purpose today) clears that draft', () => {

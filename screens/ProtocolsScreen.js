@@ -1622,7 +1622,7 @@ export default function ProtocolsScreen() {
   // The closed sheet is reset to a new protocol only after it has left the screen.
   useEffect(() => {
     // Insulin diary: a window closed in any way (swipe down included) leaves the insulin path.
-    if (!showModal && !wizardPresented) setInsulinFlow((f) => { if (f) clearInsulinCreateDraft(); return f ? null : f; });
+    if (!showModal && !wizardPresented) setInsulinFlow((f) => { if (f) clearInsulinCreateDraft(f.start); return f ? null : f; });
     if (!showModal && !wizardPresented && resetOnHiddenRef.current) {
       resetOnHiddenRef.current = false;
       resetForm();
@@ -2716,7 +2716,7 @@ export default function ProtocolsScreen() {
     if (!showModal) { resetForm(); setShowModal(true); }
   }
   function closeInsulinFlow() {
-    clearInsulinCreateDraft();
+    clearInsulinCreateDraft(insulinFlow ? insulinFlow.start : null);
     setInsulinFlow(null);
     closeWizard();
   }
