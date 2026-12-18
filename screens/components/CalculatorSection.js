@@ -67,10 +67,10 @@ import { mergeCalcInputs } from '../../lib/realityCheckStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requestSync, notifyDataChanged } from '../../lib/sync';
 import { getDraft, clearDraft, keepDraft } from '../../lib/draftStore';
-import { keepProgress, readProgress, draftUnit as storedDraftUnit, dropUnitMismatch, moveStaleToday, savedUnitOf } from '../../lib/progressDraft';
+import { keepProgress, readProgress, draftUnit as storedDraftUnit, dropUnitMismatch, moveStaleToday, restampWaiting, savedUnitOf } from '../../lib/progressDraft';
 
 // The kept drafts of this screen that hold a weight / waist in the unit shown (lib/progressDraft stamps them with it).
-const UNIT_DRAFTS = ['progress:numbersWeight', 'progress:rcWeigh', 'progress:target', 'progress:pastWeighIn', 'progress:todayWeigh', 'progress:weighInEdit'];
+const UNIT_DRAFTS = ['progress:numbersWeight', 'progress:rcWeigh', 'progress:target', 'progress:pastWeighIn', 'progress:todayWeigh', 'progress:weighInEdit', 'progress:staleWeighIn'];
 import { localISO } from '../../lib/localDate';
 import { createDebouncedSave } from '../../lib/debouncedSave';
 import {
@@ -163,11 +163,12 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   const [unit, setUnit] = useState('metric');       // 'metric' | 'imperial'
   // The unit the kept drafts' values are shown in: the one a restored draft was typed in until the saved unit is read (load),
   // then the unit shown. A draft typed in another unit, or the weigh-in draft of another day, is dropped (lib/progressDraft).
-  const draftUnit = useRef(null);
-  if (draftUnit.current === null) draftUnit.current = storedDraftUnit(UNIT_DRAFTS) || 'metric';
-  // A weigh-in typed for today before midnight and kept past it comes back as the past weigh-in of its day (once, before any read).
+  // A weigh-in typed for today before midnight and kept past it comes back as the past weigh-in of its day (once, before any read,
+  // and before the draft unit is read: the moved draft carries its stamp).
   const staleMoved = useRef(false);
   if (!staleMoved.current) { staleMoved.current = true; moveStaleToday({ today: todayISO(), earliest: earliestStart(todayISO()) }); }
+  const draftUnit = useRef(null);
+  if (draftUnit.current === null) draftUnit.current = storedDraftUnit(UNIT_DRAFTS) || 'metric';
   const keptDraft = (key) => readProgress(key, { unit: draftUnit.current, today: todayISO() });
   const keepKept = (key, value, opts) => keepProgress(key, value, { unit: draftUnit.current, ...opts });
   // S25 2026-11-07: per unit-switchable field, the exact text typed and its unit while the field shows
@@ -374,6 +375,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     const savedObj = saved && typeof saved === 'object' ? saved : null;
     const savedUnit = savedUnitOf(savedObj, savedReadFailed); // null when the read failed: the drafts are not judged by a unit that was not read
     // A kept draft typed in another unit than the saved one is dropped (a 180 typed in lb never reads as 180 kg).
+    restampWaiting(savedUnit, (t, from, to) => switchUnitField(t, 'weight', from, to, null, language).text); // a parked stale weigh-in follows the unit, never dropped
     const dropped = dropUnitMismatch(UNIT_DRAFTS, savedUnit);
     if (savedUnit) draftUnit.current = savedUnit;
     if (dropped.includes('progress:rcWeigh')) { setRcThen(''); setRcStartDate(null); rcThenAuto.current = null; }
@@ -673,6 +675,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     setBfWeight(sw('bfWeight', bfWeight, 'weight'));
     setWiWeight(sw('wiWeight', wiWeight, 'weight'));
     setWiWaist(sw('wiWaist', wiWaist, 'length'));
+    restampWaiting(next, (t, from, to) => switchUnitField(t, 'weight', from, to, null, language).text); // the parked stale weigh-in converts too
     draftUnit.current = next;
     setUnit(next);
   }

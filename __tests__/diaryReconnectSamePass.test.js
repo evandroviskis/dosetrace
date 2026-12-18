@@ -37,3 +37,15 @@ test('a phone whose late table was already read does not push twice', async () =
   });
   assert.equal(pushes, 1);
 });
+
+test('a pull the server refuses (DT001-3, A-119) with a late table newly ready: no second push', async () => {
+  let pushes = 0;
+  let refusedFlag = false;
+  const r = await runSyncPass({
+    push: async () => { pushes++; },
+    pull: async () => { refusedFlag = true; return { changed: [], newlyReady: ['diary_entries'] }; },
+    refused: () => { const v = refusedFlag; refusedFlag = false; return v; },
+  });
+  assert.equal(pushes, 1, 'only the first push ran');
+  assert.equal(r.refused, true);
+});
