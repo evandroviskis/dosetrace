@@ -1662,7 +1662,7 @@ export default function BodyScreen({ navigation, route }) {
           accessibilityLabel={t('back')}
         >
           <Chevron color={colors.ink} flip />
-          <WholeWordText style={s.backText} numberOfLines={1}>{label}</WholeWordText>
+          <WholeWordText style={s.backText}>{label}</WholeWordText>
         </TouchableOpacity>
       </View>
     );
@@ -2050,11 +2050,11 @@ const bodyGraduated = (c) => ({
 const labsGraduated = (c) => ({
   // nav row + large title
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52, paddingHorizontal: 18, backgroundColor: c.ground, gap: 12 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, flexShrink: 1 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, flexShrink: 0 },
   backText: { fontSize: 17, color: c.ink },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  txtBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44 },
-  txtBtnText: { fontSize: 17, fontWeight: '600', color: c.ink },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 14, flexShrink: 1 },
+  txtBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, flexShrink: 1 },
+  txtBtnText: { fontSize: 17, fontWeight: '600', color: c.ink, flexShrink: 1 },
   addBtn: { backgroundColor: c.act, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, justifyContent: 'center' },
   addBtnText: { color: c.onAct, fontSize: 15, fontWeight: '700' },
   starBtnLg: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
