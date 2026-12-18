@@ -222,6 +222,12 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
+    if (cold && cold.month != null) {
+      setNewVialMonth(cold.month); setNewVialDay(String(cold.day)); setExpMonth(cold.expMonth != null ? cold.expMonth : null); setExpYear(cold.expYear != null ? cold.expYear : null);
+      setConfirmEnd(false);
+      return;
+    }
     const td = new Date();
     setNewVialMonth(td.getMonth());
     setNewVialDay(String(td.getDate()));
@@ -343,6 +349,12 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   useEffect(() => {
     if (!visible || !protocol) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
+    if (cold && cold.day != null) {
+      setMonth(cold.month != null ? cold.month : null); setDay(String(cold.day)); setValidDays(cold.validDays == null ? '' : cold.validDays); setDosesUsed(cold.dosesUsed == null ? '' : cold.dosesUsed);
+      setExpMonth(cold.expMonth != null ? cold.expMonth : null); setExpYear(cold.expYear != null ? cold.expYear : null); setCapacity(cold.capacity != null ? cold.capacity : null);
+      return;
+    }
     const v = editVialStart(protocol, vial);
     setMonth(v.month); setDay(v.day); setValidDays(v.validDays); setDosesUsed(v.dosesUsed);
     setExpMonth(v.expMonth); setExpYear(v.expYear); setCapacity(v.capacity);

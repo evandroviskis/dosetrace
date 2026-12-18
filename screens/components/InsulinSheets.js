@@ -199,6 +199,13 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     setDiscardDose(null);
     setFailed(false);
+    const cold = doseDraft.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27)
+    if (cold && cold.units) {
+      setOn(cold.on || {}); setUnits(cold.units); setGlucose(cold.glucose || ''); setMeal(cold.meal || null); setNote(cold.note || '');
+      setActive(cold.active != null ? cold.active : null); setWhenMs(cold.whenMs != null ? cold.whenMs : null); setSites(cold.sites || {});
+      setSaving(false); setSiteFor(null); setNowMs(Date.now());
+      return;
+    }
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
     setOn(first != null ? { [first]: true } : {});
     setUnits({}); setGlucose(''); setMeal(null); setNote(''); setWhenMs(null); setSaving(false); setSites({}); setSiteFor(null);
@@ -356,7 +363,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
   useEffect(() => {
     if (!visible || !row) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const late = lateRestore ? editKept.takeIfNotTaken() : null; // the screen was rebuilt while this sheet waited closed for the rows
+    const late = (lateRestore ? editKept.takeIfNotTaken() : null) || editKept.takeCold(); // or what the phone kept when the app was killed (DM-27) // the screen was rebuilt while this sheet waited closed for the rows
     if (late && late.rowKey === row.key) { setDraft(late.draft); setActive(late.active); setInitial(late.initial); return; }
     setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);

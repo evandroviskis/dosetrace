@@ -73,6 +73,12 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const cold = kept.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27): same sheet and row only
+    if (cold && cold.f && (cold.rowKey || null) === (row ? row.key : null)) {
+      setRemedyTouched(false); setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
+      setF(cold.f); setProtocolId(cold.protocolId); setWhenMs(cold.whenMs); setActive(cold.active);
+      return;
+    }
     setRemedyTouched(false); setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
     if (row) {
       setF(draftOfRow(row, language, glucoseUnit));

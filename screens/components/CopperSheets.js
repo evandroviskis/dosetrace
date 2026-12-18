@@ -73,6 +73,8 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
+    if (cold && typeof cold.text === 'string') { setText(cold.text); setError(null); return; }
     setText(current != null ? inputNumber(current, language) : '');
     setError(null);
   }, [visible, current, language]);

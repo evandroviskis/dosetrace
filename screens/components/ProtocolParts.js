@@ -92,7 +92,11 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
   const [inputValue, setInputValue] = useState(k0 ? k0.text : '');
   useEffect(() => {
     if (config && config.input && restored.current) { restored.current = false; return; }
-    if (config && config.input) setInputValue(config.input.defaultValue || '');
+    if (config && config.input) {
+      const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27): the same window only
+      if (cold && cold.title === config.title && typeof cold.text === 'string') { setInputValue(cold.text); return; }
+      setInputValue(config.input.defaultValue || '');
+    }
   }, [config]);
   useEffect(() => {
     if (!kept.sync(!!(config && config.input))) return;

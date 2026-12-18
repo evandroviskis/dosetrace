@@ -46,6 +46,11 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   useEffect(() => {
     if (!edit) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
+    const cold = kept.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27): same log and mode only
+    if (cold && cold.logId === edit.log.id && cold.mode === edit.mode && Number.isFinite(cold.at)) {
+      setAt(cold.at); setText(cold.text == null ? '' : String(cold.text)); setError(null); setAndroidPicker(null);
+      return;
+    }
     const ms = Date.parse(edit.log.logged_at);
     const nextAt = Number.isFinite(ms) ? ms : Date.now();
     const nextText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';

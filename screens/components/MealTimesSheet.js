@@ -62,6 +62,8 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; }
+    const cold = kept.takeCold(); // the app was killed or started cold with this sheet open (DM-27)
+    if (cold && cold.plan && Array.isArray(cold.custom)) { setPlan(cold.plan); setCustom(cold.custom); setEditing(cold.editing != null ? cold.editing : null); return; }
     let alive = true;
     getCachedUser().then((user) => {
       if (!alive) return;

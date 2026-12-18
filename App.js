@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { QUESTIONS_KEY } from './lib/siteQuestion';
 import { resetAllSelections } from './lib/bookSelection';
 import { clearAllDrafts } from './lib/draftStore';
+import { hydrateSheetDrafts } from './lib/persistedDraftsStore';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
@@ -703,6 +704,9 @@ function ThemedLoading() {
 function AppMain() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  // DM-27: the sheet drafts the phone kept for this user (an app the OS killed gets them back); a plain read after the render, never in the auth callback.
+  const draftUserId = session && session.user ? session.user.id : null;
+  useEffect(() => { if (draftUserId) hydrateSheetDrafts(draftUserId); }, [draftUserId]);
   // A password-reset link opened in an isolated client (lib/recoveryLink): the pending
   // recovery while the user sets the new password; it survives an app kill for an hour.
   const [recovery, setRecovery] = useState(null);
