@@ -256,6 +256,11 @@ function DoseDrop({ clock, hit, x, y, color, showDrop }) {
 // factor, so the hollow tick in the legend reads as the same mark as under the axis.
 const TICK = { w: 1.4, h: 5, hollowW: 3, hollowStroke: 1 };
 const TICK_LEGEND_SCALE = 1.6;
+// A compound name in a curve table that is wider than its room is drawn up to 20% smaller, never split or cut.
+const NAME_MIN_SCALE = 0.8;
+// The estimated-amount value of a legend row ("entre 0,15 et 1,5 mg de testostérone", one mono word per line) may go to 70%
+// on the narrowest phones (iPhone SE: 89 pt for the word) instead of splitting it.
+const LEVEL_MIN_SCALE = 0.7;
 
 // Estimated level (mg or IU) from the summed dose model — not "amount in the body"
 // not a serum concentration — the disclaimer says so.
@@ -1075,7 +1080,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                 {model && model.series.map(ser => (
                   <View key={`h-${ser.id}`} style={s.heroMultiRow}>
                     <View style={[s.dot, { backgroundColor: ser.color }]} />
-                    <WholeWordText style={s.readoutName} numberOfLines={2}>{ser.name}</WholeWordText>
+                    <WholeWordText style={s.readoutName} minScale={NAME_MIN_SCALE}>{ser.name}</WholeWordText>
                     <View style={s.valCol}>
                       <WholeWordText style={s.readoutVal}>{bodyText(ser, ser.body)}</WholeWordText>
                       {ser.body && ser.body.depot != null ? <WholeWordText style={s.depotSmall}>{bodyDepot(ser, ser.body)}</WholeWordText> : null}
@@ -1357,22 +1362,24 @@ export default function SerumCurveScreen({ embedded = false }) {
                 <View key={ser.id} style={s.legendRow}>
                   <View style={[s.dot, { backgroundColor: ser.color }]} />
                   <View style={s.legendNameCol}>
-                    <WholeWordText style={s.legendName} numberOfLines={2}>{ser.name}</WholeWordText>
-                    <WholeWordText style={[s.legendTier, { color: tierCfg[ser.entry.tier].fg }]} numberOfLines={1}>
+                    <WholeWordText style={s.legendName} minScale={NAME_MIN_SCALE}>{ser.name}</WholeWordText>
+                    <WholeWordText style={[s.legendTier, { color: tierCfg[ser.entry.tier].fg }]} minScale={NAME_MIN_SCALE}>
                       {tierCfg[ser.entry.tier].label}
                     </WholeWordText>
                   </View>
-                  <WholeWordText style={s.legendLevel} numberOfLines={3}>{bodyText(ser, ser.body)}</WholeWordText>
+                  <WholeWordText style={s.legendLevel} minScale={LEVEL_MIN_SCALE}>{bodyText(ser, ser.body)}</WholeWordText>
                   <WholeWordText style={s.legendHalf}>t½ {halfLifeLabel(ser.entry.hours, language, du)}</WholeWordText>
                 </View>
               ))}
               {showCombined && model && model.combined.map(c => (
                 <View key={c.id} style={s.legendRow}>
                   <View style={[s.combinedSwatch, { backgroundColor: colors.ink }]} />
-                  <WholeWordText style={[s.legendName, { flex: 1, fontWeight: '700' }]} numberOfLines={1}>
-                    {t('curve_combined')} · {t(`substance_${c.substance}`)}
-                  </WholeWordText>
-                  <WholeWordText style={[s.legendLevel, { fontWeight: '700' }]} numberOfLines={3}>{bodyText(c, c.body)}</WholeWordText>
+                  <View style={s.legendNameCol}>
+                    <WholeWordText style={[s.legendName, { fontWeight: '700' }]} minScale={NAME_MIN_SCALE}>
+                      {t('curve_combined')} · {t(`substance_${c.substance}`)}
+                    </WholeWordText>
+                  </View>
+                  <WholeWordText style={[s.legendLevel, { fontWeight: '700' }]} minScale={LEVEL_MIN_SCALE}>{bodyText(c, c.body)}</WholeWordText>
                   <Text style={s.legendHalf}> </Text>
                 </View>
               ))}
@@ -1444,7 +1451,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                   {model && model.series.map(ser => (
                     <View key={`ro-${ser.id}`} style={s.readoutRow}>
                       <View style={[s.dot, { backgroundColor: ser.color }]} />
-                      <WholeWordText style={s.readoutName} numberOfLines={3}>{ser.name} · {readoutShort}</WholeWordText>
+                      <WholeWordText style={s.readoutName} minScale={NAME_MIN_SCALE}>{ser.name} · {readoutShort}</WholeWordText>
                       <View style={s.valCol}>
                         <WholeWordText style={s.readoutVal}>{readoutT < model.start ? '—' : bodyText(ser, readoutBody(ser, readoutT))}</WholeWordText>
                         {readoutT >= model.start && ser.lines.depotLayer ? <WholeWordText style={s.depotSmall}>{bodyDepot(ser, readoutBody(ser, readoutT))}</WholeWordText> : null}
@@ -1454,7 +1461,7 @@ export default function SerumCurveScreen({ embedded = false }) {
                   {showCombined && model && model.combined.map(c => (
                     <View key={`ro-${c.id}`} style={s.readoutRow}>
                       <View style={[s.combinedSwatch, { backgroundColor: colors.ink }]} />
-                      <WholeWordText style={[s.readoutName, { fontWeight: '700' }]} numberOfLines={2}>
+                      <WholeWordText style={[s.readoutName, { fontWeight: '700' }]} minScale={NAME_MIN_SCALE}>
                         {t('curve_combined')} · {t(`substance_${c.substance}`)} · {readoutShort}
                       </WholeWordText>
                       <WholeWordText style={s.readoutVal}>
@@ -1612,7 +1619,7 @@ function makeStyles(c) {
     heroNote: { fontSize: 22, lineHeight: 28, fontWeight: '600', color: c.ink },
     depotLine: { fontSize: 13, lineHeight: 18, color: c.depot, marginTop: -6 },
     depotSmall: { fontSize: 12, lineHeight: 16, color: c.depot, textAlign: 'right' },
-    valCol: { flexShrink: 1, maxWidth: '58%', alignItems: 'flex-end', gap: 2 },
+    valCol: { flexShrink: 1, maxWidth: '50%', alignItems: 'flex-end', gap: 2 },
     statText: { fontSize: 15, lineHeight: 20, fontWeight: '500', color: c.data },
     bodyNotes: { gap: 6 },
     lgBand: { width: 18, height: 10, backgroundColor: c.dataBand, borderTopWidth: 2, borderTopColor: c.data, borderBottomWidth: 1, borderBottomColor: c.data },
@@ -1659,11 +1666,11 @@ function makeStyles(c) {
 
     list: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 16 },
     legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
-    legendNameCol: { flex: 1, minWidth: 0 },
+    legendNameCol: { flex: 1, minWidth: '42%' },
     legendName: { fontSize: 17, color: c.ink },
     legendTier: { fontSize: 12, fontWeight: '500', marginTop: 2 },
-    legendLevel: { flexShrink: 1, maxWidth: '45%', fontSize: 15, fontWeight: '500', color: c.ink, fontFamily: MONO['500'], textAlign: 'right', fontVariant: ['tabular-nums'] },
-    legendHalf: { fontSize: 13, color: c.ink3, width: 64, textAlign: 'right' },
+    legendLevel: { flexShrink: 1, maxWidth: '42%', fontSize: 15, fontWeight: '500', color: c.ink, fontFamily: MONO['500'], textAlign: 'right', fontVariant: ['tabular-nums'] },
+    legendHalf: { fontSize: 13, color: c.ink3, width: 52, textAlign: 'right' },
     combinedSwatch: { width: 16, height: 4, borderRadius: 2 },
 
     toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.raised, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 14 },
@@ -1683,7 +1690,7 @@ function makeStyles(c) {
     pillTextOn: { color: c.ink, fontWeight: '600' },
     sep: { height: 1, backgroundColor: c.line },
     readoutRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    readoutName: { flex: 1, fontSize: 17, lineHeight: 22, color: c.ink },
+    readoutName: { flex: 1, minWidth: '38%', fontSize: 17, lineHeight: 22, color: c.ink },
     readoutVal: { flexShrink: 1, fontSize: 17, lineHeight: 22, color: c.ink, fontFamily: MONO['500'], fontVariant: ['tabular-nums'], textAlign: 'right' },
 
     noteBlock: { gap: 6 },
