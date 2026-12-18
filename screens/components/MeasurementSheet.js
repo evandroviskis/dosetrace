@@ -129,13 +129,13 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
         <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryClose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t(editing ? 'meas_edit_title' : 'meas_new_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={tryClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} onPress={tryClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.body, ms.bodyEnd]}>
             {!editing ? (
               <View style={ms.seg} accessibilityRole="tablist">
                 {KINDS.map(([k, key]) => (
-                  <TouchableOpacity key={k} style={[ms.segItem, f.kind === k && ms.segOn]} accessibilityRole="tab" accessibilityState={{ selected: f.kind === k }}
+                  <TouchableOpacity key={k} hitSlop={{ top: 3, bottom: 3 }} style={[ms.segItem, f.kind === k && ms.segOn]} accessibilityRole="tab" accessibilityState={{ selected: f.kind === k }}
                     onPress={() => { set({ kind: k }); setActive(k === 'glucose' ? 'g' : k === 'pressure' ? 'sys' : null); if (k === 'glucose' && gu.needsUnit) gu.ask(); }}>
                     <WholeWordText style={[ms.segText, f.kind === k && ms.segTextOn]}>{t(key)}</WholeWordText>
                   </TouchableOpacity>
@@ -193,11 +193,11 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
               <>
                 <WholeWordText style={s.label}>{t('meas_remedy_label')}</WholeWordText>
                 <View style={s.chips}>
-                  <TouchableOpacity style={[s.chip, protocolId == null && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(null); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId == null }}>
+                  <TouchableOpacity hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, protocolId == null && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(null); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId == null }}>
                     <WholeWordText style={[s.chipText, protocolId == null && s.chipTextOn]}>{t('meas_none')}</WholeWordText>
                   </TouchableOpacity>
                   {choices.map((x) => (
-                    <TouchableOpacity key={x.id} style={[s.chip, protocolId === x.id && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(x.id); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId === x.id }}>
+                    <TouchableOpacity key={x.id} hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, protocolId === x.id && s.chipOn]} onPress={() => { setRemedyTouched(true); setProtocolId(x.id); }} accessibilityRole="radio" accessibilityState={{ selected: protocolId === x.id }}>
                       <WholeWordText style={[s.chipText, protocolId === x.id && s.chipTextOn]}>{x.name}</WholeWordText>
                     </TouchableOpacity>
                   ))}

@@ -134,7 +134,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     <View style={[s.cb, on && s.cbOn]}>{on ? <CheckMark size={12} color={c.onAct} /> : null}</View>
   );
   const chip = (label, on, onPress, key) => (
-    <TouchableOpacity key={key || label} style={[s.chip, on && s.chipOn]} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }}>
+    <TouchableOpacity key={key || label} hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, on && s.chipOn]} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: on }}>
       <WholeWordText style={[s.chipText, on && s.chipTextOn]}>{label}</WholeWordText>
     </TouchableOpacity>
   );

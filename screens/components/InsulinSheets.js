@@ -86,10 +86,10 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
     <View style={s.whenWrap}>
       {!editing ? (
         <View style={s.chips}>
-          <TouchableOpacity style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
+          <TouchableOpacity hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, isNow && s.chipOn]} onPress={() => setWhenMs(null)} accessibilityRole="radio" accessibilityState={{ selected: isNow }}>
             <WholeWordText style={[s.chipText, isNow && s.chipTextOn]}>{t('ins_now_at').replace('{time}', formatTime(hhmmOf(nowMs), language, timeFormat))}</WholeWordText>
           </TouchableOpacity>
-          <TouchableOpacity style={[s.chip, !isNow && s.chipOn]} onPress={() => { if (isNow) setWhenMs(nowMs); }} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
+          <TouchableOpacity hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, !isNow && s.chipOn]} onPress={() => { if (isNow) setWhenMs(nowMs); }} accessibilityRole="radio" accessibilityState={{ selected: !isNow }}>
             <WholeWordText style={[s.chipText, !isNow && s.chipTextOn]}>{t('ins_other_time')}</WholeWordText>
           </TouchableOpacity>
         </View>
@@ -100,7 +100,7 @@ export function WhenRow({ whenMs, setWhenMs, nowMs, s, t, language, timeFormat, 
           {keepsDay ? <Text style={s.timeText}>{formatDate(whenMs, language, 'numeric')}</Text> : (
           <View style={s.chips}>
             {days.map((d) => (
-              <TouchableOpacity key={d.key} style={[s.chip, offset === d.offset && s.chipOn]} onPress={() => setWhenMs(whenFromDayTime(d.offset, hhmm, nowMs))}
+              <TouchableOpacity key={d.key} hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, offset === d.offset && s.chipOn]} onPress={() => setWhenMs(whenFromDayTime(d.offset, hhmm, nowMs))}
                 accessibilityRole="radio" accessibilityState={{ selected: offset === d.offset }}>
                 <WholeWordText style={[s.chipText, offset === d.offset && s.chipTextOn]}>{dayLabel(d)}</WholeWordText>
               </TouchableOpacity>
@@ -238,7 +238,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
         <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseDose}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_sheet_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={tryCloseDose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} onPress={tryCloseDose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             <WholeWordText style={s.label}>{pickLabel}</WholeWordText>
@@ -257,7 +257,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
                       <WholeWordText style={s.nmName}>{nameOf(p)}</WholeWordText>
                       <WholeWordText style={s.nmSub}>{t(`ins_kind_${insulinKindOf(p) || 'other'}`)}</WholeWordText>
                     </View>
-                    <TouchableOpacity style={[s.un, active === p.id && s.act]} onPress={() => { setActive(p.id); if (!picked) setOn((o) => ({ ...o, [p.id]: true })); }}
+                    <TouchableOpacity hitSlop={{ top: 2, bottom: 2 }} style={[s.un, active === p.id && s.act]} onPress={() => { setActive(p.id); if (!picked) setOn((o) => ({ ...o, [p.id]: true })); }}
                       accessibilityRole="button" accessibilityLabel={`${nameOf(p)} ${t('ins_unit_u')}`}>
                       <Text style={s.num}>{units[p.id] || ''}</Text><Text style={s.u}>{t('ins_unit_u')}</Text>
                     </TouchableOpacity>
@@ -281,7 +281,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {MEALS.map((m) => (
-                <TouchableOpacity key={m} style={[s.chip, meal === m && s.chipOn]} onPress={() => setMeal(meal === m ? null : m)} accessibilityRole="radio" accessibilityState={{ selected: meal === m }}>
+                <TouchableOpacity key={m} hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, meal === m && s.chipOn]} onPress={() => setMeal(meal === m ? null : m)} accessibilityRole="radio" accessibilityState={{ selected: meal === m }}>
                   <WholeWordText style={[s.chipText, meal === m && s.chipTextOn]}>{t(`meal_kind_${m}`)}</WholeWordText>
                 </TouchableOpacity>
               ))}
@@ -394,7 +394,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
         <Pressable style={[s.sheet, { paddingBottom: kb.lift ? 18 : edgePad }, kb.sheetStyle]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={tryCloseEdit}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_edit_title')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={tryCloseEdit} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} onPress={tryCloseEdit} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <ScrollView {...kb.scrollProps} keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
             {(row.doses || []).map((d) => {
@@ -403,7 +403,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
                 <View key={d.id}>
                   <View style={s.ins}>
                     <View style={s.nm}><WholeWordText style={s.nmName}>{d.name}</WholeWordText></View>
-                    <TouchableOpacity style={[s.un, active === d.id && s.act]} onPress={() => setActive(d.id)} accessibilityRole="button" accessibilityLabel={`${d.name}\u00A0${d.unit && d.unit !== 'U' ? d.unit : t('ins_unit_u')}`}>
+                    <TouchableOpacity hitSlop={{ top: 2, bottom: 2 }} style={[s.un, active === d.id && s.act]} onPress={() => setActive(d.id)} accessibilityRole="button" accessibilityLabel={`${d.name}\u00A0${d.unit && d.unit !== 'U' ? d.unit : t('ins_unit_u')}`}>
                       <Text style={s.num}>{draft.units[d.id] || ''}</Text><Text style={s.u}>{d.unit && d.unit !== 'U' ? d.unit : t('ins_unit_u')}</Text>
                     </TouchableOpacity>
                   </View>
@@ -421,7 +421,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
             <WholeWordText style={s.label}>{t('ins_meal_opt')}</WholeWordText>
             <View style={s.chips}>
               {mealChips.map((m) => (
-                <TouchableOpacity key={m} style={[s.chip, draft.meal === m && s.chipOn]} onPress={() => set({ meal: draft.meal === m ? '' : m })} accessibilityRole="radio" accessibilityState={{ selected: draft.meal === m }}>
+                <TouchableOpacity key={m} hitSlop={{ top: 4, bottom: 4 }} style={[s.chip, draft.meal === m && s.chipOn]} onPress={() => set({ meal: draft.meal === m ? '' : m })} accessibilityRole="radio" accessibilityState={{ selected: draft.meal === m }}>
                   <WholeWordText style={[s.chipText, draft.meal === m && s.chipTextOn]}>{m}</WholeWordText>
                 </TouchableOpacity>
               ))}
@@ -505,8 +505,8 @@ export const sheetStyles = (c) => StyleSheet.create({
   chipTextOn: { color: c.ink, fontWeight: '600' },
   inp: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingTop: 10 },
   big: { minHeight: 64 },
-  note: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingVertical: 4, justifyContent: 'center' },
-  noteIn: { minHeight: 36, padding: 0, paddingVertical: 4, fontSize: 15, color: c.ink, textAlignVertical: 'top' },
+  note: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: 12, paddingVertical: 1, justifyContent: 'center' },
+  noteIn: { minHeight: 44, padding: 0, paddingVertical: 7, fontSize: 15, color: c.ink, textAlignVertical: 'top' },
   kp: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   key: { width: '31.8%', minHeight: 44, borderRadius: 10, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: MONO['500'], fontSize: 20, color: c.ink },

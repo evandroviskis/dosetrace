@@ -147,12 +147,12 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
         <View style={s.titleRow}>
           <WholeWordText style={s.title} accessibilityRole="header">{t('ins_hub_title')}</WholeWordText>
           <View style={s.btnRow}>
-            <TouchableOpacity style={s.addBtn} onPress={() => setMeasNew(true)} accessibilityRole="button" accessibilityLabel={t('meas_btn').replace(/^\+\s*/, '')}>
+            <TouchableOpacity style={s.addBtn} hitSlop={{ top: 4, bottom: 4 }} onPress={() => setMeasNew(true)} accessibilityRole="button" accessibilityLabel={t('meas_btn').replace(/^\+\s*/, '')}>
               <FeatureIcon name="plus" size={14} color={c.ink} />
               <WholeWordText style={s.sheetBtnText}>{t('meas_btn').replace(/^\+\s*/, '')}</WholeWordText>
             </TouchableOpacity>
             {sheetButton ? (
-              <TouchableOpacity style={s.sheetBtn} onPress={onOpenSheet} accessibilityRole="button">
+              <TouchableOpacity style={s.sheetBtn} hitSlop={{ top: 4, bottom: 4 }} onPress={onOpenSheet} accessibilityRole="button">
                 <FeatureIcon name="arrow_up" size={16} color={c.ink} />
                 <WholeWordText style={s.sheetBtnText}>{t('ins_sheet_btn')}</WholeWordText>
               </TouchableOpacity>

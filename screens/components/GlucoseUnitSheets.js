@@ -138,7 +138,7 @@ export function GlucoseUnitChangeSheet({ visible, current, onUse, onClose }) {
         <Pressable style={[s.sheet, { paddingBottom: edgePad }]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={close}>
           <View style={s.head}>
             <WholeWordText style={s.title} accessibilityRole="header">{t('ins_set_glucose_unit')}</WholeWordText>
-            <TouchableOpacity style={s.x} onPress={close} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
+            <TouchableOpacity style={s.x} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }} onPress={close} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
           </View>
           <Options pick={pick} onPick={setPicked} s={s} t={t} language={language} />
           {differs ? (
