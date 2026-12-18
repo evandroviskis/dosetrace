@@ -11,6 +11,7 @@ import Modal from '../../components/PresenceModal';
 import FeatureIcon from '../../components/FeatureIcon';
 import WholeWordText from '../../components/WholeWordText';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, measurementId, measurementMatch, restoreMeasurement } from '../../lib/coldRestore';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { protocolDisplayName } from '../../lib/protocolName';
 import { decimalText } from '../../lib/localeFormat';
@@ -69,16 +70,21 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
 
   const gu = useGlucoseUnitAsk(glucoseUnit, (u) => { set({ unit: u }); if (onUnitChosen) onUnitChosen(u); });
   const unit = editing && row.glucose != null ? (row.unit || null) : gu.unit;
+  const coldUnit = editing && row.glucose != null ? (row.unit || null) : (glucoseUnit || null);
 
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const cold = kept.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27): same sheet and row only
-    if (cold && cold.f && (cold.rowKey || null) === (row ? row.key : null)) {
+    // the app was killed or started cold with this sheet typed in (DM-27): the same row only, at the time it was kept, in the same glucose unit
+    const applyCold = (hit) => {
+      const r = restoreMeasurement(hit, { row, blank, unit: coldUnit });
+      if (!r) return false;
       setRemedyTouched(false); setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
-      setF(cold.f); setProtocolId(cold.protocolId); setWhenMs(cold.whenMs); setActive(cold.active);
-      return;
-    }
+      setF(r.f); setProtocolId(r.protocolId); setWhenMs(r.whenMs); setActive(r.active);
+      return true;
+    };
+    const cold = kept.takeCold({ id: measurementId(row), v: COLD_V.measurement, match: measurementMatch(row), apply: applyCold });
+    if (cold && applyCold(cold)) return;
     setRemedyTouched(false); setDiscard(null); setFailed(false); setSaving(false); setTimeOpen(false); setNowMs(Date.now());
     if (row) {
       setF(draftOfRow(row, language, glucoseUnit));
@@ -95,7 +101,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
   const typed = hasTypedMeasurement({ kind: f.kind, glucoseText: f.glucose, sysText: f.sys, diaText: f.dia, pulseText: f.pulse, name: f.name, valueText: f.value, unitText: f.otherUnit, note: f.note });
   useEffect(() => {
     if (!kept.sync(visible)) return;
-    kept.keep({ rowKey: row ? row.key : null, f, protocolId, whenMs, active }, typed);
+    kept.keep({ rowKey: row ? row.key : null, f, protocolId, whenMs, active }, typed, { id: measurementId(row), v: COLD_V.measurement });
   }, [visible, f, protocolId, whenMs, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const protocolRef = (() => { const p = choices.length && protocolId != null ? remedies.find((x) => x.id === protocolId) : null; return p ? protocolRefFor(p) : null; })();

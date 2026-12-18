@@ -25,6 +25,7 @@ import RowChevron from '../../components/RowChevron';
 import FeatureIcon from '../../components/FeatureIcon';
 import useKeptState from '../../components/useKeptState';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, mealsMatch, restoreMeals, mealsTyped } from '../../lib/coldRestore';
 import { DTSheet, DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -52,22 +53,38 @@ export default function MealTimesSheet({ visible, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState(null);
   const [editing, setEditing] = useState(k0 ? k0.editing : null); // index of the custom time being changed
+  // The saved choice (read when the sheet opens): only a plan or times that differ from it count as typed, so an untouched sheet
+  // keeps nothing, and the default preset shown before the saved choice is read is never kept over it (DM-27).
+  const [savedMeals, setSavedMeals] = useState({ loaded: false, saved: null });
+  const [fromPhone, setFromPhone] = useState(!!k0); // the draft in the fields came back from the app being killed
 
   useEffect(() => {
     if (!kept.sync(visible)) return;
-    kept.keep({ plan, custom, editing }, true);
-  }, [visible, plan, custom, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+    kept.keep({ plan, custom, editing }, mealsTyped({ plan, custom }, savedMeals.saved, savedMeals.loaded, fromPhone, presetMeals('three')), { v: COLD_V.meals });
+  }, [visible, plan, custom, editing, savedMeals, fromPhone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Opens on the saved choice (or the design's first option).
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; }
-    const cold = kept.takeCold(); // the app was killed or started cold with this sheet open (DM-27)
-    if (cold && cold.plan && Array.isArray(cold.custom)) { setPlan(cold.plan); setCustom(cold.custom); setEditing(cold.editing != null ? cold.editing : null); return; }
+    setSavedMeals({ loaded: false, saved: null }); setFromPhone(false);
     let alive = true;
+    let coldApplied = false;
+    // the app was killed or started cold with this sheet changed (DM-27)
+    const applyCold = (hit) => {
+      const r = restoreMeals(hit);
+      if (!r) return false;
+      coldApplied = true;
+      setPlan(r.plan); setCustom(r.custom); setEditing(r.editing); setFromPhone(true);
+      return true;
+    };
+    const hit = kept.takeCold({ v: COLD_V.meals, match: mealsMatch(), apply: (late) => { if (alive) applyCold(late); } });
+    if (hit) applyCold(hit);
     getCachedUser().then((user) => {
       if (!alive) return;
       const saved = normalizeMeals(user?.user_metadata?.food_meals);
+      setSavedMeals({ loaded: true, saved });
+      if (coldApplied) return; // the person's changes stay over the saved choice
       setPlan(saved ? saved.plan : 'three');
       setCustom(saved && saved.plan === 'custom' ? saved.meals : presetMeals('three'));
     }).catch(() => {});

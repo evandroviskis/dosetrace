@@ -19,6 +19,7 @@ import { checkEditedTime, combineDateTime, parseDoseEdit, unitForDoseEdit, initi
 import WholeWordText from '../../components/WholeWordText';
 import { EDGE_BLEED } from '../../components/useSheetInset';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, doseEditId, doseEditMatch, restoreDoseEdit } from '../../lib/coldRestore';
 import { openPicker } from '../../lib/pickerGate';
 
 // The local "HH:MM" of a moment, for formatTime.
@@ -46,11 +47,15 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
   useEffect(() => {
     if (!edit) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const cold = kept.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27): same log and mode only
-    if (cold && cold.logId === edit.log.id && cold.mode === edit.mode && Number.isFinite(cold.at)) {
-      setAt(cold.at); setText(cold.text == null ? '' : String(cold.text)); setError(null); setAndroidPicker(null);
-      return;
-    }
+    // the app was killed or started cold with this sheet typed in (DM-27): same log and mode only
+    const applyCold = (hit) => {
+      const r = restoreDoseEdit(hit, { edit });
+      if (!r) return false;
+      setAt(r.at); setText(r.text); setError(null); setAndroidPicker(null);
+      return true;
+    };
+    const cold = kept.takeCold({ id: doseEditId(edit), v: COLD_V.doseEdit, match: doseEditMatch(edit), apply: applyCold });
+    if (cold && applyCold(cold)) return;
     const ms = Date.parse(edit.log.logged_at);
     const nextAt = Number.isFinite(ms) ? ms : Date.now();
     const nextText = edit.log.dose_amount != null ? formatNumber(edit.log.dose_amount, language, { trim: true, grouping: false }) : '';
@@ -64,7 +69,7 @@ export default function DoseEditSheet({ edit, onClose, onSave }) {
     if (!kept.sync(!!edit)) return;
     if (consumeSeed(seeded)) return; // first pass after the reset: stale at/text, nothing to keep
     const changed = editChanged(edit, at, text, startText);
-    kept.keep({ logId: edit.log.id, mode: edit.mode, at, text }, changed);
+    kept.keep({ logId: edit.log.id, mode: edit.mode, at, text }, changed, { id: doseEditId(edit), v: COLD_V.doseEdit });
   }, [edit, at, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!edit) return <Modal visible={false} transparent onRequestClose={onClose}><View /></Modal>;

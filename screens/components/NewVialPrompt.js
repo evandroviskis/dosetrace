@@ -23,6 +23,7 @@ import { useSheetGap } from '../../components/useSheetInset';
 import useChosenInView from '../../components/useChosenInView';
 import { pluralKey } from '../../lib/plural';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, vialNewId, vialNewMatch, restoreVialNew, vialEditId, vialEditMatch, restoreVialEdit } from '../../lib/coldRestore';
 import { dosesPerVial } from '../../lib/doseMath';
 import { formatDate } from '../../lib/localeFormat';
 import { vialPromptKeys, vialPromptBack, oldVialNote } from '../../lib/newVial';
@@ -210,7 +211,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   const vialKb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
   const kept = useRemountDraft('vial:new');
-  const [k0] = useState(() => (visible ? kept.take() : null));
+  const [k0] = useState(() => { const k = visible ? kept.take() : null; return k && vialNewMatch(protocol ? protocol.id : null, mode)(k) ? k : null; });
   const restored = useRef(!!k0);
   const [newVialMonth, setNewVialMonth] = useState(k0 ? k0.month : new Date().getMonth());
   const [newVialDay, setNewVialDay] = useState(k0 ? k0.day : String(new Date().getDate()));
@@ -222,12 +223,18 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
-    if (cold && cold.month != null) {
-      setNewVialMonth(cold.month); setNewVialDay(String(cold.day)); setExpMonth(cold.expMonth != null ? cold.expMonth : null); setExpYear(cold.expYear != null ? cold.expYear : null);
+    // the app was killed or started cold with this window typed in (DM-27): the same protocol and kind of window only
+    const pid = protocol ? protocol.id : null;
+    const applyCold = (hit) => {
+      const tdc = new Date();
+      const r = restoreVialNew(hit, { protocolId: pid, mode, base: { month: tdc.getMonth(), day: String(tdc.getDate()), expMonth: null, expYear: null } });
+      if (!r) return false;
+      setNewVialMonth(r.month); setNewVialDay(r.day); setExpMonth(r.expMonth); setExpYear(r.expYear);
       setConfirmEnd(false);
-      return;
-    }
+      return true;
+    };
+    const cold = pid != null ? kept.takeCold({ id: vialNewId(pid, mode), v: COLD_V.vialNew, match: vialNewMatch(pid, mode), apply: applyCold }) : null;
+    if (cold && applyCold(cold)) return;
     const td = new Date();
     setNewVialMonth(td.getMonth());
     setNewVialDay(String(td.getDate()));
@@ -238,7 +245,7 @@ export default function NewVialPrompt({ visible, mode = 'new', protocol: protoco
     if (!kept.sync(visible)) return;
     const td = new Date();
     const typed = newVialMonth !== td.getMonth() || newVialDay !== String(td.getDate()) || expMonth != null || expYear != null;
-    kept.keep({ month: newVialMonth, day: newVialDay, expMonth, expYear }, typed);
+    kept.keep({ protocolId: protocol ? protocol.id : null, mode, month: newVialMonth, day: newVialDay, expMonth, expYear }, typed, { id: vialNewId(protocol ? protocol.id : null, mode), v: COLD_V.vialNew });
   }, [visible, newVialMonth, newVialDay, expMonth, expYear]); // eslint-disable-line react-hooks/exhaustive-deps
   // One save per opening: a double tap on Start new never writes twice (data review 2026-10-26).
   const latch = useRef(createOpenLatch()).current;
@@ -336,7 +343,8 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   const kb = useSheetKeyboard(Platform.OS === 'android' && !!visible, { gap: 16 });
   // Fold / unfold remounts this window while it is open: what was typed comes back from the draft (lib/sheetDraft).
   const kept = useRemountDraft('vial:edit');
-  const [k0] = useState(() => (visible ? kept.take() : null));
+  const vialKey = vial ? (vial.id != null ? vial.id : (vial.local_id != null ? vial.local_id : null)) : null;
+  const [k0] = useState(() => { const k = visible ? kept.take() : null; return k && vialEditMatch(protocol ? protocol.id : null, vialKey)(k) ? k : null; });
   const restored = useRef(!!k0);
   const [month, setMonth] = useState(k0 ? k0.month : null);
   const [day, setDay] = useState(k0 ? k0.day : '');
@@ -349,12 +357,16 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
   useEffect(() => {
     if (!visible || !protocol) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
-    if (cold && cold.day != null) {
-      setMonth(cold.month != null ? cold.month : null); setDay(String(cold.day)); setValidDays(cold.validDays == null ? '' : cold.validDays); setDosesUsed(cold.dosesUsed == null ? '' : cold.dosesUsed);
-      setExpMonth(cold.expMonth != null ? cold.expMonth : null); setExpYear(cold.expYear != null ? cold.expYear : null); setCapacity(cold.capacity != null ? cold.capacity : null);
-      return;
-    }
+    // the app was killed or started cold with this window typed in (DM-27): the same protocol and vial only
+    const applyCold = (hit) => {
+      const r = restoreVialEdit(hit, { protocolId: protocol.id, vialId: vialKey, base: editVialStart(protocol, vial) });
+      if (!r) return false;
+      setMonth(r.month); setDay(r.day); setValidDays(r.validDays); setDosesUsed(r.dosesUsed);
+      setExpMonth(r.expMonth); setExpYear(r.expYear); setCapacity(r.capacity);
+      return true;
+    };
+    const cold = kept.takeCold({ id: vialEditId(protocol.id, vialKey), v: COLD_V.vialEdit, match: vialEditMatch(protocol.id, vialKey), apply: applyCold });
+    if (cold && applyCold(cold)) return;
     const v = editVialStart(protocol, vial);
     setMonth(v.month); setDay(v.day); setValidDays(v.validDays); setDosesUsed(v.dosesUsed);
     setExpMonth(v.expMonth); setExpYear(v.expYear); setCapacity(v.capacity);
@@ -364,7 +376,7 @@ export function EditVialPrompt({ visible, protocol: protocolProp, protocolName: 
     if (!protocol) return;
     const v = editVialStart(protocol, vial);
     const typed = month !== v.month || day !== v.day || validDays !== v.validDays || dosesUsed !== v.dosesUsed || expMonth !== v.expMonth || expYear !== v.expYear;
-    kept.keep({ month, day, validDays, dosesUsed, expMonth, expYear, capacity }, typed);
+    kept.keep({ protocolId: protocol.id, vialId: vialKey, month, day, validDays, dosesUsed, expMonth, expYear, capacity }, typed, { id: vialEditId(protocol.id, vialKey), v: COLD_V.vialEdit });
   }, [visible, month, day, validDays, dosesUsed, expMonth, expYear, capacity]); // eslint-disable-line react-hooks/exhaustive-deps
   // One save per opening (data review 2026-10-26); "Date in the future" frees it.
   const latch = useRef(createOpenLatch()).current;

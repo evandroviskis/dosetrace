@@ -705,8 +705,18 @@ function AppMain() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   // DM-27: the sheet drafts the phone kept for this user (an app the OS killed gets them back); a plain read after the render, never in the auth callback.
+  // The first start waits for that read (a few ms, at most 1.5 s) before the app shows, so every screen finds its drafts from the first frame.
   const draftUserId = session && session.user ? session.user.id : null;
-  useEffect(() => { if (draftUserId) hydrateSheetDrafts(draftUserId); }, [draftUserId]);
+  const [draftsGate, setDraftsGate] = useState(false);
+  useEffect(() => {
+    if (loading) return undefined;
+    if (!draftUserId) { setDraftsGate(true); return undefined; }
+    let alive = true;
+    const open = () => { if (alive) setDraftsGate(true); };
+    const timer = setTimeout(open, 1500);
+    hydrateSheetDrafts(draftUserId).then(() => { clearTimeout(timer); open(); });
+    return () => { alive = false; clearTimeout(timer); };
+  }, [loading, draftUserId]);
   // A password-reset link opened in an isolated client (lib/recoveryLink): the pending
   // recovery while the user sets the new password; it survives an app kill for an hour.
   const [recovery, setRecovery] = useState(null);
@@ -1526,7 +1536,7 @@ function AppMain() {
   // then reflows into Plus Jakarta Sans.
   // A-135: one app root for the gate and the app, so the language, theme, safe area and measured
   // window are not created again when the gate opens (Today's opening and Today match exactly).
-  const booting = loading || !fontsLoaded || seenOnboarding === null;
+  const booting = loading || !fontsLoaded || seenOnboarding === null || !draftsGate;
   // No session once started (signed out, or never signed in): the next cold start is a signed-out
   // one — forget the mould (outside onAuthStateChange, which stays synchronous).
   useEffect(() => { if (!booting && !session) forgetTodayLayout(); }, [booting, session]);

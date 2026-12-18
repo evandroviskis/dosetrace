@@ -27,6 +27,7 @@ import { parseUnits, checkLineUnits, planInsulinSave, glucoseUnitOf, hasTypedInp
 import { dayChoices, whenFromDayTime, whenKeepingDay, offsetOf, daysBack } from '../../lib/measurements';
 import { editDraft, planEdit } from '../../lib/insulinDiaryView';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, restoreInsulinDose, insulinEditId, insulinEditMatch, restoreInsulinEdit } from '../../lib/coldRestore';
 import { openPicker } from '../../lib/pickerGate';
 import { whenChipLabel } from '../../lib/insulinSheet';
 import { insulinKindOf } from '../../lib/insulinFlag';
@@ -199,13 +200,17 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
     setDiscardDose(null);
     setFailed(false);
-    const cold = doseDraft.takeCold(); // the app was killed or started cold with this sheet typed in (DM-27)
-    if (cold && cold.units) {
-      setOn(cold.on || {}); setUnits(cold.units); setGlucose(cold.glucose || ''); setMeal(cold.meal || null); setNote(cold.note || '');
-      setActive(cold.active != null ? cold.active : null); setWhenMs(cold.whenMs != null ? cold.whenMs : null); setSites(cold.sites || {});
+    // the app was killed or started cold with this sheet typed in (DM-27): at the time it was kept, glucose only in the same unit
+    const applyCold = (hit) => {
+      const r = restoreInsulinDose(hit, { glucoseUnit });
+      if (!r) return false;
+      setOn(r.on); setUnits(r.units); setGlucose(r.glucose); setMeal(r.meal); setNote(r.note);
+      setActive(r.active); setWhenMs(r.whenMs); setSites(r.sites);
       setSaving(false); setSiteFor(null); setNowMs(Date.now());
-      return;
-    }
+      return true;
+    };
+    const cold = doseDraft.takeCold({ v: COLD_V.insulinDose, match: (st) => !!st && typeof st === 'object' && !!st.units && typeof st.units === 'object', apply: applyCold });
+    if (cold && applyCold(cold)) return;
     const first = preselect != null ? preselect : (insulins[0] && insulins[0].id);
     setOn(first != null ? { [first]: true } : {});
     setUnits({}); setGlucose(''); setMeal(null); setNote(''); setWhenMs(null); setSaving(false); setSites({}); setSiteFor(null);
@@ -214,8 +219,8 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
   }, [visible, preselect]);
   useEffect(() => {
     if (!doseDraft.sync(visible)) return;
-    doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites }, hasTypedInput({ units, glucose, note, meal, sites }));
-  }, [visible, on, units, glucose, meal, note, active, whenMs, sites]); // eslint-disable-line react-hooks/exhaustive-deps
+    doseDraft.keep({ on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit: glucoseUnit || null }, hasTypedInput({ units, glucose, note, meal, sites }), { v: COLD_V.insulinDose });
+  }, [visible, on, units, glucose, meal, note, active, whenMs, sites, glucoseUnit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // DI-37: the unit is the person's own choice; with none, the glucose field asks first (the question inside this sheet).
   const gu = useGlucoseUnitAsk(glucoseUnit, onUnitChosen);
@@ -363,8 +368,17 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
   useEffect(() => {
     if (!visible || !row) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const late = (lateRestore ? editKept.takeIfNotTaken() : null) || editKept.takeCold(); // or what the phone kept when the app was killed (DM-27) // the screen was rebuilt while this sheet waited closed for the rows
+    const late = lateRestore ? editKept.takeIfNotTaken() : null; // the screen was rebuilt while this sheet waited closed for the rows
     if (late && late.rowKey === row.key) { setDraft(late.draft); setActive(late.active); setInitial(late.initial); return; }
+    // what the phone kept when the app was killed (DM-27): this row only
+    const applyCold = (hit) => {
+      const r = restoreInsulinEdit(hit, { row, base: editDraft(row, language, glucoseUnit) });
+      if (!r) return false;
+      setSiteDose(null); setDraft(r.draft); setActive(r.active); setInitial(r.initial); setSaving(false); setFailed(false);
+      return true;
+    };
+    const cold = editKept.takeCold({ id: insulinEditId(row), v: COLD_V.insulinEdit, match: insulinEditMatch(row), apply: applyCold });
+    if (cold && applyCold(cold)) return;
     setSiteDose(null);
     const d = editDraft(row, language, glucoseUnit);
     setDraft(d);
@@ -374,7 +388,7 @@ export function InsulinEditSheet({ visible, lateRestore = false, row, glucoseUni
   }, [visible, row]);
   useEffect(() => {
     if (!editKept.sync(!!(visible && row))) return;
-    if (draft && initial) editKept.keep({ rowKey: row.key, draft, active, initial }, JSON.stringify(draft) !== JSON.stringify(initial));
+    if (draft && initial) editKept.keep({ rowKey: row.key, draft, active, initial }, JSON.stringify(draft) !== JSON.stringify(initial), { id: insulinEditId(row), v: COLD_V.insulinEdit });
   }, [visible, row, draft, active, initial]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!row || !draft) return null;
   const plan = planEdit(row, draft, language);

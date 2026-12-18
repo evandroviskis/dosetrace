@@ -13,6 +13,7 @@ import { useTheme } from '../../lib/theme';
 import { MONO } from '../../lib/fonts';
 import { inputNumber } from '../../lib/localeFormat';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, ghkId, ghkMatch, restoreGhk } from '../../lib/coldRestore';
 import { formOptions, parseGhkAmount, mgText } from '../../lib/copperCycle';
 import WholeWordText from '../../components/WholeWordText';
 
@@ -56,7 +57,7 @@ export function CopperFormSheet({ visible, current, onSave, onClose, t, language
 
 // visible, name (the blend as the page names it), totalMg (the vial total in mg), current (ghk_cu_mg or null),
 // onSave({ ghk_cu_mg }), onClose.
-export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClose, t, language }) {
+export function GhkAmountSheet({ visible, name, protocolId = null, totalMg, current, onSave, onClose, t, language }) {
   const { colors: c } = useTheme();
   const s = styles(c);
   const restGap = useSheetGap(30);
@@ -66,21 +67,28 @@ export function GhkAmountSheet({ visible, name, totalMg, current, onSave, onClos
   const gap = kb.lift ? kb.lift.bottom : restGap;
   // Fold / unfold remounts this sheet while it is open: what was typed comes back from the draft (lib/sheetDraft).
   const kept = useRemountDraft('copper:ghk');
-  const [k0] = useState(() => (visible ? kept.take() : null));
+  const [k0] = useState(() => { const k = visible ? kept.take() : null; return k && ghkMatch(protocolId)(k) ? k : null; });
   const restored = useRef(!!k0);
   const [text, setText] = useState(k0 ? k0.text : '');
   const [error, setError] = useState(null);
   useEffect(() => {
     if (!visible) return;
     if (restored.current) { restored.current = false; return; } // a remount while open keeps what was typed
-    const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27)
-    if (cold && typeof cold.text === 'string') { setText(cold.text); setError(null); return; }
+    // the app was killed or started cold with this window typed in (DM-27): the same protocol only
+    const applyCold = (hit) => {
+      const r = restoreGhk(hit, { protocolId });
+      if (!r) return false;
+      setText(r.text); setError(null);
+      return true;
+    };
+    const cold = protocolId != null ? kept.takeCold({ id: ghkId(protocolId), v: COLD_V.ghk, match: ghkMatch(protocolId), apply: applyCold }) : null;
+    if (cold && applyCold(cold)) return;
     setText(current != null ? inputNumber(current, language) : '');
     setError(null);
   }, [visible, current, language]);
   useEffect(() => {
     if (!kept.sync(visible)) return;
-    kept.keep({ text }, text !== (current != null ? inputNumber(current, language) : ''));
+    kept.keep({ protocolId, text }, text !== (current != null ? inputNumber(current, language) : ''), { id: protocolId != null ? ghkId(protocolId) : undefined, v: COLD_V.ghk });
   }, [visible, text]); // eslint-disable-line react-hooks/exhaustive-deps
   const total = totalMg != null ? mgText(totalMg, language) : '';
   function save() {

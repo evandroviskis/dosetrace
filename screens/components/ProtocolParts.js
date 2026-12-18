@@ -20,6 +20,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { pickerButtons } from '../../lib/timeFormat';
 import { useReleaseFieldBehind } from '../../components/tapAwayKeyboard';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, dtSheetId, dtSheetMatch, restoreDtSheet } from '../../lib/coldRestore';
 import WholeWordText from '../../components/WholeWordText';
 
 // A button's action runs only after the sheet is gone: presenting the camera, the
@@ -87,20 +88,22 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
   // The field's text, reset to its default each time a config with a field is shown. A remount while the sheet is
   // open (fold / unfold) takes back what was typed (lib/sheetDraft), for the same sheet (its title).
   const kept = useRemountDraft('dtSheet:input');
-  const [k0] = useState(() => { const k = config && config.input ? kept.take() : null; return k && k.title === config.title ? k : null; });
+  const [k0] = useState(() => { const k = config && config.input ? kept.take() : null; return k && dtSheetMatch(config.title)(k) ? k : null; });
   const restored = useRef(!!k0);
   const [inputValue, setInputValue] = useState(k0 ? k0.text : '');
   useEffect(() => {
     if (config && config.input && restored.current) { restored.current = false; return; }
     if (config && config.input) {
-      const cold = kept.takeCold(); // the app was killed or started cold with this window typed in (DM-27): the same window only
-      if (cold && cold.title === config.title && typeof cold.text === 'string') { setInputValue(cold.text); return; }
+      // the app was killed or started cold with this window typed in (DM-27): the same window only
+      const applyCold = (hit) => { const r = restoreDtSheet(hit, { title: config.title }); if (!r) return false; setInputValue(r.text); return true; };
+      const cold = kept.takeCold({ id: dtSheetId(config.title), v: COLD_V.dtSheet, match: dtSheetMatch(config.title), apply: applyCold });
+      if (cold && applyCold(cold)) return;
       setInputValue(config.input.defaultValue || '');
     }
   }, [config]);
   useEffect(() => {
     if (!kept.sync(!!(config && config.input))) return;
-    kept.keep({ title: config.title, text: inputValue }, inputValue !== (config.input.defaultValue || ''));
+    kept.keep({ title: config.title, text: inputValue }, inputValue !== (config.input.defaultValue || ''), { id: dtSheetId(config.title), v: COLD_V.dtSheet });
   }, [config, inputValue]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!shown) return null;
   const btns = shown.buttons || [];

@@ -36,7 +36,7 @@ import { isCatalogInsulinId, catalogInsulinForName } from '../lib/insulinCatalog
 import { startFromName } from '../lib/insulinCreate';
 import { nameBlockScrollWanted, nameBlockScrollY, nameBlockScrollOnKeyboard } from '../lib/editorScroll';
 import { hubEntries, splitInsulins, groupLines, reminderLines, switchSub } from '../lib/insulinGroup';
-import InsulinCreateFlow, { clearInsulinCreateDraft } from './components/InsulinCreateFlow';
+import InsulinCreateFlow, { clearInsulinCreateDraft, resetInsulinCreateDraftForOpening } from './components/InsulinCreateFlow';
 import { hasAIConsent, grantAIConsent, AI_PRIVACY_URL } from '../lib/aiConsent';
 import { hasNativeModule } from '../lib/nativeModule';
 import { quotaLimitFrom, fillQuotaMessage } from '../lib/scanQuotaMessage';
@@ -428,7 +428,7 @@ function CopperSection({ p, logs, ended, name, onSave, t, s }) {
     </CollapsibleSection>
     {/* Outside the closed section: a window kept open across a fold / unfold shows even while the section is collapsed. */}
     <CopperFormSheet visible={sheet === 'form'} current={p.copper_form || null} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
-    <GhkAmountSheet visible={sheet === 'ghk'} name={name} totalMg={model.totalMg} current={model.vialGhkMg} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
+    <GhkAmountSheet visible={sheet === 'ghk'} name={name} protocolId={p.id} totalMg={model.totalMg} current={model.vialGhkMg} onSave={save} onClose={() => setSheet(null)} t={t} language={language} />
     </>
   );
 }
@@ -2711,7 +2711,7 @@ export default function ProtocolsScreen() {
       promptUpgrade();
       return;
     }
-    clearInsulinCreateDraft(); // a new opening starts empty; only a remount while open takes the draft back
+    resetInsulinCreateDraftForOpening(); // a new opening starts empty; only a remount while open takes the draft back (and the phone's copy, for an app the OS killed, when this same entry is opened)
     setInsulinFlow({ start });
     if (!showModal) { resetForm(); setShowModal(true); }
   }

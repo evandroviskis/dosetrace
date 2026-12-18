@@ -24,11 +24,15 @@ import { insulinNoticeSeen, dismissInsulinNotice } from '../../lib/insulinNotice
 import { DTPickerSheet, DTWheel, SystemPicker } from './ProtocolParts';
 import { createSheetDraft } from '../../lib/sheetDraft';
 import useRemountDraft from '../../components/useRemountDraft';
+import { V as COLD_V, insulinCreateId, insulinCreateMatch, insulinCreateTyped, restoreInsulinCreate, startSig } from '../../lib/coldRestore';
 import { openPicker } from '../../lib/pickerGate';
 
 const ORDER = INSULIN_PICKER.map((e) => e.id);
 const EMPTY_OTHER = { on: false, name: '', kind: null };
+// The screen empties the window at every opening (memory only: what the phone kept for an app the OS killed comes back below, when
+// the same entry is opened again) and clears everything when it is closed on purpose.
 export const clearInsulinCreateDraft = () => createSheetDraft('insulinCreate').clear();
+export const resetInsulinCreateDraftForOpening = () => createSheetDraft('insulinCreate').clearMemory();
 
 export default function InsulinCreateFlow({ visible, start = null, addingToDiary = false, activeIds = null, userId, onCreate, onClose }) {
   const { colors: c } = useTheme();
@@ -39,6 +43,7 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
   const kept = useRemountDraft('insulinCreate');
   const [k0] = useState(() => (visible ? kept.take() : null));
   const restored = useRef(!!k0);
+  const sig = startSig(start);
   const [step, setStep] = useState(k0 ? k0.step : null); // 'notice' | 'pick' | 'schedule'
   const [query, setQuery] = useState(k0 ? k0.query : '');
   const [picked, setPicked] = useState(k0 ? new Set(k0.picked) : new Set());
@@ -61,12 +66,22 @@ export default function InsulinCreateFlow({ visible, start = null, addingToDiary
     setFromStart(!!(start && start.skipPicker));
     const after = start && start.skipPicker ? 'schedule' : 'pick';
     setStep(null);
+    // the app was killed or started cold with this window typed in (DM-27): only when this same entry is opened again
+    const applyCold = (hit) => {
+      const r = restoreInsulinCreate(hit, { start, emptyOther: EMPTY_OTHER });
+      if (!r || !alive) return false;
+      setStep(r.step); setQuery(r.query); setPicked(new Set(r.picked)); setOther(r.other); setLines(r.lines); setMode(r.mode); setFromStart(r.fromStart);
+      return true;
+    };
+    const cold = kept.takeCold({ id: insulinCreateId(start), v: COLD_V.insulinCreate, match: insulinCreateMatch(start), apply: applyCold });
+    if (cold && applyCold(cold)) return () => { alive = false; };
     insulinNoticeSeen().then((seen) => { if (alive) setStep(seen ? after : 'notice'); }).catch(() => { if (alive) setStep('notice'); });
     return () => { alive = false; };
   }, [visible, start]);
   useEffect(() => {
     if (!kept.sync(visible)) return;
-    kept.keep({ step, query, picked: Array.from(picked), other, lines, mode, fromStart }, step != null);
+    const st = { step, query, picked: Array.from(picked), other, lines, mode, fromStart, startSig: sig };
+    kept.keep(st, step != null, { id: insulinCreateId(start), v: COLD_V.insulinCreate, persist: step != null && insulinCreateTyped(st, start) });
   }, [visible, step, query, picked, other, lines, mode, fromStart]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inDiary = (id) => !!(activeIds && activeIds.has(id));
