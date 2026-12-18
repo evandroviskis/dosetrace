@@ -136,7 +136,8 @@ test('WG-15/16 today list: header count, rows by time, status words, units in fu
   const cut = first(mk({ widgetKind: 'today', protocols: many }));
   assert.equal(cut.rows.length, 3);
   assert.equal(cut.more, '+3');
-  assert.equal(first(mk({ widgetKind: 'today', protocols: [] })).state, 'empty');
+  // 1.3.3 (c2b63d90): a kind with nothing to show is not shown; with no protocol at all the widget is the neutral one.
+  assert.equal(mk({ widgetKind: 'today', protocols: [] }).entries.length, 0);
 });
 
 test('WG-16 an insulin row shows its units only when a dose was logged', () => {
@@ -177,7 +178,7 @@ test('WG-17 Frasco: doses left, a bar, days; "Frasco 1" when discreet, "Frasco" 
   const n = first(mk({ widgetKind: 'vial', protocols: [recon], vials: [vial], showName: true }));
   assert.equal(n.title, 'Frasco');
   assert.equal(n.name, 'Testosterone Cypionate');
-  assert.equal(first(mk({ widgetKind: 'vial', protocols: [recon], vials: [] })).state, 'empty');
+  assert.equal(first(mk({ widgetKind: 'vial', protocols: [recon], vials: [] })).kind, 'next', 'no vial: the widget shows the next dose (c2b63d90)');
 });
 
 test('WG-19 Nivel for a free account is only the invitation (no curve, no number, no compound); premium shows the levels', () => {
@@ -208,10 +209,11 @@ test('Nivel follows the saved selection: order kept, small = first, medium <= 3,
   assert.equal(named.footnote, 'Valor estimado a partir das suas doses. Não é um exame.');
 });
 
-test('Nivel with an empty selection, or nothing with a curve, is the neutral state (never a default pick)', () => {
-  assert.equal(mk({ widgetKind: 'level', premium: true, level: { protocols: [], calc: () => null } }).entries.length, 0);
-  assert.equal(mk({ widgetKind: 'level', premium: true, level: { protocols: [inject], calc: () => null } }).entries.length, 0);
-  assert.equal(mk({ widgetKind: 'level', premium: true }).entries.length, 0);
+test('Nivel with an empty selection, or nothing with a curve, shows the next dose; with no protocol it is the neutral state (never a default pick)', () => {
+  assert.equal(first(mk({ widgetKind: 'level', premium: true, level: { protocols: [], calc: () => null } })).kind, 'next');
+  assert.equal(first(mk({ widgetKind: 'level', premium: true, level: { protocols: [inject], calc: () => null } })).kind, 'next');
+  assert.equal(first(mk({ widgetKind: 'level', premium: true })).kind, 'next');
+  assert.equal(mk({ widgetKind: 'level', premium: true, protocols: [] }).entries.length, 0);
 });
 
 test('WG-18/R11 Nivel entries are hourly and end at 48 h, then the widget goes neutral (never an old value)', () => {

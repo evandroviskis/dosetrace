@@ -44,7 +44,7 @@ test('the name switch is off by default and Nivel estimado carries the Premium m
   const src = read('screens/WidgetSettingsScreen.js');
   assert.match(src, /useState\(false\);\n  const \[preview/);
   assert.match(src, /premium: true/);
-  assert.match(src, /kind === 'level' \? <WholeWordText style=\{s\.notice\}>\{t\('widget_level_notice'\)\}/);
+  assert.match(src, /shownKind === 'level' && shown\.includes\('level'\) \? <WholeWordText style=\{s\.notice\}>\{t\('widget_level_notice'\)\}/);
 });
 
 test('the Settings row opens WidgetSettings and the screen is registered', () => {

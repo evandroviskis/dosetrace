@@ -15,8 +15,8 @@ import { CONTENT_MAX_WIDTH } from '../lib/responsive';
 import { supabase, getCachedUser } from '../lib/supabase';
 import { friendlyError } from '../lib/friendlyError';
 import { usePremiumUpdates } from '../lib/usePremium';
-import { previewWidget, scheduleWidgetRefresh } from '../lib/widgetRuntime';
-import { saveWidgetSetting } from '../lib/widgetSettings';
+import { availableWidgetKinds, previewWidget, scheduleWidgetRefresh } from '../lib/widgetRuntime';
+import { saveWidgetSetting, shownKinds, selectedKind, hiddenNote } from '../lib/widgetSettings';
 import FeatureIcon from '../components/FeatureIcon';
 import GradSwitch from '../components/GradSwitch';
 import WholeWordText from '../components/WholeWordText';
@@ -41,6 +41,7 @@ export default function WidgetSettingsScreen({ navigation }) {
   const [showName, setShowName] = useState(false);
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState(null);
+  const [available, setAvailable] = useState(null); // lib/widgetData availableKinds; null until read (every option shown, as before)
   const [premiumTick, setPremiumTick] = useState(0);
   usePremiumUpdates(() => setPremiumTick((n) => n + 1));
 
@@ -51,6 +52,11 @@ export default function WidgetSettingsScreen({ navigation }) {
       setShowName(m.widgetShowName === true);
     }).catch(() => {});
   }, []);
+  useEffect(() => {
+    let off = false;
+    availableWidgetKinds().then((a) => { if (!off) setAvailable(a); }).catch(() => {});
+    return () => { off = true; };
+  }, [premiumTick]);
   useEffect(() => {
     let off = false;
     previewWidget({ widgetKind: kind, showName }).then((p) => { if (!off) setPreview(p); }).catch(() => {});
@@ -66,7 +72,12 @@ export default function WidgetSettingsScreen({ navigation }) {
       refresh: () => scheduleWidgetRefresh(300),
     });
   }, [t]);
-  const pickKind = (id) => { if (id === kind) return; const prev = kind; setKind(id); save('widgetKind', id, () => setKind(prev)); };
+  // An option with nothing to show is not offered. A saved choice that is hidden stays saved untouched; the radio only
+  // LOOKS on the next dose, which is what the widget then shows.
+  const shown = useMemo(() => shownKinds(available), [available]);
+  const shownKind = selectedKind(kind, shown);
+  const hidden = hiddenNote(shown, t);
+  const pickKind = (id) => { if (id === shownKind && id === kind) return; const prev = kind; setKind(id); save('widgetKind', id, () => setKind(prev)); };
   const toggleName = (v) => { const prev = showName; setShowName(v); save('widgetShowName', v, () => setShowName(prev)); };
 
   return (
@@ -100,8 +111,8 @@ export default function WidgetSettingsScreen({ navigation }) {
 
         <WholeWordText style={s.secth}>{t('widget_what_shows')}</WholeWordText>
         <View style={s.rows}>
-          {KINDS.map((k, i) => (
-            <TouchableOpacity key={k.id} style={[s.row, i > 0 && s.rowLine]} onPress={() => pickKind(k.id)} accessibilityRole="radio" accessibilityState={{ selected: kind === k.id }}>
+          {KINDS.filter((k) => shown.includes(k.id)).map((k, i) => (
+            <TouchableOpacity key={k.id} style={[s.row, i > 0 && s.rowLine]} onPress={() => pickKind(k.id)} accessibilityRole="radio" accessibilityState={{ selected: shownKind === k.id }}>
               <View style={s.lt}>
                 <FeatureIcon name={k.icon} size={22} color={colors.ink2} />
                 <View style={{ flex: 1 }}>
@@ -115,12 +126,13 @@ export default function WidgetSettingsScreen({ navigation }) {
                   {k.id === 'shortcuts' && ios16 ? <WholeWordText style={s.ds}>{t('widget_shortcuts_medium_note')}</WholeWordText> : null}
                 </View>
               </View>
-              <View style={[s.rad, kind === k.id && s.radOn]}>{kind === k.id ? <FeatureIcon name="check" size={13} color={colors.onInk} /> : null}</View>
+              <View style={[s.rad, shownKind === k.id && s.radOn]}>{shownKind === k.id ? <FeatureIcon name="check" size={13} color={colors.onInk} /> : null}</View>
             </TouchableOpacity>
           ))}
         </View>
         {/* Estimated amount now: follows the saved selection in Estimated amount in the body. */}
-        {kind === 'level' ? <WholeWordText style={s.notice}>{t('widget_level_notice')}</WholeWordText> : null}
+        {shownKind === 'level' && shown.includes('level') ? <WholeWordText style={s.notice}>{t('widget_level_notice')}</WholeWordText> : null}
+        {hidden ? <WholeWordText style={s.notice}>{hidden}</WholeWordText> : null}
         <WholeWordText style={s.foot}>{t('widget_lock_note')}</WholeWordText>
         {error ? <WholeWordText style={s.error} accessibilityLiveRegion="polite">{error}</WholeWordText> : null}
         <View style={{ height: 40 }} />
