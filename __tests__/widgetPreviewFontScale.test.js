@@ -25,3 +25,22 @@ test('every Text of the widget preview also freezes its line height (allowFontSc
   const bad = tags.filter((t) => !/allowFontScaling=\{false\}/.test(t));
   assert.deepEqual(bad, []);
 });
+
+// Found on the iPhone SE simulator 2026-12-17 (Ajustes > Widget, Quantidade estimada preview): the body of the
+// level preview (chip + value + sparkline + footnote) was taller than the room under a two-line title inside the
+// fixed 130x130 square, and the body is bottom-aligned, so the Estimate chip rose over the title text. The
+// heights of the level body plus the two-line title must fit in the square.
+test('level preview body fits under a two-line title inside the 130 square', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'WidgetPreview.js'), 'utf8');
+  const num = (re) => { const m = src.match(re); assert.ok(m, String(re)); return Number(m[1]); };
+  const pad = num(/widget: \{[^}]*padding: (\d+)/);
+  const size = num(/widget: \{[^}]*height: (\d+)/);
+  const titleH = 2 * num(/lblText: \{[^}]*lineHeight: (\d+)/);
+  const chipH = num(/chip: \{[^}]*lineHeight: (\d+)/) + 2 * num(/chip: \{[^}]*paddingVertical: (\d+)/);
+  const bigH = num(/bigLevel: \{[^}]*lineHeight: (\d+)/);
+  const sparkH = num(/<Spark curve=\{l\.curve\}[^>]*height=\{(\d+)\}/);
+  const tinyH = num(/tiny: \{[^}]*lineHeight: (\d+)/);
+  const gap = num(/body: \{[^}]*gap: (\d+)/);
+  const total = titleH + chipH + bigH + sparkH + tinyH + 3 * gap;
+  assert.ok(total <= size - 2 * pad, `level preview needs ${total}px, the square has ${size - 2 * pad}px`);
+});

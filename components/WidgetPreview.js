@@ -66,8 +66,8 @@ export default function WidgetPreview({ snapshot }) {
     const l = v.levels[0];
     body = (<>
       <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.chip}>{v.chip}</Text>
-      <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.big2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{l.value} <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.small}>{l.unit}</Text></Text>
-      <Spark curve={l.curve} nowX={l.nowX} color={colors.data} />
+      <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.bigLevel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{l.value} <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.small}>{l.unit}</Text></Text>
+      <Spark curve={l.curve} nowX={l.nowX} color={colors.data} height={16} />
       <Text maxFontSizeMultiplier={1} allowFontScaling={false} style={s.tiny} numberOfLines={1}>{v.footnote}</Text>
     </>);
   } else if (v.kind === 'shortcuts') {
@@ -96,12 +96,13 @@ const makeStyles = (c) => StyleSheet.create({
   lblText: { flex: 1, fontSize: 11, lineHeight: 13, fontWeight: '600', color: c.ink2 },
   body: { flex: 1, justifyContent: 'flex-end', gap: 3 },
   big: { fontSize: 34, lineHeight: 36, fontWeight: '300', color: c.ink, letterSpacing: -1 },
+  bigLevel: { fontSize: 22, lineHeight: 26, fontWeight: '300', color: c.ink, letterSpacing: -0.5 },
   big2: { fontSize: 26, lineHeight: 30, fontWeight: '300', color: c.ink, letterSpacing: -0.6 },
   title: { fontSize: 12, fontWeight: '600', color: c.ink },
   nm: { fontSize: 12, lineHeight: 15, fontWeight: '600', color: c.ink },
   small: { fontSize: 11, lineHeight: 14, color: c.ink2 },
   tiny: { fontSize: 9, lineHeight: 11, color: c.ink3 },
-  chip: { alignSelf: 'flex-start', fontSize: 9, fontWeight: '600', letterSpacing: 0.4, color: c.ink, backgroundColor: c.well, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 3, overflow: 'hidden' },
+  chip: { alignSelf: 'flex-start', fontSize: 9, lineHeight: 11, fontWeight: '600', letterSpacing: 0.4, color: c.ink, backgroundColor: c.well, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2, overflow: 'hidden' },
   bar: { height: 5, borderRadius: 3, backgroundColor: c.well, overflow: 'hidden' },
   barFill: { height: '100%', backgroundColor: c.ink, borderRadius: 3 },
   shorts: { gap: 6, flex: 1, justifyContent: 'flex-end' },
