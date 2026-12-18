@@ -107,7 +107,7 @@ test('unit switch: Your numbers uses lib/unitFields for every unit-switchable fi
   const body = src.slice(src.indexOf('function changeUnit('), src.indexOf('function changeUnit(') + 1400);
   assert.match(body, /switchUnitField/);
   assert.doesNotMatch(body, /kgToLb\(n\)|cmToIn\(n\)/, 'no text-to-text conversion left');
-  for (const f of ['weight', 'weightField', 'height', 'waist', 'rcThen', 'wiWeight', 'wiWaist']) {
+  for (const f of ['weight', 'weightField', 'height', 'waist', 'rcThen', 'bfWeight', 'wiWeight', 'wiWaist']) {
     assert.match(body, new RegExp(`['"]${f}['"]`), `changeUnit switches ${f}`);
   }
   assert.match(src, /typedAs/, 'the save keeps the typed source');

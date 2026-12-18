@@ -3,6 +3,7 @@ import { QUESTIONS_KEY } from './lib/siteQuestion';
 import { resetAllSelections } from './lib/bookSelection';
 import { clearAllDrafts } from './lib/draftStore';
 import { hydrateSheetDrafts, sheetDraftsReady } from './lib/persistedDraftsStore';
+import { draftsGateOpen } from './lib/draftsGate';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
@@ -707,14 +708,13 @@ function AppMain() {
   // DM-27: the sheet drafts the phone kept for this user (an app the OS killed gets them back); a plain read after the render, never in the auth callback.
   // The first start waits for that read (a few ms, at most 1.5 s) before the app shows, so every screen finds its drafts from the first frame.
   const draftUserId = session && session.user ? session.user.id : null;
-  const [draftsGate, setDraftsGate] = useState(false);
+  const [draftsOpenFor, setDraftsOpenFor] = useState(null); // the user whose read finished (or whose 1.5 s ran out)
+  const draftsGate = draftsGateOpen({ loading, userId: draftUserId, openFor: draftsOpenFor, ready: draftUserId ? sheetDraftsReady(draftUserId) : false }); // derived in the render: no frame of the signed-in tree before the boot screen
   useEffect(() => {
-    if (loading) return undefined;
-    if (!draftUserId) { setDraftsGate(true); return undefined; }
+    if (loading || !draftUserId) return undefined;
     let alive = true;
-    const open = () => { if (alive) setDraftsGate(true); };
-    if (!sheetDraftsReady(draftUserId)) setDraftsGate(false); // a later sign-in of a user not read yet: the screens wait for the read again (same user / token refresh: already read, the gate stays open)
-    const timer = setTimeout(open, 1500);
+    const open = () => { if (alive) setDraftsOpenFor(draftUserId); };
+    const timer = setTimeout(open, 1500); // never stuck: the timer always opens
     hydrateSheetDrafts(draftUserId).then(() => { clearTimeout(timer); open(); });
     return () => { alive = false; clearTimeout(timer); };
   }, [loading, draftUserId]);

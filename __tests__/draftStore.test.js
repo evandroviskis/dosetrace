@@ -110,7 +110,7 @@ test('A-77: CalculatorSection reads its unsaved form text back from the draft st
 
 test('A-77: CalculatorSection writes every change of those fields to the draft store', () => {
   const src = calc();
-  assert.match(src, /keepKept\('progress:rcWeigh', \{ then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto\.current \}\);\s*\}, \[rcThen, rcStartDate\]\)/);
+  assert.match(src, /keepKept\('progress:rcWeigh', \{ then: rcThen, startDate: rcStartDate, thenAuto: rcThenAuto\.current \}\);\s*\}, \[rcThen, rcStartDate, unit\]\)/);
   assert.match(src, /const rcThenAuto = useRef\(rcDraft && rcDraft\.thenAuto != null \? rcDraft\.thenAuto : null\)/, 'a prefilled start weight stays "prefilled" after a remount');
   assert.match(src, /validStartDate\(rcDraft\.startDate, todayISO\(\)\)/, 'a kept start day that is now more than 7 days back is dropped');
   assert.match(src, /keepKept\('progress:todayWeigh', typed \? \{ weight: wiWeight, bf: wiBf, waist: wiWaist, open: wiOpen \} : null, \{ day: todayISO\(\) \}\);/);

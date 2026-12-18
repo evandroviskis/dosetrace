@@ -258,7 +258,7 @@ test('finding 9: a sign-out while the read runs: the late result is not applied'
 });
 test('finding 9: App waits (bounded) for the phone\'s read before the first screen', () => {
   const app = read('App.js');
-  assert.ok(app.includes('!draftsGate') && app.includes('setTimeout(open, 1500)') && app.includes('hydrateSheetDrafts(draftUserId).then('));
+  assert.ok(app.includes('!draftsGate') && app.includes('draftsGateOpen(') && !app.includes('setDraftsGate') && app.includes('setTimeout(open, 1500)') && app.includes('hydrateSheetDrafts(draftUserId).then('));
   assert.ok(read('lib/persistedDraftsStore.js').includes('prefetch()'));
 });
 
