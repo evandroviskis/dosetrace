@@ -692,7 +692,9 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   // paywalled). The weight / body fat / waist typed here also become the current numbers
   // in Your numbers, so the plan, the target and the reality check use them.
   function openWeighIn() { setWiOpen(true); }
-  function closeWeighIn() { setWiOpen(false); }
+  function closeWeighIn() { setWiOpen(false); } // Android back / an accident: what was typed stays (DM-27)
+  // Cancelar is an explicit close: the sheet's draft goes with it (DM-27). The parked progress:staleWeighIn list is not this sheet's.
+  function cancelWeighIn() { setWiOpen(false); setWiWeight(''); setWiBf(''); setWiWaist(''); setWiBad(false); clearDraft('progress:todayWeigh'); }
   function saveTodayWeighIn() {
     const uid = userIdRef.current;
     if (!uid) return;
@@ -1227,6 +1229,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     setKcalOpen(true);
   }
   function closeTypedKcal() { setKcalOpen(false); }
+  function cancelTypedKcal() { setKcalOpen(false); setKcalText(''); }
   const kcalParsed = parseTypedKcal(kcalText);
   async function saveTypedKcal(kcal) {
     if (!rcStart || checkSaved) { setKcalOpen(false); return; } // the check closed meanwhile: nothing to attach it to
@@ -1406,6 +1409,8 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
   })();
   const closeTarget = () => { setTargetEditing(false); setShowTgtDatePicker(false); };
   const closeBackfill = () => { setBfOpen(false); setShowBfDatePicker(false); };
+  function cancelBackfill() { setBfOpen(false); setShowBfDatePicker(false); setBfWeight(''); setBfBodyFat(''); setBfDate(todayISO()); clearDraft('progress:pastWeighIn'); }
+  function cancelRcStart() { setRcStartOpen(false); setRcThen(''); setRcStartDate(null); rcThenAuto.current = null; clearDraft('progress:rcWeigh'); }
   const atEarliest = (rcStartDate || todayISO()) <= earliestStart(todayISO());
   const healthyText = key => t(key)
     .replace('{min}', String(Math.round(toDisplayW(plan.healthyRange.min))))
@@ -2080,7 +2085,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       <SheetModal visible={wiOpen} onClose={closeWeighIn} s={s}>
         <View style={s.sheetHeadL}>
           <WholeWordText style={[s.title, s.grow]}>{t('cal_log_today_weight')}</WholeWordText>
-          <TouchableOpacity onPress={closeWeighIn} style={s.sheetSideEnd} accessibilityRole="button">
+          <TouchableOpacity onPress={cancelWeighIn} style={s.sheetSideEnd} accessibilityRole="button">
             <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
         </View>
@@ -2110,7 +2115,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {/* Reality check start (part 9, prototype rcStartSheet). */}
       <SheetModal visible={rcStartOpen} onClose={() => setRcStartOpen(false)} s={s}>
         <View style={s.sheetHead}>
-          <TouchableOpacity onPress={() => setRcStartOpen(false)} style={s.sheetSide} accessibilityRole="button">
+          <TouchableOpacity onPress={cancelRcStart} style={s.sheetSide} accessibilityRole="button">
             <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
           <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_title')}</WholeWordText>
@@ -2149,7 +2154,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {/* Reality check typed calories (founder 2026-10-02: keep typing the calories by hand). */}
       <SheetModal visible={kcalOpen} onClose={closeTypedKcal} s={s}>
         <View style={s.sheetHead}>
-          <TouchableOpacity onPress={closeTypedKcal} style={s.sheetSide} accessibilityRole="button">
+          <TouchableOpacity onPress={cancelTypedKcal} style={s.sheetSide} accessibilityRole="button">
             <WholeWordText style={s.txtBtn}>{t('cancel')}</WholeWordText>
           </TouchableOpacity>
           <WholeWordText style={s.sheetTitle} numberOfLines={2}>{t('cal_rc_kcal_title')}</WholeWordText>
@@ -2220,7 +2225,7 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
       {/* Add a past weigh-in (part 13, prototype pastSheet). */}
       <SheetModal visible={bfOpen} onClose={closeBackfill} s={s}>
         <View style={s.sheetHead}>
-          <TouchableOpacity onPress={closeBackfill} style={s.sheetSide} accessibilityRole="button">
+          <TouchableOpacity onPress={bfMsg ? closeBackfill : cancelBackfill} style={s.sheetSide} accessibilityRole="button">
             <WholeWordText style={s.txtBtn}>{bfMsg ? t('done') : t('cancel')}</WholeWordText>
           </TouchableOpacity>
           <WholeWordText style={s.sheetTitle} numberOfLines={2}>{String(t('cal_tgt_backfill_add')).replace(/^\+\s*/, '')}</WholeWordText>
