@@ -18,7 +18,7 @@ test('DSA-1: DTSheet scrim and card are not accessibility elements; the field an
   assert.ok(scrim, 'the scrim');
   assert.match(scrim[1], /accessible=\{false\}/);
   assert.doesNotMatch(scrim[1], /accessibilityRole="button"/, 'a role on a container makes it one button again');
-  const card = sheet.match(/<Pressable style=\{\[s\.sheet, maxHeight \? \{ maxHeight \} : null\]\} onPress=\{\(\) => \{\}\}([^>]*)>/);
+  const card = sheet.match(/<Pressable style=\{\[s\.sheet, maxHeight \? \{ maxHeight \} : null, !maxHeight && cap \? \{ maxHeight: cap \} : null\]\} onPress=\{\(\) => \{\}\}([^>]*)>/);
   assert.ok(card, 'the card');
   assert.match(card[1], /accessible=\{false\}/);
   assert.match(card[1], /accessibilityViewIsModal/);

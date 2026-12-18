@@ -180,8 +180,8 @@ export default function InsulinDiarySection({ diary, onOpenSheet, sheetButton = 
                   </View>
                   {g ? (
                     <View style={s.glu}>
-                      <Text style={s.gluNum}>{g.value}</Text>
-                      <Text style={s.gluUnit}>{g.unit}</Text>
+                      <Text style={s.gluNum} maxFontSizeMultiplier={TIME_MAX_SCALE}>{g.value}</Text>
+                      <Text style={s.gluUnit} maxFontSizeMultiplier={TIME_MAX_SCALE}>{g.unit}</Text>
                     </View>
                   ) : null}
                 </TouchableOpacity>

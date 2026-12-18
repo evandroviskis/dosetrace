@@ -45,7 +45,7 @@ test('council 1: DTSheet takes an opt-in maxHeight; with it the text scrolls and
   assert.ok(!(btns > open && btns < close), 'the buttons are never inside the ScrollView');
   assert.ok(sheet.indexOf('{actions}') > close, 'the buttons come after the scroll (always visible)');
   // without maxHeight nothing changes for every other sheet: the content is drawn as before
-  assert.match(sheet, /\{maxHeight \? \([\s\S]*?<ScrollView[\s\S]*?\) : content\}/);
+  assert.match(sheet, /\{cap \? \([\s\S]*?<ScrollView[\s\S]*?\) : content\}/);
 });
 
 test('council 1: only the team message sheet opts in, at 85% of the measured window height', () => {

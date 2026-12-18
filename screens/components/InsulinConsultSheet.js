@@ -27,6 +27,7 @@ import { sheetStyles } from './InsulinSheets';
 import { footerBottomPad } from '../../lib/footerGap';
 
 // Fixed on purpose: the paper is a printed page, white with black text in light and dark (CLAUDE.md, fixed surface).
+const BAR_MAX_SCALE = 1.4; // the top bar and the foot buttons stop growing here, like the other bars
 const PAPER = { page: '#FFFFFF', ink: '#000000', rule: '#CCCCCC' };
 
 // diary: { rows, glucoseUnit } from useInsulinDiary. onPremium(): the screen shows the PDF preview, then the paywall.
@@ -105,9 +106,9 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
       <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
         <View style={s.nav}>
           <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} style={s.side} accessibilityRole="button">
-            <WholeWordText style={s.close}>{t('ins_cs_close')}</WholeWordText>
+            <WholeWordText style={s.close} maxScale={BAR_MAX_SCALE}>{t('ins_cs_close')}</WholeWordText>
           </TouchableOpacity>
-          <WholeWordText style={s.navTitle} accessibilityRole="header">{t('ins_sheet_btn')}</WholeWordText>
+          <WholeWordText style={s.navTitle} maxScale={BAR_MAX_SCALE} accessibilityRole="header">{t('ins_sheet_btn')}</WholeWordText>
           <View style={s.side} />
         </View>
           <ScrollView style={s.flex} contentContainerStyle={s.body} showsVerticalScrollIndicator={false}>
@@ -146,24 +147,25 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
           </ScrollView>
           <View style={[s.foot, { paddingBottom: footPad }]}>
             <TouchableOpacity style={[s.btn, s.btnPrimary, (busy || empty) && s.btnOff]} onPress={() => share('csv')} disabled={!!busy || empty} accessibilityRole="button" accessibilityState={{ disabled: !!busy || empty, busy: busy === 'csv' }}>
-              {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText}>{t('ins_cs_csv')}</WholeWordText>}
+              {busy === 'csv' ? <ActivityIndicator size="small" color={c.onAct} /> : <WholeWordText style={s.btnPrimaryText} maxScale={BAR_MAX_SCALE}>{t('ins_cs_csv')}</WholeWordText>}
             </TouchableOpacity>
             <TouchableOpacity style={[s.btn, s.btnSecondary, (busy || empty) && s.btnOff]} onPress={() => share('pdf')} disabled={!!busy || empty} accessibilityRole="button" accessibilityState={{ disabled: !!busy || empty, busy: busy === 'pdf' }}>
               {busy === 'pdf' ? <ActivityIndicator size="small" color={c.ink} /> : (
                 <>
-                  <WholeWordText style={s.btnSecondaryText}>{t('ins_cs_pdf')}</WholeWordText>
-                  <View style={s.tag}><WholeWordText style={s.tagText}>{t('paywall_premium')}</WholeWordText></View>
+                  <WholeWordText style={s.btnSecondaryText} maxScale={BAR_MAX_SCALE}>{t('ins_cs_pdf')}</WholeWordText>
+                  <View style={s.tag}><WholeWordText style={s.tagText} maxScale={BAR_MAX_SCALE}>{t('paywall_premium')}</WholeWordText></View>
                 </>
               )}
             </TouchableOpacity>
           </View>
         {!asked ? (
           <View style={[StyleSheet.absoluteFill, ask.scrim]}>
-            <View style={[ask.sheet, { paddingBottom: askPad }]}>
+            <View style={[ask.sheet, { paddingBottom: askPad, maxHeight: '92%' }]}>
               <View style={ask.head}>
                 <WholeWordText style={ask.title} accessibilityRole="header">{t('meas_days_title')}</WholeWordText>
                 <TouchableOpacity style={ask.x} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('cancel')}><FeatureIcon name="close" size={14} color={c.ink} /></TouchableOpacity>
               </View>
+              <ScrollView style={s.askScroll} bounces={false} showsVerticalScrollIndicator>
               <View style={s.radioList}>
                 {EXPORT_DAYS.map((n, i) => (
                   <TouchableOpacity key={String(n)} style={[s.radioRow, i > 0 && s.radioRule]} onPress={() => setDays(n)} accessibilityRole="radio" accessibilityState={{ selected: days === n }}>
@@ -173,8 +175,9 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
                 ))}
               </View>
               <WholeWordText style={s.intro}>{t('meas_days_hint')}</WholeWordText>
-              <TouchableOpacity style={[s.btn, s.btnPrimary]} onPress={() => setAsked(true)} accessibilityRole="button">
-                <WholeWordText style={s.btnPrimaryText}>{t('ins_continue')}</WholeWordText>
+              </ScrollView>
+              <TouchableOpacity style={[s.btn, s.btnPrimary, s.askBtn]} onPress={() => setAsked(true)} accessibilityRole="button">
+                <WholeWordText style={s.btnPrimaryText} maxScale={BAR_MAX_SCALE}>{t('ins_continue')}</WholeWordText>
               </TouchableOpacity>
             </View>
           </View>
@@ -187,6 +190,8 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
 
 const makeStyles = (c) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.raised },
+  askBtn: { flex: 0, flexShrink: 0 }, // in the column the button keeps its own height (flex 1 let it be squeezed under the scroll)
+  askScroll: { flexGrow: 0, flexShrink: 1 }, // the days question never outgrows the window: the choices scroll, Continuar stays
   flex: { flex: 1 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, minHeight: 56 },
   side: { minWidth: 64, minHeight: 44, justifyContent: 'center' },

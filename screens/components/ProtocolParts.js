@@ -10,6 +10,7 @@ import Svg, { Rect, Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../../lib/theme';
 import { useSheetGap, useSheetGapFooter } from '../../components/useSheetInset';
 import { MONO } from '../../lib/fonts';
+import { useWindowSize } from '../../lib/windowSize';
 import FeatureIcon from '../../components/FeatureIcon';
 import { vialCells } from '../../lib/todayFormat';
 import { wheelSettle, dateColumns, dateAfter } from '../../lib/wheelPick';
@@ -79,6 +80,7 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
   const { colors: c } = useTheme();
   const s = useMemo(() => sheetStyles(c), [c]);
   const centerGap = useSheetGap(16); // A-136 (2): clear the system bottom bar (Android)
+  const win = useWindowSize();
   const open = !!config;
   const shown = useLast(config);
   const after = useAfterDismiss(open);
@@ -103,6 +105,9 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
   // Only a sheet with a field hands its text to the button (every other sheet calls onPress as before).
   const press = (b) => { after.queue(shown.input && b.onPress ? () => b.onPress(inputValue) : b.onPress); onClose(); };
   const btnOff = (b) => !!(shown.input && b.needsInput && !String(inputValue).trim());
+  // Largest text size on a small phone: a sheet taller than the window pushed its title and buttons off screen. Without a
+  // caller's maxHeight (and without a field, which has the keyboard avoidance) the sheet stops at the window: the text scrolls, the buttons stay.
+  const cap = maxHeight || (shown.input ? null : Math.max(240, Math.floor(win.height - 32 - (centerGap || 0) - 48)));
   const dismiss = () => { if (shown.locked) return; after.queue(shown.onDismiss); onClose(); };
   const content = (
     <>
@@ -171,8 +176,8 @@ export function DTSheet({ config, onClose, maxHeight, root }) {
     // sheet, the field and the buttons out of reach (iOS tree of Link expirado, 2026-12-03). The escape gesture
     // closes the sheet the way a tap outside does.
     <Pressable style={[s.scrim, { paddingBottom: centerGap }]} onPress={dismiss} accessible={false}>
-      <Pressable style={[s.sheet, maxHeight ? { maxHeight } : null]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={dismiss}>
-        {maxHeight ? (
+      <Pressable style={[s.sheet, maxHeight ? { maxHeight } : null, !maxHeight && cap ? { maxHeight: cap } : null]} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={dismiss}>
+        {cap ? (
           <ScrollView style={s.sheetScroll} contentContainerStyle={s.sheetScrollBody} bounces={false} showsVerticalScrollIndicator keyboardShouldPersistTaps="handled">
             {content}
           </ScrollView>
