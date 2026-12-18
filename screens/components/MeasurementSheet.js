@@ -118,7 +118,7 @@ export default function MeasurementSheet({ visible, row = null, initialKind = 'g
     <View style={ms.col} key={key}>
       <WholeWordText style={s.label}>{label}</WholeWordText>
       <TouchableOpacity style={[s.inp, active === key && s.act]} onPress={() => setActive(key)} accessibilityRole="button" accessibilityLabel={label}>
-        <Text style={s.num}>{f[key]}</Text>{extra ? <Text style={s.u}>{extra}</Text> : null}
+        <Text style={s.num}>{f[key]}</Text>{extra ? <Text style={s.u} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{extra}</Text> : null}
       </TouchableOpacity>
     </View>
   );

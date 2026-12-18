@@ -2993,7 +2993,7 @@ export default function TodayScreen() {
               <View style={s.insActs}>
                 {r.canTake ? (
                   <TouchableOpacity style={s.insTake} onPress={() => setInsulinSheet({ preselect: r.protocol.id })} accessibilityRole="button">
-                    <WholeWordText style={s.insTakeText}>{t('today_mark_taken')}</WholeWordText>
+                    <WholeWordText style={s.insTakeText} maxScale={1.4}>{t('today_mark_taken')}</WholeWordText>
                   </TouchableOpacity>
                 ) : null}
                 {r.canSkip ? (
@@ -3566,10 +3566,10 @@ const todayV21Styles = (c) => ({
   insGlucoseBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, borderRadius: 17, backgroundColor: c.raised, paddingHorizontal: 12, marginLeft: 'auto' },
   insGlucoseText: { fontSize: 14, fontWeight: '600', color: c.ink },
   insGroup: { backgroundColor: c.raised, borderRadius: 22, paddingHorizontal: 14 },
-  insRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  insRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, paddingVertical: 12 },
   insRowSep: { borderTopWidth: 1, borderTopColor: c.line },
   insIco: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.well, alignItems: 'center', justifyContent: 'center' },
-  insText: { flex: 1, gap: 2 },
+  insText: { flex: 1, minWidth: 150, gap: 2 },
   insName: { fontSize: 16, fontWeight: '600', color: c.ink },
   insSub: { fontSize: 13, color: c.ink2 },
   insMono: { fontFamily: MONO['500'], fontSize: 13, color: c.ink2, fontVariant: ['tabular-nums'] },

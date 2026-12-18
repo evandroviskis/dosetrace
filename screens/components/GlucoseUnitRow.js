@@ -30,8 +30,8 @@ export default function GlucoseUnitRow({ s, colors, t, onError }) {
       <TouchableOpacity style={s.setStackHead} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${t('ins_set_glucose_unit')}, ${unit || t('ins_gu_not_set')}`}>
         <FeatureIcon name="droplet" size={28} color={colors.text} />
         <WholeWordText style={[s.rowLabel, { flex: 1 }]}>{t('ins_set_glucose_unit')}</WholeWordText>
-        <Text style={[s.rowLabel, { color: colors.ink2 }]}>{unit || t('ins_gu_not_set')}</Text>
-        <Text style={[s.rowLabel, { color: colors.ink2 }]}>{'›'}</Text>
+        <Text style={[s.rowLabel, { color: colors.ink2 }]} maxFontSizeMultiplier={1.4} numberOfLines={1}>{unit || t('ins_gu_not_set')}</Text>
+        <Text style={[s.rowLabel, { color: colors.ink2 }]} maxFontSizeMultiplier={1.4} numberOfLines={1}>{'›'}</Text>
       </TouchableOpacity>
       <WholeWordText style={s.rowSub}>{t('ins_gu_row_sub')}</WholeWordText>
       {unit ? (

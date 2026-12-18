@@ -1669,7 +1669,7 @@ export default function SettingsScreen({ navigation }) {
             <FeatureIcon name="bell" size={28} color={colors.text} />
             <WholeWordText style={[s.rowLabel, { flex: 1 }]}>{t('ins_reminders_label')}</WholeWordText>
           </View>
-          <WholeWordText style={[s.rowLabel, { color: colors.ink2 }]}>{doseReminders ? t('ins_set_rem_on') : t('ins_set_rem_off')}</WholeWordText>
+          <WholeWordText style={[s.rowLabel, { color: colors.ink2 }]} maxScale={1.4}>{doseReminders ? t('ins_set_rem_on') : t('ins_set_rem_off')}</WholeWordText>
           <RowChevron color={colors.tick} />
         </TouchableOpacity>
       </>
