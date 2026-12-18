@@ -120,6 +120,9 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
                 <View style={s.emptyBox}><WholeWordText style={s.pEmpty}>{t('ins_cs_empty')}</WholeWordText></View>
               ) : (
                 <View onLayout={(e) => setTableW(Math.floor(e.nativeEvent.layout.width))}>
+                  {px.total > tableW + 1 ? (
+                    <WholeWordText style={s.pSwipe}>{t('ins_cs_swipe')}</WholeWordText>
+                  ) : null}
                   <Animated.ScrollView horizontal showsHorizontalScrollIndicator={px.total > tableW + 1} persistentScrollbar nestedScrollEnabled onScroll={onTableScroll} scrollEventThrottle={16}>
                     <View style={{ width: px.total }}>
                       <View style={s.tHead}>
@@ -136,9 +139,6 @@ export default function InsulinConsultSheet({ visible, diary, onClose, onPremium
                       ))}
                     </View>
                   </Animated.ScrollView>
-                  {px.total > tableW + 1 ? (
-                    <WholeWordText style={s.pSwipe}>{t('ins_cs_swipe')}</WholeWordText>
-                  ) : null}
                 </View>
               )}
               <WholeWordText style={s.pNotice}>{t(footerKey(diary.hasInsulin))}</WholeWordText>
@@ -214,7 +214,7 @@ const makeStyles = (c) => StyleSheet.create({
   td: { fontSize: 9, color: PAPER.ink, paddingRight: 3 },
   emptyBox: { paddingVertical: 28, alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: PAPER.rule, marginTop: 8 },
   pEmpty: { fontSize: 12, lineHeight: 17, color: PAPER.ink, textAlign: 'center' },
-  pSwipe: { fontSize: 9, lineHeight: 12, color: PAPER.ink, marginTop: 6 },
+  pSwipe: { fontSize: 9, lineHeight: 12, color: PAPER.ink, marginBottom: 6 },
   pNotice: { fontSize: 8, lineHeight: 11, color: PAPER.ink, marginTop: 12, paddingTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: PAPER.rule },
   foot: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
   btn: { flex: 1, minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },

@@ -1881,6 +1881,7 @@ export default function ProtocolsScreen() {
     setEditingId(null); setSearchQuery(''); setShowSuggestions(false);
     touchedRef.current = new Set(); setVisitedStep(1);
     setAssistant(null); setExplainerOpen(false); setSyrPickerOpen(false);
+    setInsulinNo(null); // a new protocol is a new question: an earlier "Não" does not carry over
   }
 
   function getCompoundKeys() {

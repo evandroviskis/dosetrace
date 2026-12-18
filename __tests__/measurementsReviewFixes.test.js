@@ -171,7 +171,7 @@ test('proof 2d: the on-screen consult table never breaks a word: every column is
 test('proof 2e: when the consult table is wider than the screen (Android phone, 1080 px) the person is told to swipe sideways and the scroll bar stays visible; the hint exists in 6 languages and shows only on overflow', () => {
   const sheet = read('screens/components/InsulinConsultSheet.js');
   assert.match(sheet, /persistentScrollbar/);
-  assert.match(sheet, /px\.total > tableW \+ 1 \? \(\s*<WholeWordText style=\{s\.pSwipe\}>\{t\('ins_cs_swipe'\)\}/);
+  assert.match(sheet, /px\.total > tableW \+ 1 \? \(\s*<WholeWordText style=\{s\.pSwipe\}[^>]*>\{t\('ins_cs_swipe'\)\}/);
   const src = read('i18n/translations.js').replace(/export\s+const/g, 'const') + '\nmodule.exports = { translations };';
   const mod = { exports: {} };
   new Function('module', 'exports', src)(mod, mod.exports);
