@@ -343,6 +343,9 @@ export default function SerumCurveScreen({ embedded = false }) {
   const windowWidth = embedded ? panes.right : pageWidth({ width: rawWindowWidth, insets, book: false });
   useUnfoldToPage('SerumCurve', { embedded, params: embedded ? null : (route && route.params) || null });
   const s = useMemo(() => makeStyles(colors), [colors]);
+  // From 1.3x the Estimado tag drops under the level: beside it the number was cut (Duo, largest text, 2026-12-18).
+  const stackHeroTag = fontScale >= 1.3;
+  const stackStats = fontScale >= 1.3; // the three stats under the chart, one row each (Duo, largest text, 2026-12-18)
 
   const [protocols, setProtocols] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -1054,7 +1057,7 @@ export default function SerumCurveScreen({ embedded = false }) {
             {/* Part 17: the number the Journey tile shows leads the card. */}
             {single ? (
               <>
-              <View style={s.heroRow}>
+              <View key={stackHeroTag ? 'hero-stack' : 'hero-row'} style={[s.heroRow, stackHeroTag && s.heroRowStack]}>
                 <View style={s.heroCol}>
                   <WholeWordText style={s.foot}>{t('curve_level_now')}</WholeWordText>
                   {/* DB-9: the body level — the band's words small, its numbers large (lib/doseInBody bodyLevelParts) */}
@@ -1323,8 +1326,8 @@ export default function SerumCurveScreen({ embedded = false }) {
           {single ? (
             // One compound → the three stats (.curvestats), 34 pt numbers.
             <>
-            <View style={s.curvestats}>
-              <View style={s.statCol}>
+            <View key={stackStats ? 'stats-stack' : 'stats-row'} style={[s.curvestats, stackStats && s.curvestatsStack]}>
+              <View style={[s.statCol, stackStats && s.statColStack]}>
                 <WholeWordText style={s.statCap}>{t('curve_current_level')}</WholeWordText>
                 {single.drawKind === 'value' && single.body.kind === 'value' && heroParts.unit === unitLbl ? (
                 <View style={s.statNumRow}>
@@ -1339,14 +1342,14 @@ export default function SerumCurveScreen({ embedded = false }) {
                   <WholeWordText style={s.statText} numberOfLines={4}>{heroParts.note || [heroParts.pre, heroParts.num].filter(Boolean).join(' ')}{heroParts.note ? '' : `\u00A0${heroParts.unit}`}</WholeWordText>
                 )}
               </View>
-              <View style={s.statCol}>
+              <View style={[s.statCol, stackStats && s.statColStack]}>
                 <WholeWordText style={s.statCap}>{t('curve_half_life')}</WholeWordText>
                 <View style={s.statNumRow}>
                   <WholeWordText style={s.statNum}>{hl.num}</WholeWordText>
                   <WholeWordText style={s.statUnit}>{hl.unit}</WholeWordText>
                 </View>
               </View>
-              <View style={s.statCol}>
+              <View style={[s.statCol, stackStats && s.statColStack]}>
                 <WholeWordText style={s.statCap}>{t('curve_doses_in_level')}</WholeWordText>
                 <AnimatedNumber value={statDoses} format={cntFmt} style={s.statNum} width={numW(single.dosesInLevel)} />
               </View>
@@ -1611,6 +1614,7 @@ function makeStyles(c) {
     linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     // part 17 hero: "Est. level · now" + the 56 pt number in data blue, the chip on the right
     heroRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+    heroRowStack: { flexDirection: 'column', alignItems: 'stretch', gap: 8 },
     heroCol: { flex: 1, minWidth: 0, gap: 4 },
     heroNum: { fontSize: 56, lineHeight: 60, fontWeight: '500', letterSpacing: -1.6, fontVariant: ['tabular-nums'] },
     heroMultiRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -1653,6 +1657,8 @@ function makeStyles(c) {
     fldLabel: { fontSize: 13, color: c.ink2 },
 
     curvestats: { flexDirection: 'row', gap: 8, backgroundColor: c.raised, borderRadius: 20, paddingVertical: 14, paddingHorizontal: 16 },
+    curvestatsStack: { flexDirection: 'column', gap: 14 },
+    statColStack: { flex: 0, flexGrow: 0, flexShrink: 0, alignSelf: 'stretch' },
     statCol: { flex: 1, minWidth: 0, gap: 4 },
     statCap: { fontSize: 12, fontWeight: '500', color: c.ink2 },
     statNote: { marginTop: -6, paddingHorizontal: 4, fontSize: 13, lineHeight: 18, color: c.ink3 },

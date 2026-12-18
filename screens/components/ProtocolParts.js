@@ -281,9 +281,9 @@ export function DTPickerSheet({ visible, title, doneLabel, onDone, onCancel, don
       <Pressable style={[s.scrim, s.scrimBottom, { paddingBottom: gap }]} onPress={close} accessible={false}>
         <Pressable style={s.pickSheet} onPress={() => {}} accessible={false} accessibilityViewIsModal onAccessibilityEscape={close}>
           <View style={s.pickHead}>
-            <WholeWordText style={s.pickTitle}>{title}</WholeWordText>
+            <WholeWordText style={s.pickTitle} maxScale={1.4}>{title}</WholeWordText>
             <TouchableOpacity onPress={onDone} disabled={!!doneDisabled} style={doneDisabled ? s.pickDoneOff : null} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} accessibilityRole="button" accessibilityState={{ disabled: !!doneDisabled }}>
-              <WholeWordText style={s.pickDone}>{doneLabel}</WholeWordText>
+              <WholeWordText style={s.pickDone} maxScale={1.4}>{doneLabel}</WholeWordText>
             </TouchableOpacity>
           </View>
           {children}
@@ -355,7 +355,7 @@ function WheelColumn({ values, index, onPick, onInteract, label, s }) {
       >
         {values.map((v, i) => (
           <Pressable key={i} style={s.wheelRow} onPress={() => { if (onInteract) onInteract('tap'); tapped.current = true; if (ref.current) ref.current.scrollTo({ y: i * ROW, animated: true }); setLive(i); if (i !== lastSent.current) { lastSent.current = i; onPick(i); } }}>
-            <WholeWordText style={[s.wheelText, i === live && s.wheelTextOn]} numberOfLines={1}>{v}</WholeWordText>
+            <WholeWordText style={[s.wheelText, i === live && s.wheelTextOn]} numberOfLines={1} maxScale={1.2}>{v}</WholeWordText>
           </Pressable>
         ))}
       </ScrollView>
