@@ -45,7 +45,7 @@ export default function TeamMessagesScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered}>
-        <WholeWordText style={s.title} accessibilityRole="header">{t('settings_team_messages')}</WholeWordText>
+        <WholeWordText style={s.title} maxScale={1.4} accessibilityRole="header">{t('settings_team_messages')}</WholeWordText>
         {loaded && !list.length ? (
           <WholeWordText style={s.empty}>{t('team_msgs_empty')}</WholeWordText>
         ) : null}

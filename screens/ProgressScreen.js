@@ -60,7 +60,7 @@ export default function ProgressScreen({ embedded = false }) {
           </TouchableOpacity>
         )}
       </View>
-      <WholeWordText style={s.title}>{t('cal_snap_title')}</WholeWordText>
+      <WholeWordText style={s.title} maxScale={1.4}>{t('cal_snap_title')}</WholeWordText>
       </View>
       <CalculatorSection
         flushRef={flushRef}

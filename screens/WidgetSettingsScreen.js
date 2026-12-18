@@ -79,7 +79,7 @@ export default function WidgetSettingsScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} style={s.scroll} contentContainerStyle={s.centered}>
-        <WholeWordText style={s.title} accessibilityRole="header">{t('widget_settings_title')}</WholeWordText>
+        <WholeWordText style={s.title} maxScale={1.4} accessibilityRole="header">{t('widget_settings_title')}</WholeWordText>
 
         <View style={s.prev}>
           <WidgetPreview snapshot={preview} />

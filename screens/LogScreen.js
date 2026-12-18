@@ -820,10 +820,10 @@ export default function LogScreen({ embedded = false, refreshKey, onChanged, pop
     <View style={s.top}>
       {lead ? (
         <View style={s.leadTitleRow}>
-          <WholeWordText style={[s.title, s.titleLead]}>{t('log_title')}</WholeWordText>
+          <WholeWordText style={[s.title, s.titleLead]} maxScale={1.4}>{t('log_title')}</WholeWordText>
           {curveBtn}
         </View>
-      ) : <WholeWordText style={s.title}>{t('log_title')}</WholeWordText>}
+      ) : <WholeWordText style={s.title} maxScale={1.4}>{t('log_title')}</WholeWordText>}
       {/* A-181 option B: the state of the data, never an alert colour (DESIGN.md §2.5) */}
       {unsync ? (
         <View style={s.unsyncCard}>

@@ -40,7 +40,7 @@ export default function ReferralCodeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
       <ScrollView {...kb.scrollProps} showsVerticalScrollIndicator={false} contentContainerStyle={s.centered}>
-        <WholeWordText style={s.title} accessibilityRole="header">{t('settings_referral_code')}</WholeWordText>
+        <WholeWordText style={s.title} maxScale={1.4} accessibilityRole="header">{t('settings_referral_code')}</WholeWordText>
         <View style={s.body}>
           <ReferralCodeCard kb={kb} showTitle={false} />
         </View>
