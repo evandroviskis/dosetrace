@@ -67,6 +67,13 @@ test('the native renderers read titleShort at the narrowest small widget (iOS an
   assert.match(layout, /id\/lbl"[^>]*maxLines="2"/);
 });
 
+test('iOS small widget on a short phone (iPhone SE, 113 pt of content): short title, caption dropped, so the title never clips', () => {
+  const swift = fs.readFileSync(path.join(__dirname, '../targets/widget/Views.swift'), 'utf8');
+  assert.match(swift, /let tight = geo\.size\.width < 112 \|\| geo\.size\.height < 125/);
+  assert.match(swift, /tight \? \(view\.titleShort/);
+  assert.match(swift, /if !tight, let c = view\.caption/);
+});
+
 test('every language names the feature and the widget with the new term', () => {
   const E = { pt: 'Quantidade estimada no corpo', en: 'Estimated amount in the body', es: 'Cantidad estimada en el cuerpo', fr: 'Quantité estimée dans le corps', de: 'Geschätzte Menge im Körper', it: 'Quantità stimata nel corpo' };
   for (const [lang, name] of Object.entries(E)) {

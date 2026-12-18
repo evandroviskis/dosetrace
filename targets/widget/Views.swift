@@ -434,9 +434,11 @@ struct LevelView: View {
   var small: some View {
     let l = view.levels![0]
     return GeometryReader { geo in
+    // The narrowest or shortest small widget (Fold-width, content under 112 pt; iPhone SE and mini, content height under
+    // 125 pt) drops "agora/now" so the title keeps two whole lines, and drops the caption line to make the room for it.
+    let tight = geo.size.width < 112 || geo.size.height < 125
     VStack(alignment: .leading, spacing: 0) {
-      // The narrowest small widget (Fold-width, content under 112 pt) drops "agora/now": the short title keeps two lines.
-      LabelRow(icon: view.icon ?? "curve", text: geo.size.width < 112 ? (view.titleShort ?? view.title ?? "") : (view.title ?? ""), pal: pal, lines: 2).layoutPriority(1)
+      LabelRow(icon: view.icon ?? "curve", text: tight ? (view.titleShort ?? view.title ?? "") : (view.title ?? ""), pal: pal, lines: 2).layoutPriority(1)
       Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
         .frame(minHeight: 18, maxHeight: 34).padding(.top, 8)
       HStack(spacing: 6) {
@@ -444,7 +446,7 @@ struct LevelView: View {
         Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 17, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
       }.padding(.top, 8)
       if let n = l.nameShort ?? l.name { Text(n).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2) }
-      if let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 10)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 1) }
+      if !tight, let c = view.caption, !c.isEmpty { Text(c).font(.system(size: 10)).foregroundColor(pal.ink2).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 1) }
       Spacer(minLength: 2)
       chip
       Text(view.footnoteShort ?? view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
