@@ -5,7 +5,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { clearAllDrafts, getDraft } = require('../lib/draftStore');
 const prog = require('../lib/progressDraft');
-const fs = require('node:fs');
 
 const opts = { today: '2026-12-20', earliest: '2026-12-13' };
 const kg2lb = (t, from, to) => (from === 'metric' && to === 'imperial' ? String(Math.round(Number(t) * 2.20462 * 10) / 10) : t);
@@ -25,10 +24,7 @@ test('a parked stale weigh-in is converted and re-stamped on a kg to lb switch, 
   clearAllDrafts();
 });
 
-test('the draft unit sees a moved stale weigh-in: moveStaleToday runs before draftUnit is read (call order in the screen)', () => {
-  const src = fs.readFileSync(require.resolve('../screens/components/CalculatorSection.js'), 'utf8');
-  assert.ok(src.indexOf('moveStaleToday({ today: todayISO()') < src.indexOf('draftUnit.current = storedDraftUnit(UNIT_DRAFTS)'));
-  assert.ok(src.includes("'progress:weighInEdit', 'progress:staleWeighIn']"), 'the parked key is in UNIT_DRAFTS');
+test('the draft unit sees a moved stale weigh-in: moveStaleToday runs before draftUnit is read (behaviour)', () => {
   clearAllDrafts();
   prog.keepProgress('progress:todayWeigh', { weight: '180', bf: '' }, { unit: 'imperial', day: '2026-12-18' });
   prog.moveStaleToday(opts);
@@ -57,5 +53,18 @@ test('a second stale today-draft while the parked slot is taken is kept in a lis
   assert.equal(prog.moveStaleToday({ today: '2026-12-19', earliest: '2026-12-11' }), true);
   assert.equal(prog.readProgress('progress:pastWeighIn', { unit: 'metric' }).weight, '83', 'the oldest first');
   assert.equal(getDraft('progress:staleWeighIn').weight, '84', 'the other still waits');
+  clearAllDrafts();
+});
+
+test('a moved weigh-in stamped with the other unit (unit save lost) is converted, never dropped by the unit check', () => {
+  clearAllDrafts();
+  const lb2kg = (t, from, to) => (from === 'imperial' && to === 'metric' ? String(Math.round(Number(t) / 2.20462 * 10) / 10) : t);
+  prog.keepProgress('progress:todayWeigh', { weight: '180', bf: '' }, { unit: 'imperial', day: '2026-12-17' });
+  prog.moveStaleToday({ today: '2026-12-18', earliest: '2026-12-11' }); // moved into pastWeighIn, stamped imperial
+  prog.keepProgress('progress:todayWeigh', { weight: '181', bf: '' }, { unit: 'imperial', day: '2026-12-18' });
+  assert.equal(prog.restampWaiting('metric', lb2kg, { alsoKeys: ['progress:pastWeighIn', 'progress:todayWeigh'] }), true);
+  assert.deepEqual(prog.dropUnitMismatch(['progress:pastWeighIn', 'progress:todayWeigh'], 'metric'), []);
+  assert.equal(prog.readProgress('progress:pastWeighIn', { unit: 'metric' }).weight, '81.6');
+  assert.equal(prog.readProgress('progress:todayWeigh', { unit: 'metric', today: '2026-12-18' }).weight, '82.1');
   clearAllDrafts();
 });

@@ -43,15 +43,17 @@ test('0 rows without the account session (RLS also says 0 rows then): nothing ch
   assert.deepEqual(row(db, id), { optional_pending: MARK, sync_status: 'synced' });
 });
 
-test('a session that is only there AFTER the update proves nothing: nothing changes', async () => {
+test('a session that is only there AFTER the update proves nothing: nothing changes (before-check)', async () => {
   const base = H.makeCloud();
   const db = H.makeDb();
   const { id } = await waiting(db, base);
-  let calls = 0;
   const flaky = Object.create(base);
   flaky.update = async () => ({ data: [], error: null });
-  flaky.sessionUserId = async () => (++calls % 2 === 1 ? null : U); // before: none, after: ok
-  await core.pushPending(db, flaky, U);
+  let phase = 0; // the session reads: none before the update, the account after it
+  const origUpdate = flaky.update;
+  flaky.update = async (...a) => { const r = await origUpdate(...a); phase = 1; return r; };
+  flaky.sessionUserId = async () => (phase === 0 ? null : U);
+  for (let i = 0; i < 3; i++) { phase = 0; await core.pushPending(db, flaky, U); }
   assert.equal(row(db, id).sync_status, 'synced');
   assert.equal(row(db, id).optional_pending, MARK);
 });
@@ -97,4 +99,41 @@ test('a normal re-send still clears the marker at once', async () => {
   const { id } = await waiting(db, base);
   await core.pushPending(db, base, U);
   assert.equal(row(db, id).optional_pending, null);
+});
+
+test('a protocol marker row whose cloud copy is gone stays active (never revived into Recently deleted) and counts as unsent', async () => {
+  const base = H.makeCloud();
+  const db = H.makeDb();
+  const sess = Object.create(base);
+  sess.sessionUserId = async () => U;
+  const r = await base.insert('protocols', { user_id: U, name: 'P', active: true });
+  db.runSync("INSERT INTO protocols (remote_id, client_id, user_id, name, active, created_at, updated_at, sync_status, optional_pending) VALUES (?, ?, ?, 'P', 1, 'a', ?, 'synced', 'ended_at')", [r.data.id, r.data.id, U, r.data.updated_at]);
+  const pid = db.getFirstSync('SELECT id FROM protocols WHERE remote_id = ?', [r.data.id]).id;
+  db.runSync("UPDATE protocols SET ended_at = '2026-12-01' WHERE id = ?", [pid]);
+  await base.delete('protocols', r.data.id);
+  for (let i = 0; i < 5; i++) await core.pushPending(db, sess, U);
+  const p = db.getFirstSync('SELECT sync_status, deleted_at, active, optional_pending FROM protocols WHERE id = ?', [pid]);
+  assert.ok(p, 'row kept');
+  assert.equal(p.sync_status, 'synced');
+  assert.equal(p.deleted_at, null);
+  assert.equal(p.optional_pending, 'ended_at');
+  assert.ok(core.getUnsentChanges(db, 'protocols', U).length >= 1, 'counts as unsent');
+});
+
+test('a dose_logs marker row (cloud copy gone, no local parent) stays and counts as unsent', async () => {
+  const base = H.makeCloud();
+  const db = H.makeDb();
+  const sess = Object.create(base);
+  sess.sessionUserId = async () => U;
+  const r = await base.insert('dose_logs', { user_id: U, logged_at: '2026-12-16T10:00:00.000Z' });
+  db.runSync("INSERT INTO dose_logs (remote_id, client_id, user_id, logged_at, updated_at, sync_status, optional_pending) VALUES (?, ?, ?, '2026-12-16T10:00:00.000Z', ?, 'synced', 'outcome_by_person')", [r.data.id, r.data.id, U, r.data.updated_at]);
+  const lid = db.getFirstSync('SELECT id FROM dose_logs WHERE remote_id = ?', [r.data.id]).id;
+  db.runSync("UPDATE dose_logs SET outcome_by_person = 1 WHERE id = ?", [lid]);
+  await base.delete('dose_logs', r.data.id);
+  for (let i = 0; i < 5; i++) await core.pushPending(db, sess, U);
+  const l = db.getFirstSync('SELECT sync_status, optional_pending FROM dose_logs WHERE id = ?', [lid]);
+  assert.ok(l, 'row kept locally');
+  assert.equal(l.sync_status, 'synced');
+  assert.equal(l.optional_pending, 'outcome_by_person');
+  assert.ok(core.getUnsentChanges(db, 'dose_logs', U).length >= 1);
 });

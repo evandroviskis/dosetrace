@@ -375,7 +375,11 @@ export default function CalculatorSection({ header = null, flushRef = null, pane
     const savedObj = saved && typeof saved === 'object' ? saved : null;
     const savedUnit = savedUnitOf(savedObj, savedReadFailed); // null when the read failed: the drafts are not judged by a unit that was not read
     // A kept draft typed in another unit than the saved one is dropped (a 180 typed in lb never reads as 180 kg).
-    restampWaiting(savedUnit, (t, from, to) => switchUnitField(t, 'weight', from, to, null, language).text); // a parked stale weigh-in follows the unit, never dropped
+    restampWaiting(savedUnit, (t, from, to) => switchUnitField(t, 'weight', from, to, null, language).text, { alsoKeys: ['progress:pastWeighIn', 'progress:todayWeigh'] }); // a parked or moved weigh-in follows the unit, never dropped
+    { // the moved / typed weigh-in drafts were read at render in the unit they carry: the fields take the converted text
+      const pw = readProgress('progress:pastWeighIn', {}); if (pw && pw.weight != null && pw.weight !== (bfDraft && bfDraft.weight)) setBfWeight(pw.weight);
+      const tw = readProgress('progress:todayWeigh', {}); if (tw && tw.weight != null && tw.weight !== (wiDraft && wiDraft.weight)) setWiWeight(tw.weight);
+    }
     const dropped = dropUnitMismatch(UNIT_DRAFTS, savedUnit);
     if (savedUnit) draftUnit.current = savedUnit;
     if (dropped.includes('progress:rcWeigh')) { setRcThen(''); setRcStartDate(null); rcThenAuto.current = null; }
