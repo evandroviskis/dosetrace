@@ -226,7 +226,7 @@ function SyringeScene({ clock, c, s, t, language }) {
   );
 }
 
-// ── 2. Dose in the body (OB-4, OB-32): doses add up, each coloured by its age, a line across the tops;
+// ── 2. Estimated amount in the body (OB-4, OB-32): doses add up, each coloured by its age, a line across the tops;
 // then (founder 2026-11-24) the columns narrow, Dia 21 to 49 come in and the estimate nears the
 // dashed guide (dose / (1 - 0.5^(7/7)) = 200 mg). Every number from lib/obFeatures, never typed. ──
 const MG_PX = 1.28; // part 1: 100 mg = 128 pt, as in the picture
@@ -292,7 +292,7 @@ function TopLine({ clock, q, totals, part1, B, c }) {
   const { T, L, ACC } = part1;
   const tq = totals[q], tn = totals[q + 1];
   // The ends for a clock value; also the static props at render, so a scene shown complete has its line
-  // (S25 2026-11-25: Voltar opened Dose no corpo without it — see DrawLine).
+  // (S25 2026-11-25: Voltar opened Quantidade estimada no corpo without it — see DrawLine).
   const ends = (v) => {
     'worklet';
     const P = EASE(clamp01((v - s0) / sd));

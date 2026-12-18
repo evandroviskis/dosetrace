@@ -249,3 +249,31 @@ test('finding 5: every family of plain drafts has its own pinned shape version, 
   assert.equal(getDraft('foodChat:answer:1:0'), undefined);
   fresh();
 });
+
+// Never lose typed data: a stale today weigh-in is not dropped when a past weigh-in is already typed (it waits, then moves in).
+test('a stale today weigh-in with a typed value survives a typed past weigh-in and moves in once the slot is free', async () => {
+  fresh(); const st = fakeStorage(); boot(st);
+  const opts = { today: '2026-12-18', earliest: '2026-12-11' };
+  prog.keepProgress('progress:todayWeigh', { weight: '83', bf: '', waist: '', open: true }, { unit: 'metric', day: '2026-12-17' });
+  prog.keepProgress('progress:pastWeighIn', { date: '2026-12-15', weight: '80', bf: '', open: true }, { unit: 'metric' });
+  assert.equal(prog.moveStaleToday(opts), false);
+  assert.equal(prog.readProgress('progress:pastWeighIn', { unit: 'metric' }).weight, '80', 'the typed past weigh-in is untouched');
+  await pd.settled();
+  kill(st, ['progress:todayWeigh', 'progress:pastWeighIn', 'progress:staleWeighIn']); await pd.hydrate('user-a');
+  assert.equal(prog.moveStaleToday(opts), false, 'slot still taken: the stale one keeps waiting');
+  clearDraft('progress:pastWeighIn'); // the past weigh-in was saved or cleared
+  assert.equal(prog.moveStaleToday(opts), true);
+  assert.deepEqual(prog.readProgress('progress:pastWeighIn', { unit: 'metric', today: '2026-12-18' }), { date: '2026-12-17', weight: '83', bf: '', open: true });
+  assert.equal(getDraft('progress:staleWeighIn'), undefined);
+  fresh();
+});
+test('a waiting stale weigh-in older than the past window, or without weight / body fat, is dropped', () => {
+  fresh();
+  const opts = { today: '2026-12-18', earliest: '2026-12-11' };
+  prog.keepProgress('progress:todayWeigh', { weight: '83', bf: '', waist: '', open: true }, { unit: 'metric', day: '2026-12-10' });
+  prog.keepProgress('progress:pastWeighIn', { date: '2026-12-15', weight: '80', bf: '', open: true }, { unit: 'metric' });
+  assert.equal(prog.moveStaleToday(opts), false);
+  assert.equal(getDraft('progress:staleWeighIn'), undefined, 'older than earliest: dropped');
+  assert.equal(getDraft('progress:todayWeigh'), undefined);
+  fresh();
+});

@@ -262,7 +262,7 @@ const NAME_MIN_SCALE = 0.8;
 // on the narrowest phones (iPhone SE: 89 pt for the word) instead of splitting it.
 const LEVEL_MIN_SCALE = 0.7;
 
-// Estimated level (mg or IU) from the summed dose model — not "amount in the body"
+// Estimated amount in the body (mg or IU) from the summed dose model —
 // not a serum concentration — the disclaimer says so.
 
 // The user's local calendar day (lib/localDate) — never a UTC date: noon local turned into

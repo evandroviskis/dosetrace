@@ -1,6 +1,6 @@
 // The curve explained, the three cards (docs/specs/curve-explained.md CE-5 / CE-8; picture
 // docs/design/curve-explained.html section 2; rules and storage in lib/curveCards.js).
-//  • CurveCardsSheet: a bottom sheet, one card at a time — "Dose no corpo · n de 3", the title, the
+//  • CurveCardsSheet: a bottom sheet, one card at a time — "Quantidade estimada no corpo · n de 3", the title, the
 //    text, the estimate footer, the dots, Pular / Voltar and Próximo / Entendi, "Saiba mais" on the
 //    last card. Shown on the first opening of the curve; the help mark reopens it.
 //  • CurveCardsList: the same three cards one under the other, for the curve's Premium lock (the

@@ -1,7 +1,7 @@
 'use strict';
 // "Dose no corpo" extended to 8 weeks (founder 2026-11-24, picture docs/design/onboarding-intro-controles.html
-// at 8a6cb8df): part 1 as approved (Dia 0 / 7 / 14: 100, 150, 175 mg) with the axis title "Estimativa
-// no corpo, em mg"; then the columns narrow, the legend becomes "Dose aplicada, toda semana" / "O que
+// at 8a6cb8df): part 1 as approved (Dia 0 / 7 / 14: 100, 150, 175 mg) with the axis title "Quantidade
+// estimada no corpo, em mg"; then the columns narrow, the legend becomes "Dose aplicada, toda semana" / "O que
 // ainda resta das doses anteriores", Dia 21 to 49 come in, a dashed guide at dose / (1 - 0.5^(7/7)) =
 // 200 mg, and the caption. Every number from lib/obFeatures remaining(), rounded like the app — never
 // typed. The scene is 11,8 s (hold 11,2 s) and the timeline after it shifts (with and without the
@@ -97,12 +97,12 @@ test('component: axis title, narrowing columns, the new legend, the dashed guide
 
 test('copy: the five new body keys in 6 languages, as the picture', () => {
   const want = {
-    pt: ['Estimativa no corpo, em mg', 'Dose aplicada, toda semana: {dose}', 'O que ainda resta das doses anteriores', 'Você aplica {dose} por semana. O que ainda resta de cada dose se soma à próxima: depois de algumas semanas, a estimativa no corpo fica perto de {total} logo após cada dose e perto de {low} antes da seguinte.', 'Exemplo estimado: {name}, meia-vida de {days} dias.'],
+    pt: ['Quantidade estimada no corpo, em mg', 'Dose aplicada, toda semana: {dose}', 'O que ainda resta das doses anteriores', 'Você aplica {dose} por semana. O que ainda resta de cada dose se soma à próxima: depois de algumas semanas, a estimativa no corpo fica perto de {total} logo após cada dose e perto de {low} antes da seguinte.', 'Exemplo estimado: {name}, meia-vida de {days} dias.'],
     en: ['Estimated amount in the body, mg', 'Dose taken, every week: {dose}', 'What is still left of the earlier doses', 'You take {dose} every week. What is left of each dose adds to the next one: after a few weeks, the estimate in the body is close to {total} right after each dose and close to {low} just before the next one.', 'Estimated example: {name}, half-life of {days} days.'],
-    es: ['Estimación en el cuerpo, en mg', 'Dosis aplicada, cada semana: {dose}', 'Lo que todavía queda de las dosis anteriores', 'Te aplicas {dose} cada semana. Lo que queda de cada dosis se suma a la siguiente: después de algunas semanas, la estimación en el cuerpo ronda los {total} justo después de cada dosis y los {low} antes de la siguiente.', 'Ejemplo estimado: {name}, vida media de {days} días.'],
-    fr: ['Estimation dans le corps, en mg', 'Dose prise, chaque semaine : {dose}', 'Ce qui reste des doses précédentes', 'Vous prenez {dose} chaque semaine. Ce qui reste de chaque dose s’ajoute à la suivante : après quelques semaines, l’estimation dans le corps approche {total} juste après chaque dose et {low} juste avant la suivante.', 'Exemple estimé : {name}, demi-vie de {days} jours.'],
+    es: ['Cantidad estimada en el cuerpo, en mg', 'Dosis aplicada, cada semana: {dose}', 'Lo que todavía queda de las dosis anteriores', 'Te aplicas {dose} cada semana. Lo que queda de cada dosis se suma a la siguiente: después de algunas semanas, la estimación en el cuerpo ronda los {total} justo después de cada dosis y los {low} antes de la siguiente.', 'Ejemplo estimado: {name}, vida media de {days} días.'],
+    fr: ['Quantité estimée dans le corps, en mg', 'Dose prise, chaque semaine : {dose}', 'Ce qui reste des doses précédentes', 'Vous prenez {dose} chaque semaine. Ce qui reste de chaque dose s’ajoute à la suivante : après quelques semaines, l’estimation dans le corps approche {total} juste après chaque dose et {low} juste avant la suivante.', 'Exemple estimé : {name}, demi-vie de {days} jours.'],
     de: ['Geschätzte Menge im Körper, in mg', 'Genommene Dosis, jede Woche: {dose}', 'Was von den früheren Dosen noch übrig ist', 'Du nimmst jede Woche {dose}. Was von jeder Dosis übrig ist, kommt zur nächsten dazu: Nach einigen Wochen liegt die Schätzung im Körper direkt nach jeder Dosis nahe bei {total} und kurz vor der nächsten nahe bei {low}.', 'Geschätztes Beispiel: {name}, Halbwertszeit {days} Tage.'],
-    it: ['Stima nel corpo, in mg', 'Dose assunta, ogni settimana: {dose}', 'Ciò che resta ancora delle dosi precedenti', 'Assumi {dose} ogni settimana. Ciò che resta di ogni dose si somma alla successiva: dopo alcune settimane, la stima nel corpo è vicina a {total} subito dopo ogni dose e a {low} poco prima della successiva.', 'Esempio stimato: {name}, emivita di {days} giorni.'],
+    it: ['Quantità stimata nel corpo, in mg', 'Dose assunta, ogni settimana: {dose}', 'Ciò che resta ancora delle dosi precedenti', 'Assumi {dose} ogni settimana. Ciò che resta di ogni dose si somma alla successiva: dopo alcune settimane, la stima nel corpo è vicina a {total} subito dopo ogni dose e a {low} poco prima della successiva.', 'Esempio stimato: {name}, emivita di {days} giorni.'],
   };
   for (const [l, v] of Object.entries(want)) {
     assert.deepEqual(['obi_body_axis', 'obi_body_leg_applied', 'obi_body_leg_left', 'obi_body_trend', 'obi_body_example'].map((k) => tr[l][k]), v, l);

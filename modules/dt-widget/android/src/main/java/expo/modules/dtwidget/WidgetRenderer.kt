@@ -378,7 +378,7 @@ internal object WidgetRenderer {
     return rv
   }
 
-  // ---- Nivel estimado ------------------------------------------------------------------------------------------
+  // ---- Estimated amount now ------------------------------------------------------------------------------------------
 
   private fun curveOf(l: JSONObject): DoubleArray {
     val a = l.optJSONArray("curve") ?: return DoubleArray(0)

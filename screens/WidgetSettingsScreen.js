@@ -1,9 +1,9 @@
 // Ajustes > Widget (docs/specs/widget.md WG-2..5, WG-30; picture docs/design/widget-dosetrace.html section 5): the
 // live preview, the privacy switch (the compound name on the widget, off by default) and the list that picks what the
 // one DoseTrace widget shows. Both choices are profile keys (widgetKind, widgetShowName), saved to the account like
-// the other Settings switches (a failed save reverts the control and says so). Nivel estimado carries the Premium
-// mark and, once chosen, the notice that says it follows the person's saved selection in Dose no corpo
-// (PLACEHOLDER copy: the final wording and layout go to the founder as a drawing first). Theme tokens only.
+// the other Settings switches (a failed save reverts the control and says so). Estimated amount now carries the Premium
+// mark and, once chosen, the notice that says it follows the person's saved selection in Estimated amount in the body
+// (copy: the approved names, decision cbb3157a). Theme tokens only.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -119,7 +119,7 @@ export default function WidgetSettingsScreen({ navigation }) {
             </TouchableOpacity>
           ))}
         </View>
-        {/* Nivel estimado: follows the saved selection in Dose no corpo. PLACEHOLDER copy, to be reviewed. */}
+        {/* Estimated amount now: follows the saved selection in Estimated amount in the body. */}
         {kind === 'level' ? <WholeWordText style={s.notice}>{t('widget_level_notice')}</WholeWordText> : null}
         <WholeWordText style={s.foot}>{t('widget_lock_note')}</WholeWordText>
         {error ? <WholeWordText style={s.error} accessibilityLiveRegion="polite">{error}</WholeWordText> : null}

@@ -89,7 +89,7 @@ struct LabelRow: View {
   let icon: String
   let text: String
   let pal: Palette
-  var lines: Int = 1   // the small Nivel estimado title may take a second line (long titles on a 4.7-inch phone)
+  var lines: Int = 1   // the small Estimated amount now title may take a second line (long titles on a 4.7-inch phone)
   var body: some View {
     HStack(spacing: 6) {
       Icon(name: icon, size: 15)
@@ -361,7 +361,7 @@ struct VialView: View {
   }
 }
 
-// MARK: estimated level (Premium)
+// MARK: estimated amount now (Premium)
 
 struct Sparkline: View {
   let curve: [Double]
