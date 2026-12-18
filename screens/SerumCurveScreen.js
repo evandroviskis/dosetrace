@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import DecoratedText from '../components/DecoratedText';
 import Modal from '../components/PresenceModal';
-import { axisLabels } from '../lib/curveAxis';
+import { axisPlacement } from '../lib/curveAxis';
 import { openPicker } from '../lib/pickerGate';
 import { useWindowSize } from '../lib/windowSize';
 import GradSwitch from '../components/GradSwitch';
@@ -337,6 +337,7 @@ export default function SerumCurveScreen({ embedded = false }) {
   const [axisNowW, setAxisNowW] = useState(0);
   const [axisLeftW, setAxisLeftW] = useState(0);
   const [axisRightW, setAxisRightW] = useState(0);
+  const [axisRowH, setAxisRowH] = useState(16);
   // The chart's page: the right page in the book (gutter on the hinge), the safe area on one column.
   const panes = usePaneWidths();
   const insets = useSafeAreaInsets();
@@ -706,14 +707,14 @@ export default function SerumCurveScreen({ embedded = false }) {
   if (model && model.max > 0) plotMax = ticksY.top;
 
   const nowX = model ? xForIndex(model.nowF) : plotLeft;
-  // A-101a: the x-axis labels never overlap (measured widths; lib/curveAxis).
-  const nowLabelLeft = Math.max(0, (nowX - AXIS_W) - 14);
+  // The x-axis labels: each under its own tick, Now centred on its line, none dropped, a label that would touch another
+  // moves one row down (measured widths; lib/curveAxis).
   // E-A label geometry: two lines of 10 pt, left of the Now line as in the approved picture (lib/serumModel).
   const nowLabel = (() => {
     const lines = nowLines;
     return { lines, ...nowLabelPlacement(lines, nowX, plotLeft), y0: layout.labelY0 };
   })();
-  const axisShow = axisLabels({ plotW: axisW, nowLeft: nowLabelLeft, nowW: axisNowW, leftW: axisLeftW, rightW: axisRightW });
+  const axisPos = axisPlacement({ plotW: axisW, nowCenter: nowX - AXIS_W, nowW: axisNowW, leftW: axisLeftW, rightW: axisRightW });
   const single = model && model.series.length === 1 ? model.series[0] : null;
   // One compound draws in data blue (prototype curveScreen); several keep their protocol colors. DB-3: a depot-only
   // ester alone draws in the depot colour (what is still at the injection site, never the body).
@@ -1260,16 +1261,12 @@ export default function SerumCurveScreen({ embedded = false }) {
             </Animated.View>
             </View>
 
-            <Animated.View style={[{ height: 16, marginLeft: AXIS_W, marginTop: 6 }, axisStyle]} onLayout={(e) => setAxisW(e.nativeEvent.layout.width)}>
-              {/* A-101a: an end label that would touch "Now" is left out (lib/curveAxis). */}
-              {axisShow.showLeft ? (
-                <WholeWordText style={[s.axisLabel, { position: 'absolute', left: 0 }]} onLayout={(e) => setAxisLeftW(e.nativeEvent.layout.width)}>{hourMode ? `−${hourWin.past}\u00A0${hu}` : `−${pastDays}${du}`}</WholeWordText>
-              ) : null}
-              {axisShow.showRight ? (
-                <WholeWordText style={[s.axisLabel, { position: 'absolute', right: 0 }]} onLayout={(e) => setAxisRightW(e.nativeEvent.layout.width)}>{hourMode ? `+${hourWin.future}\u00A0${hu}` : `+${futureDays}${du}`}</WholeWordText>
-              ) : null}
+            <Animated.View style={[{ height: axisRowH * axisPos.rows, marginLeft: AXIS_W, marginTop: 6 }, axisStyle]} onLayout={(e) => setAxisW(e.nativeEvent.layout.width)}>
+              {/* Every label under its own tick; one that would touch another moves a row down (lib/curveAxis). */}
+              <WholeWordText style={[s.axisLabel, { position: 'absolute', left: axisPos.left.x, top: axisPos.left.row * axisRowH }]} onLayout={(e) => { setAxisLeftW(e.nativeEvent.layout.width); setAxisRowH(Math.max(16, Math.ceil(e.nativeEvent.layout.height))); }}>{hourMode ? `−${hourWin.past}\u00A0${hu}` : `−${pastDays}${du}`}</WholeWordText>
+              <WholeWordText style={[s.axisLabel, { position: 'absolute', left: axisPos.right.x, top: axisPos.right.row * axisRowH }]} onLayout={(e) => setAxisRightW(e.nativeEvent.layout.width)}>{hourMode ? `+${hourWin.future}\u00A0${hu}` : `+${futureDays}${du}`}</WholeWordText>
               {model && (
-                <WholeWordText style={[s.axisNow, { position: 'absolute', left: nowLabelLeft }]} onLayout={(e) => setAxisNowW(e.nativeEvent.layout.width)}>
+                <WholeWordText style={[s.axisNow, { position: 'absolute', left: axisPos.now.x, top: axisPos.now.row * axisRowH }]} onLayout={(e) => setAxisNowW(e.nativeEvent.layout.width)}>
                   {t('curve_now')}
                 </WholeWordText>
               )}

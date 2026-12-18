@@ -74,17 +74,15 @@ test('A-101e: Your numbers adopts the newest weigh-in unless the weight was type
 
 // (a) Curve: at +30d the "−3d" and "Now" labels overlapped (Now sits about 9% in). An end label that
 // would touch "Now" is left out; "Now" always shows.
-test('A-101a: an end label that would overlap "Now" is hidden; Now always shows', () => {
-  const { axisLabels } = require('../lib/curveAxis');
-  // plot 320 wide; "−3d" 22 wide; "Now" 30 wide; "+30d" 32 wide.
-  assert.deepEqual(axisLabels({ plotW: 320, nowLeft: 15, nowW: 30, leftW: 22, rightW: 32 }), { showLeft: false, showRight: true });
-  assert.deepEqual(axisLabels({ plotW: 320, nowLeft: 140, nowW: 30, leftW: 22, rightW: 32 }), { showLeft: true, showRight: true });
-  assert.deepEqual(axisLabels({ plotW: 320, nowLeft: 270, nowW: 30, leftW: 22, rightW: 32 }), { showLeft: true, showRight: false });
-  assert.deepEqual(axisLabels({ plotW: 320, nowLeft: 15, nowW: 0, leftW: 0, rightW: 0 }), { showLeft: true, showRight: true }, 'before measuring: everything');
+test('A-101a (reworked 2026-12-18): no end label is hidden; one that would touch Now moves a row down', () => {
+  const { axisPlacement } = require('../lib/curveAxis');
+  const p = axisPlacement({ plotW: 320, nowCenter: 15, nowW: 30, leftW: 22, rightW: 32 });
+  assert.equal(p.left.row, 0);
+  assert.equal(p.now.row, 1);
+  assert.equal(axisPlacement({ plotW: 320, nowCenter: 140, nowW: 30, leftW: 22, rightW: 32 }).rows, 1);
   const c = read('screens/SerumCurveScreen.js');
-  assert.match(c, /axisLabels\(\{ plotW: /);
-  assert.match(c, /\{axisShow\.showLeft \? \(/);
-  assert.match(c, /\{axisShow\.showRight \? \(/);
+  assert.match(c, /axisPlacement\(\{ plotW: /);
+  assert.doesNotMatch(c, /axisShow\.show/);
 });
 
 // Fold + iPhone 2026-10-31 (fixed on the spot, founder rule 2026-10-31 19:08 EDT): Your numbers kept "80 kg"
