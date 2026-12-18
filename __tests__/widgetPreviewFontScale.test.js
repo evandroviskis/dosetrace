@@ -44,3 +44,22 @@ test('level preview body fits under a two-line title inside the 130 square', () 
   const total = titleH + chipH + bigH + sparkH + tinyH + 3 * gap;
   assert.ok(total <= size - 2 * pad, `level preview needs ${total}px, the square has ${size - 2 * pad}px`);
 });
+
+// Found on the iPhone SE simulator 2026-12-17 (Ajustes > Widget, French): the preview title ended in an ellipsis
+// ("Quantité estimée maint…"). The real widget swaps to the short title when the full one does not fit; the
+// preview follows the same rule: it measures the full title (hidden copy, no line limit) and, when it needs more
+// than the two lines the square gives it, shows titleShort so a title is never cut.
+test('level preview swaps to the short title when the full title needs more than two lines', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'WidgetPreview.js'), 'utf8');
+  assert.match(src, /titleShort/);
+  assert.match(src, /onTextLayout/);
+  assert.match(src, /lines\.length > 2/);
+  assert.match(src, /measure: \{[^}]*position: 'absolute'[^}]*opacity: 0/);
+});
+
+// Found on the iPhone Duo 2026-12-17: the level preview footnote showed "Valor estimado a partir..." / "Valeur estimee a partir..."
+// (one line, cut), so "Nao e um exame" was never visible. The small widget uses footnoteShort; the preview does too.
+test('level preview shows the short footnote, so "not a lab test" is never cut', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'WidgetPreview.js'), 'utf8');
+  assert.match(src, /style=\{s\.tiny\} numberOfLines=\{1\}>\{v\.footnoteShort \|\| v\.footnote\}/);
+});

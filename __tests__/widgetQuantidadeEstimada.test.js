@@ -86,3 +86,17 @@ test('every language names the feature and the widget with the new term', () => 
   assert.equal(tFor('pt')('curve_disclaimer').includes('Confirme com exames'), false);
   assert.ok(tFor('pt')('curve_disclaimer').includes('Não substitui um exame de sangue.'));
 });
+
+// Found on the iPhone Duo 2026-12-17 (medium Quantidade estimada, names on, total combined on): the total row label
+// was cut to "Testosterona · total combi…" in one line. The medium has the room for the whole words on two lines:
+// the label may wrap to two lines (never cut to an ellipsis), the value keeps its width first, and the row grows
+// with the label (minHeight, not a fixed height).
+test('iOS medium multi-row: the compound label wraps to two lines instead of being cut', () => {
+  const swift = fs.readFileSync(path.join(__dirname, '../targets/widget/Views.swift'), 'utf8');
+  const lvl = swift.slice(swift.indexOf('struct LevelView'));
+  const med = lvl.slice(lvl.indexOf('var medium: some View'));
+  assert.match(med, /Text\(n\)\.font\(\.system\(size: 12, weight: \.semibold\)\)\.lineLimit\(2\)/);
+  assert.match(med, /\.frame\(minHeight: levels\.count == 1 \? 40 : 27\)/);
+  assert.doesNotMatch(med, /\.frame\(height: levels\.count == 1 \? 40 : 27\)/);
+  assert.match(med, /\.layoutPriority\(2\)/);
+});

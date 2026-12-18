@@ -482,12 +482,13 @@ struct LevelView: View {
           if i > 0 { Rectangle().fill(pal.line).frame(height: 1) }
           HStack(spacing: 8) {
             Circle().fill(color(l)).frame(width: 9, height: 9)
-            if let n = l.name { Text(n).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7) }
+            // The medium has room for the whole words ("Testosterona · total combinado"): the label wraps to two lines, never an ellipsis.
+            if let n = l.name { Text(n).font(.system(size: 12, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             Spacer(minLength: 4)
-            Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 13, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
+            Text("\(l.value ?? "") \(l.unit ?? "")").font(.system(size: 13, weight: .medium, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(2)
             Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
               .frame(width: 64, height: 22)
-          }.frame(height: levels.count == 1 ? 40 : 27)
+          }.frame(minHeight: levels.count == 1 ? 40 : 27)
         }
       }.padding(.top, 6)
       }
