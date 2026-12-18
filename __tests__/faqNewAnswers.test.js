@@ -41,7 +41,7 @@ test('the new answers say today\'s facts and never advise', () => {
       assert.doesNotMatch(a, /\b20\b/, `${l}: the scan number only under Premium`);
     }
   }
-  assert.match(has('en', 'Dose in the body').a, /planned schedule/);
+  assert.match(has('en', 'Estimated amount in the body').a, /planned schedule/);
   assert.match(has('en', 'AI food log').a, /never gives diet advice/);
 });
 

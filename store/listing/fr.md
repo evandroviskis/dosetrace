@@ -26,7 +26,7 @@ VOS PROTOCOLES
 • Flacons, stock restant et dates de péremption, avec une alerte avant d'en manquer
 • Terminez un protocole et gardez son historique ; relancez-le quand vous voulez
 
-COURBE D'ACCUMULATION (PREMIUM)
+QUANTITÉ ESTIMÉE DANS LE CORPS (PREMIUM)
 • Voyez comment les doses que vous enregistrez s'additionnent dans le temps sur une courbe estimée à partir des demi-vies publiées — un modèle pédagogique, jamais une mesure sanguine
 
 VOTRE CORPS

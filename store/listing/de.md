@@ -26,7 +26,7 @@ DEINE PROTOKOLLE
 • Fläschchen, Restvorrat und Ablaufdaten, mit Hinweis, bevor etwas ausgeht
 • Beende ein Protokoll und behalte seinen Verlauf; starte es neu, wann du willst
 
-AKKUMULATIONSKURVE (PREMIUM)
+GESCHÄTZTE MENGE IM KÖRPER (PREMIUM)
 • Sieh, wie sich deine eingetragenen Dosen über die Zeit summieren – auf einer geschätzten Kurve aus veröffentlichten Halbwertszeiten. Ein Lernmodell, nie eine Blutmessung.
 
 DEIN KÖRPER

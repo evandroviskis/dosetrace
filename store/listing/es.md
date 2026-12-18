@@ -26,7 +26,7 @@ TUS PROTOCOLOS
 • Viales, existencias restantes y caducidad, con aviso antes de que se acaben
 • Termina un protocolo y conserva su historial; reinícialo cuando quieras
 
-CURVA DE ACUMULACIÓN (PREMIUM)
+CANTIDAD ESTIMADA EN EL CUERPO (PREMIUM)
 • Mira cómo se suman con el tiempo las dosis que registras en una curva estimada a partir de vidas medias publicadas: un modelo educativo, nunca una medición en sangre
 
 TU CUERPO

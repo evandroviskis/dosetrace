@@ -26,7 +26,7 @@ I TUOI PROTOCOLLI
 • Flaconi, scorte rimaste e scadenze, con un avviso prima che finiscano
 • Termina un protocollo e conserva la sua cronologia; riavvialo quando vuoi
 
-CURVA DI ACCUMULO (PREMIUM)
+QUANTITÀ STIMATA NEL CORPO (PREMIUM)
 • Guarda come le dosi che registri si sommano nel tempo su una curva stimata dalle emivite pubblicate — un modello educativo, mai una misura nel sangue
 
 IL TUO CORPO

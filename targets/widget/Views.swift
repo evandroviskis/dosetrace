@@ -433,8 +433,10 @@ struct LevelView: View {
 
   var small: some View {
     let l = view.levels![0]
-    return VStack(alignment: .leading, spacing: 0) {
-      LabelRow(icon: view.icon ?? "curve", text: view.title ?? "", pal: pal, lines: 2).layoutPriority(1)
+    return GeometryReader { geo in
+    VStack(alignment: .leading, spacing: 0) {
+      // The narrowest small widget (Fold-width, content under 112 pt) drops "agora/now": the short title keeps two lines.
+      LabelRow(icon: view.icon ?? "curve", text: geo.size.width < 112 ? (view.titleShort ?? view.title ?? "") : (view.title ?? ""), pal: pal, lines: 2).layoutPriority(1)
       Sparkline(curve: l.curve ?? [], nowX: l.nowX ?? 1, color: color(l), ink: pal.ink, raised: pal.raised)
         .frame(minHeight: 18, maxHeight: 34).padding(.top, 8)
       HStack(spacing: 6) {
@@ -446,6 +448,8 @@ struct LevelView: View {
       Spacer(minLength: 2)
       chip
       Text(view.footnoteShort ?? view.footnote ?? "").font(.system(size: 9)).foregroundColor(pal.ink3).lineLimit(1).minimumScaleFactor(0.7).padding(.top, 2)
+    }
+    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
     }
   }
 

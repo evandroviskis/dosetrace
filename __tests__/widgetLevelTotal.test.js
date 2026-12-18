@@ -74,7 +74,7 @@ test('a different substance stays its own row, in the saved order, beside the to
   const v = snap({ saved: { selectedIds: [3, 1, 2], showCombined: true }, showName: true });
   assert.deepEqual(v.levels.map((l) => l.name), ['Semaglutide', 'Testosterona · total combinado']);
   const one = snap({ saved: { selectedIds: [1], showCombined: true }, showName: true });
-  assert.equal(one.levels[0].name, 'Testosterone Cypionate', 'a single protocol is never a "total"');
+  assert.equal(one.levels[0].name, 'de testosterona', 'a single protocol is never a "total"; its line says what the amount is of (cbb3157a)');
 });
 
 test('nothing saved: Combined is on, as the Curve screen opens', () => {

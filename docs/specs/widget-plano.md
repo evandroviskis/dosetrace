@@ -1,6 +1,6 @@
 # Widget DoseTrace: plano tecnico (passo 1, sem codigo de app) - revisado apos a revisao senior (2026-12-15)
 
-Spec assinada: docs/specs/widget.md (WG-1..42). Desenho aprovado: docs/design/widget-dosetrace.html (secao 6 "Tamanhos que faltavam" acrescentada em 2026-12-15: Doses de hoje pequeno, Frasco medio, Nivel estimado pequeno; capturas widget-dosetrace-1/2/3.png). Versoes reais do app: Expo ~58.1.0, React Native 0.88.1 (nova arquitetura), expo-notifications ~58.1.10, deploymentTarget iOS 16.4 (app.json), ios/ e android/ gerados (git-ignored, CNG), plugins locais em plugins/, modulo local Android modules/dt-exact-alarm.
+Spec assinada: docs/specs/widget.md (WG-1..42). Desenho aprovado: docs/design/widget-dosetrace.html (secao 6 "Tamanhos que faltavam" acrescentada em 2026-12-15: Doses de hoje pequeno, Frasco medio, Quantidade estimada pequeno; capturas widget-dosetrace-1/2/3.png). Versoes reais do app: Expo ~58.1.0, React Native 0.88.1 (nova arquitetura), expo-notifications ~58.1.10, deploymentTarget iOS 16.4 (app.json), ios/ e android/ gerados (git-ignored, CNG), plugins locais em plugins/, modulo local Android modules/dt-exact-alarm.
 
 Rastreio: cada mudanca exigida pela revisao tem um codigo R1..R13 (secao 0). O codigo aparece entre colchetes onde a mudanca e aplicada, para conferir que nenhuma ficou de fora.
 
@@ -52,7 +52,7 @@ Fonte e icones: fonte do sistema (SF / Roboto) com algarismos tabulares; a Geist
 - Sem `premium.until` [R11]: o snapshot leva so o booleano `premium`. Uma assinatura que vence com o app fechado mostra o Nivel ate o fim do horizonte; as entradas do Nivel valem no maximo 48 h (de hora em hora), depois disso o widget vira estado neutro, nunca valor velho. O app reescreve na hora quando o Premium muda (`subscribePremium`).
 - `v` desconhecido pelo nativo (snapshot de versao mais nova ou mais velha) -> estado neutro [R10].
 - Sem snapshot, sem entry valida, horizonte vencido, fuso diferente (2.4) ou `widgetMayShow()` falso -> estado neutro.
-- Reusa sem copiar regra: `lib/schedule.js`, `lib/supplyLow.js`, `lib/serumModel.js` (mesmo caminho da tela Dose accumulation, WG-18), `lib/insulinFlag.js`, `lib/siteQuestion.js`, `lib/timeFormat.js`, `lib/earlyDose.js`, `lib/cardPlan`/`splitTodayDoses` (2.3).
+- Reusa sem copiar regra: `lib/schedule.js`, `lib/supplyLow.js`, `lib/serumModel.js` (mesmo caminho da tela Quantidade estimada no corpo, WG-18), `lib/insulinFlag.js`, `lib/siteQuestion.js`, `lib/timeFormat.js`, `lib/earlyDose.js`, `lib/cardPlan`/`splitTodayDoses` (2.3).
 
 ### 2.2 Entries
 
@@ -135,8 +135,8 @@ Tamanho: poucos KB por dia de entries; a curva do Nivel vai uma vez (`curve` ~60
 
 ## 5. Premium, ajustes, tela Ajustes > Widget, linguas
 
-- Premium: `hasPremium()` (lib/entitlement.js) e `subscribePremium`; o construtor recebe so `premium` (sem `until`, R11). Gratis: tudo menos Nivel estimado (WG-1).
-- Chaves de perfil `widgetShowName` (padrao false) e `widgetKind` (padrao `'next'`) em `account_profile` (lib/profileWrite.js mescla sem apagar chaves) [R3]. A escolha do conteudo em "O que o widget mostra" agora e SINCRONIZADA e e a mesma que o widget real usa (antes era so da pre-visualizacao). Escolher Nivel estimado sem Premium mostra o convite Premium dentro do widget (WG-19), nao bloqueia a escolha.
+- Premium: `hasPremium()` (lib/entitlement.js) e `subscribePremium`; o construtor recebe so `premium` (sem `until`, R11). Gratis: tudo menos Quantidade estimada (WG-1).
+- Chaves de perfil `widgetShowName` (padrao false) e `widgetKind` (padrao `'next'`) em `account_profile` (lib/profileWrite.js mescla sem apagar chaves) [R3]. A escolha do conteudo em "O que o widget mostra" agora e SINCRONIZADA e e a mesma que o widget real usa (antes era so da pre-visualizacao). Escolher Quantidade estimada sem Premium mostra o convite Premium dentro do widget (WG-19), nao bloqueia a escolha.
 - Tela: `screens/WidgetSettingsScreen.js`, linha em `screens/SettingsScreen.js`, `components/WidgetPreview.js` alimentado pelo MESMO `buildWidgetSnapshot` (WG-4) e pelo mesmo tema [R13]. Android: `requestPinAppWidget` opcional.
 - i18n: chaves `widget_*` x6 (pt formal, "40 unidades" por extenso, sem regionalismo); `scripts/widget-resources.cjs` gera os recursos nativos e as cores; teste falha se strings ou cores gerados estiverem fora de sincronia.
 
@@ -222,7 +222,7 @@ Pacotes: A = JS compartilhado + Ajustes; B = iOS; C = Android.
 3. Privacidade: snapshot legivel fora do app; padrao discreto, lista fechada de campos, segredo por conta, `widgetMayShow()`, apagar nos pontos da secao 4; revisor de privacidade em saude e regulatorio antes do build (WG-32).
 4. Dados velhos: entries de 7 dias; vencido ou fuso diferente -> neutro.
 5. Tema e lingua: decididos (R13): tema do app; lingua do app.
-6. Fidelidade visual: fonte do sistema e RemoteViews; revisao com capturas lado a lado antes do build. No Nivel estimado pequeno a frase "no corpo, segundo o modelo" nao cabe (desvio a aceitar).
+6. Fidelidade visual: fonte do sistema e RemoteViews; revisao com capturas lado a lado antes do build. No Quantidade estimada pequeno a frase "no corpo, segundo o modelo" nao cabe (desvio a aceitar).
 7. Premium vencido com app fechado: limitado pelo horizonte de 48 h das entradas do Nivel (R11).
 
 ## 11. Decisoes por logica (para registrar)

@@ -315,7 +315,7 @@ test('EO-17: "Free and Premium" (picture A, founder 2026-11-20): In both plans f
   const rows = E.freePremiumRows(pt, { freeProtocols: 1 }); // a new account (OB-28)
   assert.equal(rows.length, 10);
   assert.deepEqual(rows.map((r) => r.group), ['both', 'both', 'both', 'both', 'diff', 'diff', 'diff', 'diff', 'diff', 'diff']);
-  assert.deepEqual(rows.map((r) => r.label), ['Cálculo da seringa', 'Lembretes', 'Doses no frasco', 'Exames e vacinas', 'Protocolos', 'Leituras com IA', 'Registro de comida com IA', 'Dose no corpo', 'Relatório em PDF', 'Seus números reais']);
+  assert.deepEqual(rows.map((r) => r.label), ['Cálculo da seringa', 'Lembretes', 'Doses no frasco', 'Exames e vacinas', 'Protocolos', 'Leituras com IA', 'Registro de comida com IA', 'Quantidade estimada no corpo', 'Relatório em PDF', 'Seus números reais']);
   assert.equal(rows[5].detail, 'exames, vacinas, frascos', 'pick B (panel 220): the detail under the short name');
   assert.deepEqual(rows.map((r) => r.free), [true, true, true, true, '1', '3 por mês', '7 dias', false, false, false]);
   assert.deepEqual(rows.map((r) => r.premium), [true, true, true, true, 'sem limites', 'incluídas', 'todo dia', true, true, true]);
@@ -332,7 +332,7 @@ test('EO-18: the four benefit rows with their value on the right (S-24: no numbe
   const rows = E.benefitRows(pt);
   assert.deepEqual(rows.map((r) => [r.label, r.value]), [
     ['Protocolos', 'sem limites'],
-    ['Dose no corpo', 'incluída'],
+    ['Quantidade estimada no corpo', 'incluída'],
     ['Relatório em PDF dos exames e vacinas', 'incluído'],
     ['Leituras de exames com IA', 'incluídas'],
   ]);

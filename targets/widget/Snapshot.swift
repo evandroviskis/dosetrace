@@ -53,6 +53,7 @@ struct SnapView: Decodable {
   var state: String?
   var icon: String?
   var title: String?
+  var titleShort: String?   // Quantidade estimada (no "agora"), for the narrowest small widget
   var body: String?
   // next
   var time: String?

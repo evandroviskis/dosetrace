@@ -32,8 +32,8 @@ test('PK-18: no advice or judgement words in any curve string, 6 languages', () 
 
 test('PK-18: the reworded strings say what the curve counts (logged before Now, planned after Now)', () => {
   assert.match(translations.en.curve_disclaimer, /the doses you logged \(before Now; before you added a protocol, its schedule from your start date\), and your planned schedule \(after Now\)/);
-  assert.match(translations.en.curve_doses_in_level_note, /^Doses in level: past doses that still add at least 1% of their amount/);
-  assert.match(translations.pt.curve_doses_in_level_note, /^Doses no nível: doses anteriores que ainda somam/);
+  assert.match(translations.en.curve_doses_in_level_note, /^Doses counted: past doses that still add at least 1% of their amount/);
+  assert.match(translations.pt.curve_doses_in_level_note, /^Doses contadas: doses anteriores que ainda somam/);
   for (const l of LANGS) assert.doesNotMatch(translations[l].curve_doses_in_level_note, /scheduled|programad|prévues|geplante|programmate/i, l);
 });
 

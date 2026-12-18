@@ -407,6 +407,8 @@ internal object WidgetRenderer {
       rv.setImageViewBitmap(idD, Curves.draw(s.c, look, curve, nx, wDp, hDp, color, look.pair(2), big))
     }
     fun value(l: JSONObject): String = listOfNotNull(l.str("value"), l.str("unit")).joinToString(" ")
+    // The narrowest small widget (Fold closed, about 120 dp) drops "agora/now" from the title: two lines, whole words.
+    if (!s.medium && s.hDp in 1..139) rv.setTextViewText(R.id.lbl, v.str("titleShort") ?: v.str("title") ?: "")
     if (!s.medium) {
       pic(R.id.cv_l, R.id.cv_d, first, 124f, 36f, false)
       rv.setImageViewResource(R.id.dot, R.drawable.dt_shape_circle); rv.setInt(R.id.dot, "setColorFilter", lineColor)

@@ -81,5 +81,5 @@ test('six languages', () => {
     assert.ok(translations[lang].curve_doses_in_level, lang);
     assert.ok(translations[lang].curve_doses_in_level_note, lang);
   }
-  assert.equal(translations.pt.curve_doses_in_level, 'Doses no nível');
+  assert.equal(translations.pt.curve_doses_in_level, 'Doses contadas');
 });

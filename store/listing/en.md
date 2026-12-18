@@ -26,7 +26,7 @@ YOUR PROTOCOLS
 • Vials, supply left and expiry dates, with alerts before you run out
 • End a protocol and keep its history; restart it whenever you want
 
-ESTIMATED LEVELS (PREMIUM)
+ESTIMATED AMOUNT IN THE BODY (PREMIUM)
 • See how the doses you log add up over time on an estimated curve built from published half-lives — an educational model, never a blood measurement
 
 YOUR BODY

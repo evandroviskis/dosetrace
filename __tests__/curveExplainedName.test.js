@@ -22,7 +22,8 @@ function pictureT() {
 }
 const T = pictureT();
 
-const NAME = { en: 'Dose in the body', es: 'Dosis en el cuerpo', pt: 'Dose no corpo', fr: 'Dose dans le corps', de: 'Dosis im Körper', it: 'Dose nel corpo' };
+// CE-1 changed by the founder 2026-12-17 (cbb3157a = A): the name is "Quantidade estimada no corpo".
+const NAME = { en: 'Estimated amount in the body', es: 'Cantidad estimada en el cuerpo', pt: 'Quantidade estimada no corpo', fr: 'Quantité estimée dans le corps', de: 'Geschätzte Menge im Körper', it: 'Quantità stimata nel corpo' };
 // The old names of the feature, per language (any string still using one names it the old way).
 const OLD = {
   en: /dose[- ]accumulation|accumulation curve|serum curve/i,
@@ -38,8 +39,8 @@ function strings(v, at, out) {
   return out;
 }
 
-test('CE-1: the feature name is "Dose no corpo" in the title key, the onboarding title and the FAQ, ×6', () => {
-  assert.equal(T.name, 'Dose no corpo');
+test('CE-1: the feature name is "Quantidade estimada no corpo" in the title key, the onboarding title and the FAQ, ×6', () => {
+  assert.equal(T.name, 'Dose no corpo'); // the 2026-11-13 picture keeps its historic name; the app name is NAME (cbb3157a)
   for (const l of LANGS) {
     assert.equal(tr[l].body_card_dosing_title, NAME[l], `${l}: tile, screen title, Premium tile, paywall row, app search`);
     assert.equal(tr[l].ob_feat2_t, NAME[l], `${l}: onboarding`);

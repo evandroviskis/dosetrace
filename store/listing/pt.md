@@ -26,7 +26,7 @@ SEUS PROTOCOLOS
 • Frascos, estoque restante e validade, com aviso antes de acabar
 • Encerre um protocolo e mantenha o histórico; recomece quando quiser
 
-CURVA DE ACÚMULO (PREMIUM)
+QUANTIDADE ESTIMADA NO CORPO (PREMIUM)
 • Veja como as doses que você registra se somam ao longo do tempo numa curva estimada a partir de meias-vidas publicadas — um modelo educativo, nunca uma medida do sangue
 
 SEU CORPO
