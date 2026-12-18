@@ -249,7 +249,7 @@ export function InsulinDoseSheet({ visible, insulins = [], preselect = null, nam
               return (
                 <View key={p.id}>
                   <View style={s.ins}>
-                    <TouchableOpacity style={[s.cb, picked && s.cbOn]} onPress={() => { setOn((o) => ({ ...o, [p.id]: !picked })); if (!picked) setActive(p.id); }}
+                    <TouchableOpacity hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} style={[s.cb, picked && s.cbOn]} onPress={() => { setOn((o) => ({ ...o, [p.id]: !picked })); if (!picked) setActive(p.id); }}
                       accessibilityRole="checkbox" accessibilityState={{ checked: picked }} accessibilityLabel={nameOf(p)}>
                       {picked ? <CheckMark size={12} color={c.onAct} /> : null}
                     </TouchableOpacity>

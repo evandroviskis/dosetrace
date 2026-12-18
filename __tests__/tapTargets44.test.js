@@ -41,6 +41,7 @@ const CASES = [
   ['InsulinSheets.js', /style=\{\[s\.chip,/, 'chip', 36, 4, 'v'],
   ['InsulinCreateFlow.js', /style=\{\[s\.chip,/, 'chip', 36, 1, 'v'],
   ['InsulinSheets.js', /style=\{\[s\.un,/, 'un', 40, 2, 'v'],
+  ['InsulinSheets.js', /style=\{\[s\.cb,/, 'cb', 24, 1, 'both'],
   ['InsulinDiarySection.js', /style=\{s\.addBtn\}/, 'addBtn', 36, 1, 'v'],
   ['InsulinDiarySection.js', /style=\{s\.sheetBtn\}/, 'sheetBtn', 36, 1, 'v'],
 ];
