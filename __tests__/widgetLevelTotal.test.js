@@ -122,3 +122,33 @@ test('discreet total: the neutral "Total combinado" label is not a compound name
   const bad = JSON.parse(JSON.stringify(s)); bad.entries[0].view.levels[0].total = undefined; delete bad.entries[0].view.levels[0].total;
   assert.ok(validateSnapshot(bad).length > 0 && hasName(bad));
 });
+
+test('Android medium many-rows: the row name is never cut with an ellipsis (two lines when the row has room, the short name when it does not)', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const root = path.join(__dirname, '..', 'modules', 'dt-widget', 'android', 'src', 'main');
+  const xml = fs.readFileSync(path.join(root, 'res', 'layout', 'dt_w_level_m.xml'), 'utf8');
+  for (const i of [0, 1, 2]) {
+    const tag = xml.match(new RegExp(`<TextView android:id="@\\+id/lrow${i}_name"[^>]*>`))[0];
+    assert.match(tag, /android:maxLines="2"/, `lrow${i}_name allows two lines`);
+    assert.match(tag, /android:autoSizeTextType="uniform"/, `lrow${i}_name shrinks before it is cut`);
+  }
+  const kt = fs.readFileSync(path.join(root, 'java', 'expo', 'modules', 'dtwidget', 'WidgetRenderer.kt'), 'utf8');
+  assert.match(kt, /l\.str\("nameShort"\)/, 'many-rows medium falls back to nameShort');
+  assert.match(kt, /twoLineName/, 'two-line names only when the rows have the height');
+  assert.match(kt, /setViewLayoutWidth\(cvs\[i\], 50f/, 'a named row shrinks the curve frame so the name keeps its room');
+  assert.match(xml.match(/<TextView android:id="@\+id\/lbl"[^>]*>/)[0], /android:maxLines="2"/, 'the title may take two lines instead of an ellipsis');
+});
+
+test('Android medium one-row (m1): value, caption, name, title and footnote shrink or wrap instead of ending in an ellipsis on a 4-column widget (curve 112 dp leaves the text column room)', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const root = path.join(__dirname, '..', 'modules', 'dt-widget', 'android', 'src', 'main');
+  const xml = fs.readFileSync(path.join(root, 'res', 'layout', 'dt_w_level_m1.xml'), 'utf8');
+  for (const id of ['lbl', 'value', 'caption', 'name', 'footnote']) {
+    const tag = xml.match(new RegExp(`<TextView android:id="@\\+id/${id}"[^>]*>`))[0];
+    assert.match(tag, /android:autoSizeTextType="uniform"/, `${id} autosizes`);
+    assert.doesNotMatch(tag, /android:layout_width="wrap_content"/, `${id} has a bounded width (autoSize rule)`);
+  }
+  assert.match(xml, /<FrameLayout android:id="@\+id\/cv" android:layout_width="112dp"/);
+  const kt = fs.readFileSync(path.join(root, 'java', 'expo', 'modules', 'dtwidget', 'WidgetRenderer.kt'), 'utf8');
+  assert.match(kt, /first, 112f, 78f, true/);
+});

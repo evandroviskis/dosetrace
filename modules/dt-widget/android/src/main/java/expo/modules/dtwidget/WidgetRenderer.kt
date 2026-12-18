@@ -415,7 +415,7 @@ internal object WidgetRenderer {
       rv.setTextViewText(R.id.value, value(first)); look.text(rv, "ink", R.id.value, R.id.name)
       rv.text(R.id.name, first.str("nameShort") ?: first.str("name"))
     } else if (levels.length() == 1) {
-      pic(R.id.cv_l, R.id.cv_d, first, 160f, 78f, true)
+      pic(R.id.cv_l, R.id.cv_d, first, 112f, 78f, true)
       rv.setTextViewText(R.id.value, value(first)); rv.setTextViewText(R.id.caption, v.str("caption") ?: "")
       rv.text(R.id.name, first.str("name"))
       look.text(rv, "ink", R.id.value, R.id.name); look.text(rv, "ink2", R.id.caption)
@@ -426,8 +426,11 @@ internal object WidgetRenderer {
         intArrayOf(R.id.lrow2, R.id.lrow2_dot, R.id.lrow2_name, R.id.lrow2_value, R.id.lrow2_spacer, R.id.lrow2_cv_l, R.id.lrow2_cv_d),
       )
       val lines = intArrayOf(R.id.lrow0_line, R.id.lrow1_line, R.id.lrow2_line)
+      val cvs = intArrayOf(R.id.lrow0_cv, R.id.lrow1_cv, R.id.lrow2_cv)
       val cap = if (s.hDp in 1..129) 2 else 3
       val n = minOf(levels.length(), cap)
+      // A row name never ends in an ellipsis: two lines when each row has about 30 dp, otherwise the short name (one line).
+      val twoLineName = n <= 2 || s.hDp == 0 || s.hDp >= 150
       for (i in 0 until 3) {
         val r = ids[i]
         rv.show(r[0], i < n)
@@ -436,9 +439,12 @@ internal object WidgetRenderer {
         val l = levels.optJSONObject(i) ?: JSONObject()
         val named = l.str("name")
         rv.setInt(r[1], "setColorFilter", Curves.protocolColor(l.str("color"), look))
-        rv.text(r[2], named); rv.show(r[4], named == null)
+        val label = if (twoLineName) named else (l.str("nameShort") ?: named)
+        rv.text(r[2], label); rv.show(r[4], named == null)
         rv.setTextViewText(r[3], value(l))
         pic(r[5], r[6], l, if (named != null) 50f else 84f, 20f, false)
+        // The curve frame is 84 dp; with a name it shrinks to the 50 dp picture so the name keeps the room (Android 12+; before that the picture is centred in the frame).
+        if (named != null && Build.VERSION.SDK_INT >= 31) rv.setViewLayoutWidth(cvs[i], 50f, android.util.TypedValue.COMPLEX_UNIT_DIP)
       }
       rv.setViewVisibility(R.id.lrow0_line, View.GONE)
       for (ln in lines) look.fill(rv, "line", ln)
