@@ -35,7 +35,7 @@ export default function useInsulinDiary() {
       const nameOf = (id) => {
         if (names.has(id)) return names.get(id);
         let name = '';
-        try { name = protocolDisplayName(getProtocolById(id), tRef.current); } catch { name = ''; } // a deleted insulin keeps its rows
+        try { name = protocolDisplayName(getProtocolById(id), tRef.current); } catch { name = ''; } // an ENDED insulin keeps its rows and its name; a DELETED one has no rows here (readDiary leaves them out, DI-38), so this is only a fallback
         names.set(id, name);
         return name;
       };
