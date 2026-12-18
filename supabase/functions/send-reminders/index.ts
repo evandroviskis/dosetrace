@@ -24,12 +24,22 @@ const DAY = 86400000;
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
 
+// One transient read error must not fail the whole run: the SAME read (same columns, never a narrower one) is tried
+// once more after a short pause, and a second error is an error.
+const RETRY_PAUSE_MS = 400;
 async function readIn(admin: Row, table: string, cols: string, ids: string[], extra?: (q: Row) => Row): Promise<Row[]> {
   const out: Row[] = [];
   for (const part of chunks(ids, 150)) {
-    let q = admin.from(table).select(cols).in('user_id', part);
-    if (extra) q = extra(q);
-    const { data, error } = await q;
+    const once = async () => {
+      let q = admin.from(table).select(cols).in('user_id', part);
+      if (extra) q = extra(q);
+      return await q;
+    };
+    let { data, error } = await once();
+    if (error) {
+      await new Promise((r) => setTimeout(r, RETRY_PAUSE_MS));
+      ({ data, error } = await once());
+    }
     if (error) throw error;
     out.push(...(data || []));
   }

@@ -116,11 +116,11 @@ test('discreet total: the neutral "Total combinado" label is not a compound name
   });
   assert.equal(s.discreet, true);
   assert.equal(s.entries[0].view.levels[0].name, 'Total combinado');
-  assert.deepEqual(validateSnapshot(s), []);
-  assert.equal(hasName(s), false);
+  assert.deepEqual(validateSnapshot(s, 'Total combinado'), []);
+  assert.equal(hasName(s, 'Total combinado'), false);
   // a compound name in a discreet snapshot is still refused
   const bad = JSON.parse(JSON.stringify(s)); bad.entries[0].view.levels[0].total = undefined; delete bad.entries[0].view.levels[0].total;
-  assert.ok(validateSnapshot(bad).length > 0 && hasName(bad));
+  assert.ok(validateSnapshot(bad, 'Total combinado').length > 0 && hasName(bad, 'Total combinado'));
 });
 
 test('Android medium many-rows: the row name is never cut with an ellipsis (two lines when the row has room, the short name when it does not)', () => {
