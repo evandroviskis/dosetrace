@@ -18,6 +18,7 @@ TODAY, AT A GLANCE
 • Adherence for today, the last 7 and the last 30 days, and how many doses you took without a miss
 • Reminders on time, with Mark complete right from the notification
 • A built-in check that tells you if your phone is blocking your reminders
+• Home-screen widget: your next dose and the estimated amount in the body
 
 YOUR PROTOCOLS
 • Powders you mix, ready-to-use vials, pens and pills
@@ -37,6 +38,11 @@ YOUR BODY
 
 REPORTS
 • A 30-day adherence report, CSV export of your lab results and vaccines (PDF export: Premium) and all your data as a file, anytime
+
+DIARIES
+• Insulin diary and Measurements diary (glucose, blood pressure and more)
+• An appointment sheet, as CSV or PDF
+• What you type is kept; nothing is interpreted
 
 SIX LANGUAGES
 English, Español, Português, Français, Deutsch and Italiano — with your local dates, times and number formats.

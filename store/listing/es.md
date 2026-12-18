@@ -18,6 +18,7 @@ HOY, DE UN VISTAZO
 • Tu constancia de hoy, de los últimos 7 y de los últimos 30 días, y cuántas dosis llevas sin fallar
 • Recordatorios a tiempo, con «Marcar como completada» desde la propia notificación
 • Una comprobación que te avisa si el teléfono está bloqueando tus recordatorios
+• Widget en la pantalla de inicio: tu próxima dosis y la cantidad estimada en el cuerpo
 
 TUS PROTOCOLOS
 • Polvos que mezclas, viales listos para usar, plumas y pastillas
@@ -37,6 +38,11 @@ TU CUERPO
 
 INFORMES
 • Informe de constancia de 30 días, exportación en CSV de tus análisis y vacunas (PDF: Premium) y todos tus datos en un archivo, cuando quieras
+
+DIARIOS
+• Diario de insulina y Diario de mediciones (glucemia, presión arterial y más)
+• Hoja para la consulta, en CSV o PDF
+• Lo que escribes se conserva; nada se interpreta
 
 SEIS IDIOMAS
 English, Español, Português, Français, Deutsch e Italiano, con fechas, horas y números en el formato de tu región.

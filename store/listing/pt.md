@@ -18,6 +18,7 @@ HOJE, NUM RELANCE
 • Sua constância de hoje, dos últimos 7 e dos últimos 30 dias, e quantas doses você tomou sem falhar
 • Lembretes na hora, com "Marcar como concluída" direto na notificação
 • Uma verificação que avisa se o celular está bloqueando seus lembretes
+• Widget na tela inicial: a próxima dose e a quantidade estimada no corpo
 
 SEUS PROTOCOLOS
 • Pós para misturar, frascos prontos para uso, canetas e comprimidos
@@ -37,6 +38,11 @@ SEU CORPO
 
 RELATÓRIOS
 • Relatório de constância de 30 dias, exportação em CSV dos seus exames e vacinas (PDF: Premium) e todos os seus dados em um arquivo, quando quiser
+
+DIÁRIOS
+• Diário de insulina e Diário de medições (glicemia, pressão arterial e outras)
+• Folha para a consulta, em CSV ou PDF
+• O que você digita fica guardado; nada é interpretado
 
 SEIS IDIOMAS
 English, Español, Português, Français, Deutsch e Italiano — com datas, horários e números no formato da sua região.

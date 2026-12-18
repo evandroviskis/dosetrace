@@ -38,6 +38,9 @@ DEIN KÖRPER
 BERICHTE
 • Ein 30-Tage-Bericht zur Regelmäßigkeit, Export deiner Laborwerte und Impfungen als CSV (PDF: Premium) und alle deine Daten als Datei, jederzeit
 
+TAGEBÜCHER
+• Insulin- und Messwerte-Tagebuch (Glukose, Blutdruck und mehr), Blatt für den Termin als CSV oder PDF
+
 SECHS SPRACHEN
 English, Español, Português, Français, Deutsch und Italiano – mit Datum, Uhrzeit und Zahlen im Format deiner Region.
 

@@ -38,6 +38,9 @@ VOTRE CORPS
 RAPPORTS
 • Un rapport de régularité sur 30 jours, l'export CSV de vos analyses et vaccins (PDF : Premium) et toutes vos données dans un fichier, à tout moment
 
+JOURNAUX
+• Journaux d’insuline et de mesures (glycémie, tension…) : fiche CSV ou PDF
+
 SIX LANGUES
 English, Español, Português, Français, Deutsch et Italiano — avec les dates, heures et nombres au format de votre région.
 

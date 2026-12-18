@@ -18,6 +18,7 @@ OGGI, A COLPO D'OCCHIO
 • La tua costanza di oggi, degli ultimi 7 e degli ultimi 30 giorni, e quante dosi hai preso senza saltare
 • Promemoria puntuali, con «Segna come completata» direttamente dalla notifica
 • Una verifica che ti avvisa se il telefono sta bloccando i tuoi promemoria
+• Widget nella schermata Home: la prossima dose e la quantità stimata nel corpo
 
 I TUOI PROTOCOLLI
 • Polveri da ricostituire, flaconi pronti all'uso, penne e compresse
@@ -37,6 +38,11 @@ IL TUO CORPO
 
 REPORT
 • Un report di costanza di 30 giorni, esportazione in CSV di esami e vaccini (PDF: Premium) e tutti i tuoi dati in un file, quando vuoi
+
+DIARI
+• Diario di insulina e Diario delle misurazioni (glicemia, pressione arteriosa e altre)
+• Scheda per la visita, in CSV o PDF
+• Ciò che scrivi resta salvato; nulla viene interpretato
 
 SEI LINGUE
 English, Español, Português, Français, Deutsch e Italiano — con date, orari e numeri nel formato della tua zona.
