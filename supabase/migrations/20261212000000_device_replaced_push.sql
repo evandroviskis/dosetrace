@@ -1,4 +1,4 @@
--- STATUS: NOT APPLIED (2026-12-12). Apply only with the founder's go, AFTER the edge function
+-- STATUS: APPLIED 2026-12-19 (founder go in chat, after the 3 functions were deployed; verify_jwt off confirmed on device-replaced-push, no-auth POST = 204; trigger enabled, queue RLS on, anon has no access). Applied without the drop-trigger line (none existed; create or replace trigger).
 -- device-replaced-push is deployed (verify_jwt off, supabase/config.toml — CONFIRM at deploy that the
 -- deployed function really has verify_jwt off: pg_net sends no auth header, a function that
 -- verifies the JWT answers 401 and no push goes), so the first ping finds it.
