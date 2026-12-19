@@ -24,8 +24,8 @@ test('DI-9 / DI-10: the question under the name field; a catalog insulin (picked
   assert.match(PS, /needsInsulinQuestion\(\{ compoundId, name: insQName \}, \{ isKnownName: isKnownCompoundName \}\)/);
   assert.match(PS, /openInsulinFlow\(startFromName\(\{ name: insQName \}, \{ catalogInsulinForName \}\)\)/, 'Sim: straight to the insulin path');
   assert.match(PS, /onPress=\{\(\) => setInsulinNo\(insQName\)\}/, 'Não: as today');
-  assert.match(PS, /if \(isCatalogInsulinId\(key\)\) \{ openInsulinFlow\(startFromName\(\{ compoundId: key \}, \{ catalogInsulinForName \}\)\); return; \}/);
-  assert.match(PS, /if \(catalogInsulinForName\(custom\)\) \{ openInsulinFlow/);
+  assert.match(PS, /if \(!editingId && isCatalogInsulinId\(key\)\) \{ openInsulinFlow\(startFromName\(\{ compoundId: key \}, \{ catalogInsulinForName \}\)\); return; \}/);
+  assert.match(PS, /if \(!editingId && catalogInsulinForName\(custom\)\) \{ openInsulinFlow/);
 });
 
 test('DI-12: the insulin path has no vial, concentration, syringe or dose field', () => {

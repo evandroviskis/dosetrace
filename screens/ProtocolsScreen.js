@@ -1909,8 +1909,9 @@ export default function ProtocolsScreen() {
 
   // Pick a canonical compound from the list — stores the key + display name.
   function selectCompound({ key, label }) {
-    // DI-10: a catalog insulin always takes the insulin path (no vial, concentration, syringe or dose step).
-    if (isCatalogInsulinId(key)) { openInsulinFlow(startFromName({ compoundId: key }, { catalogInsulinForName })); return; }
+    // An edit never starts the create path (it made a second protocol, 2026-12-19): the pick only renames.
+    // DI-10: a new catalog insulin always takes the insulin path (no vial, concentration, syringe or dose step).
+    if (!editingId && isCatalogInsulinId(key)) { openInsulinFlow(startFromName({ compoundId: key }, { catalogInsulinForName })); return; }
     setName(label);
     // A different blend has a different recipe: don't carry the old one over.
     if (compositionForRef.current && key !== compositionForRef.current) setComposition('');
@@ -1927,7 +1928,7 @@ export default function ProtocolsScreen() {
     const custom = (typeof typed === 'string' ? typed : (searchQuery || '')).trim();
     if (!custom) return;
     // DI-10: a typed catalog insulin ("Lantus", "NovoLog") goes to the insulin path, never asking.
-    if (catalogInsulinForName(custom)) { openInsulinFlow(startFromName({ name: custom }, { catalogInsulinForName })); return; }
+    if (!editingId && catalogInsulinForName(custom)) { openInsulinFlow(startFromName({ name: custom }, { catalogInsulinForName })); return; }
     setName(custom);
     setCompoundId(null);
     setShowSuggestions(false);
