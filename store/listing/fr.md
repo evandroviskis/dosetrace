@@ -1,7 +1,7 @@
 ---
 apple_name: "DoseTrace : journal de santé"
 apple_subtitle: "Doses, insuline et glycémie"
-apple_keywords: "insuline,peptide,TRT,GLP-1,flacon,stylo,seringue,unités,UI,reconstitution,widget,analyse,vaccin"
+apple_keywords: "peptide,TRT,GLP-1,flacon,stylo,seringue,unités,UI,reconstitution,analyse,tension,artérielle"
 apple_promo: "Un journal de doses, pas un manuel. Saisissez dose et flacon : voyez les unités sur la seringue, notez chaque injection, gardez vos analyses. Ne conseille aucune dose."
 apple_terms: "DoseTrace Premium est proposé en abonnement à renouvellement automatique (mensuel ou annuel) ou en achat unique à vie. Le paiement est débité de votre identifiant Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement, sauf si le renouvellement automatique est désactivé au moins 24 heures avant la fin de la période en cours. Gérez-le ou résiliez-le à tout moment dans les réglages de votre identifiant Apple.\n\nConditions d'utilisation (CLUF) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 play_title: "DoseTrace : journal de santé"

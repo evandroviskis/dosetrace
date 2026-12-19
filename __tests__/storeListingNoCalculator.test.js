@@ -27,20 +27,27 @@ test('store listings: no calculator word, no manual tone, in any visible field',
   }
 });
 
-test('Apple keywords: the 1.3.3 set (founder 1deb9d2a = A: diary, insulin, pen, widget), no calculator/converter/mix/dosage, <= 100 chars', () => {
+test('Apple keywords: the 1.3.3 set (founder 8b8dfcf7 = A: blood pressure, no widget/vaccine/diary), no calculator/converter/mix/dosage, <= 100 chars', () => {
   const KW = {
-    en: 'diary,peptide,TRT,GLP-1,vial,pen,syringe,units,reconstitution,widget,bloodwork,lab,vaccine,shot,mg',
-    pt: 'diário,insulina,peptídeo,TRT,GLP-1,frasco,caneta,seringa,unidades,reconstituição,widget,exame,vacina',
-    es: 'diario,insulina,péptido,TRT,GLP-1,vial,pluma,jeringa,unidades,reconstitución,widget,análisis,vacuna',
-    fr: 'insuline,peptide,TRT,GLP-1,flacon,stylo,seringue,unités,UI,reconstitution,widget,analyse,vaccin',
-    de: 'Insulin,Peptid,TRT,GLP-1,Fläschchen,Vial,Pen,Spritze,Einheiten,IE,Rekonstitution,Widget,Laborwerte',
-    it: 'diario,insulina,peptide,TRT,GLP-1,flacone,penna,siringa,unità,UI,ricostituzione,widget,analisi',
+    en: 'peptide,TRT,GLP-1,vial,pen,syringe,units,reconstitution,bloodwork,lab,shot,mg,blood,pressure,BP',
+    pt: 'insulina,peptídeo,TRT,GLP-1,frasco,caneta,seringa,unidades,reconstituição,exame,pressão,arterial,mg',
+    es: 'insulina,péptido,TRT,GLP-1,vial,pluma,jeringa,unidades,reconstitución,análisis,presión,arterial',
+    fr: 'peptide,TRT,GLP-1,flacon,stylo,seringue,unités,UI,reconstitution,analyse,tension,artérielle',
+    de: 'Insulin,Peptid,TRT,GLP-1,Fläschchen,Vial,Pen,Spritze,Einheiten,Rekonstitution,Laborwerte,Blutdruck',
+    it: 'insulina,peptide,TRT,GLP-1,flacone,penna,siringa,unità,UI,ricostituzione,analisi,pressione,arteriosa',
   };
   for (const lang of LANGS) {
     const kw = read(lang).fm.apple_keywords;
     assert.strictEqual(kw, KW[lang], lang);
     assert.ok([...kw].length <= 100, `${lang} ${[...kw].length}`);
     assert.ok(!/calcul|rechn|calcol|convert|conversion|\bmix|dosage/i.test(kw), lang);
+    assert.ok(!/widget|vacc|impf/i.test(kw), lang);
+    const { fm } = read(lang);
+    const words = kw.split(',').map((w) => w.toLowerCase());
+    assert.strictEqual(new Set(words).size, words.length, `${lang} repeated word`);
+    assert.ok(!/ /.test(kw), lang);
+    const used = `${fm.apple_name} ${fm.apple_subtitle}`.toLowerCase().split(/[^\p{L}\p{N}-]+/u).filter(Boolean);
+    for (const w of words) assert.ok(!used.includes(w), `${lang} repeats name/subtitle word ${w}`);
   }
 });
 
