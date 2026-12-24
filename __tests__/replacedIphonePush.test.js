@@ -54,11 +54,11 @@ test('server: only fresh queue rows are sent; Expo tickets are summed by error n
   assert.deepEqual(P.summarizeTickets([{ status: 'error', details: { error: 'x'.repeat(200) + '[token]' } }]).errors, { ['x'.repeat(40)]: 1 });
 });
 
-test('migration: queue filled by a delete trigger only at a takeover, before the token goes; not applied', () => {
+test('migration: queue filled by a delete trigger only at a takeover, before the token goes; applied 2026-12-19', () => {
   const f = fs.readdirSync(path.join(__dirname, '../supabase/migrations')).find((x) => /device_replaced_push/.test(x));
   assert.ok(f, 'a new migration file');
   const sql = read('supabase/migrations/' + f);
-  assert.match(sql, /STATUS: NOT APPLIED/);
+  assert.match(sql, /STATUS: APPLIED 2026-12-19/);
   assert.match(sql, /create table if not exists public\.replaced_push_queue/);
   assert.match(sql, /alter table public\.replaced_push_queue enable row level security/);
   assert.match(sql, /before delete on public\.push_tokens/i);
