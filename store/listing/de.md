@@ -47,8 +47,5 @@ English, Español, Português, Français, Deutsch und Italiano – mit Datum, Uh
 WIRKLICH PRIVAT
 Deine Einträge liegen auf deinem Handy und werden mit deinem eigenen Konto synchronisiert, verschlüsselt bei der Übertragung und bei der Speicherung. Nutzungsstatistiken sind nicht mit deinem Konto verknüpft, und du kannst sie ausschalten. Lösche einzelne Einträge oder dein ganzes Konto, wann immer du willst.
 
-HELL UND DUNKEL
-Helles, dunkles und System-Design.
-
 KEINE MEDIZINISCHE BERATUNG
-DoseTrace ist ein persönliches Tagebuch und eine Sammlung allgemeiner Wellness-Werkzeuge. Es stellt keine Diagnosen, empfiehlt keine Dosen oder Behandlungen, prüft keine Wechselwirkungen und deutet keine Laborwerte. Die KI-Funktionen übertragen nur, was du angibst. Sprich bei medizinischen Entscheidungen immer mit einer Fachperson.
+DoseTrace ist ein persönliches Tagebuch und eine Sammlung allgemeiner Wellness-Werkzeuge. Es ist kein Medizinprodukt und dient nicht der Diagnose, Behandlung, Heilung oder Vorbeugung von Krankheiten. Es empfiehlt keine Dosen oder Behandlungen, prüft keine Wechselwirkungen und deutet keine Laborwerte. Die KI-Funktionen übertragen nur, was du angibst. Sprich bei medizinischen Entscheidungen immer mit einer Fachperson.

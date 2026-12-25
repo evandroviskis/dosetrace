@@ -42,13 +42,10 @@ JOURNAUX
 • Journaux d’insuline et de mesures (glycémie, tension…) : fiche CSV ou PDF
 
 SIX LANGUES
-English, Español, Português, Français, Deutsch et Italiano — avec les dates, heures et nombres au format de votre région.
+English, Español, Português, Français, Deutsch et Italiano — aux formats de votre région.
 
 VRAIMENT PRIVÉ
 Vos entrées sont enregistrées sur votre téléphone et synchronisées avec votre propre compte, chiffrées en transit et au repos. Les statistiques d'utilisation ne sont pas liées à votre compte et vous pouvez les désactiver. Supprimez une entrée, ou tout votre compte, à tout moment.
 
-CLAIR ET SOMBRE
-Thèmes clair, sombre et système.
-
 PAS UN AVIS MÉDICAL
-DoseTrace est un journal personnel et un ensemble d'outils de bien-être général. Il ne pose aucun diagnostic, ne recommande ni dose ni traitement, ne vérifie pas les interactions et n'interprète pas vos analyses. Les fonctions d'IA ne font que transcrire ce que vous fournissez. Parlez toujours à un professionnel de santé de vos décisions médicales.
+DoseTrace est un journal personnel et un ensemble d'outils de bien-être général. Ce n'est pas un dispositif médical : il ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Il ne recommande ni dose ni traitement, ne vérifie pas les interactions et n'interprète pas vos analyses. Les fonctions d'IA ne font que transcrire ce que vous fournissez. Parlez toujours à un professionnel de santé de vos décisions médicales.
