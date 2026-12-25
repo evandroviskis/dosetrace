@@ -1,6 +1,7 @@
 {
-  "_note": "Store screenshot captions, style A (founder 2026-10-06). h = headline (*word* = the one cobalt word/phrase), s = subline. Same order as raw/<lang>/0N_*.png. Written natively per language with the app's own terms; never a promise of results or advice.",
+  "_note": "Store screenshot captions, style A (founder 2026-10-06). h = headline (*word* = the one cobalt word/phrase), s = subline. Same order as raw/<lang>/0N_*.png. play_skip = slides left out of the Google Play set (Play takes 8; founder 2026-12-24). Written natively per language with the app's own terms; never a promise of results or advice.",
   "langs_line": "English · Español · Português · Français · Deutsch · Italiano",
+  "play_skip": ["09_reminders"],
   "en": [
     {
       "file": "01_curve",
@@ -13,27 +14,37 @@
       "s": "See what you've already taken, what you still need to take, your activity over the past 7 and 30 days, and today's meals."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insulin, glucose and *blood pressure* in the same diary",
+      "s": "Log every measurement and every insulin dose, with date and time. DoseTrace keeps what you type and interprets nothing."
+    },
+    {
+      "file": "04_widget",
+      "h": "Your next dose, *on your Home Screen*",
+      "s": "See the time and amount of your next dose without opening the app."
+    },
+    {
+      "file": "05_doses",
       "h": "Your syringe, *in units and ml*",
       "s": "From your own numbers, in units and ml, with your vial counted down for you."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "Your *real* numbers",
-      "s": "Weigh-ins plus a daily energy and protein estimate, calculated from 7 days of your own data."
+      "s": "Weigh-ins plus a daily energy and protein estimate, calculated from about 3 weeks of your own data."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Every lab result *on one chart*",
-      "s": "Snap or upload a report from any lab, in any language. You check the values before they are saved."
+      "s": "Snap or upload a report from any lab, in any language. You can check and correct any value afterwards."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Log meals *in your own words*",
       "s": "Describe what you ate and AI writes down the calories and protein. You can fix any number."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Reminders that *actually arrive*",
       "s": "A built-in check tells you if your phone is blocking them."
     }
@@ -50,27 +61,37 @@
       "s": "Confira o que você já tomou, o que ainda falta tomar, seu histórico dos últimos 7 e 30 dias e as refeições de hoje."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insulina, glicemia e *pressão arterial* no mesmo diário",
+      "s": "Anote cada medição e cada dose de insulina, com data e hora. O DoseTrace guarda o que você digita e não interpreta nada."
+    },
+    {
+      "file": "04_widget",
+      "h": "Sua próxima dose, *na tela inicial*",
+      "s": "Veja o horário e a quantidade da próxima dose sem abrir o app."
+    },
+    {
+      "file": "05_doses",
       "h": "Sua seringa, *em unidades e ml*",
       "s": "Com os seus próprios números, em unidades e ml, e o frasco descontado para você."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "Seus números *reais*",
-      "s": "Pesagens e uma estimativa diária de energia e proteína, calculada com 7 dias dos seus próprios dados."
+      "s": "Pesagens e uma estimativa diária de energia e proteína, calculada com cerca de 3 semanas dos seus próprios dados."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Todos os exames *num só gráfico*",
-      "s": "Tire uma foto ou envie o laudo de qualquer laboratório, em qualquer idioma. Você confere os valores antes de salvar."
+      "s": "Tire uma foto ou envie o laudo de qualquer laboratório, em qualquer idioma. Depois, você pode conferir e corrigir cada valor."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Registre refeições *com suas palavras*",
       "s": "Conte o que comeu e a IA anota as calorias e a proteína. Você corrige qualquer número."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Lembretes que *chegam de verdade*",
       "s": "Uma verificação no app avisa se o celular está bloqueando seus lembretes."
     }
@@ -87,27 +108,37 @@
       "s": "Mira lo que ya tomaste, lo que te falta tomar, tu actividad de los últimos 7 y 30 días y las comidas de hoy."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insulina, glucosa y *presión arterial* en el mismo diario",
+      "s": "Anota cada medición y cada dosis de insulina, con fecha y hora. DoseTrace guarda lo que escribes y no interpreta nada."
+    },
+    {
+      "file": "04_widget",
+      "h": "Tu próxima dosis, *en la pantalla de inicio*",
+      "s": "Mira la hora y la cantidad de tu próxima dosis sin abrir la app."
+    },
+    {
+      "file": "05_doses",
       "h": "Tu jeringa, *en unidades y ml*",
       "s": "Con tus propios números, en unidades y ml, y el vial descontado por ti."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "Tus cifras *reales*",
-      "s": "Pesajes y una estimación diaria de energía y proteína, calculada con 7 días de tus propios datos."
+      "s": "Pesajes y una estimación diaria de energía y proteína, calculada con unas 3 semanas de tus propios datos."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Todos tus análisis *en un gráfico*",
-      "s": "Haz una foto o sube el informe de cualquier laboratorio, en cualquier idioma. Revisas los valores antes de guardar."
+      "s": "Haz una foto o sube el informe de cualquier laboratorio, en cualquier idioma. Después puedes revisar y corregir cualquier valor."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Registra comidas *con tus palabras*",
       "s": "Cuenta lo que comiste y la IA anota las calorías y la proteína. Puedes corregir cualquier número."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Recordatorios que *sí llegan*",
       "s": "Una comprobación en la app te avisa si el móvil está bloqueando tus recordatorios."
     }
@@ -124,27 +155,37 @@
       "s": "Regardez ce que vous avez déjà pris, ce qu'il vous reste à prendre, votre historique sur les 7 et 30 derniers jours et les repas d'aujourd'hui."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insuline, glycémie et *tension artérielle* dans le même journal",
+      "s": "Notez chaque mesure et chaque dose d'insuline, avec la date et l'heure. DoseTrace conserve ce que vous saisissez et n'interprète rien."
+    },
+    {
+      "file": "04_widget",
+      "h": "Votre prochaine dose, *sur l'écran d'accueil*",
+      "s": "Voyez l'heure et la quantité de votre prochaine dose sans ouvrir l'application."
+    },
+    {
+      "file": "05_doses",
       "h": "Votre seringue, *en unités et ml*",
       "s": "À partir de vos propres chiffres, en unités et en ml, avec le flacon décompté pour vous."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "Vos *vrais* chiffres",
-      "s": "Pesées et une estimation de l'énergie et des protéines du jour, calculée sur 7 jours de vos propres données."
+      "s": "Pesées et une estimation de l'énergie et des protéines du jour, calculée sur environ 3 semaines de vos propres données."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Toutes vos analyses *sur un graphique*",
-      "s": "Photographiez ou importez le compte rendu de n'importe quel laboratoire, dans n'importe quelle langue. Vous vérifiez les valeurs avant d'enregistrer."
+      "s": "Photographiez ou importez le compte rendu de n'importe quel laboratoire, dans n'importe quelle langue. Vous pouvez ensuite vérifier et corriger chaque valeur."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Notez vos repas *avec vos mots*",
       "s": "Décrivez ce que vous avez mangé et l'IA note les calories et les protéines. Vous corrigez n'importe quel chiffre."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Des rappels qui *arrivent vraiment*",
       "s": "Une vérification intégrée vous prévient si votre téléphone bloque vos rappels."
     }
@@ -161,27 +202,37 @@
       "s": "Sieh dir an, was du schon eingenommen hast, was noch ansteht, deinen Verlauf der letzten 7 und 30 Tage und die heutigen Mahlzeiten."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insulin, Glukose und *Blutdruck* im selben Tagebuch",
+      "s": "Trag jeden Messwert und jede Insulindosis mit Datum und Uhrzeit ein. DoseTrace speichert, was du eingibst, und deutet nichts."
+    },
+    {
+      "file": "04_widget",
+      "h": "Deine nächste Dosis, *auf dem Startbildschirm*",
+      "s": "Sieh Uhrzeit und Menge deiner nächsten Dosis, ohne die App zu öffnen."
+    },
+    {
+      "file": "05_doses",
       "h": "Deine Spritze, *in Einheiten und ml*",
       "s": "Aus deinen eigenen Zahlen, in Einheiten und ml – das Fläschchen wird für dich mitgezählt."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "Deine *echten* Zahlen",
-      "s": "Wägungen und eine Schätzung von Tagesenergie und Protein, berechnet aus 7 Tagen deiner eigenen Daten."
+      "s": "Wägungen und eine Schätzung von Tagesenergie und Protein, berechnet aus etwa 3 Wochen deiner eigenen Daten."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Alle Laborwerte *in einem Diagramm*",
-      "s": "Fotografiere einen Befund oder lade ihn hoch – aus jedem Labor, in jeder Sprache. Du prüfst die Werte vor dem Speichern."
+      "s": "Fotografiere einen Befund oder lade ihn hoch – aus jedem Labor, in jeder Sprache. Danach kannst du jeden Wert prüfen und korrigieren."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Mahlzeiten *in deinen Worten*",
       "s": "Beschreib, was du gegessen hast, und die KI notiert Kalorien und Protein. Jede Zahl kannst du korrigieren."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Erinnerungen, die *wirklich ankommen*",
       "s": "Ein eingebauter Check zeigt dir, ob dein Handy sie blockiert."
     }
@@ -198,27 +249,37 @@
       "s": "Guarda cosa hai già preso, cosa ti resta da prendere, il tuo storico degli ultimi 7 e 30 giorni e i pasti di oggi."
     },
     {
-      "file": "03_doses",
+      "file": "03_diary",
+      "h": "Insulina, glicemia e *pressione arteriosa* nello stesso diario",
+      "s": "Annota ogni misurazione e ogni dose di insulina, con data e ora. DoseTrace conserva quello che scrivi e non interpreta nulla."
+    },
+    {
+      "file": "04_widget",
+      "h": "La tua prossima dose, *nella schermata Home*",
+      "s": "Guarda l'orario e la quantità della tua prossima dose senza aprire l'app."
+    },
+    {
+      "file": "05_doses",
       "h": "La tua siringa, *in unità e ml*",
       "s": "Dai tuoi numeri, in unità e ml, con il flacone scalato per te."
     },
     {
-      "file": "04_progress",
+      "file": "06_progress",
       "h": "I tuoi numeri *reali*",
-      "s": "Pesate e una stima giornaliera di energia e proteine, calcolata su 7 giorni dei tuoi dati."
+      "s": "Pesate e una stima giornaliera di energia e proteine, calcolata su circa 3 settimane dei tuoi dati."
     },
     {
-      "file": "05_labs",
+      "file": "07_labs",
       "h": "Tutti gli esami *in un grafico*",
-      "s": "Fotografa o carica il referto di qualsiasi laboratorio, in qualsiasi lingua. Controlli i valori prima di salvare."
+      "s": "Fotografa o carica il referto di qualsiasi laboratorio, in qualsiasi lingua. Poi puoi controllare e correggere ogni valore."
     },
     {
-      "file": "06_food",
+      "file": "08_food",
       "h": "Registra i pasti *con parole tue*",
       "s": "Racconta cosa hai mangiato e l'IA annota calorie e proteine. Puoi correggere ogni numero."
     },
     {
-      "file": "07_reminders",
+      "file": "09_reminders",
       "h": "Promemoria che *arrivano davvero*",
       "s": "Una verifica integrata ti avvisa se il telefono li sta bloccando."
     }

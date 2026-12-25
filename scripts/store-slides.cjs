@@ -4,8 +4,8 @@
 // store/screenshots/captions.json. Output: store/screenshots/apple/<lang>/ (1320×2868, the
 // 6.9" size) and store/screenshots/play/<lang>/ (1440×2868, under Play's 2:1 limit).
 // Usage: node scripts/store-slides.cjs [lang ...]   (headless Chrome renders each slide)
-// Google Play uses real Android captures (founder 2026-10-17): store/screenshots/raw-android/<lang>/ (Fold,
-// status bar cropped, 1080×2409) when present; the App Store keeps the iPhone captures in raw/.
+// Google Play uses real Android captures (founder 2026-10-17): store/screenshots/raw-android/<lang>/ (status bar
+// cropped: Fold 1080×2409; diary and widget from the phone emulator, 1080×2250) when present; the App Store keeps the iPhone captures in raw/.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -56,14 +56,17 @@ const report = [];
 for (const lang of langs) {
   const caps = captions[lang];
   if (!caps) throw new Error('no captions for ' + lang);
-  caps.forEach((cap, i) => {
+  // Each store has its own set: Play leaves out captions.play_skip; the languages line goes on the last slide of the set.
+  const lastOf = { apple: caps[caps.length - 1].file, play: caps.filter((c) => !captions.play_skip.includes(c.file)).pop().file };
+  caps.forEach((cap) => {
     const iosRaw = path.join(SHOTS, 'raw', lang, cap.file + '.png');
     if (!fs.existsSync(iosRaw)) throw new Error('missing ' + iosRaw);
     const androidRaw = path.join(SHOTS, 'raw-android', lang, cap.file + '.png');
     for (const [store, W] of Object.entries(STORES)) {
+      if (store === 'play' && captions.play_skip.includes(cap.file)) continue;
       const raw = store === 'play' && fs.existsSync(androidRaw) ? androidRaw : iosRaw;
       const html = path.join(tmp, `${store}-${lang}-${cap.file}.html`);
-      fs.writeFileSync(html, slideHtml({ W, lang, cap, raw, last: i === caps.length - 1 }));
+      fs.writeFileSync(html, slideHtml({ W, lang, cap, raw, last: cap.file === lastOf[store] }));
       const outDir = path.join(SHOTS, store, lang);
       fs.mkdirSync(outDir, { recursive: true });
       const out = path.join(outDir, cap.file + '.png');

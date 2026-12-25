@@ -23,10 +23,10 @@ function slides(lang) {
   return Array.isArray(v) ? v : (v && (v.slides || v.items)) || [];
 }
 
-test('caption 03 headline is the syringe in units and ml, in all six languages', () => {
+test('the doses caption headline is the syringe in units and ml, in all six languages', () => {
   for (const [lang, h] of Object.entries(CAP03)) {
-    const s = slides(lang).find((x) => x.file === '03_doses');
-    assert.ok(s, lang + ' 03_doses missing');
+    const s = slides(lang).find((x) => x.file === '05_doses');
+    assert.ok(s, lang + ' 05_doses missing');
     assert.strictEqual(s.h, h, lang);
   }
 });

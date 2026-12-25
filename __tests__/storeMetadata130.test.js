@@ -53,8 +53,8 @@ test('council fix 7: English What\'s New uses the serial comma (both stores)', (
   }
 });
 
-test('council fix 7: caption 06 says "describe" in en / fr / de; pt / es / it keep "tell"', () => {
-  const s06 = (l) => CAP[l].find((c) => c.file === '06_food').s;
+test('council fix 7: the food caption says "describe" in en / fr / de; pt / es / it keep "tell"', () => {
+  const s06 = (l) => CAP[l].find((c) => c.file === '08_food').s;
   assert.equal(s06('en'), 'Describe what you ate and AI writes down the calories and protein. You can fix any number.');
   assert.equal(s06('fr'), "Décrivez ce que vous avez mangé et l'IA note les calories et les protéines. Vous corrigez n'importe quel chiffre.");
   assert.equal(s06('de'), 'Beschreib, was du gegessen hast, und die KI notiert Kalorien und Protein. Jede Zahl kannst du korrigieren.');

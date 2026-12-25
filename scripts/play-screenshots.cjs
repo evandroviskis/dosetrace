@@ -16,6 +16,9 @@ const COMMIT = process.argv.includes('--commit');
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'store', 'screenshots', 'play');
 const LOCALES = { 'en-US': 'en', 'pt-BR': 'pt', 'es-ES': 'es', 'fr-FR': 'fr', 'de-DE': 'de', 'it-IT': 'it' };
+const CAPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'store', 'screenshots', 'captions.json'), 'utf8'));
+// The set to upload: every caption slide except play_skip, in order (8 today; Play's limit).
+const playSet = (lang) => CAPS[lang].filter((c) => !CAPS.play_skip.includes(c.file)).map((c) => `${c.file}.png`);
 const SA = JSON.parse(fs.readFileSync(path.join(ROOT, 'google-play-service-account.json'), 'utf8'));
 
 const b64url = (b) => Buffer.from(b).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -50,7 +53,8 @@ function upload(token, editId, lang, bytes) {
   try {
     for (const [locale, lang] of Object.entries(LOCALES)) {
       const files = fs.readdirSync(path.join(DIR, lang)).filter((f) => /^\d\d_.*\.png$/.test(f)).sort();
-      if (files.length < 2 || files.length > 8) throw new Error(`${lang}: ${files.length} files (Play needs 2–8)`);
+      const want = playSet(lang);
+      if (want.length > 8 || files.join() !== want.join()) throw new Error(`${lang}: folder has ${files.join(', ')}; the Play set is ${want.join(', ')}`);
       const before = await api(token, 'GET', `/edits/${edit.id}/listings/${locale}/phoneScreenshots`);
       await api(token, 'DELETE', `/edits/${edit.id}/listings/${locale}/phoneScreenshots`);
       for (const f of files) await upload(token, edit.id, locale, fs.readFileSync(path.join(DIR, lang, f)));
