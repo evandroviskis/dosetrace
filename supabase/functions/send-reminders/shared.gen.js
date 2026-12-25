@@ -3237,6 +3237,11 @@ function hour12Pref(timeFormat) {
   return undefined;
 }
 
+// The saved preference as read from storage: only an explicit choice counts, anything else follows the language.
+function storedTimeFormat(v) {
+  return v === '12h' || v === '24h' ? v : 'auto';
+}
+
 // time24: "HH:MM" (24-hour). timeFormat: 'auto' | '12h' | '24h'.
 // Returns "—" for empty/invalid input.
 function formatTime(time24, language, timeFormat) {
@@ -3279,7 +3284,7 @@ function timeColumnWidth(language, timeFormat, fontSize = 14) {
   return Math.ceil(longest * fontSize * 0.6) + 2;
 }
 
-module.exports = { timeColumnWidth, formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour };
+module.exports = { storedTimeFormat, timeColumnWidth, formatTime, hour12Pref, LOCALES, pickerButtons, pickerIs24Hour };
 
   },
   "vialExpiry": function (module, exports, require) {
